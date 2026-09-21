@@ -1,0 +1,260 @@
+from datetime import date
+from io import BytesIO
+from openpyxl import Workbook
+from app.domain.time import day_bounds
+from app.services.excel import template, preview
+
+
+def test_auth_refresh_csrf_and_revocation(client, users):
+    h = users[2]["headers"]
+    assert client.get("/api/profile", headers=h).status_code == 200
+    assert client.post("/api/auth/refresh").status_code == 403
+    csrf = client.cookies.get("fitlife_csrf")
+    response = client.post("/api/auth/refresh", headers={"X-CSRF-Token": csrf})
+    assert response.status_code == 200
+    h = {"Authorization": "Bearer " + response.json()["access_token"]}
+    response = client.post("/api/auth/logout", headers={"X-CSRF-Token": client.cookies.get("fitlife_csrf")})
+    assert response.status_code == 204
+    assert client.get("/api/profile", headers=h).status_code == 401
+
+
+def test_isolation_versions_and_validation(client, users):
+    h = users[0]["headers"]
+    r = client.post("/api/tasks", headers=h, json={"title": "Comprar fruta", "priority": "high"})
+    assert r.status_code == 201, r.text
+    row = r.json()
+    assert client.get("/api/tasks/" + row["id"], headers=users[1]["headers"]).status_code == 403
+    assert client.get("/api/tasks", headers=users[1]["headers"]).json()["items"] == []
+    path = "/api/tasks/" + row["id"]
+    assert (
+        client.put(path, headers={**h, "If-Match": "1"}, json={"title": "Fruta y verdura"}).status_code == 200
+    )
+    assert client.put(path, headers={**h, "If-Match": "1"}, json={"title": "Sobrescrito"}).status_code == 409
+    assert client.delete(path, headers={**h, "If-Match": "1"}).status_code == 409
+    assert client.get(path + "/history", headers=h).json()["items"][0]["version"] == 2
+    assert (
+        client.post(
+            "/api/tasks", headers=h, json={"title": "Bad", "owner_id": users[1]["user"]["id"]}
+        ).status_code
+        == 422
+    )
+    assert client.delete(path, headers={**h, "If-Match": "2"}).status_code == 204
+
+
+def test_professional_link_scopes_revocation(client, users):
+    customer, professional, stranger = users
+    invitation = client.post(
+        "/api/invitations", headers=professional["headers"], json={"scopes": ["training"]}
+    ).json()
+    token = invitation["url"].split("/")[-1]
+    accepted = client.post(
+        "/api/invitations/accept", headers=customer["headers"], json={"token": token, "scopes": ["training"]}
+    )
+    assert accepted.status_code == 200, accepted.text
+    owner = customer["user"]["id"]
+    assert client.get("/api/workouts?owner_id=" + owner, headers=professional["headers"]).status_code == 200
+    for kind in ("nutrition", "tasks", "calendar"):
+        assert (
+            client.get("/api/" + kind + "?owner_id=" + owner, headers=professional["headers"]).status_code
+            == 403
+        )
+    body = {
+        "title": "Rutina",
+        "week_start": "2026-09-21",
+        "days": [{"day": 1, "exercises": [{"name": "Remo", "sets": 3, "reps": 10}]}],
+    }
+    result = client.post("/api/routine?owner_id=" + owner, headers=professional["headers"], json=body)
+    assert result.status_code == 201, result.text
+    assert result.json()["source"] == "professional"
+    assert (
+        client.post("/api/routine?owner_id=" + owner, headers=stranger["headers"], json=body).status_code
+        == 403
+    )
+    assert (
+        client.delete("/api/links/" + accepted.json()["id"], headers=customer["headers"]).status_code == 204
+    )
+    assert client.get("/api/routine?owner_id=" + owner, headers=professional["headers"]).status_code == 403
+
+
+def test_nutrition_quantity_timezone_and_goals(client, users):
+    h = users[0]["headers"]
+    meal = {
+        "title": "Cena",
+        "occurred_at": "2026-09-21T23:30:00Z",
+        "items": [{"name": "Arroz", "grams": 150, "calories": 130, "protein": 3, "carbs": 28, "fat": 1}],
+    }
+    r = client.post("/api/nutrition", headers=h, json=meal)
+    assert r.status_code == 201, r.text
+    assert r.json()["totals"]["calories"] == 195
+    assert (
+        client.post(
+            "/api/nutrition/goals", headers=h, json={"date": "2026-09-21", "calories": 2000}
+        ).status_code
+        == 201
+    )
+    today = client.get("/api/nutrition/summary?date=2026-09-21", headers=h).json()
+    tomorrow = client.get("/api/nutrition/summary?date=2026-09-22", headers=h).json()
+    assert today["totals"]["calories"] == 0
+    assert tomorrow["totals"]["calories"] == 195
+    assert tomorrow["goals"]["calories"] == 2000
+    meal["items"][0]["grams"] = -1
+    assert client.post("/api/nutrition", headers=h, json=meal).status_code == 422
+
+
+def test_daylight_savings_boundaries():
+    spring = day_bounds(date(2026, 3, 29), "Europe/Madrid")
+    autumn = day_bounds(date(2026, 10, 25), "Europe/Madrid")
+    assert (spring[1] - spring[0]).total_seconds() == 23 * 3600
+    assert (autumn[1] - autumn[0]).total_seconds() == 25 * 3600
+
+
+def test_calendar_recurrence_dst_all_day_delete(client, users):
+    h = users[0]["headers"]
+    body = {
+        "title": "Entrenar",
+        "start_at": "2026-03-28T09:00:00+01:00",
+        "end_at": "2026-03-28T10:00:00+01:00",
+        "recurrence": ["RRULE:FREQ=DAILY;COUNT=3"],
+    }
+    row = client.post("/api/calendar", headers=h, json=body)
+    assert row.status_code == 201, row.text
+    events = client.get("/api/calendar/agenda?start=2026-03-28&end=2026-03-30", headers=h).json()["items"]
+    assert len(events) == 3
+    assert "09:00:00+02:00" in events[1]["start_at"]
+    r = client.post(
+        "/api/calendar",
+        headers=h,
+        json={"title": "Descanso", "start_date": "2026-03-29", "end_date": "2026-03-30"},
+    )
+    assert r.status_code == 201, r.text
+    assert client.delete("/api/calendar/" + r.json()["id"], headers={**h, "If-Match": "1"}).status_code == 204
+    assert (
+        len(client.get("/api/calendar/agenda?start=2026-03-28&end=2026-03-30", headers=h).json()["items"])
+        == 3
+    )
+
+
+def test_excel_preview_and_atomic_import(client, users):
+    assert preview(template())["valid"]
+    book = Workbook()
+    sheet = book.active
+    sheet.append(["dia", "ejercicio", "series", "repeticiones", "carga_kg", "descanso_segundos", "notas"])
+    sheet.append([1, "Press", "=2+1", 10, 20, 60, ""])
+    out = BytesIO()
+    book.save(out)
+    assert not preview(out.getvalue())["valid"]
+    h = users[0]["headers"]
+    response = client.post(
+        "/api/imports/routine/confirm",
+        headers=h,
+        data={"title": "Importada", "week_start": "2026-09-21"},
+        files={"file": ("rutina.xlsx", out.getvalue())},
+    )
+    assert response.status_code == 422
+    assert client.get("/api/routine", headers=h).json()["items"] == []
+    response = client.post(
+        "/api/imports/routine/confirm",
+        headers=h,
+        data={"title": "Importada", "week_start": "2026-09-21"},
+        files={"file": ("rutina.xlsx", template())},
+    )
+    assert response.status_code == 201, response.text
+
+
+def test_diet_totals_and_openapi(client, users):
+    response = client.post(
+        "/api/diet",
+        headers=users[0]["headers"],
+        json={
+            "title": "Semana",
+            "week_start": "2026-09-21",
+            "days": [
+                {
+                    "day": 1,
+                    "meals": [
+                        {"title": "Desayuno", "items": [{"name": "Yogur", "grams": 200, "calories": 60}]}
+                    ],
+                }
+            ],
+        },
+    )
+    assert response.status_code == 201, response.text
+    assert response.json()["daily_totals"][0]["calories"] == 120
+    schema = client.get("/openapi.json").json()
+    assert "/api/nutrition/goals" in schema["paths"]
+    assert schema["paths"]["/api/workouts"]["post"]["requestBody"]
+    assert client.get("/").status_code == 200
+    assert client.get("/static/vendor/bootstrap.min.css").status_code == 200
+
+
+def test_google_disabled_and_ai_disabled(client, users, monkeypatch):
+    from app.core.config import get_settings
+
+    monkeypatch.setattr(get_settings(), "openai_api_key", "")
+    monkeypatch.setattr(get_settings(), "google_client_id", "")
+    h = users[0]["headers"]
+    assert (
+        client.post(
+            "/api/chat", headers={**h, "Idempotency-Key": "test-disabled"}, json={"message": "Hola"}
+        ).status_code
+        == 503
+    )
+    assert client.post("/api/google/connect", headers=h).status_code == 503
+    assert client.get("/api/summary/today", headers=h).status_code == 200
+
+
+def test_shared_appointment_revoked_and_private_fields_stay_private(client, users):
+    customer, professional, _ = users
+    invitation = client.post(
+        "/api/invitations", headers=professional["headers"], json={"scopes": ["training"]}
+    ).json()
+    link = client.post(
+        "/api/invitations/accept",
+        headers=customer["headers"],
+        json={"token": invitation["url"].split("/")[-1], "scopes": ["training"]},
+    ).json()
+    event = client.post(
+        "/api/calendar",
+        headers=customer["headers"],
+        json={
+            "title": "Cita compartida",
+            "start_date": "2026-09-21",
+            "end_date": "2026-09-22",
+            "shared_with": professional["user"]["id"],
+        },
+    ).json()
+    assert client.get("/api/calendar/" + event["id"], headers=professional["headers"]).status_code == 200
+    assert (
+        client.delete(
+            "/api/calendar/" + event["id"], headers={**professional["headers"], "If-Match": "1"}
+        ).status_code
+        == 403
+    )
+    client.delete("/api/links/" + link["id"], headers=customer["headers"])
+    assert client.get("/api/calendar/" + event["id"], headers=professional["headers"]).status_code == 403
+
+
+def test_origin_csrf_rejected(client, users):
+    csrf = client.cookies.get("fitlife_csrf")
+    response = client.post(
+        "/api/auth/refresh", headers={"X-CSRF-Token": csrf, "Origin": "https://attacker.example"}
+    )
+    assert response.status_code == 403
+
+
+def test_all_day_recurrence_until_inclusive(client, users):
+    headers = users[0]["headers"]
+    result = client.post(
+        "/api/calendar",
+        headers=headers,
+        json={
+            "title": "Descanso",
+            "start_date": "2026-09-21",
+            "end_date": "2026-09-22",
+            "recurrence": ["RRULE:FREQ=DAILY;UNTIL=20260923"],
+        },
+    )
+    assert result.status_code == 201, result.text
+    result = client.get("/api/calendar/agenda?start=2026-09-21&end=2026-09-24", headers=headers)
+    assert result.status_code == 200, result.text
+    assert len(result.json()["items"]) == 3

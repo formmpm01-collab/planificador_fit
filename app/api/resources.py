@@ -1,0 +1,118 @@
+from datetime import date as Date
+from fastapi import APIRouter, Query, Header
+from app.api.deps import DB, Actor
+from app.repositories.resources import RESOURCES
+from app.services.resources import ResourceService, present
+from app.services.summary import today_summary, nutrition_summary, progress_stats
+from app.services.calendar_view import agenda
+from app.services.permissions import authorize
+from app.database.models import User, Audit
+from sqlalchemy import select
+from app.domain.errors import DomainError
+
+router = APIRouter(prefix="/api")
+
+
+@router.get("/summary/today", tags=["Resumen"])
+def summary(db: DB, actor: Actor):
+    return today_summary(db, actor)
+
+
+@router.get("/nutrition/summary", tags=["Nutrición"])
+def nutrition(db: DB, actor: Actor, date: Date, owner_id: str | None = None):
+    owner = owner_id or actor.id
+    authorize(db, actor, owner, "nutrition")
+    return nutrition_summary(db, db.get(User, owner), date)
+
+
+@router.get("/progress/stats", tags=["Entrenamiento"])
+def stats(db: DB, actor: Actor, owner_id: str | None = None):
+    owner = owner_id or actor.id
+    authorize(db, actor, owner, "training")
+    return progress_stats(db, db.get(User, owner))
+
+
+@router.get("/calendar/agenda", tags=["Calendario"])
+def calendar_agenda(db: DB, actor: Actor, start: Date, end: Date):
+    return {"items": agenda(db, actor, start, end)}
+
+
+def version_number(value):
+    try:
+        version = int(value.strip('"'))
+        if version < 1:
+            raise ValueError()
+        return version
+    except ValueError:
+        raise DomainError("If-Match debe contener la versión del registro", 422) from None
+
+
+def register_resource(kind, spec):
+    def listing(
+        db: DB,
+        actor: Actor,
+        owner_id: str | None = None,
+        offset: int = Query(0, ge=0),
+        limit: int = Query(50, ge=1, le=200),
+        start: Date | None = None,
+        end: Date | None = None,
+    ):
+        return {
+            "items": ResourceService(db, actor, kind).list(owner_id, offset, limit, start, end),
+            "offset": offset,
+            "limit": limit,
+        }
+
+    def creating(body, db: DB, actor: Actor, owner_id: str | None = None):
+        return ResourceService(db, actor, kind).create(body, owner_id)
+
+    creating.__annotations__["body"] = spec.schema
+
+    def reading(ident: str, db: DB, actor: Actor):
+        return present(ResourceService(db, actor, kind).get(ident))
+
+    def replacing(ident: str, body, db: DB, actor: Actor, if_match: str = Header()):
+        return ResourceService(db, actor, kind).replace(ident, body, version_number(if_match))
+
+    replacing.__annotations__["body"] = spec.schema
+
+    def removing(ident: str, db: DB, actor: Actor, if_match: str = Header()):
+        ResourceService(db, actor, kind).remove(ident, version_number(if_match))
+
+    def history(ident: str, db: DB, actor: Actor):
+        ResourceService(db, actor, kind).get(ident)
+        from app.services.resources import serialize
+
+        return {
+            "items": [
+                serialize(r)
+                for r in db.scalars(
+                    select(Audit)
+                    .where(Audit.resource == kind, Audit.resource_id == ident)
+                    .order_by(Audit.created_at.desc())
+                    .limit(100)
+                )
+            ]
+        }
+
+    for suffix, endpoint, methods, status in [
+        ("", listing, ["GET"], 200),
+        ("", creating, ["POST"], 201),
+        ("/{ident}/history", history, ["GET"], 200),
+        ("/{ident}", reading, ["GET"], 200),
+        ("/{ident}", replacing, ["PUT"], 200),
+        ("/{ident}", removing, ["DELETE"], 204),
+    ]:
+        router.add_api_route(
+            "/" + kind + suffix,
+            endpoint,
+            methods=methods,
+            status_code=status,
+            tags=[kind],
+            name=f"{kind.replace('/', '_')}_{endpoint.__name__}",
+        )
+
+
+# Register longer paths first to avoid /nutrition/{ident} shadowing /nutrition/goals.
+for kind, spec in sorted(RESOURCES.items(), key=lambda pair: -len(pair[0])):
+    register_resource(kind, spec)

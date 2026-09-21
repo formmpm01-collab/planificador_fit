@@ -1,0 +1,337 @@
+import {
+  api,
+  session
+} from './api.js';
+export const esc = value => String(value ?? '').replace(/[&<>"']/g, char => ({
+  '&': '&amp;',
+  '<': '&lt;',
+  '>': '&gt;',
+  '"': '&quot;',
+  "'": '&#39;'
+} [char]));
+let seq = 0;
+export function field(label, name, value = '', type = 'text', options = {}) {
+  const id = 'field-' + seq++;
+  const common = `id="${id}" name="${esc(name)}" ${options.required === false ? '' : 'required'}`;
+  let control;
+  if (type === 'textarea') control = `<textarea class="form-control" ${common} rows="3" maxlength="5000">${esc(value)}</textarea>`;
+  else if (type === 'select') control = `<select class="form-select" ${common}>${options.items.map(([v,t]) => `<option value="${esc(v)}" ${String(v) === String(value) ? 'selected' : ''}>${esc(t)}</option>`).join('')}</select>`;
+  else if (type === 'checkbox') return `<label class="check-line" for="${id}"><input id="${id}" name="${esc(name)}" type="checkbox" ${value ? 'checked' : ''}>${esc(label)}</label>`;
+  else control = `<input class="form-control" ${common} type="${type}" value="${esc(value)}" ${type === 'number' ? `step="${options.step || 'any'}" min="${options.min ?? 0}" max="${options.max ?? 100000}"` : ''} ${type === 'text' ? 'maxlength="160"' : ''}>`;
+  return `<div><label class="form-label" for="${id}">${esc(label)}</label>${control}${options.help ? `<p class="field-help">${esc(options.help)}</p>` : ''}</div>`;
+}
+export function dateToday() {
+  return new Intl.DateTimeFormat('en-CA', {
+    timeZone: session()?.timezone || 'Europe/Madrid',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit'
+  }).format(new Date());
+}
+export function localDateTime(iso) {
+  const d = iso ? new Date(iso) : new Date();
+  const parts = new Intl.DateTimeFormat('sv-SE', {
+    timeZone: session()?.timezone || 'Europe/Madrid',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+    hour: '2-digit',
+    minute: '2-digit',
+    hourCycle: 'h23'
+  }).format(d);
+  return parts.replace(' ', 'T');
+}
+export function toISO(value) {
+  // Resolve the entered wall clock in the profile timezone, independent of the browser timezone.
+  const target = Date.parse(value + ':00Z');
+  let guess = target;
+  for (let i = 0; i < 4; i++) {
+    const wall = Date.parse(localDateTime(new Date(guess).toISOString()) + ':00Z');
+    guess += target - wall;
+  }
+  if (localDateTime(new Date(guess).toISOString()) !== value) throw new Error('Esa hora no existe por el cambio de horario. Elige otra hora.');
+  return new Date(guess).toISOString();
+}
+const num = (root, name) => Number(root.querySelector(`[name="${name}"]`).value);
+const val = (root, name) => root.querySelector(`[name="${name}"]`)?.value || '';
+
+function ingredientRow(item = {}) {
+  const box = document.createElement('div');
+  box.className = 'repeat-row ingredient-row';
+  box.innerHTML = `<div class="repeat-row-head"><strong>Alimento · valores por 100 g</strong><button type="button" class="text-button remove-row">Quitar</button></div><div class="field-grid">${field('Alimento','name',item.name)}${field('Cantidad (g)','grams',item.grams ?? 100,'number',{min:.1})}${field('Calorías (kcal)','calories',item.calories ?? 0,'number')}${field('Proteínas (g)','protein',item.protein ?? 0,'number')}${field('Carbohidratos (g)','carbs',item.carbs ?? 0,'number')}${field('Grasas (g)','fat',item.fat ?? 0,'number')}</div>${field('Valores estimados','estimated',item.estimated,'checkbox')}`;
+  box.querySelector('.remove-row').onclick = () => box.remove();
+  return box;
+}
+
+function exerciseRow(item = {}) {
+  const box = document.createElement('div');
+  box.className = 'repeat-row exercise-row';
+  box.innerHTML = `<div class="repeat-row-head"><strong>Ejercicio</strong><button type="button" class="text-button remove-row">Quitar</button></div>${field('Nombre','name',item.name)}<div class="field-grid">${field('Series','sets',item.sets ?? 3,'number',{min:1,step:1,max:100})}${field('Repeticiones','reps',item.reps ?? 10,'number',{step:1,max:1000})}${field('Carga (kg)','weight_kg',item.weight_kg ?? 0,'number')}${field('Descanso (s)','rest_seconds',item.rest_seconds ?? 60,'number',{step:1,max:3600})}</div>${field('Notas','notes',item.notes,'text',{required:false})}`;
+  box.querySelector('.remove-row').onclick = () => box.remove();
+  return box;
+}
+
+function repeat(container, type, items = []) {
+  const list = document.createElement('div');
+  list.className = type + '-list';
+  container.append(list);
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.className = 'btn btn-sm btn-light';
+  button.textContent = type === 'ingredient' ? '+ Añadir alimento' : '+ Añadir ejercicio';
+  container.append(button);
+  const creator = type === 'ingredient' ? ingredientRow : exerciseRow;
+  button.onclick = () => list.append(creator());
+  (items.length ? items : [{}]).forEach(item => list.append(creator(item)));
+}
+
+function readIngredients(root) {
+  return [...root.querySelectorAll('.ingredient-row')].map(r => ({
+    name: val(r, 'name'),
+    grams: num(r, 'grams'),
+    calories: num(r, 'calories'),
+    protein: num(r, 'protein'),
+    carbs: num(r, 'carbs'),
+    fat: num(r, 'fat'),
+    estimated: r.querySelector('[name="estimated"]').checked
+  }));
+}
+
+function readExercises(root) {
+  return [...root.querySelectorAll('.exercise-row')].map(r => ({
+    name: val(r, 'name'),
+    sets: num(r, 'sets'),
+    reps: num(r, 'reps'),
+    weight_kg: num(r, 'weight_kg'),
+    rest_seconds: num(r, 'rest_seconds'),
+    notes: val(r, 'notes')
+  }));
+}
+
+function planDay(kind, day = {}) {
+  const box = document.createElement('section');
+  box.className = 'repeat-row plan-day';
+  box.innerHTML = `<div class="repeat-row-head"><strong>Día del plan</strong><button type="button" class="text-button remove-day">Quitar día</button></div>${field('Día','day',day.day ?? 1,'select',{items:[[1,'Lunes'],[2,'Martes'],[3,'Miércoles'],[4,'Jueves'],[5,'Viernes'],[6,'Sábado'],[7,'Domingo']]})}<div class="day-content"></div>`;
+  box.querySelector('.remove-day').onclick = () => box.remove();
+  const content = box.querySelector('.day-content');
+  if (kind === 'routine') repeat(content, 'exercise', day.exercises);
+  else {
+    const meals = document.createElement('div');
+    meals.className = 'plan-meals';
+    content.append(meals);
+    const addMeal = (meal = {}) => {
+      const m = document.createElement('div');
+      m.className = 'plan-meal form-section';
+      m.innerHTML = field('Comida', 'meal_title', meal.title || 'Desayuno') + '<div class="meal-items"></div><button type="button" class="text-button remove-meal">Quitar comida</button>';
+      repeat(m.querySelector('.meal-items'), 'ingredient', meal.items);
+      m.querySelector('.remove-meal').onclick = () => m.remove();
+      meals.append(m);
+    };
+    (day.meals || [{}]).forEach(addMeal);
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'btn btn-light btn-sm mt-3';
+    btn.textContent = '+ Añadir comida';
+    btn.onclick = () => addMeal();
+    content.append(btn);
+  }
+  return box;
+}
+export async function resourceForm(root, kind, record = {}) {
+  const r = record;
+  const text = (label, name, value, type = 'text', opt = {}) => field(label, name, value, type, opt);
+  let html = '';
+  if (!['progress', 'nutrition/goals', 'foods'].includes(kind)) html += text('Título', 'title', r.title);
+  if (['workouts', 'nutrition'].includes(kind)) html += text('Fecha y hora', 'occurred_at', localDateTime(r.occurred_at), 'datetime-local', {
+    help: `Zona horaria: ${session().timezone}`
+  });
+  if (kind === 'workouts') html += `<div class="field-grid">${text('Duración (min)','duration_minutes',r.duration_minutes ?? 45,'number',{min:1,step:1,max:1440})}${text('Esfuerzo (1–10)','effort',r.effort ?? 6,'number',{min:1,step:1,max:10})}</div><div id="exercises" class="form-section"></div>`;
+  if (kind === 'nutrition') html += '<div id="ingredients" class="form-section"></div>';
+  if (['foods', 'nutrition/goals'].includes(kind)) {
+    html += kind === 'foods' ? text('Alimento', 'name', r.name) : text('Objetivos desde', 'date', r.date || dateToday(), 'date');
+    html += `<p class="field-help">${kind==='foods'?'Valores por 100 gramos':'Objetivos diarios; se aplican hasta que definas otros nuevos'}</p><div class="field-grid">${[['Calorías (kcal)','calories',2000],['Proteínas (g)','protein',120],['Carbohidratos (g)','carbs',240],['Grasas (g)','fat',65]].map(([label,name,value])=>text(label,name,r[name] ?? (kind==='foods'?0:value),'number')).join('')}</div>`;
+    if (kind === 'foods') html += text('Valores estimados', 'estimated', r.estimated, 'checkbox');
+  }
+  if (kind === 'progress') html += text('Fecha', 'date', r.date || dateToday(), 'date') + text('Peso (kg)', 'weight_kg', r.weight_kg || '', 'number', {
+    min: 1,
+    max: 500
+  }) + `<div class="field-grid">${text('Cintura (cm)','waist_cm',r.waist_cm ?? '','number',{required:false,max:400})}${text('Grasa corporal (%)','body_fat_percent',r.body_fat_percent ?? '','number',{required:false,max:99})}</div>`;
+  if (kind === 'tasks') html += `<div class="field-grid">${text('Prioridad','priority',r.priority || 'medium','select',{items:[['low','Baja'],['medium','Media'],['high','Alta']]})}${text('Estado','status',r.status || 'pending','select',{items:[['pending','Pendiente'],['in_progress','En curso'],['done','Completada']]})}</div>${text('Fecha límite','due_date',r.due_date || '','date',{required:false})}`;
+  if (['routine', 'diet'].includes(kind)) html += text('Lunes de la semana', 'week_start', r.week_start || dateToday(), 'date') + text('Activar plan', 'active', r.active, 'checkbox') + '<div id="plan-days"></div><button type="button" id="add-day" class="btn btn-light btn-sm mt-3">+ Añadir día</button>';
+  if (kind === 'limitations') html += text('Limitación activa', 'active', r.active ?? true, 'checkbox');
+  if (kind === 'food-preferences') html += text('Tipo', 'kind', r.kind || 'preference', 'select', {
+    items: [
+      ['preference', 'Preferencia'],
+      ['intolerance', 'Intolerancia'],
+      ['allergy', 'Alergia'],
+      ['avoid', 'Evitar']
+    ]
+  });
+  if (kind === 'calendar') {
+    html += text('Todo el día', 'all_day', Boolean(r.start_date), 'checkbox') + `<div id="timed-fields" class="field-grid">${text('Inicio','start_at',localDateTime(r.start_at),'datetime-local')}${text('Fin','end_at',localDateTime(r.end_at || new Date(Date.now()+3600000).toISOString()),'datetime-local')}</div><div id="date-fields" class="field-grid">${text('Primer día','start_date',r.start_date || dateToday(),'date')}${text('Día final (no incluido)','end_date',r.end_date || dateToday(),'date')}</div>` + text('Lugar', 'location', r.location || '', 'text', {
+      required: false
+    }) + text('Repetición', 'repeat', r.recurrence?.[0]?.includes('FREQ=DAILY') ? 'daily' : r.recurrence?.length ? 'weekly' : 'none', 'select', {
+      items: [
+        ['none', 'No se repite'],
+        ['daily', 'Cada día'],
+        ['weekly', 'Cada semana']
+      ]
+    }) + text('Hasta (opcional)', 'until', '', 'date', {
+      required: false
+    }) + '<div id="calendar-options"></div>';
+  }
+  if (!['progress', 'foods', 'nutrition/goals'].includes(kind)) html += text('Notas', 'notes', r.notes || '', 'textarea', {
+    required: false
+  });
+  root.innerHTML = html;
+  if (kind === 'workouts') {
+    repeat(root.querySelector('#exercises'), 'exercise', r.exercises);
+    const routines = await api('/routine');
+    const target = document.createElement('div');
+    target.innerHTML = field('Rutina asociada', 'routine_id', r.routine_id || '', 'select', {
+      required: false,
+      items: [
+        ['', 'Sin rutina'], ...routines.items.map(x => [x.id, x.title])
+      ]
+    });
+    root.append(target);
+  }
+  if (kind === 'nutrition') {
+    repeat(root.querySelector('#ingredients'), 'ingredient', r.items);
+    const foods = await api('/foods');
+    if (foods.items.length) {
+      const chooser = document.createElement('div');
+      chooser.innerHTML = field('Añadir de mis alimentos', 'food_choice', '', 'select', {
+        required: false,
+        items: [
+          ['', 'Selecciona un alimento'], ...foods.items.map(f => [f.id, f.name])
+        ]
+      });
+      chooser.querySelector('select').onchange = e => {
+        const f = foods.items.find(f => f.id === e.target.value);
+        if (f) root.querySelector('.ingredient-list').append(ingredientRow(f));
+        e.target.value = '';
+      };
+      root.querySelector('#ingredients').prepend(chooser);
+    }
+  }
+  if (['routine', 'diet'].includes(kind)) {
+    const days = root.querySelector('#plan-days');
+    (r.days || [{
+      day: 1
+    }]).forEach(d => days.append(planDay(kind, d)));
+    root.querySelector('#add-day').onclick = () => {
+      if (days.children.length < 7) days.append(planDay(kind, {
+        day: days.children.length + 1
+      }));
+    };
+  }
+  if (kind === 'calendar') {
+    const update = () => {
+      const all = root.querySelector('[name="all_day"]').checked;
+      for (const [id, hidden] of [
+          ['timed-fields', all],
+          ['date-fields', !all]
+        ]) {
+        const el = root.querySelector('#' + id);
+        el.hidden = hidden;
+        el.querySelectorAll('input').forEach(i => {
+          i.disabled = hidden;
+          i.required = !hidden;
+        });
+      }
+    };
+    root.querySelector('[name="all_day"]').onchange = update;
+    update();
+    const [calendars, links] = await Promise.all([api('/google/calendars'), api('/links')]);
+    root.querySelector('#calendar-options').innerHTML = field('Calendario', 'calendar_id', r.calendar_id || '', 'select', {
+      required: false,
+      items: [
+        ['', 'Solo FitLife'], ...calendars.items.filter(c => c.selected && c.writable).map(c => [c.id, c.name])
+      ]
+    }) + field('Compartir cita con', 'shared_with', r.shared_with || '', 'select', {
+      required: false,
+      items: [
+        ['', 'Cita privada'], ...links.items.filter(l => l.status === 'active').map(l => [l.professional_id === session().id ? l.client_id : l.professional_id, l.name])
+      ]
+    });
+    if (r.id) root.querySelector('[name="calendar_id"]').disabled = true;
+    if (r.recurrence?.length) {
+      root.querySelector('[name="repeat"]').disabled = true;
+      root.querySelector('[name="until"]').disabled = true;
+    }
+  }
+}
+export function readResource(root, kind, original = {}) {
+  let body = {};
+  const get = n => val(root, n);
+  const number = n => num(root, n);
+  if (!['progress', 'foods', 'nutrition/goals'].includes(kind)) body.title = get('title');
+  if (['workouts', 'nutrition'].includes(kind)) body.occurred_at = toISO(get('occurred_at'));
+  if (kind === 'workouts') Object.assign(body, {
+    duration_minutes: number('duration_minutes'),
+    effort: number('effort'),
+    exercises: readExercises(root),
+    routine_id: get('routine_id') || null
+  });
+  if (kind === 'nutrition') {
+    body.items = readIngredients(root);
+    body.estimated = body.items.some(i => i.estimated);
+  }
+  if (['foods', 'nutrition/goals'].includes(kind)) {
+    for (const n of ['calories', 'protein', 'carbs', 'fat']) body[n] = number(n);
+    if (kind === 'foods') {
+      body.name = get('name');
+      body.estimated = root.querySelector('[name="estimated"]').checked;
+    } else body.date = get('date');
+  }
+  if (kind === 'progress') body = {
+    date: get('date'),
+    weight_kg: number('weight_kg'),
+    waist_cm: get('waist_cm') ? number('waist_cm') : null,
+    body_fat_percent: get('body_fat_percent') ? number('body_fat_percent') : null
+  };
+  if (kind === 'tasks') Object.assign(body, {
+    priority: get('priority'),
+    status: get('status'),
+    due_date: get('due_date') || null
+  });
+  if (['routine', 'diet'].includes(kind)) {
+    body.week_start = get('week_start');
+    body.active = root.querySelector('[name="active"]').checked;
+    body.days = [...root.querySelectorAll('.plan-day')].map(d => kind === 'routine' ? {
+      day: num(d, 'day'),
+      exercises: readExercises(d)
+    } : {
+      day: num(d, 'day'),
+      meals: [...d.querySelectorAll('.plan-meal')].map(m => ({
+        title: val(m, 'meal_title'),
+        items: readIngredients(m)
+      }))
+    });
+  }
+  if (kind === 'limitations') body.active = root.querySelector('[name="active"]').checked;
+  if (kind === 'food-preferences') body.kind = get('kind');
+  if (kind === 'calendar') {
+    const all = root.querySelector('[name="all_day"]').checked;
+    Object.assign(body, {
+      start_at: all ? null : toISO(get('start_at')),
+      end_at: all ? null : toISO(get('end_at')),
+      start_date: all ? get('start_date') : null,
+      end_date: all ? get('end_date') : null,
+      timezone: session().timezone,
+      location: get('location'),
+      calendar_id: get('calendar_id') || null,
+      shared_with: get('shared_with') || null,
+      recurrence: []
+    });
+    if (original.recurrence?.length) body.recurrence = original.recurrence;
+    else if (get('repeat') !== 'none') {
+      let rule = 'RRULE:FREQ=' + get('repeat').toUpperCase();
+      if (get('until')) rule += ';UNTIL=' + get('until').replaceAll('-', '') + (all ? '' : 'T235959Z');
+      body.recurrence = [rule];
+    }
+  }
+  if (!['progress', 'foods', 'nutrition/goals'].includes(kind)) body.notes = get('notes');
+  return body;
+}

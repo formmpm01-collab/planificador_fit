@@ -12,5 +12,7 @@ def aware(value):
 
 def day_bounds(day, timezone):
     tz = ZoneInfo(timezone)
-    return (datetime.combine(day, time.min, tz).astimezone(UTC),
-            datetime.combine(day + timedelta(days=1), time.min, tz).astimezone(UTC))
+    return (
+        datetime.combine(day, time.min, tz).astimezone(UTC),
+        datetime.combine(day + timedelta(days=1), time.min, tz).astimezone(UTC),
+    )
