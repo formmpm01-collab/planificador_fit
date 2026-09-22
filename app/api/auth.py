@@ -112,7 +112,7 @@ def refresh_session(request, db):
     refresh = request.cookies.get("fitlife_refresh", "")
     csrf = request.headers.get("X-CSRF-Token", "")
     origin = request.headers.get("origin")
-    if origin and origin != get_settings().public_url.rstrip("/"):
+    if not get_settings().origin_is_allowed(origin):
         raise DomainError("Origen no permitido", 403, "csrf")
     session = db.scalar(select(AuthSession).where(AuthSession.refresh_hash == digest(refresh)))
     if not session or session.revoked or aware(session.expires_at) <= now():

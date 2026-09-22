@@ -1,4 +1,5 @@
 from functools import lru_cache
+from urllib.parse import urlparse
 from pydantic import model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
@@ -30,6 +31,24 @@ class Settings(BaseSettings):
             if not self.encryption_key:
                 raise ValueError("Producción requiere ENCRYPTION_KEY")
         return self
+
+    def origin_is_allowed(self, origin: str | None) -> bool:
+        """Accept the configured origin, plus loopback aliases during local development."""
+        if not origin:
+            return True
+        configured = self.public_url.rstrip("/")
+        if origin.rstrip("/") == configured:
+            return True
+        if self.app_env != "development":
+            return False
+        parsed = urlparse(origin)
+        expected = urlparse(configured)
+        return (
+            parsed.scheme == expected.scheme
+            and parsed.port == expected.port
+            and parsed.hostname in {"localhost", "127.0.0.1", "::1"}
+            and expected.hostname in {"localhost", "127.0.0.1", "::1"}
+        )
 
 
 @lru_cache

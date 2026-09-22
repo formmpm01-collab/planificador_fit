@@ -37,7 +37,7 @@ async def request_policy(request: Request, call_next):
     start = time.monotonic()
     if request.method in ("POST", "PUT", "PATCH", "DELETE") and request.url.path.startswith("/api"):
         origin = request.headers.get("origin")
-        if origin and origin != get_settings().public_url.rstrip("/"):
+        if not get_settings().origin_is_allowed(origin):
             return JSONResponse({"error": {"code": "csrf", "message": "Origen no permitido"}}, 403)
         length = request.headers.get("content-length", "")
         if length.isdigit() and int(length) > 3 * 1024 * 1024:

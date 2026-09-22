@@ -242,6 +242,19 @@ def test_origin_csrf_rejected(client, users):
     assert response.status_code == 403
 
 
+def test_loopback_alias_is_allowed_in_development(client, users):
+    response = client.post(
+        "/api/auth/register",
+        headers={"Origin": "http://127.0.0.1:8000"},
+        json={
+            "email": "loopback@example.com",
+            "password": "strong-test-password",
+            "name": "Usuario local",
+        },
+    )
+    assert response.status_code == 201, response.text
+
+
 def test_all_day_recurrence_until_inclusive(client, users):
     headers = users[0]["headers"]
     result = client.post(
