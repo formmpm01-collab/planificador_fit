@@ -20,6 +20,7 @@ RESOURCES = {
     "foods": Resource(m.Food, s.FoodIn, "nutrition"),
     "nutrition/goals": Resource(m.Goal, s.GoalIn, "nutrition", "date", True),
     "tasks": Resource(m.Task, s.TaskIn, None, "due_date"),
+    "shopping": Resource(m.ShoppingItem, s.ShoppingItemIn, None),
     "routine": Resource(m.Routine, s.RoutineIn, "training", "week_start", True),
     "diet": Resource(m.Diet, s.DietIn, "nutrition", "week_start", True),
     "limitations": Resource(m.Limitation, s.LimitationIn, "training"),

@@ -5,6 +5,11 @@ from app.repositories.resources import RESOURCES
 from app.services.resources import ResourceService, present
 from app.services.summary import today_summary, nutrition_summary, progress_stats
 from app.services.calendar_view import agenda
+from app.services.shopping import (
+    history as shopping_history,
+    purchase as purchase_item,
+    restore as restore_item,
+)
 from app.services.permissions import authorize
 from app.database.models import User, Audit
 from sqlalchemy import select
@@ -35,6 +40,26 @@ def stats(db: DB, actor: Actor, owner_id: str | None = None):
 @router.get("/calendar/agenda", tags=["Calendario"])
 def calendar_agenda(db: DB, actor: Actor, start: Date, end: Date):
     return {"items": agenda(db, actor, start, end)}
+
+
+@router.get("/shopping/history", tags=["Lista de la compra"])
+def shopping_history_endpoint(
+    db: DB,
+    actor: Actor,
+    offset: int = Query(0, ge=0),
+    limit: int = Query(50, ge=1, le=200),
+):
+    return {"items": shopping_history(db, actor, offset, limit), "offset": offset, "limit": limit}
+
+
+@router.post("/shopping/{ident}/purchase", tags=["Lista de la compra"])
+def shopping_purchase(ident: str, db: DB, actor: Actor, if_match: str | None = Header(default=None)):
+    return purchase_item(db, actor, ident, if_match)
+
+
+@router.post("/shopping/{ident}/restore", tags=["Lista de la compra"])
+def shopping_restore(ident: str, db: DB, actor: Actor, if_match: str | None = Header(default=None)):
+    return restore_item(db, actor, ident, if_match)
 
 
 def version_number(value):

@@ -62,6 +62,18 @@ def test_ai_idempotency_and_tool_validation(db, client, users):
     assert len(db.scalars(select(m.User)).all()) == 3
 
 
+def test_ai_can_add_a_validated_shopping_item_once(db, client, users):
+    user = db.get(m.User, users[0]["user"]["id"])
+    item = {"title": "Tomates", "quantity": 6, "unit": "ud", "category": "Verdura"}
+    ai = FakeAI([response([Call("create_shopping_item", item)]), response(text="Añadidos")])
+    result = run_chat(db, user, "Añade tomates a la lista", "shopping-request", ai)
+    assert result["actions"] == [{"type": "shopping", "id": result["actions"][0]["id"], "title": "Tomates"}]
+    saved = db.scalar(select(m.ShoppingItem))
+    assert (saved.title, saved.quantity, saved.status) == ("Tomates", 6, "pending")
+    assert run_chat(db, user, "Añade tomates a la lista", "shopping-request", ai) == result
+    assert len(db.scalars(select(m.ShoppingItem)).all()) == 1
+
+
 def setup_calendar(db, users):
     user = db.get(m.User, users[0]["user"]["id"])
     db.add(m.CalendarConnection(owner_id=user.id, tokens="fake", status="connected"))

@@ -53,7 +53,7 @@ def issue(db, user, response):
     db.add(session)
     db.commit()
     cookies(response, refresh, csrf)
-    return {"access_token": access_token(user, session), "token_type": "bearer", "user": public(user)}
+    return {"access_token": access_token(user, session), "token_type": "bearer", "user": public(user)}  # nosec B105
 
 
 def cookies(response, refresh, csrf):
@@ -140,7 +140,7 @@ def refresh(request: Request, response: Response, db: DB):
     user = db.get(User, session.user_id)
     db.commit()
     cookies(response, refresh_value, csrf)
-    return {"access_token": access_token(user, session), "token_type": "bearer", "user": public(user)}
+    return {"access_token": access_token(user, session), "token_type": "bearer", "user": public(user)}  # nosec B105
 
 
 @router.post("/auth/logout", status_code=204)

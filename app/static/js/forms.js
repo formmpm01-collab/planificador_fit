@@ -157,6 +157,7 @@ export async function resourceForm(root, kind, record = {}) {
     max: 500
   }) + `<div class="field-grid">${text('Cintura (cm)','waist_cm',r.waist_cm ?? '','number',{required:false,max:400})}${text('Grasa corporal (%)','body_fat_percent',r.body_fat_percent ?? '','number',{required:false,max:99})}</div>`;
   if (kind === 'tasks') html += `<div class="field-grid">${text('Prioridad','priority',r.priority || 'medium','select',{items:[['low','Baja'],['medium','Media'],['high','Alta']]})}${text('Estado','status',r.status || 'pending','select',{items:[['pending','Pendiente'],['in_progress','En curso'],['done','Completada']]})}</div>${text('Fecha límite','due_date',r.due_date || '','date',{required:false})}`;
+  if (kind === 'shopping') html += `<div class="field-grid">${text('Cantidad','quantity',r.quantity ?? 1,'number',{min:.01})}${text('Unidad','unit',r.unit || 'ud','text')}</div>${text('Categoría','category',r.category || 'Otros','text')}`;
   if (['routine', 'diet'].includes(kind)) html += text('Lunes de la semana', 'week_start', r.week_start || dateToday(), 'date') + text('Activar plan', 'active', r.active, 'checkbox') + '<div id="plan-days"></div><button type="button" id="add-day" class="btn btn-light btn-sm mt-3">+ Añadir día</button>';
   if (kind === 'limitations') html += text('Limitación activa', 'active', r.active ?? true, 'checkbox');
   if (kind === 'food-preferences') html += text('Tipo', 'kind', r.kind || 'preference', 'select', {
@@ -295,6 +296,11 @@ export function readResource(root, kind, original = {}) {
     priority: get('priority'),
     status: get('status'),
     due_date: get('due_date') || null
+  });
+  if (kind === 'shopping') Object.assign(body, {
+    quantity: number('quantity'),
+    unit: get('unit'),
+    category: get('category')
   });
   if (['routine', 'diet'].includes(kind)) {
     body.week_start = get('week_start');

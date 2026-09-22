@@ -81,6 +81,18 @@ def main():
                     expect(
                         page.locator("#main").get_by_role("heading", name="Preparar comidas saludables")
                     ).to_be_visible()
+                    page.locator('a[data-nav="shopping"]').click()
+                    page.get_by_role("button", name="＋ Añadir artículo").click()
+                    page.get_by_label("Título", exact=True).fill("Tomates")
+                    page.get_by_label("Cantidad", exact=True).fill("6")
+                    page.get_by_label("Unidad", exact=True).fill("ud")
+                    page.get_by_label("Categoría", exact=True).fill("Verdura")
+                    page.get_by_role("button", name="Guardar cambios", exact=True).click()
+                    expect(page.locator("#main").get_by_role("heading", name="Tomates")).to_be_visible()
+                    page.get_by_role("button", name="✓ Comprado", exact=True).click()
+                    expect(page.locator("#main").get_by_text("Comprado", exact=True)).to_be_visible()
+                    page.locator('a[data-nav="summary"]').click()
+                    expect(page.locator("#main").get_by_text("Lista de la compra", exact=True)).to_be_visible()
                     page.locator('a[data-nav="nutrition"]').click()
                     page.get_by_role("button", name="＋ Añadir", exact=True).click()
                     page.get_by_label("Título", exact=True).fill("Desayuno con energía")
@@ -165,7 +177,7 @@ def main():
                     assert not errors, errors
                     browser.close()
                     print(
-                        "Browser smoke passed: registration, CRUD, plans, calendar, session restore, light/dark/mobile, keyboard."
+                        "Browser smoke passed: registration, shopping history, CRUD, plans, calendar, session restore, light/dark/mobile, keyboard."
                     )
             finally:
                 server.terminate()

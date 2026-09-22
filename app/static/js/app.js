@@ -21,6 +21,7 @@ const modules = [
   ['nutrition', 'Nutrición', '◉'],
   ['diet', 'Plan de alimentación', '♧'],
   ['tasks', 'Mis tareas', '☑'],
+  ['shopping', 'Lista de la compra', '🛒'],
   ['calendar', 'Calendario', '▦'],
   ['chat', 'Asistente IA', '✦'],
   ['clients', 'Profesionales y clientes', '♙']
@@ -200,6 +201,7 @@ async function render() {
     else if (current === 'calendar') html = await calendarPage();
     else if (current === 'chat') html = await chatPage();
     else if (current === 'clients') html = await clientsPage();
+    else if (current === 'shopping') html = await shoppingPage();
     else if (current === 'settings') html = await settingsPage();
     else html = await resourcePage();
     if (generation !== renderCounter) return;
@@ -237,7 +239,17 @@ async function dashboard() {
     ['Grasas', 'fat', '#b7a6cc']
   ].map(([label, key, color]) => `<div class="macro-row"><div class="macro-row-head"><span>${label}</span><span>${number(n.totals[key])} / ${goal?number(goal[key]):'—'} g</span></div><div class="thin-track"><span style="width:${goal?.[key]?Math.min(100,n.totals[key]/goal[key]*100):0}%;background:${color}"></span></div></div>`).join('');
   const nutrition = `<div class="macro-layout"><div class="calorie-ring"><svg viewBox="0 0 140 140" aria-label="${Math.round(percent)}% del objetivo calórico"><circle cx="70" cy="70" r="58" fill="none" stroke="var(--line)" stroke-width="9"/><circle cx="70" cy="70" r="58" fill="none" stroke="#a3bd83" stroke-width="9" stroke-linecap="round" stroke-dasharray="${percent*3.644} 365"/></svg><div class="ring-label"><strong>${number(n.totals.calories)}</strong><small>de ${goal?number(goal.calories):'—'} kcal</small></div></div><div class="macro-bars">${bars}</div></div><div class="meal-list">${n.meals.length?n.meals.slice(0,3).map(m=>`<div class="mini-row"><span class="row-badge">◉</span><div class="row-body"><strong>${esc(m.title)}</strong><small>${m.items.length} alimentos · ${hour(m.occurred_at)}</small></div><span class="row-meta">${number(m.totals.calories)} kcal</span></div>`).join(''):empty('Todavía no has registrado comidas.','#nutrition','Registrar mi primera comida')}</div>`;
-  return heading(`Hola, ${session().name.split(' ')[0]} ☀`, 'Cada pequeño paso cuenta. Así va tu día.', `<span class="date-pill">▦ &nbsp; ${new Intl.DateTimeFormat('es-ES',{weekday:'long',day:'numeric',month:'long',timeZone:session().timezone}).format(new Date())}</span>`) + `<section class="hero-banner"><div><span class="eyebrow">HOY ES UN BUEN DÍA PARA CUIDARTE</span><h2>Encuentra tu equilibrio,<br>construye tu mejor versión.</h2><p>Escucha a tu cuerpo, alimenta tus hábitos y haz espacio para lo que te hace bien.</p></div><div class="hero-art">${leafArt}</div><span class="hero-chip">✧ A tu ritmo, siempre</span></section><div class="metric-grid">${metric('Energía de hoy',number(n.totals.calories),'kcal',goal?`Objetivo: ${number(goal.calories)} kcal`:'Define tu objetivo diario','♧','orange')}${metric('Entrenamiento',number(data.workouts.reduce((s,w)=>s+w.duration_minutes,0)),'minutos',`${data.workouts.length} sesiones registradas`,'↗')}${metric('Tareas pendientes',number(data.tasks.length),'tareas','Un paso cada vez','☑','purple')}${metric('En tu agenda',number(data.events.length),'eventos','Tu tiempo, bien organizado','▦','blue')}</div><div class="dashboard-grid"><div class="stack">${panel('Tu nutrición de hoy',nutrition,'#nutrition')}${panel('Movimiento que suma',data.workouts.length?data.workouts.map(w=>`<div class="mini-row"><span class="row-badge">↗</span><div class="row-body"><strong>${esc(w.title)}</strong><small>${w.duration_minutes} min · ${w.exercises.length} ejercicios</small></div><span class="tag">Completado</span></div>`).join(''):empty('Tu próxima sesión empieza con un pequeño paso.','#workouts','Registrar entrenamiento'),'#workouts')}</div><div class="stack">${panel('Lo que tienes por hacer',data.tasks.length?taskRows(data.tasks):empty('Todo al día. Haz espacio para ti.'),'#tasks')}${panel('Tu agenda de hoy',data.events.length?eventRows(data.events):empty('Un día con espacio para lo que importa.'),'#calendar')}<section class="assistant-card"><h3>✦ Un momento para ti</h3><p>${data.recommendation?esc(data.recommendation):'Tu asistente puede ayudarte a organizar el día, crear una rutina o encontrar ideas para tus comidas.'}</p><a href="#chat">Hablar con mi asistente ↗</a><button id="recommend-today" class="text-button d-block mt-3">✦ Recomendaciones para hoy</button></section></div></div>`;
+  const pendingShopping = data.shopping?.pending || [];
+  const shopping = pendingShopping.length ? pendingShopping.slice(0, 4).map(item => `<div class="mini-row"><span class="row-badge">🛒</span><div class="row-body"><strong>${esc(item.title)}</strong><small>${number(item.quantity)} ${esc(item.unit)} · ${esc(item.category)}</small></div></div>`).join('') : empty('Tu lista está vacía.','#shopping','Crear lista');
+  return heading(`Hola, ${session().name.split(' ')[0]} ☀`, 'Cada pequeño paso cuenta. Así va tu día.', `<span class="date-pill">▦ &nbsp; ${new Intl.DateTimeFormat('es-ES',{weekday:'long',day:'numeric',month:'long',timeZone:session().timezone}).format(new Date())}</span>`) + `<section class="hero-banner"><div><span class="eyebrow">HOY ES UN BUEN DÍA PARA CUIDARTE</span><h2>Encuentra tu equilibrio,<br>construye tu mejor versión.</h2><p>Escucha a tu cuerpo, alimenta tus hábitos y haz espacio para lo que te hace bien.</p></div><div class="hero-art">${leafArt}</div><span class="hero-chip">✧ A tu ritmo, siempre</span></section><div class="metric-grid">${metric('Energía de hoy',number(n.totals.calories),'kcal',goal?`Objetivo: ${number(goal.calories)} kcal`:'Define tu objetivo diario','♧','orange')}${metric('Entrenamiento',number(data.workouts.reduce((s,w)=>s+w.duration_minutes,0)),'minutos',`${data.workouts.length} sesiones registradas`,'↗')}${metric('Tareas pendientes',number(data.tasks.length),'tareas','Un paso cada vez','☑','purple')}${metric('Lista de la compra',number(pendingShopping.length),'artículos','Pendientes por comprar','🛒','blue')}</div><div class="dashboard-grid"><div class="stack">${panel('Tu nutrición de hoy',nutrition,'#nutrition')}${panel('Movimiento que suma',data.workouts.length?data.workouts.map(w=>`<div class="mini-row"><span class="row-badge">↗</span><div class="row-body"><strong>${esc(w.title)}</strong><small>${w.duration_minutes} min · ${w.exercises.length} ejercicios</small></div><span class="tag">Completado</span></div>`).join(''):empty('Tu próxima sesión empieza con un pequeño paso.','#workouts','Registrar entrenamiento'),'#workouts')}</div><div class="stack">${panel('Lista de la compra',shopping,'#shopping')}${panel('Lo que tienes por hacer',data.tasks.length?taskRows(data.tasks):empty('Todo al día. Haz espacio para ti.'),'#tasks')}${panel('Tu agenda de hoy',data.events.length?eventRows(data.events):empty('Un día con espacio para lo que importa.'),'#calendar')}<section class="assistant-card"><h3>✦ Un momento para ti</h3><p>${data.recommendation?esc(data.recommendation):'Tu asistente puede ayudarte a organizar el día, crear una rutina o encontrar ideas para tus comidas.'}</p><a href="#chat">Hablar con mi asistente ↗</a><button id="recommend-today" class="text-button d-block mt-3">✦ Recomendaciones para hoy</button></section></div></div>`;
+}
+
+async function shoppingPage() {
+  const [list, history] = await Promise.all([api('/shopping'), api('/shopping/history')]);
+  records = list.items.filter(item => item.status === 'pending');
+  const pending = records.length ? `<div class="record-grid mt-3">${records.map(item => recordCard('shopping', item)).join('')}</div>` : panel('Tu lista', empty('No tienes nada pendiente. Añade lo que necesites comprar.'));
+  const past = history.items.length ? `<div class="record-grid mt-3">${history.items.map(item => `<article class="record-card"><div class="record-top"><span class="eyebrow">Comprado</span><small>${dateLabel(item.purchased_at)}</small></div><h3>${esc(item.title)}</h3><p>${number(item.quantity)} ${esc(item.unit)} <span class="tag">${esc(item.category)}</span></p></article>`).join('')}</div>` : empty('Todavía no hay compras registradas.');
+  return heading('Lista de la compra', 'Prepara lo que necesitas y conserva el historial de tus compras.', '<button class="btn btn-primary" id="new-record">＋ Añadir artículo</button>') + panel('Pendiente de comprar', pending) + panel('Historial de compras', past);
 }
 
 function tabsFor() {
@@ -310,11 +322,12 @@ function recordCard(kind, r) {
   if (kind === 'nutrition') details = `<p>${number(r.totals.calories)} kcal <span class="tag">${r.estimated?'Estimación editable':'Registro manual'}</span></p><p class="muted">P ${number(r.totals.protein)} g · C ${number(r.totals.carbs)} g · G ${number(r.totals.fat)} g</p><ul class="detail-list">${r.items.map(i=>`<li>${esc(i.name)} · ${number(i.grams)} g</li>`).join('')}</ul>`;
   if (['foods', 'nutrition/goals'].includes(kind)) details = `<p>${number(r.calories)} kcal ${kind==='foods'?'/ 100 g':'al día'}</p><p class="muted">Proteínas ${number(r.protein)} g · Carbohidratos ${number(r.carbs)} g · Grasas ${number(r.fat)} g</p>`;
   if (kind === 'tasks') details = `<p><span class="tag ${r.priority==='high'?'orange':''}">Prioridad ${{high:'alta',medium:'media',low:'baja'}[r.priority]}</span> <span class="tag purple">${{pending:'Pendiente',in_progress:'En curso',done:'Completada'}[r.status]}</span></p>`;
+  if (kind === 'shopping') details = `<p>${number(r.quantity)} ${esc(r.unit)} <span class="tag">${esc(r.category)}</span></p>`;
   if (kind === 'progress') details = `<p>${number(r.weight_kg)} kg${r.waist_cm?' · Cintura '+number(r.waist_cm)+' cm':''}${r.body_fat_percent?' · Grasa '+number(r.body_fat_percent)+'%':''}</p>`;
   if (['routine', 'diet'].includes(kind)) details = `<p><span class="tag">${source(r.source)}</span> <span class="tag ${r.active?'':'orange'}">${r.active?'Activo':'Borrador'}</span> <span class="muted">v${r.version}</span></p>` + r.days.map(d => `<details class="mt-2"><summary>${['','Lunes','Martes','Miércoles','Jueves','Viernes','Sábado','Domingo'][d.day]} · ${kind==='routine'?d.exercises.length+' ejercicios':d.meals.length+' comidas'}</summary><ul class="detail-list">${(kind==='routine'?d.exercises.map(e=>`${e.name} · ${e.sets} × ${e.reps}`):d.meals.map(m=>`${m.title}: ${m.items.map(i=>i.name+' ('+i.grams+' g)').join(', ')}`)).map(t=>`<li>${esc(t)}</li>`).join('')}</ul>${kind==='diet'?`<small>${number(r.daily_totals.find(t=>t.day===d.day)?.calories)} kcal en este día</small>`:''}</details>`).join('');
   if (kind === 'limitations') details = `<span class="tag">${r.active?'Activa':'Archivada'}</span>`;
   if (kind === 'food-preferences') details = `<span class="tag">${{allergy:'Alergia',intolerance:'Intolerancia',preference:'Preferencia',avoid:'Evitar'}[r.kind]}</span>`;
-  return `<article class="record-card"><div class="record-top"><span class="eyebrow">${esc(titles[kind])}</span><small>${dateLabel(r.occurred_at || r.date || r.due_date || r.week_start || r.created_at)}</small></div><h3>${esc(r.title || r.name || (kind==='progress'?'Registro corporal':'Objetivo nutricional'))}</h3>${details}${r.notes?`<p class="muted mt-3">${esc(r.notes)}</p>`:''}${clientWritable(kind)?`<div class="record-actions">${kind==='tasks'&&r.status!=='done'?`<button class="btn btn-light btn-sm" data-complete="${r.id}">✓ Completar</button>`:''}<button class="btn btn-light btn-sm" data-edit="${r.id}">Editar</button><button class="text-button" data-delete="${r.id}" aria-label="Eliminar ${esc(r.title || r.name || 'registro')}">Eliminar</button></div>`:''}</article>`;
+  return `<article class="record-card"><div class="record-top"><span class="eyebrow">${esc(titles[kind])}</span><small>${dateLabel(r.occurred_at || r.date || r.due_date || r.week_start || r.created_at)}</small></div><h3>${esc(r.title || r.name || (kind==='progress'?'Registro corporal':'Objetivo nutricional'))}</h3>${details}${r.notes?`<p class="muted mt-3">${esc(r.notes)}</p>`:''}${clientWritable(kind)?`<div class="record-actions">${kind==='tasks'&&r.status!=='done'?`<button class="btn btn-light btn-sm" data-complete="${r.id}">✓ Completar</button>`:''}${kind==='shopping'?`<button class="btn btn-primary btn-sm" data-purchase="${r.id}">✓ Comprado</button>`:''}<button class="btn btn-light btn-sm" data-edit="${r.id}">Editar</button><button class="text-button" data-delete="${r.id}" aria-label="Eliminar ${esc(r.title || r.name || 'registro')}">Eliminar</button></div>`:''}</article>`;
 }
 async function openEditor(kind, record = {}) {
   const dialog = $('#editor');
@@ -392,6 +405,20 @@ async function completeTask(id) {
   }
 }
 
+async function purchaseShopping(id) {
+  try {
+    const item = records.find(record => record.id === id) || await api('/shopping/' + id);
+    await api('/shopping/' + id + '/purchase', {
+      method: 'POST',
+      headers: {'If-Match': String(item.version)}
+    });
+    toast('Compra guardada en tu historial');
+    render();
+  } catch (error) {
+    toast(error.message);
+  }
+}
+
 function bindPage() {
   if ($('#recommend-today')) $('#recommend-today').onclick = async e => {
     e.target.disabled = true;
@@ -436,6 +463,7 @@ function bindPage() {
     }
   });
   document.querySelectorAll('[data-task],[data-complete]').forEach(b => b.onclick = () => completeTask(b.dataset.task || b.dataset.complete));
+  document.querySelectorAll('[data-purchase]').forEach(b => b.onclick = () => purchaseShopping(b.dataset.purchase));
   if ($('#load-more')) $('#load-more').onclick = loadMore;
   if ($('#generate-plan')) $('#generate-plan').onclick = () => {
     sessionStorage.setItem('fitlife-chat-draft', current === 'routine' ? 'Quiero crear y guardar una rutina semanal. Pregúntame lo necesario para adaptarla a mi nivel y mis limitaciones.' : 'Quiero crear y guardar una dieta semanal. Pregúntame lo necesario sobre mis objetivos e intolerancias.');

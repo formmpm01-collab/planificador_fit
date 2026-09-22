@@ -1,6 +1,9 @@
 from datetime import date
 from io import BytesIO
 from openpyxl import Workbook
+import pytest
+from pydantic import ValidationError
+from app.core.config import Settings
 from app.domain.time import day_bounds
 from app.services.excel import template, preview
 
@@ -271,3 +274,91 @@ def test_all_day_recurrence_until_inclusive(client, users):
     result = client.get("/api/calendar/agenda?start=2026-09-21&end=2026-09-24", headers=headers)
     assert result.status_code == 200, result.text
     assert len(result.json()["items"]) == 3
+
+
+def test_shopping_list_purchase_history_summary_and_isolation(client, users):
+    headers = users[0]["headers"]
+    created = client.post(
+        "/api/shopping",
+        headers=headers,
+        json={"title": "Avena", "quantity": 500, "unit": "g", "category": "Despensa"},
+    )
+    assert created.status_code == 201, created.text
+    item = created.json()
+    assert item["status"] == "pending"
+    assert client.get("/api/shopping", headers=users[1]["headers"]).json()["items"] == []
+
+    summary = client.get("/api/summary/today", headers=headers).json()
+    assert summary["shopping"]["pending_count"] == 1
+    assert summary["shopping"]["pending"][0]["title"] == "Avena"
+
+    purchased = client.post(
+        f"/api/shopping/{item['id']}/purchase",
+        headers={**headers, "If-Match": str(item["version"])},
+    )
+    assert purchased.status_code == 200, purchased.text
+    assert purchased.json()["status"] == "purchased"
+    assert (
+        client.post(
+            f"/api/shopping/{item['id']}/purchase",
+            headers={**headers, "If-Match": str(item["version"])},
+        ).status_code
+        == 409
+    )
+
+    history = client.get("/api/shopping/history", headers=headers).json()["items"]
+    assert len(history) == 1
+    assert history[0]["title"] == "Avena"
+    assert history[0]["quantity"] == 500
+    assert client.get("/api/summary/today", headers=headers).json()["shopping"]["pending_count"] == 0
+
+    restored = client.post(
+        f"/api/shopping/{item['id']}/restore",
+        headers={**headers, "If-Match": str(purchased.json()["version"])},
+    )
+    assert restored.status_code == 200, restored.text
+    assert restored.json()["status"] == "pending"
+    assert len(client.get("/api/shopping/history", headers=headers).json()["items"]) == 1
+
+
+def test_shopping_rejects_unknown_fields_and_invalid_purchases(client, users):
+    headers = users[0]["headers"]
+    assert (
+        client.post(
+            "/api/shopping",
+            headers=headers,
+            json={"title": "Leche", "quantity": 1, "unit": "l", "admin": True},
+        ).status_code
+        == 422
+    )
+    item = client.post(
+        "/api/shopping", headers=headers, json={"title": "Leche", "quantity": 1, "unit": "l"}
+    ).json()
+    assert (
+        client.post(
+            f"/api/shopping/{item['id']}/purchase",
+            headers=users[1]["headers"],
+        ).status_code
+        == 403
+    )
+    assert client.post(f"/api/shopping/{item['id']}/purchase", headers=headers).status_code == 422
+
+
+def test_security_headers_and_no_cache_on_api(client, users):
+    response = client.get("/api/profile", headers=users[0]["headers"])
+    assert response.headers["cache-control"] == "no-store"
+    assert response.headers["x-content-type-options"] == "nosniff"
+    assert response.headers["x-frame-options"] == "DENY"
+    assert "frame-ancestors 'none'" in response.headers["content-security-policy"]
+
+
+def test_production_configuration_rejects_insecure_defaults():
+    with pytest.raises(ValidationError):
+        Settings(
+            app_env="production",
+            database_url="sqlite:///fitlife.db",
+            public_url="http://fitlife.example",
+            cookie_secure=False,
+            secret_key="short",
+            encryption_key="",
+        )

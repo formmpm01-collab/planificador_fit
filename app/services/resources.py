@@ -37,6 +37,8 @@ def present(row):
         ]
     if isinstance(row, m.Workout):
         data["volume_kg"] = sum(e["sets"] * e["reps"] * e["weight_kg"] for e in row.exercises)
+    if isinstance(row, m.ShoppingItem):
+        data["purchased"] = row.status == "purchased"
     if isinstance(row, m.Event):
         for key in ("remote_snapshot", "etag", "google_id"):
             data.pop(key, None)

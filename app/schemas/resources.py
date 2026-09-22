@@ -76,6 +76,14 @@ class TaskIn(Input):
     due_date: Date | None = None
 
 
+class ShoppingItemIn(Input):
+    title: Title
+    quantity: Annotated[float, Field(gt=0, le=100000)] = 1
+    unit: Annotated[str, Field(min_length=1, max_length=30)] = "ud"
+    category: Annotated[str, Field(min_length=1, max_length=80)] = "Otros"
+    notes: str = Field(default="", max_length=5000)
+
+
 class RoutineDay(Input):
     day: int = Field(ge=1, le=7)
     exercises: list[Exercise] = Field(min_length=1, max_length=50)

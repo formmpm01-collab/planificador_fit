@@ -32,7 +32,8 @@ Sin uv: `python3.14 -m venv .venv`, activar el entorno y ejecutar `pip install -
 - Tareas con prioridad y estado; agenda mensual y lista diaria por fecha, eventos recurrentes, eventos de día completo con fin exclusivo y citas compartidas.
 - Invitaciones de 7 días, aceptación de permisos de entrenamiento/nutrición y revocación inmediata. Los profesionales consultan registros autorizados y crean planes u objetivos; no alteran los registros personales de comidas y sesiones. Tareas, chat y agenda privada no se comparten.
 - Importación de rutinas `.xlsx` con plantilla, previsualización y confirmación. Máximo 2 MB, 20 MB descomprimidos y 500 filas. Fórmulas y macros rechazadas.
-- Chat OpenAI con acciones de comidas, tareas y planes; contexto personal limitado, historial privado, cuota diaria, respuestas y acciones idempotentes. Los errores del proveedor no se presentan como acciones exitosas.
+- Lista de la compra con cantidades, categorías, marcado de compra e historial inmutable por fecha. El resumen muestra los artículos pendientes.
+- Chat OpenAI con acciones de comidas, tareas, lista de la compra y planes; contexto personal limitado, historial privado, cuota diaria, respuestas y acciones idempotentes. Los errores del proveedor no se presentan como acciones exitosas.
 - Google Calendar bidireccional con cola persistente, lectura incremental, control ETag, reintentos y resolución explícita de conflictos.
 - Notificaciones dentro de la aplicación, historial de cambios, diseño responsive, modo oscuro y navegación por teclado.
 
@@ -55,7 +56,11 @@ Sin uv: `python3.14 -m venv .venv`, activar el entorno y ejecutar `pip install -
 
 ### OpenAI
 
-Configura `OPENAI_API_KEY` y `OPENAI_MODEL` con un modelo disponible en tu proyecto que admita Responses y herramientas. Reinicia la API. No hay llamadas facturables durante las pruebas. Cada petición admite hasta 5 rondas de respuesta, 3.500 tokens de salida por ronda y un máximo de 4 acciones. El historial enviado se limita a los últimos 12 mensajes; los datos se envían con `store=false`. Las políticas del proveedor siguen aplicándose.
+1. Crea una clave de API en el panel de OpenAI y mantenla solo en el servidor. Consulta la [guía oficial de OpenAI](https://platform.openai.com/docs/quickstart/make-your-first-api-request).
+2. En `.env`, configura `OPENAI_API_KEY=...` y `OPENAI_MODEL=...` con un modelo disponible en tu proyecto que admita Responses y herramientas.
+3. Reinicia la API y el scheduler. Al entrar en **Asistente IA**, FitLife indicará si falta la configuración.
+
+No copies la clave en el navegador, el repositorio ni conversaciones. No hay llamadas facturables durante las pruebas. Cada petición admite hasta 5 rondas de respuesta, 3.500 tokens de salida por ronda y un máximo de 4 acciones. El historial enviado se limita a los últimos 12 mensajes; los datos se envían con `store=false`. Las políticas del proveedor siguen aplicándose.
 
 El chat pregunta si faltan datos y ejecuta peticiones explícitas. Las herramientas están enumeradas y validadas en el servidor; nunca ejecutan SQL o código del modelo. La cuota limita peticiones, no constituye un límite monetario exacto: configura también los límites del proyecto en OpenAI. Las recomendaciones del resumen se generan bajo demanda mediante `POST /api/summary/recommendation` para evitar gasto automático inesperado.
 
@@ -83,7 +88,7 @@ La verificación pública de consentimiento y las credenciales reales son respon
 - `app/scheduler`: proceso único de planificación; las operaciones por cuenta usan leases persistentes.
 - `app/static` y `app/templates`: SPA sin bundler ni servidor frontend.
 
-Recursos CRUD: `/api/workouts`, `/api/progress`, `/api/nutrition`, `/api/nutrition/goals`, `/api/foods`, `/api/tasks`, `/api/routine`, `/api/diet`, `/api/limitations`, `/api/food-preferences`, `/api/calendar`. También hay resumen nutricional, estadísticas, agenda expandida, chat, colaboración y conexiones. Consultar Swagger para esquemas completos.
+Recursos CRUD: `/api/workouts`, `/api/progress`, `/api/nutrition`, `/api/nutrition/goals`, `/api/foods`, `/api/tasks`, `/api/shopping`, `/api/routine`, `/api/diet`, `/api/limitations`, `/api/food-preferences`, `/api/calendar`. La lista ofrece además `POST /api/shopping/{id}/purchase`, `POST /api/shopping/{id}/restore` y `GET /api/shopping/history`. También hay resumen nutricional, estadísticas, agenda expandida, chat, colaboración y conexiones. Consultar Swagger para esquemas completos.
 
 Los listados admiten `offset`, `limit` (máximo 200), `start`, `end` y `owner_id` cuando hay permiso profesional. `/api/calendar/agenda?start=YYYY-MM-DD&end=YYYY-MM-DD` expande las recurrencias en intervalos de hasta 366 días, con un máximo de 1.000 resultados. `/api/calendar` enumera registros de evento y series sin expansión.
 
@@ -141,5 +146,7 @@ uv run python scripts/browser_smoke.py
 ```
 
 PyTest comprueba aislamiento, permisos y revocación, versiones, macros, DST, Excel, herramientas IA, idempotencia y sincronización con dobles de proveedores. El script de navegador arranca una API temporal con SQLite aislado y comprueba registro, formularios, sesiones, rutinas, dietas, agenda, restauración de sesión, escritorio, móvil, temas y teclado. Guarda capturas en `artifacts/` (excluido de Git). Playwright es una herramienta de pruebas; su controlador empaquetado no forma parte del servidor ni de la imagen de producción.
+
+Consulta [SECURITY.md](SECURITY.md) para los controles, el mapa OWASP y los comandos de auditoría que aplica la integración continua.
 
 La integración continua repite las pruebas sobre SQLite y PostgreSQL y verifica migraciones y navegador. No publica ni despliega la aplicación.

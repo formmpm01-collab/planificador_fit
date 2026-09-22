@@ -108,6 +108,31 @@ class Task(Owned, Base):
     due_date: Mapped[Date | None] = mapped_column(index=True)
 
 
+class ShoppingItem(Owned, Base):
+    __tablename__ = "shopping_items"
+    title: Mapped[str] = mapped_column(String(160))
+    quantity: Mapped[float] = mapped_column(default=1)
+    unit: Mapped[str] = mapped_column(String(30), default="ud")
+    category: Mapped[str] = mapped_column(String(80), default="Otros")
+    notes: Mapped[str] = mapped_column(Text, default="")
+    status: Mapped[str] = mapped_column(String(15), default="pending", index=True)
+    purchased_at: Mapped[datetime | None] = mapped_column(index=True)
+
+
+class ShoppingPurchase(Base):
+    """Immutable purchase snapshot, independent from the active shopping-list item."""
+
+    __tablename__ = "shopping_purchases"
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=uid)
+    owner_id: Mapped[str] = mapped_column(ForeignKey("users.id"), index=True)
+    shopping_item_id: Mapped[str] = mapped_column(String(36), index=True)
+    title: Mapped[str] = mapped_column(String(160))
+    quantity: Mapped[float]
+    unit: Mapped[str] = mapped_column(String(30))
+    category: Mapped[str] = mapped_column(String(80))
+    purchased_at: Mapped[datetime] = mapped_column(default=now, index=True)
+
+
 class Routine(Owned, Base):
     __tablename__ = "routines"
     title: Mapped[str] = mapped_column(String(160))
