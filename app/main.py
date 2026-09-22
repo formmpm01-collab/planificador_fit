@@ -11,7 +11,7 @@ from fastapi.responses import JSONResponse, FileResponse
 from fastapi.staticfiles import StaticFiles
 from sqlalchemy import text
 from sqlalchemy.exc import IntegrityError
-from app.api import auth, resources, collaboration, imports, google, ai
+from app.api import auth, resources, collaboration, imports, google, ai, admin
 from app.core.config import get_settings
 from app.database.session import engine
 from app.domain.errors import DomainError
@@ -63,7 +63,7 @@ async def request_policy(request: Request, call_next):
             "Content-Security-Policy": "default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self'; img-src 'self' data:; connect-src 'self'; frame-ancestors 'none'",
         }
     )
-    if request.url.path.startswith("/api"):
+    if request.url.path.startswith("/api") or request.url.path == "/" or request.url.path.startswith("/static/js/"):
         response.headers["Cache-Control"] = "no-store"
     if get_settings().cookie_secure:
         response.headers["Strict-Transport-Security"] = "max-age=31536000; includeSubDomains"
@@ -133,7 +133,7 @@ def ready():
     return {"status": "ready"}
 
 
-for router in (auth.router, collaboration.router, imports.router, google.router, ai.router, resources.router):
+for router in (auth.router, collaboration.router, imports.router, imports.diet_router, google.router, ai.router, admin.router, resources.router):
     app.include_router(router)
 app.mount("/static", StaticFiles(directory=ROOT / "static"), name="static")
 

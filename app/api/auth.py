@@ -39,7 +39,7 @@ class Profile(Input):
 
 
 def public(user):
-    return {key: getattr(user, key) for key in ("id", "email", "name", "timezone", "professional")}
+    return {key: getattr(user, key) for key in ("id", "email", "name", "timezone", "professional", "is_admin")}
 
 
 def issue(db, user, response):
@@ -95,6 +95,8 @@ def sign_in(email, password, db, response):
         raise DomainError("Correo o contraseña incorrectos", 401, "invalid_credentials") from None
     if not user:
         raise DomainError("Correo o contraseña incorrectos", 401, "invalid_credentials")
+    if not user.active:
+        raise DomainError("Esta cuenta está desactivada", 403, "account_disabled")
     return issue(db, user, response)
 
 
@@ -138,6 +140,8 @@ def refresh(request: Request, response: Response, db: DB):
         db.rollback()
         raise DomainError("La sesión ya se renovó", 401, "unauthorized")
     user = db.get(User, session.user_id)
+    if not user or not user.active:
+        raise DomainError("Esta cuenta está desactivada", 403, "account_disabled")
     db.commit()
     cookies(response, refresh_value, csrf)
     return {"access_token": access_token(user, session), "token_type": "bearer", "user": public(user)}  # nosec B105

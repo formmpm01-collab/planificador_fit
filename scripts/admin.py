@@ -1,0 +1,24 @@
+"""Grant the administrator role to an existing account from a trusted server shell."""
+
+import argparse
+from sqlalchemy import select
+
+from app.database.models import User
+from app.database.session import SessionLocal
+
+
+def grant(email):
+    with SessionLocal.begin() as db:
+        user = db.scalar(select(User).where(User.email == email.lower()))
+        if not user:
+            raise SystemExit("La cuenta no existe. Regístrala primero.")
+        if not user.active:
+            raise SystemExit("Activa la cuenta antes de conceder administración.")
+        user.is_admin = True
+    print("Permiso de administración concedido.")
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description="Conceder administración a una cuenta existente")
+    parser.add_argument("email")
+    grant(parser.parse_args().email)

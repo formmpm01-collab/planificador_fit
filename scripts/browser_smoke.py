@@ -10,6 +10,8 @@ import httpx
 from playwright.sync_api import sync_playwright, expect
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+from app.services.excel import diet_template  # noqa: E402
 BASE = "http://127.0.0.1:8766"
 ARTIFACTS = ROOT / "artifacts"
 ARTIFACTS.mkdir(exist_ok=True)
@@ -68,6 +70,15 @@ def main():
                     page.get_by_label("También soy profesional").check()
                     page.get_by_role("button", name="Crear mi cuenta").click()
                     expect(page.get_by_role("heading", name="Hola, Alex")).to_be_visible()
+                    subprocess.run(
+                        [sys.executable, "-m", "scripts.admin", "browser@example.com"],
+                        cwd=ROOT, env=env, check=True,
+                    )
+                    page.reload()
+                    expect(page.locator('a[data-nav="admin"]')).to_be_visible()
+                    page.locator('a[data-nav="admin"]').click()
+                    expect(page.locator("#main h1")).to_have_text("Administración")
+                    expect(page.locator("#main").get_by_text("browser@example.com")).to_be_visible()
                     page.locator('a[data-nav="tasks"]').click()
                     page.get_by_role("button", name="＋ Añadir", exact=True).click()
                     page.get_by_label("Título", exact=True).fill("Preparar las comidas de la semana")
@@ -140,7 +151,18 @@ def main():
                     expect(
                         page.locator("#main").get_by_role("heading", name="Mi semana equilibrada")
                     ).to_be_visible()
-                    for route in ["clients", "chat", "settings", "summary"]:
+                    page.get_by_role("button", name="Importar Excel").click()
+                    page.locator("#excel-file").set_input_files({
+                        "name": "dieta-fitlife.xlsx",
+                        "mimeType": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+                        "buffer": diet_template(),
+                    })
+                    page.get_by_role("button", name="Revisar archivo").click()
+                    expect(page.locator("#excel-preview")).to_contain_text("filas válidas")
+                    page.get_by_role("button", name="Guardar cambios", exact=True).click()
+                    expect(page.get_by_role("dialog")).not_to_be_visible()
+                    expect(page.locator("#main").get_by_role("heading", name="Mi plan semanal")).to_be_visible()
+                    for route in ["clients", "chat", "settings", "admin", "summary"]:
                         page.goto(BASE + "/#" + route)
                         expect(page.locator("#main h1")).to_be_visible()
                         expect(page.locator(".loading-state")).not_to_be_visible()
@@ -177,7 +199,7 @@ def main():
                     assert not errors, errors
                     browser.close()
                     print(
-                        "Browser smoke passed: registration, shopping history, CRUD, plans, calendar, session restore, light/dark/mobile, keyboard."
+                        "Browser smoke passed: admin, Excel diet import, registration, shopping, CRUD, calendar, session restore, light/dark/mobile, keyboard."
                     )
             finally:
                 server.terminate()

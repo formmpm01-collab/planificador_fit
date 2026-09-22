@@ -12,7 +12,7 @@ import {
   localDateTime,
   resourceForm,
   readResource
-} from './forms.js';
+} from './forms.js?v=20260922-admin';
 const $ = s => document.querySelector(s);
 const modules = [
   ['summary', 'Resumen', '◫'],
@@ -24,7 +24,8 @@ const modules = [
   ['shopping', 'Lista de la compra', '🛒'],
   ['calendar', 'Calendario', '▦'],
   ['chat', 'Asistente IA', '✦'],
-  ['clients', 'Profesionales y clientes', '♙']
+  ['clients', 'Profesionales y clientes', '♙'],
+  ['admin', 'Administración', '⚙']
 ];
 const titles = {
   ...Object.fromEntries(modules.map(([id, title]) => [id, title])),
@@ -44,6 +45,8 @@ let calendarMonth = new Date(),
   calendarMode = 'month',
   calendarDay = null,
   toastTimer;
+let adminOffset = 0;
+const availableModules = () => modules.filter(([id]) => id !== 'admin' || session()?.is_admin);
 
 function toast(message) {
   $('#toast').textContent = message;
@@ -86,7 +89,8 @@ function enter() {
   $('#auth-screen').hidden = true;
   $('#shell').hidden = false;
   $('#profile-name').textContent = u.name;
-  $('#profile-role').textContent = u.professional ? 'Perfil profesional' : 'Mi espacio personal';
+  $('#profile-role').textContent = u.is_admin ? 'Administración' : u.professional ? 'Perfil profesional' : 'Mi espacio personal';
+  $('#navigation').innerHTML = availableModules().map(([id, title, icon]) => `<a href="#${id}" data-nav="${id}" class="${id==='chat'?'nav-group':''}"><span class="nav-icon" aria-hidden="true">${icon}</span>${title}</a>`).join('');
   const initials = u.name.split(/\s+/).slice(0, 2).map(n => n[0]).join('').toUpperCase();
   $('#avatar').textContent = initials;
   $('#top-avatar').textContent = initials;
@@ -174,7 +178,6 @@ $('#theme-toggle').onclick = () => {
   document.documentElement.dataset.bsTheme = theme;
   localStorage.setItem('fitlife-theme', theme);
 };
-$('#navigation').innerHTML = modules.map(([id, title, icon]) => `<a href="#${id}" data-nav="${id}" class="${id==='chat'?'nav-group':''}"><span class="nav-icon" aria-hidden="true">${icon}</span>${title}</a>`).join('');
 async function route() {
   if (!session()) return;
   const hash = location.hash.slice(1).split('?')[0] || 'summary';
@@ -182,7 +185,7 @@ async function route() {
     await acceptInvitation(hash.slice(7));
     return;
   }
-  current = modules.some(([id]) => id === hash) || hash === 'settings' ? hash : 'summary';
+  current = availableModules().some(([id]) => id === hash) || hash === 'settings' ? hash : 'summary';
   subtab = null;
   owner = null;
   $('#sidebar').classList.remove('open');
@@ -202,6 +205,7 @@ async function render() {
     else if (current === 'chat') html = await chatPage();
     else if (current === 'clients') html = await clientsPage();
     else if (current === 'shopping') html = await shoppingPage();
+    else if (current === 'admin') html = await adminPage();
     else if (current === 'settings') html = await settingsPage();
     else html = await resourcePage();
     if (generation !== renderCounter) return;
@@ -297,7 +301,7 @@ async function resourcePage() {
     nutrition: 'Alimenta tus objetivos, disfruta del proceso.',
     diet: 'Una semana para comer bien y sentirte mejor.',
     tasks: 'Libera tu mente. Dale a cada cosa su momento.'
-  } [current], `${['routine','diet'].includes(current)&&!owner?'<button class="btn btn-light" id="generate-plan">✦ Crear con IA</button>':''}${current==='routine'?'<button class="btn btn-light" id="import-excel">Importar Excel</button>':''}${clientWritable(kind)?'<button class="btn btn-primary" id="new-record">＋ Añadir</button>':''}`);
+  } [current], `${['routine','diet'].includes(current)&&!owner?'<button class="btn btn-light" id="generate-plan">✦ Crear con IA</button>':''}${['routine','diet'].includes(current)?'<button class="btn btn-light" id="import-excel">Importar Excel</button>':''}${clientWritable(kind)?'<button class="btn btn-primary" id="new-record">＋ Añadir</button>':''}`);
   if (session().professional && clients.length && current !== 'tasks') html += `<div class="owner-bar"><span>Estás viendo</span><select class="form-select" id="owner-select"><option value="">Mi espacio personal</option>${clients.map(l=>`<option value="${l.client_id}" ${owner===l.client_id?'selected':''}>${esc(l.name)}</option>`).join('')}</select><small>Solo se muestran los datos autorizados.</small></div>`;
   html += `<div class="tabs">${tabsFor().map(([id,label])=>`<button data-tab="${id}" class="${id===kind?'active':''}">${label}</button>`).join('')}</div>`;
   if (kind === 'progress') {
@@ -469,7 +473,8 @@ function bindPage() {
     sessionStorage.setItem('fitlife-chat-draft', current === 'routine' ? 'Quiero crear y guardar una rutina semanal. Pregúntame lo necesario para adaptarla a mi nivel y mis limitaciones.' : 'Quiero crear y guardar una dieta semanal. Pregúntame lo necesario sobre mis objetivos e intolerancias.');
     location.hash = 'chat';
   };
-  if ($('#import-excel')) $('#import-excel').onclick = importExcel;
+  if ($('#import-excel')) $('#import-excel').onclick = () => importExcel(current === 'diet' ? 'diet' : 'routine');
+  if (current === 'admin') bindAdmin();
   if (current === 'calendar') bindCalendar();
   if (current === 'chat') bindChat();
   if (current === 'clients') bindClients();
@@ -494,22 +499,23 @@ async function loadMore() {
     btn.disabled = false;
   }
 }
-async function importExcel() {
+async function importExcel(kind = 'routine') {
   const dialog = $('#editor');
-  $('#editor-title').textContent = 'Importar una rutina';
+  const isDiet = kind === 'diet';
+  $('#editor-title').textContent = isDiet ? 'Importar un plan de alimentación' : 'Importar una rutina';
   $('#editor-error').textContent = '';
-  $('#editor-fields').innerHTML = '<p class="muted mt-3">Usa la plantilla de FitLife. Revisaremos cada fila antes de guardar.</p><button type="button" class="btn btn-light btn-sm" id="download-template">↓ Descargar plantilla</button>' + field('Nombre de la rutina', 'import-title', 'Mi rutina') + field('Inicio de la semana', 'import-week', dateToday(), 'date') + '<label class="form-label" for="excel-file">Archivo Excel (.xlsx, hasta 2 MB)</label><input class="form-control" type="file" accept=".xlsx" id="excel-file" required><button type="button" class="btn btn-light mt-3" id="preview-excel">Revisar archivo</button><div id="excel-preview" class="mt-3"></div>';
+  $('#editor-fields').innerHTML = '<p class="muted mt-3">Usa la plantilla de FitLife. Revisaremos cada fila antes de guardar.</p><button type="button" class="btn btn-light btn-sm" id="download-template">↓ Descargar plantilla</button>' + field(isDiet ? 'Nombre del plan' : 'Nombre de la rutina', 'import-title', isDiet ? 'Mi plan semanal' : 'Mi rutina') + field('Inicio de la semana', 'import-week', dateToday(), 'date') + '<label class="form-label" for="excel-file">Archivo Excel (.xlsx, hasta 2 MB)</label><input class="form-control" type="file" accept=".xlsx" id="excel-file" required><button type="button" class="btn btn-light mt-3" id="preview-excel">Revisar archivo</button><div id="excel-preview" class="mt-3"></div>';
   let valid = false;
   $('#editor-form').querySelector('[type="submit"]').disabled = true;
   dialog.showModal();
   $('#download-template').onclick = async () => {
     try {
-      const blob = await api('/imports/routine/template', {
+      const blob = await api('/imports/' + kind + '/template', {
         blob: true
       });
       const a = document.createElement('a');
       a.href = URL.createObjectURL(blob);
-      a.download = 'rutina-fitlife.xlsx';
+      a.download = (isDiet ? 'dieta' : 'rutina') + '-fitlife.xlsx';
       a.click();
       setTimeout(() => URL.revokeObjectURL(a.href), 1000);
     } catch (e) {
@@ -526,12 +532,12 @@ async function importExcel() {
       if (!file) throw new Error('Selecciona un archivo');
       const body = new FormData();
       body.append('file', file);
-      const result = await api('/imports/routine/preview', {
+      const result = await api('/imports/' + kind + '/preview', {
         method: 'POST',
         body
       });
       valid = result.valid;
-      $('#excel-preview').innerHTML = result.valid ? `<p class="tag">✓ ${result.rows} filas válidas</p><ul class="detail-list">${result.days.map(d=>`<li>Día ${d.day}: ${d.exercises.map(e=>esc(e.name)).join(', ')}</li>`).join('')}</ul>` : `<p class="error-text">${result.errors.map(e=>'Fila '+e.row+': '+esc(e.message)).join('<br>')}</p>`;
+      $('#excel-preview').innerHTML = result.valid ? `<p class="tag">✓ ${result.rows} filas válidas</p><ul class="detail-list">${result.days.map(d=>`<li>Día ${d.day}: ${isDiet?d.meals.map(m=>esc(m.title)+' ('+m.items.length+' alimentos)').join(', '):d.exercises.map(e=>esc(e.name)).join(', ')}</li>`).join('')}</ul>` : `<p class="error-text">${result.errors.map(e=>'Fila '+e.row+': '+esc(e.message)).join('<br>')}</p>`;
       $('#editor-form').querySelector('[type="submit"]').disabled = !valid;
     } catch (e) {
       $('#editor-error').textContent = e.message;
@@ -547,12 +553,12 @@ async function importExcel() {
     if (owner) body.append('owner_id', owner);
     e.submitter.disabled = true;
     try {
-      await api('/imports/routine/confirm', {
+      await api('/imports/' + kind + '/confirm', {
         method: 'POST',
         body
       });
       dialog.close();
-      toast('Rutina importada');
+      toast(isDiet ? 'Plan de alimentación importado' : 'Rutina importada');
       render();
     } catch (error) {
       $('#editor-error').textContent = error.message;
@@ -753,6 +759,35 @@ function bindClients() {
     }
   });
 }
+async function adminPage() {
+  if (!session()?.is_admin) throw new Error('Acceso reservado a administración');
+  const [overview, directory] = await Promise.all([
+    api('/admin/overview'),
+    api('/admin/users?offset=' + adminOffset + '&limit=20')
+  ]);
+  const cards = directory.items.map(user => `<article class="record-card"><div class="record-top"><span class="eyebrow">${user.is_admin?'ADMINISTRACIÓN':user.professional?'PROFESIONAL':'CLIENTE'}</span><small>${dateLabel(user.created_at)}</small></div><h3>${esc(user.name)}</h3><p class="muted">${esc(user.email)}</p><p><span class="tag ${user.active?'':'orange'}">${user.active?'Cuenta activa':'Cuenta desactivada'}</span></p>${user.id===session().id?'<small>Tu cuenta</small>':`<button class="btn btn-light btn-sm" data-admin-user="${esc(user.id)}" data-admin-active="${user.active?'false':'true'}">${user.active?'Desactivar cuenta':'Reactivar cuenta'}</button>`}</article>`).join('');
+  return heading('Administración', 'Gestiona cuentas y consulta el estado general del servicio.') + `<div class="metric-grid">${metric('Usuarios', overview.users, 'cuentas', 'Cuentas registradas', '♙')}${metric('Activos', overview.active_users, 'cuentas', 'Con acceso a FitLife', '✓')}${metric('Profesionales', overview.professionals, 'cuentas', 'Perfiles profesionales', '↗')}${metric('Administradores', overview.admins, 'cuentas', 'Acceso a este panel', '⚙')}</div>` + `<div class="info-box mt-4">La administración muestra datos de cuenta. Los registros de salud conservan sus permisos privados.</div>` + panel('Cuentas registradas', cards ? `<div class="record-grid">${cards}</div>` : empty('No hay cuentas en esta página.')) + `<div class="heading-actions mt-4"><button class="btn btn-light btn-sm" id="admin-previous" ${adminOffset===0?'disabled':''}>← Anterior</button><span class="muted">${adminOffset+1}–${Math.min(adminOffset+directory.items.length,overview.users)} de ${overview.users}</span><button class="btn btn-light btn-sm" id="admin-next" ${adminOffset+directory.items.length>=overview.users?'disabled':''}>Siguiente →</button></div>`;
+}
+
+function bindAdmin() {
+  $('#admin-previous').onclick = () => { adminOffset = Math.max(0, adminOffset - 20); render(); };
+  $('#admin-next').onclick = () => { adminOffset += 20; render(); };
+  document.querySelectorAll('[data-admin-user]').forEach(button => button.onclick = async () => {
+    button.disabled = true;
+    try {
+      await api('/admin/users/' + button.dataset.adminUser, {
+        method: 'PATCH',
+        body: {active: button.dataset.adminActive === 'true'}
+      });
+      toast(button.dataset.adminActive === 'true' ? 'Cuenta reactivada' : 'Cuenta desactivada');
+      render();
+    } catch (error) {
+      toast(error.message);
+      button.disabled = false;
+    }
+  });
+}
+
 async function acceptInvitation(token) {
   try {
     const details = await api('/invitations/' + encodeURIComponent(token));

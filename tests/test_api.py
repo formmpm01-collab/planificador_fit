@@ -6,6 +6,7 @@ from pydantic import ValidationError
 from app.core.config import Settings
 from app.domain.time import day_bounds
 from app.services.excel import template, preview
+from app.services.excel import diet_template, diet_preview
 
 
 def test_auth_refresh_csrf_and_revocation(client, users):
@@ -162,6 +163,91 @@ def test_excel_preview_and_atomic_import(client, users):
         files={"file": ("rutina.xlsx", template())},
     )
     assert response.status_code == 201, response.text
+
+
+def test_diet_excel_preview_and_atomic_import(client, users):
+    parsed = diet_preview(diet_template())
+    assert parsed["valid"]
+    assert parsed["days"][0]["meals"][0]["items"][0]["grams"] == 150
+    headers = [
+        "dia", "comida", "alimento", "cantidad_g", "calorias_100g",
+        "proteinas_100g", "carbohidratos_100g", "grasas_100g", "estimado",
+    ]
+    book = Workbook()
+    sheet = book.active
+    sheet.append(headers)
+    sheet.append([1, "Desayuno", "Avena", 150, 100, 4, 18, 2, "no"])
+    sheet.append([1, "Desayuno", "Yogur", 100, "=1+2", 5, 4, 2, "no"])
+    out = BytesIO()
+    book.save(out)
+    headers_auth = users[0]["headers"]
+    response = client.post(
+        "/api/imports/diet/preview",
+        headers=headers_auth,
+        files={"file": ("dieta.xlsx", out.getvalue())},
+    )
+    assert response.status_code == 200
+    assert response.json()["errors"][0]["row"] == 3
+    response = client.post(
+        "/api/imports/diet/confirm",
+        headers=headers_auth,
+        data={"title": "Mi dieta", "week_start": "2026-09-21"},
+        files={"file": ("dieta.xlsx", out.getvalue())},
+    )
+    assert response.status_code == 422
+    assert client.get("/api/diet", headers=headers_auth).json()["items"] == []
+    response = client.post(
+        "/api/imports/diet/confirm",
+        headers=headers_auth,
+        data={"title": "Mi dieta", "week_start": "2026-09-21"},
+        files={"file": ("dieta.xlsx", diet_template())},
+    )
+    assert response.status_code == 201, response.text
+    assert response.json()["daily_totals"][0]["calories"] == 660
+    assert client.post(
+        "/api/imports/diet/confirm",
+        headers=users[1]["headers"],
+        data={"title": "Plan ajeno", "week_start": "2026-09-21", "owner_id": users[0]["user"]["id"]},
+        files={"file": ("dieta.xlsx", diet_template())},
+    ).status_code == 403
+
+
+def test_admin_page_access_and_account_suspension(client, db, users):
+    from app.database.models import User
+
+    admin = db.get(User, users[0]["user"]["id"])
+    admin.is_admin = True
+    db.commit()
+    assert client.post(
+        "/api/auth/register",
+        json={"email": "fake-admin@example.com", "password": "strong-test-password", "name": "Fake", "is_admin": True},
+    ).status_code == 422
+    assert client.put(
+        "/api/profile",
+        headers=users[1]["headers"],
+        json={"name": "Persona 1", "timezone": "Europe/Madrid", "professional": True, "is_admin": True},
+    ).status_code == 422
+    ordinary = users[1]["headers"]
+    headers = users[0]["headers"]
+    assert client.get("/api/admin/overview", headers=ordinary).status_code == 403
+    assert client.get("/api/admin/users", headers=ordinary).status_code == 403
+    assert client.get("/api/tasks?owner_id=" + users[2]["user"]["id"], headers=users[0]["headers"]).status_code == 403
+    overview = client.get("/api/admin/overview", headers=headers)
+    assert overview.status_code == 200, overview.text
+    assert overview.json()["users"] == 3
+    directory = client.get("/api/admin/users", headers=headers).json()["items"]
+    assert len(directory) == 3
+    assert all("password_hash" not in row for row in directory)
+    target = users[2]["user"]["id"]
+    assert client.patch(f"/api/admin/users/{target}", headers=ordinary, json={"active": False}).status_code == 403
+    result = client.patch(f"/api/admin/users/{target}", headers=headers, json={"active": False})
+    assert result.status_code == 200, result.text
+    assert not result.json()["active"]
+    assert client.get("/api/profile", headers=users[2]["headers"]).status_code == 401
+    assert client.post("/api/auth/login", json={"email": "user2@example.com", "password": "strong-test-password"}).status_code == 403
+    assert client.patch(f"/api/admin/users/{admin.id}", headers=headers, json={"active": False}).status_code == 409
+    assert client.patch(f"/api/admin/users/{target}", headers=headers, json={"active": True}).status_code == 200
+    assert client.get("/api/profile", headers=users[2]["headers"]).status_code == 401
 
 
 def test_diet_totals_and_openapi(client, users):

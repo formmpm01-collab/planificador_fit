@@ -32,7 +32,7 @@ def current_user(db: DB, token: Annotated[str, Depends(oauth)]):
         ):
             raise ValueError()
         user = db.get(User, session.user_id)
-        if not user:
+        if not user or not user.active:
             raise ValueError()
         return user
     except jwt.PyJWTError, ValueError:

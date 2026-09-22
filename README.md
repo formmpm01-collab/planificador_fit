@@ -32,6 +32,8 @@ Sin uv: `python3.14 -m venv .venv`, activar el entorno y ejecutar `pip install -
 - Tareas con prioridad y estado; agenda mensual y lista diaria por fecha, eventos recurrentes, eventos de día completo con fin exclusivo y citas compartidas.
 - Invitaciones de 7 días, aceptación de permisos de entrenamiento/nutrición y revocación inmediata. Los profesionales consultan registros autorizados y crean planes u objetivos; no alteran los registros personales de comidas y sesiones. Tareas, chat y agenda privada no se comparten.
 - Importación de rutinas `.xlsx` con plantilla, previsualización y confirmación. Máximo 2 MB, 20 MB descomprimidos y 500 filas. Fórmulas y macros rechazadas.
+- Importación de dietas `.xlsx` con día, comida, alimento, gramos y macros por 100 g, mediante plantilla, revisión por fila y confirmación atómica.
+- Panel de administración para consultar cifras de cuentas y activar o desactivar el acceso. El administrador no obtiene acceso a registros privados de salud.
 - Lista de la compra con cantidades, categorías, marcado de compra e historial inmutable por fecha. El resumen muestra los artículos pendientes.
 - Chat OpenAI con acciones de comidas, tareas, lista de la compra y planes; contexto personal limitado, historial privado, cuota diaria, respuestas y acciones idempotentes. Los errores del proveedor no se presentan como acciones exitosas.
 - Google Calendar bidireccional con cola persistente, lectura incremental, control ETag, reintentos y resolución explícita de conflictos.
@@ -77,6 +79,16 @@ La interfaz crea recurrencias diarias o semanales y edita la serie completa; las
 
 La verificación pública de consentimiento y las credenciales reales son responsabilidad de la cuenta de despliegue. Las pruebas incluidas usan proveedores simulados.
 
+### Administración
+
+Tras crear una cuenta, concede el rol desde una terminal con acceso a la base de datos:
+
+```sh
+uv run python -m scripts.admin correo@ejemplo.com
+```
+
+Vuelve a iniciar sesión para ver **Administración** en el menú. El panel permite consultar cuentas y desactivar o reactivar el acceso. Desactivar una cuenta revoca inmediatamente todas sus sesiones; al reactivarla debe iniciar sesión de nuevo. El rol no se puede solicitar mediante el registro ni editar desde el perfil.
+
 ## Arquitectura y API
 
 - `app/api`: contratos HTTP, identidad, colaboración e integraciones.
@@ -89,6 +101,8 @@ La verificación pública de consentimiento y las credenciales reales son respon
 - `app/static` y `app/templates`: SPA sin bundler ni servidor frontend.
 
 Recursos CRUD: `/api/workouts`, `/api/progress`, `/api/nutrition`, `/api/nutrition/goals`, `/api/foods`, `/api/tasks`, `/api/shopping`, `/api/routine`, `/api/diet`, `/api/limitations`, `/api/food-preferences`, `/api/calendar`. La lista ofrece además `POST /api/shopping/{id}/purchase`, `POST /api/shopping/{id}/restore` y `GET /api/shopping/history`. También hay resumen nutricional, estadísticas, agenda expandida, chat, colaboración y conexiones. Consultar Swagger para esquemas completos.
+
+`/api/imports/routine` y `/api/imports/diet` ofrecen `template`, `preview` y `confirm`. `/api/admin/overview` y `/api/admin/users` exigen el rol administrador. La documentación interactiva está en `/docs`.
 
 Los listados admiten `offset`, `limit` (máximo 200), `start`, `end` y `owner_id` cuando hay permiso profesional. `/api/calendar/agenda?start=YYYY-MM-DD&end=YYYY-MM-DD` expande las recurrencias en intervalos de hasta 366 días, con un máximo de 1.000 resultados. `/api/calendar` enumera registros de evento y series sin expansión.
 
@@ -146,6 +160,8 @@ uv run python scripts/browser_smoke.py
 ```
 
 PyTest comprueba aislamiento, permisos y revocación, versiones, macros, DST, Excel, herramientas IA, idempotencia y sincronización con dobles de proveedores. El script de navegador arranca una API temporal con SQLite aislado y comprueba registro, formularios, sesiones, rutinas, dietas, agenda, restauración de sesión, escritorio, móvil, temas y teclado. Guarda capturas en `artifacts/` (excluido de Git). Playwright es una herramienta de pruebas; su controlador empaquetado no forma parte del servidor ni de la imagen de producción.
+
+Las instrucciones para cambios futuros están en [agents.md](agents.md).
 
 Consulta [SECURITY.md](SECURITY.md) para los controles, el mapa OWASP y los comandos de auditoría que aplica la integración continua.
 

@@ -1,0 +1,40 @@
+# Guía para agentes que trabajan en FitLife
+
+FitLife es una SPA en español servida por FastAPI. Todo código de servidor y toda tarea programada deben permanecer en Python 3.14. El navegador usa JavaScript nativo, CSS y Bootstrap local; no se necesita Node.js.
+
+## Estructura
+
+- `app/api`: contratos HTTP y dependencias de autenticación.
+- `app/schemas`: entradas Pydantic; rechazar campos desconocidos.
+- `app/services`: reglas y casos de uso; comprobar permisos aquí, también para llamadas desde IA.
+- `app/database/models.py` y `alembic/versions`: esquema y migraciones. Nunca sustituir migraciones por `create_all` en producción.
+- `app/static`: SPA. Escapar todo texto procedente de usuarios al insertar HTML.
+- `tests`: PyTest con SQLite y, mediante `TEST_DATABASE_URL`, PostgreSQL desechable.
+
+## Forma de trabajar
+
+1. Añadir primero una prueba del comportamiento o del fallo; comprobar que falla.
+2. Implementar el cambio mínimo, ejecutar la prueba concreta y luego toda la suite.
+3. Si cambia el esquema, añadir y probar una migración desde una base vacía y otra existente.
+4. Si cambia la SPA, ejecutar `scripts/browser_smoke.py` y comprobar móvil, teclado y ambos temas.
+5. Antes de integrar, ejecutar `ruff check`, `pytest`, `bandit` y `pip-audit`. Consultar `SECURITY.md`.
+
+## Invariantes de seguridad y datos
+
+- Las cuentas administradoras solo ven metadatos de cuentas. El rol de administración no da acceso a comidas, entrenamientos, tareas, agenda ni conversaciones privadas.
+- Los profesionales solo acceden al cliente y ámbito aceptados; revocar el vínculo debe retirar el acceso de inmediato.
+- No aceptar `owner_id`, `is_admin` ni `active` en el registro o edición del perfil.
+- Mantener claves y tokens en el servidor; no imprimir secretos ni datos de salud en logs.
+- Validar Excel completo antes de guardarlo. Rechazar fórmulas, macros, archivos grandes y filas inválidas. Mantener los macros por 100 g y calcular totales usando gramos.
+- Guardar instantes en UTC y usar la zona del usuario para sus días y agenda.
+- Las escrituras sensibles deben conservar versiones, auditoría o idempotencia según el contrato existente.
+
+## Comandos útiles
+
+```sh
+.venv/bin/ruff check app tests scripts
+.venv/bin/pytest -q
+.venv/bin/alembic upgrade head
+.venv/bin/alembic check
+.venv/bin/python scripts/browser_smoke.py
+```
