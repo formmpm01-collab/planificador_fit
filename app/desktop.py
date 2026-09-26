@@ -125,7 +125,8 @@ def start(import_db: Path | None = None, data_dir: Path | None = None):
             if not worker.is_alive():
                 raise RuntimeError("El servidor local no pudo iniciarse")
             try:
-                with urlopen(f"http://127.0.0.1:{port}/health/ready", timeout=0.2) as response:
+                # The URL uses the loopback port reserved by this process, never user input.
+                with urlopen(f"http://127.0.0.1:{port}/health/ready", timeout=0.2) as response:  # nosec B310
                     if response.status == 200:
                         break
             except OSError:

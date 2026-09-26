@@ -188,8 +188,8 @@ def main():
                         path=str(ARTIFACTS / "dashboard-mobile.png"), full_page=True, animations="disabled"
                     )
                     page.locator("#menu-toggle").click()
-                    page.locator('a[data-nav="tasks"]').click()
-                    expect(page.locator("#main h1")).to_have_text("Mis tareas")
+                    page.locator('a[data-nav="planning"]').click()
+                    expect(page.locator("#main h1")).to_have_text("Organización")
                     page.get_by_role("button", name="✓ Completar", exact=True).click()
                     expect(page.locator("#main").get_by_text("Completada", exact=True)).to_be_visible()
                     page.keyboard.press("Tab")
