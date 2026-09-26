@@ -244,19 +244,13 @@ export async function resourceForm(root, kind, record = {}) {
     };
     root.querySelector('[name="all_day"]').onchange = update;
     update();
-    const [calendars, links] = await Promise.all([api('/google/calendars'), api('/links')]);
-    root.querySelector('#calendar-options').innerHTML = field('Calendario', 'calendar_id', r.calendar_id || '', 'select', {
-      required: false,
-      items: [
-        ['', 'Solo FitLife'], ...calendars.items.filter(c => c.selected && c.writable).map(c => [c.id, c.name])
-      ]
-    }) + field('Compartir cita con', 'shared_with', r.shared_with || '', 'select', {
+    const links = await api('/links');
+    root.querySelector('#calendar-options').innerHTML = field('Compartir cita con', 'shared_with', r.shared_with || '', 'select', {
       required: false,
       items: [
         ['', 'Cita privada'], ...links.items.filter(l => l.status === 'active').map(l => [l.professional_id === session().id ? l.client_id : l.professional_id, l.name])
       ]
     });
-    if (r.id) root.querySelector('[name="calendar_id"]').disabled = true;
     if (r.recurrence?.length) {
       root.querySelector('[name="repeat"]').disabled = true;
       root.querySelector('[name="until"]').disabled = true;
@@ -327,7 +321,6 @@ export function readResource(root, kind, original = {}) {
       end_date: all ? get('end_date') : null,
       timezone: session().timezone,
       location: get('location'),
-      calendar_id: get('calendar_id') || null,
       shared_with: get('shared_with') || null,
       recurrence: []
     });

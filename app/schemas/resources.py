@@ -160,7 +160,6 @@ class EventIn(Input):
     timezone: str = "Europe/Madrid"
     recurrence: list[str] = Field(default_factory=list, max_length=20)
     shared_with: str | None = None
-    calendar_id: str | None = None
     _timezone = field_validator("timezone")(valid_timezone)
 
     @model_validator(mode="after")

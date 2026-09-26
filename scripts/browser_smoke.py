@@ -25,8 +25,6 @@ def main():
             "PUBLIC_URL": BASE,
             "APP_ENV": "development",
             "COOKIE_SECURE": "false",
-            "OPENAI_API_KEY": "",
-            "GOOGLE_CLIENT_ID": "",
         }
         subprocess.run([sys.executable, "-m", "alembic", "upgrade", "head"], cwd=ROOT, env=env, check=True)
         with (ARTIFACTS / "browser-server.log").open("w") as output:
@@ -65,21 +63,21 @@ def main():
                     page.goto(BASE)
                     page.get_by_role("button", name="Crear una cuenta").click()
                     page.get_by_label("Tu nombre", exact=True).fill("Alex Martín")
-                    page.get_by_label("Correo electrónico").fill("browser@example.com")
+                    page.get_by_label("Correo electrónico").fill("form.mpm.01@gmail.com")
                     page.get_by_label("Contraseña", exact=True).fill("strong-browser-password")
                     page.get_by_label("También soy profesional").check()
                     page.get_by_role("button", name="Crear mi cuenta").click()
                     expect(page.get_by_role("heading", name="Hola, Alex")).to_be_visible()
                     subprocess.run(
-                        [sys.executable, "-m", "scripts.admin", "browser@example.com"],
+                        [sys.executable, "-m", "scripts.admin", "form.mpm.01@gmail.com"],
                         cwd=ROOT, env=env, check=True,
                     )
                     page.reload()
                     expect(page.locator('a[data-nav="admin"]')).to_be_visible()
                     page.locator('a[data-nav="admin"]').click()
                     expect(page.locator("#main h1")).to_have_text("Administración")
-                    expect(page.locator("#main").get_by_text("browser@example.com")).to_be_visible()
-                    page.locator('a[data-nav="tasks"]').click()
+                    expect(page.locator("#main").get_by_text("form.mpm.01@gmail.com")).to_be_visible()
+                    page.locator('a[data-nav="planning"]').click()
                     page.get_by_role("button", name="＋ Añadir", exact=True).click()
                     page.get_by_label("Título", exact=True).fill("Preparar las comidas de la semana")
                     page.get_by_role("button", name="Guardar cambios", exact=True).click()
@@ -92,7 +90,7 @@ def main():
                     expect(
                         page.locator("#main").get_by_role("heading", name="Preparar comidas saludables")
                     ).to_be_visible()
-                    page.locator('a[data-nav="shopping"]').click()
+                    page.get_by_role("button", name="Compra", exact=True).click()
                     page.get_by_role("button", name="＋ Añadir artículo").click()
                     page.get_by_label("Título", exact=True).fill("Tomates")
                     page.get_by_label("Cantidad", exact=True).fill("6")
@@ -121,7 +119,7 @@ def main():
                     page.get_by_role("button", name="＋ Añadir", exact=True).click()
                     page.get_by_role("button", name="Guardar cambios", exact=True).click()
                     expect(page.get_by_role("dialog")).not_to_be_visible()
-                    page.locator('a[data-nav="workouts"]').click()
+                    page.locator('a[data-nav="training"]').click()
                     page.get_by_role("button", name="＋ Añadir", exact=True).click()
                     page.get_by_label("Título", exact=True).fill("Fuerza · Tren superior")
                     page.get_by_label("Nombre", exact=True).fill("Remo con mancuernas")
@@ -130,12 +128,14 @@ def main():
                     expect(
                         page.locator("#main").get_by_role("heading", name="Fuerza · Tren superior")
                     ).to_be_visible()
-                    page.locator('a[data-nav="calendar"]').click()
+                    page.locator('a[data-nav="planning"]').click()
+                    page.get_by_role("button", name="Calendario", exact=True).click()
                     page.get_by_role("button", name="＋ Crear evento").click()
                     page.get_by_label("Título", exact=True).fill("Paseo al aire libre")
                     page.get_by_role("button", name="Guardar cambios", exact=True).click()
                     expect(page.get_by_role("dialog")).not_to_be_visible()
-                    page.locator('a[data-nav="routine"]').click()
+                    page.locator('a[data-nav="training"]').click()
+                    page.get_by_role("button", name="Rutinas", exact=True).click()
                     page.get_by_role("button", name="＋ Añadir", exact=True).click()
                     page.get_by_label("Título", exact=True).fill("Rutina personal")
                     page.get_by_label("Nombre", exact=True).fill("Sentadilla")
@@ -143,7 +143,8 @@ def main():
                     expect(
                         page.locator("#main").get_by_role("heading", name="Rutina personal")
                     ).to_be_visible()
-                    page.locator('a[data-nav="diet"]').click()
+                    page.locator('a[data-nav="nutrition"]').click()
+                    page.get_by_role("button", name="Plan semanal", exact=True).click()
                     page.get_by_role("button", name="＋ Añadir", exact=True).click()
                     page.get_by_label("Título", exact=True).fill("Mi semana equilibrada")
                     page.get_by_label("Alimento", exact=True).fill("Yogur")
@@ -162,7 +163,7 @@ def main():
                     page.get_by_role("button", name="Guardar cambios", exact=True).click()
                     expect(page.get_by_role("dialog")).not_to_be_visible()
                     expect(page.locator("#main").get_by_role("heading", name="Mi plan semanal")).to_be_visible()
-                    for route in ["clients", "chat", "settings", "admin", "summary"]:
+                    for route in ["training", "nutrition", "planning", "clients", "settings", "admin", "summary"]:
                         page.goto(BASE + "/#" + route)
                         expect(page.locator("#main h1")).to_be_visible()
                         expect(page.locator(".loading-state")).not_to_be_visible()

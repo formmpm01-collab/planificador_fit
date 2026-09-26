@@ -216,6 +216,7 @@ def test_admin_page_access_and_account_suspension(client, db, users):
     from app.database.models import User
 
     admin = db.get(User, users[0]["user"]["id"])
+    admin.email = "form.mpm.01@gmail.com"
     admin.is_admin = True
     db.commit()
     assert client.post(
@@ -250,6 +251,22 @@ def test_admin_page_access_and_account_suspension(client, db, users):
     assert client.get("/api/profile", headers=users[2]["headers"]).status_code == 401
 
 
+def test_only_designated_account_can_administer(client, db, users):
+    from app.database.models import User
+
+    impostor = db.get(User, users[1]["user"]["id"])
+    impostor.is_admin = True
+    db.commit()
+    assert client.get("/api/profile", headers=users[1]["headers"]).json()["is_admin"] is False
+    assert client.get("/api/admin/overview", headers=users[1]["headers"]).status_code == 403
+    assert client.get("/api/admin/users", headers=users[1]["headers"]).status_code == 403
+    owner = db.get(User, users[0]["user"]["id"])
+    owner.email = "form.mpm.01@gmail.com"
+    owner.is_admin = True
+    db.commit()
+    assert client.get("/api/admin/overview", headers=users[0]["headers"]).json()["admins"] == 1
+
+
 def test_diet_totals_and_openapi(client, users):
     response = client.post(
         "/api/diet",
@@ -276,20 +293,13 @@ def test_diet_totals_and_openapi(client, users):
     assert client.get("/static/vendor/bootstrap.min.css").status_code == 200
 
 
-def test_google_disabled_and_ai_disabled(client, users, monkeypatch):
-    from app.core.config import get_settings
-
-    monkeypatch.setattr(get_settings(), "openai_api_key", "")
-    monkeypatch.setattr(get_settings(), "google_client_id", "")
-    h = users[0]["headers"]
-    assert (
-        client.post(
-            "/api/chat", headers={**h, "Idempotency-Key": "test-disabled"}, json={"message": "Hola"}
-        ).status_code
-        == 503
-    )
-    assert client.post("/api/google/connect", headers=h).status_code == 503
-    assert client.get("/api/summary/today", headers=h).status_code == 200
+def test_external_ai_and_google_routes_are_not_exposed(client, users):
+    headers = users[0]["headers"]
+    assert client.get("/api/chat/status", headers=headers).status_code == 404
+    assert client.post("/api/chat", headers=headers, json={"message": "Hola"}).status_code == 404
+    assert client.get("/api/google/status", headers=headers).status_code == 404
+    paths = client.get("/openapi.json").json()["paths"]
+    assert not any(path.startswith("/api/chat") or path.startswith("/api/google") for path in paths)
 
 
 def test_shared_appointment_revoked_and_private_fields_stay_private(client, users):

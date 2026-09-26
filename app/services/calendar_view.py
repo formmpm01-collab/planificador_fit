@@ -18,21 +18,12 @@ def agenda(db, actor, start, end):
         select(Event).where(or_(Event.owner_id == actor.id, Event.shared_with == actor.id))
     ).all()
     visible = [r for r in rows if r.owner_id == actor.id or linked(db, r.owner_id, actor.id)]
-    exceptions = {
-        (
-            r.calendar_id,
-            r.recurring_event_id,
-            str((r.original_start or {}).get("dateTime") or (r.original_start or {}).get("date")),
-        ): r
-        for r in visible
-        if r.recurring_event_id
-    }
     output = []
     for row in visible:
         if row.deleted:
             continue
         data = present(row)
-        if row.recurrence and not row.recurring_event_id:
+        if row.recurrence:
             tz = ZoneInfo(row.timezone)
             first = (
                 aware(row.start_at).astimezone(tz)
@@ -54,22 +45,6 @@ def agenda(db, actor, start, end):
                         break
                     if occurrence + duration <= lower:
                         continue
-                    # Google's originalStartTime may have another offset; compare instants below.
-                    overridden = False
-                    for (cal, parent, original), _exception in exceptions.items():
-                        if cal == row.calendar_id and parent == row.google_id:
-                            try:
-                                overridden = (
-                                    datetime.fromisoformat(original.replace("Z", "+00:00")) == occurrence
-                                    if "T" in original
-                                    else original == occurrence.date().isoformat()
-                                )
-                            except ValueError:
-                                overridden = False
-                            if overridden:
-                                break
-                    if overridden:
-                        continue
                     item = dict(data, occurrence_id=f"{row.id}:{occurrence.isoformat()}")
                     if row.start_at:
                         item.update(
@@ -82,7 +57,7 @@ def agenda(db, actor, start, end):
                         )
                     output.append(item)
             except ValueError, TypeError:
-                raise DomainError("Una recurrencia no puede representarse; revísala en Google", 422) from None
+                raise DomainError("Una recurrencia no puede representarse", 422) from None
         elif row.start_at and aware(row.start_at) < hi and aware(row.end_at) > lo:
             output.append(data)
         elif row.start_date and row.start_date <= end and row.end_date > start:

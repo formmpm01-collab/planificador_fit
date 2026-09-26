@@ -1,5 +1,6 @@
 from functools import lru_cache
 from urllib.parse import urlparse
+from cryptography.fernet import Fernet
 from pydantic import model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
@@ -12,15 +13,26 @@ class Settings(BaseSettings):
     encryption_key: str = ""
     public_url: str = "http://localhost:8000"
     cookie_secure: bool = False
-    openai_api_key: str = ""
-    openai_model: str = ""
-    ai_daily_requests: int = 30
-    google_client_id: str = ""
-    google_client_secret: str = ""
-    google_redirect_uri: str = "http://localhost:8000/api/google/callback"
 
     @model_validator(mode="after")
     def production(self):
+        if self.app_env == "desktop":
+            origin = urlparse(self.public_url)
+            if (
+                not self.database_url.startswith("sqlite:///")
+                or origin.scheme != "http"
+                or origin.hostname != "127.0.0.1"
+                or origin.port is None
+                or origin.username is not None
+                or origin.path not in ("", "/")
+            ):
+                raise ValueError("Escritorio requiere SQLite y una URL local 127.0.0.1")
+            if len(self.secret_key) < 32 or self.secret_key.startswith(("local-", "replace-")):
+                raise ValueError("Escritorio requiere SECRET_KEY aleatoria")
+            try:
+                Fernet(self.encryption_key.encode())
+            except (ValueError, TypeError):
+                raise ValueError("Escritorio requiere ENCRYPTION_KEY válida") from None
         if self.app_env == "production":
             if len(self.secret_key) < 32 or self.secret_key.startswith(("local-", "replace-")):
                 raise ValueError("Configure SECRET_KEY aleatoria en producción")

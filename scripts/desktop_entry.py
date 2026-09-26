@@ -1,0 +1,7 @@
+"""Entry point for the bundled desktop app."""
+
+from app.desktop import main
+
+
+if __name__ == "__main__":
+    main()

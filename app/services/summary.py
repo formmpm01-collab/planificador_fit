@@ -46,7 +46,6 @@ def today_summary(db, user):
         .order_by(m.ShoppingItem.category, m.ShoppingItem.created_at)
         .limit(20)
     ).all()
-    briefing = db.scalar(select(m.Briefing).where(m.Briefing.owner_id == user.id, m.Briefing.date == day))
     return {
         "date": day.isoformat(),
         "nutrition": nutrition_summary(db, user, day),
@@ -54,7 +53,6 @@ def today_summary(db, user):
         "tasks": [present(t) for t in tasks],
         "shopping": {"pending_count": len(shopping), "pending": [present(item) for item in shopping]},
         "events": agenda(db, user, day, day),
-        "recommendation": briefing.content if briefing else None,
     }
 
 

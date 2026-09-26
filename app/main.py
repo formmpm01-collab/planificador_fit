@@ -11,11 +11,10 @@ from fastapi.responses import JSONResponse, FileResponse
 from fastapi.staticfiles import StaticFiles
 from sqlalchemy import text
 from sqlalchemy.exc import IntegrityError
-from app.api import auth, resources, collaboration, imports, google, ai, admin
+from app.api import auth, resources, collaboration, imports, admin
 from app.core.config import get_settings
 from app.database.session import engine
 from app.domain.errors import DomainError
-from app.integrations.google import GoogleError
 
 ROOT = Path(__file__).parent
 app = FastAPI(
@@ -27,7 +26,7 @@ app = FastAPI(
 )
 log = logging.getLogger("fitlife")
 logging.basicConfig(level=logging.INFO, format="%(message)s")
-# Per-worker coarse abuse protection, supplemented by transactional per-user AI quotas.
+# Per-worker coarse abuse protection for authentication endpoints.
 _attempts = defaultdict(deque)
 
 
@@ -105,19 +104,6 @@ async def integrity_error(request, exc):
     )
 
 
-@app.exception_handler(GoogleError)
-async def google_error(request, exc):
-    return JSONResponse(
-        {
-            "error": {
-                "code": "google_error",
-                "message": f"Google Calendar no está disponible (HTTP {exc.status})",
-            }
-        },
-        502,
-    )
-
-
 @app.get("/health/live", include_in_schema=False)
 def live():
     return {"status": "ok"}
@@ -133,7 +119,7 @@ def ready():
     return {"status": "ready"}
 
 
-for router in (auth.router, collaboration.router, imports.router, imports.diet_router, google.router, ai.router, admin.router, resources.router):
+for router in (auth.router, collaboration.router, imports.router, imports.diet_router, admin.router, resources.router):
     app.include_router(router)
 app.mount("/static", StaticFiles(directory=ROOT / "static"), name="static")
 

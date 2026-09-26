@@ -3,11 +3,14 @@
 import argparse
 from sqlalchemy import select
 
+from app.core.admin import ADMIN_EMAIL
 from app.database.models import User
 from app.database.session import SessionLocal
 
 
 def grant(email):
+    if email.casefold() != ADMIN_EMAIL:
+        raise SystemExit(f"Solo {ADMIN_EMAIL} puede tener acceso a administración.")
     with SessionLocal.begin() as db:
         user = db.scalar(select(User).where(User.email == email.lower()))
         if not user:

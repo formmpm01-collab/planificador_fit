@@ -39,9 +39,6 @@ def present(row):
         data["volume_kg"] = sum(e["sets"] * e["reps"] * e["weight_kg"] for e in row.exercises)
     if isinstance(row, m.ShoppingItem):
         data["purchased"] = row.status == "purchased"
-    if isinstance(row, m.Event):
-        for key in ("remote_snapshot", "etag", "google_id"):
-            data.pop(key, None)
     return data
 
 
@@ -107,15 +104,6 @@ class ResourceService:
         if self.kind == "calendar":
             if values.get("shared_with") and not linked(self.db, owner, values["shared_with"]):
                 raise DomainError("La cita requiere un vínculo activo", 403, "forbidden")
-            cal_id = values.get("calendar_id")
-            if existing and existing.calendar_id != cal_id:
-                raise DomainError("No se puede cambiar el calendario de un evento existente", 422)
-            if cal_id:
-                cal = self.db.get(m.GoogleCalendar, cal_id)
-                if not cal or cal.owner_id != owner or not cal.selected or not cal.writable:
-                    raise DomainError("Calendario no disponible para escritura", 403, "read_only")
-            if existing and existing.sync_state == "conflict":
-                raise DomainError("Resuelve primero el conflicto de sincronización", 409, "sync_conflict")
 
     def audit(self, row, action):
         self.db.add(
@@ -129,17 +117,6 @@ class ResourceService:
                 snapshot=present(row),
             )
         )
-
-    def queue_event(self, row):
-        if row.calendar_id:
-            row.sync_state = "pending"
-            if not row.google_id:
-                row.google_id = row.id.replace("-", "")  # Google base32hex-compatible deterministic ID.
-            job = self.db.scalar(select(m.SyncJob).where(m.SyncJob.event_id == row.id))
-            if not job:
-                self.db.add(m.SyncJob(event_id=row.id))
-            else:
-                job.next_attempt, job.attempts = now(), 0
 
     def create(self, body, owner=None, source="manual", commit=True):
         owner = owner or self.actor.id
@@ -158,8 +135,6 @@ class ResourceService:
         row = self.spec.model(owner_id=owner, **values)
         self.db.add(row)
         self.db.flush()
-        if isinstance(row, m.Event):
-            self.queue_event(row)
         self.audit(row, "create")
         if owner != self.actor.id:
             self.db.add(
@@ -189,8 +164,6 @@ class ResourceService:
             self.db.rollback()
             raise DomainError("El registro ha cambiado. Recarga antes de guardar", 409, "version_conflict")
         self.db.refresh(row)
-        if isinstance(row, m.Event):
-            self.queue_event(row)
         self.audit(row, "update")
         self.db.commit()
         return present(row)
@@ -198,9 +171,6 @@ class ResourceService:
     def remove(self, ident, version):
         row = self.get(ident, True)
         if isinstance(row, m.Event):
-            self.validate_relations(
-                self.spec.schema.model_validate(present_event_input(row)).model_dump(), row.owner_id, row
-            )
             result = self.db.execute(
                 update(m.Event)
                 .where(m.Event.id == ident, m.Event.version == version)
@@ -209,7 +179,6 @@ class ResourceService:
             if result.rowcount != 1:
                 raise DomainError("El registro ha cambiado", 409, "version_conflict")
             self.db.refresh(row)
-            self.queue_event(row)
             self.audit(row, "delete")
         else:
             self.audit(row, "delete")
@@ -220,8 +189,3 @@ class ResourceService:
                 self.db.rollback()
                 raise DomainError("El registro ha cambiado", 409, "version_conflict")
         self.db.commit()
-
-
-def present_event_input(row):
-    fields = RESOURCES["calendar"].schema.model_fields
-    return {key: getattr(row, key) for key in fields}

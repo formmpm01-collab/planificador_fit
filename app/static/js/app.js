@@ -16,24 +16,30 @@ import {
 const $ = s => document.querySelector(s);
 const modules = [
   ['summary', 'Resumen', '◫'],
-  ['workouts', 'Entrenamiento', '↗'],
-  ['routine', 'Rutinas', '▤'],
+  ['training', 'Entrenamiento', '↗'],
   ['nutrition', 'Nutrición', '◉'],
-  ['diet', 'Plan de alimentación', '♧'],
-  ['tasks', 'Mis tareas', '☑'],
-  ['shopping', 'Lista de la compra', '🛒'],
-  ['calendar', 'Calendario', '▦'],
-  ['chat', 'Asistente IA', '✦'],
+  ['planning', 'Organización', '☑'],
   ['clients', 'Profesionales y clientes', '♙'],
   ['admin', 'Administración', '⚙']
 ];
 const titles = {
   ...Object.fromEntries(modules.map(([id, title]) => [id, title])),
+  workouts: 'Sesiones',
+  routine: 'Rutinas',
+  diet: 'Plan semanal',
+  tasks: 'Tareas',
+  shopping: 'Lista de la compra',
+  calendar: 'Calendario',
   'progress': 'Evolución',
   'limitations': 'Lesiones y limitaciones',
   'foods': 'Mis alimentos',
   'nutrition/goals': 'Objetivos diarios',
   'food-preferences': 'Preferencias e intolerancias'
+};
+const legacyRoutes = {
+  workouts: ['training', 'workouts'], routine: ['training', 'routine'], progress: ['training', 'progress'], limitations: ['training', 'limitations'],
+  diet: ['nutrition', 'diet'], foods: ['nutrition', 'foods'], 'nutrition/goals': ['nutrition', 'nutrition/goals'], 'food-preferences': ['nutrition', 'food-preferences'],
+  tasks: ['planning', 'tasks'], shopping: ['planning', 'shopping'], calendar: ['planning', 'calendar']
 };
 let registerMode = false,
   current = 'summary',
@@ -73,7 +79,6 @@ const empty = (text, link = '', label = '') => `<div class="empty"><span class="
 const heading = (title, subtitle, actions = '') => `<div class="page-heading"><div><span class="eyebrow">TU BIENESTAR, DÍA A DÍA</span><h1>${esc(title)}</h1><p>${esc(subtitle)}</p></div><div class="heading-actions">${actions}</div></div>`;
 const panel = (title, content, link = '', label = 'Ver todo') => `<section class="panel"><div class="panel-head"><h3>${esc(title)}</h3>${link?`<a href="${link}">${label} ↗</a>`:''}</div>${content}</section>`;
 const source = s => ({
-  ai: 'Personal · IA',
   professional: 'Profesional',
   manual: 'Personal'
 } [s] || 'Personal');
@@ -90,7 +95,7 @@ function enter() {
   $('#shell').hidden = false;
   $('#profile-name').textContent = u.name;
   $('#profile-role').textContent = u.is_admin ? 'Administración' : u.professional ? 'Perfil profesional' : 'Mi espacio personal';
-  $('#navigation').innerHTML = availableModules().map(([id, title, icon]) => `<a href="#${id}" data-nav="${id}" class="${id==='chat'?'nav-group':''}"><span class="nav-icon" aria-hidden="true">${icon}</span>${title}</a>`).join('');
+  $('#navigation').innerHTML = availableModules().map(([id, title, icon]) => `<a href="#${id}" data-nav="${id}"><span class="nav-icon" aria-hidden="true">${icon}</span>${title}</a>`).join('');
   const initials = u.name.split(/\s+/).slice(0, 2).map(n => n[0]).join('').toUpperCase();
   $('#avatar').textContent = initials;
   $('#top-avatar').textContent = initials;
@@ -185,8 +190,9 @@ async function route() {
     await acceptInvitation(hash.slice(7));
     return;
   }
-  current = availableModules().some(([id]) => id === hash) || hash === 'settings' ? hash : 'summary';
-  subtab = null;
+  const legacy = legacyRoutes[hash];
+  current = legacy ? legacy[0] : (availableModules().some(([id]) => id === hash) || hash === 'settings' ? hash : 'summary');
+  subtab = legacy ? legacy[1] : null;
   owner = null;
   $('#sidebar').classList.remove('open');
   syncMenu();
@@ -201,10 +207,8 @@ async function render() {
   try {
     let html;
     if (current === 'summary') html = await dashboard();
-    else if (current === 'calendar') html = await calendarPage();
-    else if (current === 'chat') html = await chatPage();
+    else if (['training', 'nutrition', 'planning'].includes(current)) html = await workspacePage();
     else if (current === 'clients') html = await clientsPage();
-    else if (current === 'shopping') html = await shoppingPage();
     else if (current === 'admin') html = await adminPage();
     else if (current === 'settings') html = await settingsPage();
     else html = await resourcePage();
@@ -245,7 +249,7 @@ async function dashboard() {
   const nutrition = `<div class="macro-layout"><div class="calorie-ring"><svg viewBox="0 0 140 140" aria-label="${Math.round(percent)}% del objetivo calórico"><circle cx="70" cy="70" r="58" fill="none" stroke="var(--line)" stroke-width="9"/><circle cx="70" cy="70" r="58" fill="none" stroke="#a3bd83" stroke-width="9" stroke-linecap="round" stroke-dasharray="${percent*3.644} 365"/></svg><div class="ring-label"><strong>${number(n.totals.calories)}</strong><small>de ${goal?number(goal.calories):'—'} kcal</small></div></div><div class="macro-bars">${bars}</div></div><div class="meal-list">${n.meals.length?n.meals.slice(0,3).map(m=>`<div class="mini-row"><span class="row-badge">◉</span><div class="row-body"><strong>${esc(m.title)}</strong><small>${m.items.length} alimentos · ${hour(m.occurred_at)}</small></div><span class="row-meta">${number(m.totals.calories)} kcal</span></div>`).join(''):empty('Todavía no has registrado comidas.','#nutrition','Registrar mi primera comida')}</div>`;
   const pendingShopping = data.shopping?.pending || [];
   const shopping = pendingShopping.length ? pendingShopping.slice(0, 4).map(item => `<div class="mini-row"><span class="row-badge">🛒</span><div class="row-body"><strong>${esc(item.title)}</strong><small>${number(item.quantity)} ${esc(item.unit)} · ${esc(item.category)}</small></div></div>`).join('') : empty('Tu lista está vacía.','#shopping','Crear lista');
-  return heading(`Hola, ${session().name.split(' ')[0]} ☀`, 'Cada pequeño paso cuenta. Así va tu día.', `<span class="date-pill">▦ &nbsp; ${new Intl.DateTimeFormat('es-ES',{weekday:'long',day:'numeric',month:'long',timeZone:session().timezone}).format(new Date())}</span>`) + `<section class="hero-banner"><div><span class="eyebrow">HOY ES UN BUEN DÍA PARA CUIDARTE</span><h2>Encuentra tu equilibrio,<br>construye tu mejor versión.</h2><p>Escucha a tu cuerpo, alimenta tus hábitos y haz espacio para lo que te hace bien.</p></div><div class="hero-art">${leafArt}</div><span class="hero-chip">✧ A tu ritmo, siempre</span></section><div class="metric-grid">${metric('Energía de hoy',number(n.totals.calories),'kcal',goal?`Objetivo: ${number(goal.calories)} kcal`:'Define tu objetivo diario','♧','orange')}${metric('Entrenamiento',number(data.workouts.reduce((s,w)=>s+w.duration_minutes,0)),'minutos',`${data.workouts.length} sesiones registradas`,'↗')}${metric('Tareas pendientes',number(data.tasks.length),'tareas','Un paso cada vez','☑','purple')}${metric('Lista de la compra',number(pendingShopping.length),'artículos','Pendientes por comprar','🛒','blue')}</div><div class="dashboard-grid"><div class="stack">${panel('Tu nutrición de hoy',nutrition,'#nutrition')}${panel('Movimiento que suma',data.workouts.length?data.workouts.map(w=>`<div class="mini-row"><span class="row-badge">↗</span><div class="row-body"><strong>${esc(w.title)}</strong><small>${w.duration_minutes} min · ${w.exercises.length} ejercicios</small></div><span class="tag">Completado</span></div>`).join(''):empty('Tu próxima sesión empieza con un pequeño paso.','#workouts','Registrar entrenamiento'),'#workouts')}</div><div class="stack">${panel('Lista de la compra',shopping,'#shopping')}${panel('Lo que tienes por hacer',data.tasks.length?taskRows(data.tasks):empty('Todo al día. Haz espacio para ti.'),'#tasks')}${panel('Tu agenda de hoy',data.events.length?eventRows(data.events):empty('Un día con espacio para lo que importa.'),'#calendar')}<section class="assistant-card"><h3>✦ Un momento para ti</h3><p>${data.recommendation?esc(data.recommendation):'Tu asistente puede ayudarte a organizar el día, crear una rutina o encontrar ideas para tus comidas.'}</p><a href="#chat">Hablar con mi asistente ↗</a><button id="recommend-today" class="text-button d-block mt-3">✦ Recomendaciones para hoy</button></section></div></div>`;
+  return heading(`Hola, ${session().name.split(' ')[0]} ☀`, 'Cada pequeño paso cuenta. Así va tu día.', `<span class="date-pill">▦ &nbsp; ${new Intl.DateTimeFormat('es-ES',{weekday:'long',day:'numeric',month:'long',timeZone:session().timezone}).format(new Date())}</span>`) + `<section class="hero-banner"><div><span class="eyebrow">HOY ES UN BUEN DÍA PARA CUIDARTE</span><h2>Encuentra tu equilibrio,<br>construye tu mejor versión.</h2><p>Escucha a tu cuerpo, alimenta tus hábitos y haz espacio para lo que te hace bien.</p></div><div class="hero-art">${leafArt}</div><span class="hero-chip">✧ A tu ritmo, siempre</span></section><div class="metric-grid">${metric('Energía de hoy',number(n.totals.calories),'kcal',goal?`Objetivo: ${number(goal.calories)} kcal`:'Define tu objetivo diario','♧','orange')}${metric('Entrenamiento',number(data.workouts.reduce((s,w)=>s+w.duration_minutes,0)),'minutos',`${data.workouts.length} sesiones registradas`,'↗')}${metric('Tareas pendientes',number(data.tasks.length),'tareas','Un paso cada vez','☑','purple')}${metric('Lista de la compra',number(pendingShopping.length),'artículos','Pendientes por comprar','🛒','blue')}</div><div class="dashboard-grid"><div class="stack">${panel('Tu nutrición de hoy',nutrition,'#nutrition')}${panel('Movimiento que suma',data.workouts.length?data.workouts.map(w=>`<div class="mini-row"><span class="row-badge">↗</span><div class="row-body"><strong>${esc(w.title)}</strong><small>${w.duration_minutes} min · ${w.exercises.length} ejercicios</small></div><span class="tag">Completado</span></div>`).join(''):empty('Tu próxima sesión empieza con un pequeño paso.','#training','Registrar entrenamiento'),'#training')}</div><div class="stack">${panel('Lista de la compra',shopping,'#planning')}${panel('Lo que tienes por hacer',data.tasks.length?taskRows(data.tasks):empty('Todo al día. Haz espacio para ti.'),'#planning')}${panel('Tu agenda de hoy',data.events.length?eventRows(data.events):empty('Un día con espacio para lo que importa.'),'#planning')}</div></div>`;
 }
 
 async function shoppingPage() {
@@ -256,27 +260,32 @@ async function shoppingPage() {
   return heading('Lista de la compra', 'Prepara lo que necesitas y conserva el historial de tus compras.', '<button class="btn btn-primary" id="new-record">＋ Añadir artículo</button>') + panel('Pendiente de comprar', pending) + panel('Historial de compras', past);
 }
 
+async function workspacePage() {
+  const kind = activeKind();
+  if (kind === 'calendar') return `<div class="tabs">${tabsFor().map(([id,label])=>`<button data-tab="${id}" class="${id===kind?'active':''}">${label}</button>`).join('')}</div>` + await calendarPage();
+  if (kind === 'shopping') return `<div class="tabs">${tabsFor().map(([id,label])=>`<button data-tab="${id}" class="${id===kind?'active':''}">${label}</button>`).join('')}</div>` + await shoppingPage();
+  return resourcePage();
+}
+
 function tabsFor() {
   return {
-    workouts: [
+    training: [
       ['workouts', 'Sesiones'],
+      ['routine', 'Rutinas'],
       ['progress', 'Evolución'],
       ['limitations', 'Limitaciones']
     ],
     nutrition: [
       ['nutrition', 'Mis comidas'],
+      ['diet', 'Plan semanal'],
       ['nutrition/goals', 'Objetivos'],
       ['foods', 'Mis alimentos'],
       ['food-preferences', 'Preferencias']
     ],
-    routine: [
-      ['routine', 'Mis rutinas']
-    ],
-    diet: [
-      ['diet', 'Plan semanal']
-    ],
-    tasks: [
-      ['tasks', 'Todas mis tareas']
+    planning: [
+      ['tasks', 'Tareas'],
+      ['shopping', 'Compra'],
+      ['calendar', 'Calendario']
     ]
   } [current];
 }
@@ -293,16 +302,14 @@ async function resourcePage() {
   const suffix = owner ? '?owner_id=' + owner : '';
   const [data, links] = await Promise.all([api('/' + kind + suffix), api('/links')]);
   records = data.items;
-  const scopes = ['workouts', 'routine'].includes(current) ? 'training' : 'nutrition';
+  const scopes = current === 'training' ? 'training' : 'nutrition';
   const clients = links.items.filter(l => l.status === 'active' && l.professional_id === session().id && l.scopes.includes(scopes));
   let html = heading(titles[current], {
-    workouts: 'Cada sesión es una inversión en ti.',
-    routine: 'Una dirección clara para tu entrenamiento.',
+    training: 'Sesiones, rutinas y evolución en un mismo espacio.',
     nutrition: 'Alimenta tus objetivos, disfruta del proceso.',
-    diet: 'Una semana para comer bien y sentirte mejor.',
-    tasks: 'Libera tu mente. Dale a cada cosa su momento.'
-  } [current], `${['routine','diet'].includes(current)&&!owner?'<button class="btn btn-light" id="generate-plan">✦ Crear con IA</button>':''}${['routine','diet'].includes(current)?'<button class="btn btn-light" id="import-excel">Importar Excel</button>':''}${clientWritable(kind)?'<button class="btn btn-primary" id="new-record">＋ Añadir</button>':''}`);
-  if (session().professional && clients.length && current !== 'tasks') html += `<div class="owner-bar"><span>Estás viendo</span><select class="form-select" id="owner-select"><option value="">Mi espacio personal</option>${clients.map(l=>`<option value="${l.client_id}" ${owner===l.client_id?'selected':''}>${esc(l.name)}</option>`).join('')}</select><small>Solo se muestran los datos autorizados.</small></div>`;
+    planning: 'Tareas, compras y agenda para organizar tu día.'
+  } [current], `${['routine','diet'].includes(kind)?'<button class="btn btn-light" id="import-excel">Importar Excel</button>':''}${clientWritable(kind)?'<button class="btn btn-primary" id="new-record">＋ Añadir</button>':''}`);
+  if (session().professional && clients.length && current !== 'planning') html += `<div class="owner-bar"><span>Estás viendo</span><select class="form-select" id="owner-select"><option value="">Mi espacio personal</option>${clients.map(l=>`<option value="${l.client_id}" ${owner===l.client_id?'selected':''}>${esc(l.name)}</option>`).join('')}</select><small>Solo se muestran los datos autorizados.</small></div>`;
   html += `<div class="tabs">${tabsFor().map(([id,label])=>`<button data-tab="${id}" class="${id===kind?'active':''}">${label}</button>`).join('')}</div>`;
   if (kind === 'progress') {
     const stats = await api('/progress/stats' + suffix);
@@ -424,21 +431,6 @@ async function purchaseShopping(id) {
 }
 
 function bindPage() {
-  if ($('#recommend-today')) $('#recommend-today').onclick = async e => {
-    e.target.disabled = true;
-    try {
-      await api('/summary/recommendation', {
-        method: 'POST',
-        headers: {
-          'Idempotency-Key': crypto.randomUUID()
-        }
-      });
-      render();
-    } catch (error) {
-      toast(error.message);
-      e.target.disabled = false;
-    }
-  };
   document.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => {
     subtab = b.dataset.tab;
     render();
@@ -469,14 +461,9 @@ function bindPage() {
   document.querySelectorAll('[data-task],[data-complete]').forEach(b => b.onclick = () => completeTask(b.dataset.task || b.dataset.complete));
   document.querySelectorAll('[data-purchase]').forEach(b => b.onclick = () => purchaseShopping(b.dataset.purchase));
   if ($('#load-more')) $('#load-more').onclick = loadMore;
-  if ($('#generate-plan')) $('#generate-plan').onclick = () => {
-    sessionStorage.setItem('fitlife-chat-draft', current === 'routine' ? 'Quiero crear y guardar una rutina semanal. Pregúntame lo necesario para adaptarla a mi nivel y mis limitaciones.' : 'Quiero crear y guardar una dieta semanal. Pregúntame lo necesario sobre mis objetivos e intolerancias.');
-    location.hash = 'chat';
-  };
-  if ($('#import-excel')) $('#import-excel').onclick = () => importExcel(current === 'diet' ? 'diet' : 'routine');
+  if ($('#import-excel')) $('#import-excel').onclick = () => importExcel(activeKind() === 'diet' ? 'diet' : 'routine');
   if (current === 'admin') bindAdmin();
-  if (current === 'calendar') bindCalendar();
-  if (current === 'chat') bindChat();
+  if (current === 'planning' && activeKind() === 'calendar') bindCalendar();
   if (current === 'clients') bindClients();
   if (current === 'settings') bindSettings();
 }
@@ -576,7 +563,7 @@ async function calendarPage() {
   calendarDay = calendarDay || dateToday();
   const data = await api('/calendar/agenda?start=' + (calendarMode === 'agenda' ? calendarDay : iso(first)) + '&end=' + (calendarMode === 'agenda' ? calendarDay : iso(last)));
   records = data.items;
-  let html = heading('Tu tiempo, en equilibrio', 'Haz espacio para tus objetivos y para ti.', '<button id="sync-calendar" class="btn btn-light">↻ Sincronizar</button><button id="new-event" class="btn btn-primary">＋ Crear evento</button>') + `<div class="calendar-toolbar"><div class="heading-actions"><button class="btn btn-light btn-sm" id="prev-month" aria-label="Mes anterior">←</button><h2 class="m-0">${new Intl.DateTimeFormat('es-ES',{month:'long',year:'numeric'}).format(first)}</h2><button class="btn btn-light btn-sm" id="next-month" aria-label="Mes siguiente">→</button></div><div class="heading-actions"><button id="calendar-today" class="btn btn-light btn-sm">Hoy</button><button id="calendar-view" class="btn btn-light btn-sm">${calendarMode==='month'?'Ver día':'Ver mes'}</button></div></div>`;
+  let html = heading('Tu tiempo, en equilibrio', 'Haz espacio para tus objetivos y para ti.', '<button id="new-event" class="btn btn-primary">＋ Crear evento</button>') + `<div class="calendar-toolbar"><div class="heading-actions"><button class="btn btn-light btn-sm" id="prev-month" aria-label="Mes anterior">←</button><h2 class="m-0">${new Intl.DateTimeFormat('es-ES',{month:'long',year:'numeric'}).format(first)}</h2><button class="btn btn-light btn-sm" id="next-month" aria-label="Mes siguiente">→</button></div><div class="heading-actions"><button id="calendar-today" class="btn btn-light btn-sm">Hoy</button><button id="calendar-view" class="btn btn-light btn-sm">${calendarMode==='month'?'Ver día':'Ver mes'}</button></div></div>`;
   if (calendarMode === 'agenda') return html + field('Día de la agenda', 'calendar-day', calendarDay, 'date') + panel('Tu agenda', data.items.length ? data.items.map(e => `<div class="mini-row"><span class="time-marker">${dateLabel(e.start_at || e.start_date)}</span><div class="row-body"><strong>${esc(e.title)}</strong><small>${hour(e.start_at)} · ${esc(e.location || 'Sin ubicación')}</small></div><button class="btn btn-light btn-sm" data-event="${e.id}">Ver</button></div>`).join('') : empty('No tienes eventos este día.'));
   const start = new Date(first);
   start.setDate(start.getDate() - ((start.getDay() + 6) % 7));
@@ -588,7 +575,7 @@ async function calendarPage() {
     const events = records.filter(e => e.start_date ? (e.start_date <= day && e.end_date > day) : localDateTime(e.start_at).slice(0, 10) === day);
     html += `<div class="calendar-cell ${d.getMonth()!==m?'other':''} ${day===dateToday()?'today':''}"><strong>${d.getDate()}</strong>${events.map(e=>`<button class="calendar-event" data-event="${e.id}" title="${esc(e.title)}">${e.start_at?hour(e.start_at)+' ':''}${esc(e.title)}</button>`).join('')}</div>`;
   }
-  return html + '</div><p class="field-help mt-3">Las ediciones de eventos recurrentes se aplican a toda la serie. Las excepciones de Google se muestran por separado.</p>';
+  return html + '</div><p class="field-help mt-3">Las ediciones de eventos recurrentes se aplican a toda la serie.</p>';
 }
 
 function bindCalendar() {
@@ -613,19 +600,6 @@ function bindCalendar() {
   $('#calendar-view').onclick = () => {
     calendarMode = calendarMode === 'month' ? 'agenda' : 'month';
     render();
-  };
-  $('#sync-calendar').onclick = async e => {
-    e.target.disabled = true;
-    try {
-      await api('/google/sync', {
-        method: 'POST'
-      });
-      toast('Calendarios sincronizados');
-      render();
-    } catch (error) {
-      toast(error.message);
-      e.target.disabled = false;
-    }
   };
   document.querySelectorAll('[data-event]').forEach(b => b.onclick = async () => {
     try {
@@ -660,56 +634,6 @@ function bindCalendar() {
       toast(error.message);
     }
   });
-}
-async function chatPage() {
-  const [status, history] = await Promise.all([api('/chat/status'), api('/chat')]);
-  return heading('Un poco de ayuda, cuando la necesitas', 'Tu asistente para entrenar, alimentarte y organizarte mejor.') + `<div class="chat-layout">${!status.configured?'<div class="info-box">La IA aún no está conectada. Configura las credenciales de OpenAI en el servidor para empezar a conversar. El resto de FitLife sigue disponible.</div>':''}<div class="chat-messages" id="chat-messages">${history.items.length?history.items.map(m=>`<div class="chat-message ${m.role==='user'?'user':''}"><small>${m.role==='user'?'Tú':'✦ Asistente FitLife'}</small>${esc(m.content)}</div>`).join(''):empty('Hola. ¿Qué te gustaría cuidar hoy? Puedo ayudarte a crear un plan, registrar una comida o preparar tu día.')}</div><form id="chat-form" class="chat-compose"><label class="visually-hidden" for="chat-input">Tu mensaje</label><textarea id="chat-input" class="form-control" placeholder="Por ejemplo: crea una tarea para preparar mis comidas…" maxlength="6000" required ${!status.configured?'disabled':''}></textarea><button class="btn btn-primary" ${!status.configured?'disabled':''}>Enviar ↗</button></form><div class="suggestions"><button class="btn btn-light btn-sm" data-suggestion="¿Qué tengo en mi agenda hoy?">▦ Preparar mi día</button><button class="btn btn-light btn-sm" data-suggestion="Quiero una rutina semanal. Pregúntame lo necesario antes de guardarla.">↗ Crear una rutina</button><button class="btn btn-light btn-sm" data-suggestion="Ayúdame a planificar mis comidas según mis preferencias.">◉ Planificar comidas</button></div><p class="field-help mt-3">Las peticiones explícitas pueden guardar registros. Las estimaciones nutricionales y los planes personales IA son editables.</p></div>`;
-}
-
-function bindChat() {
-  const draft = sessionStorage.getItem('fitlife-chat-draft');
-  if (draft) {
-    $('#chat-input').value = draft;
-    sessionStorage.removeItem('fitlife-chat-draft');
-  }
-  document.querySelectorAll('[data-suggestion]').forEach(b => b.onclick = () => {
-    $('#chat-input').value = b.dataset.suggestion;
-    $('#chat-input').focus();
-  });
-  $('#chat-form').onsubmit = async e => {
-    e.preventDefault();
-    const input = $('#chat-input'),
-      button = e.submitter,
-      message = input.value.trim();
-    if (!message) return;
-    button.disabled = true;
-    input.disabled = true;
-    const key = crypto.randomUUID();
-    $('#chat-messages').insertAdjacentHTML('beforeend', `<div class="chat-message user"><small>Tú</small>${esc(message)}</div><div class="chat-message" id="chat-wait"><small>✦ Asistente FitLife</small>Estoy revisando tu petición…</div>`);
-    $('#chat-wait').scrollIntoView({
-      block: 'nearest'
-    });
-    try {
-      const result = await api('/chat', {
-        method: 'POST',
-        headers: {
-          'Idempotency-Key': key
-        },
-        body: {
-          message
-        }
-      });
-      $('#chat-wait').innerHTML = '<small>✦ Asistente FitLife</small>' + esc(result.reply) + (result.actions.length ? `<div class="mt-3">${result.actions.map(a=>`<a class="tag" href="#${a.type==='nutrition'?'nutrition':a.type}">✓ ${esc(a.title)}</a>`).join(' ')}</div>` : '');
-      input.value = '';
-    } catch (error) {
-      $('#chat-wait').textContent = error.message;
-    } finally {
-      button.disabled = false;
-      input.disabled = false;
-      input.focus();
-    }
-  };
-  $('#chat-messages').scrollTop = $('#chat-messages').scrollHeight;
 }
 async function clientsPage() {
   const links = await api('/links');
@@ -814,9 +738,8 @@ async function acceptInvitation(token) {
   }
 }
 async function settingsPage() {
-  const [google, ai, calendars, conflicts] = await Promise.all([api('/google/status'), api('/chat/status'), api('/google/calendars'), api('/google/conflicts')]);
   const u = session();
-  return heading('Tu espacio, a tu manera', 'Perfil, conexiones y preferencias de FitLife.') + `<div class="settings-grid">${panel('Tu perfil',`<form id="profile-form">${field('Nombre','profile-name',u.name)}${field('Zona horaria','profile-timezone',u.timezone)}${field('También soy profesional','profile-professional',u.professional,'checkbox')}<p class="field-help">Usamos tu zona horaria para la agenda y los resúmenes diarios.</p><button class="btn btn-primary mt-3">Guardar perfil</button></form>`)}<div class="stack">${panel('Google Calendar',`<div class="connection-icon">▦</div><p class="muted">Tu agenda conectada, en ambos sentidos.</p><p><span class="tag">${google.connected?'Conectado':google.configured?'Listo para conectar':'Pendiente de configurar'}</span></p>${google.error?`<p class="error-text">${esc(google.error)}</p>`:''}${google.connected?'<div class="heading-actions"><button class="btn btn-light" id="refresh-calendars">Cargar calendarios</button><button class="text-button" id="disconnect-google">Desconectar</button></div>':`<button class="btn btn-primary" id="connect-google" ${!google.configured?'disabled':''}>Conectar con Google ↗</button>`}${calendars.items.map(c=>`<label class="check-line"><input type="checkbox" data-calendar-select="${c.id}" ${c.selected?'checked':''}>${esc(c.name)} <small>${c.writable?'Lectura y escritura':'Solo lectura'}</small></label>`).join('')}`)}${panel('Asistente OpenAI',`<div class="connection-icon">✦</div><p class="muted">Ideas y acciones para tus hábitos diarios.</p><span class="tag">${ai.configured?'Configurado':'Pendiente de configurar en el servidor'}</span><p class="field-help mt-3">Las claves permanecen en el servidor y nunca se envían al navegador.</p>`)}</div></div>` + (conflicts.items.length ? `<section class="mt-4">${panel('Cambios que necesitan tu atención',conflicts.items.map(c=>`<article class="record-card mb-3"><h3>${esc(c.local.title)}</h3><div class="conflict-columns"><div><strong>FitLife</strong><p>${esc(c.local.title)}<br>${esc(c.local.start_at || c.local.start_date || '')}<br>${esc(c.local.notes || '')}${c.local.deleted?'<br>Eliminado':''}</p><button class="btn btn-light btn-sm" data-conflict="${c.id}" data-choice="local">Conservar FitLife</button></div><div><strong>Google</strong><p>${esc(c.remote.summary || '(Eliminado)')}<br>${esc(c.remote.start?.dateTime || c.remote.start?.date || '')}<br>${esc(c.remote.description || '')}</p><button class="btn btn-light btn-sm" data-conflict="${c.id}" data-choice="remote">Conservar Google</button></div></div></article>`).join(''))}</section>` : '');
+  return heading('Tu espacio, a tu manera', 'Actualiza los datos de tu perfil de FitLife.') + panel('Tu perfil', `<form id="profile-form">${field('Nombre','profile-name',u.name)}${field('Zona horaria','profile-timezone',u.timezone)}${field('También soy profesional','profile-professional',u.professional,'checkbox')}<p class="field-help">Usamos tu zona horaria para la agenda y los resúmenes diarios.</p><button class="btn btn-primary mt-3">Guardar perfil</button></form>`);
 }
 
 function bindSettings() {
@@ -838,65 +761,6 @@ function bindSettings() {
       toast(error.message);
     }
   };
-  if ($('#connect-google')) $('#connect-google').onclick = async () => {
-    try {
-      const result = await api('/google/connect', {
-        method: 'POST'
-      });
-      location.assign(result.url);
-    } catch (error) {
-      toast(error.message);
-    }
-  };
-  if ($('#disconnect-google')) $('#disconnect-google').onclick = async () => {
-    try {
-      await api('/google/connection', {
-        method: 'DELETE'
-      });
-      render();
-    } catch (e) {
-      toast(e.message);
-    }
-  };
-  if ($('#refresh-calendars')) $('#refresh-calendars').onclick = async e => {
-    e.target.disabled = true;
-    try {
-      await api('/google/calendars/refresh', {
-        method: 'POST'
-      });
-      render();
-    } catch (error) {
-      toast(error.message);
-      e.target.disabled = false;
-    }
-  };
-  document.querySelectorAll('[data-calendar-select]').forEach(c => c.onchange = async () => {
-    try {
-      await api('/google/calendars/' + c.dataset.calendarSelect, {
-        method: 'PUT',
-        body: {
-          selected: c.checked
-        }
-      });
-    } catch (error) {
-      c.checked = !c.checked;
-      toast(error.message);
-    }
-  });
-  document.querySelectorAll('[data-conflict]').forEach(b => b.onclick = async () => {
-    try {
-      await api('/google/conflicts/' + b.dataset.conflict + '/resolve', {
-        method: 'POST',
-        body: {
-          choice: b.dataset.choice
-        }
-      });
-      toast('Conflicto resuelto');
-      render();
-    } catch (error) {
-      toast(error.message);
-    }
-  });
 }
 async function loadNotifications() {
   try {

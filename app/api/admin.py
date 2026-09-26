@@ -5,6 +5,7 @@ from pydantic import Field
 from sqlalchemy import func, select, update
 
 from app.api.deps import Actor, DB
+from app.core.admin import ADMIN_EMAIL, is_administrator
 from app.database.models import Audit, AuthSession, User
 from app.domain.errors import DomainError
 from app.domain.time import now
@@ -18,7 +19,7 @@ class AccountState(Input):
 
 
 def require_admin(actor):
-    if not actor.is_admin:
+    if not is_administrator(actor):
         raise DomainError("Acceso reservado a administración", 403, "forbidden")
 
 
@@ -28,7 +29,7 @@ def account_view(user):
         "email": user.email,
         "name": user.name,
         "professional": user.professional,
-        "is_admin": user.is_admin,
+        "is_admin": is_administrator(user),
         "active": user.active,
         "created_at": user.created_at,
     }
@@ -41,7 +42,9 @@ def overview(db: DB, actor: Actor):
         "users": db.scalar(select(func.count()).select_from(User)),
         "active_users": db.scalar(select(func.count()).select_from(User).where(User.active.is_(True))),
         "professionals": db.scalar(select(func.count()).select_from(User).where(User.professional.is_(True))),
-        "admins": db.scalar(select(func.count()).select_from(User).where(User.is_admin.is_(True))),
+        "admins": db.scalar(select(func.count()).select_from(User).where(
+            User.is_admin.is_(True), User.active.is_(True), func.lower(User.email) == ADMIN_EMAIL
+        )),
     }
 
 

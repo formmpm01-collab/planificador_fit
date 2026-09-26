@@ -171,31 +171,8 @@ class Preference(Owned, Base):
     notes: Mapped[str] = mapped_column(Text, default="")
 
 
-class CalendarConnection(Base):
-    __tablename__ = "calendar_connections"
-    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=uid)
-    owner_id: Mapped[str] = mapped_column(ForeignKey("users.id"), unique=True)
-    tokens: Mapped[str] = mapped_column(Text)
-    status: Mapped[str] = mapped_column(String(20), default="connected")
-    last_error: Mapped[str | None] = mapped_column(Text)
-
-
-class GoogleCalendar(Base):
-    __tablename__ = "google_calendars"
-    __table_args__ = (UniqueConstraint("owner_id", "google_id"),)
-    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=uid)
-    owner_id: Mapped[str] = mapped_column(ForeignKey("users.id"), index=True)
-    google_id: Mapped[str] = mapped_column(String(512))
-    name: Mapped[str] = mapped_column(String(200))
-    writable: Mapped[bool]
-    selected: Mapped[bool] = mapped_column(default=False)
-    sync_token: Mapped[str | None] = mapped_column(Text)
-    synced_at: Mapped[datetime | None]
-
-
 class Event(Owned, Base):
     __tablename__ = "events"
-    __table_args__ = (UniqueConstraint("calendar_id", "google_id"),)
     title: Mapped[str] = mapped_column(String(160))
     notes: Mapped[str] = mapped_column(Text, default="")
     location: Mapped[str] = mapped_column(String(300), default="")
@@ -206,41 +183,7 @@ class Event(Owned, Base):
     timezone: Mapped[str] = mapped_column(String(80), default="Europe/Madrid")
     recurrence: Mapped[list] = mapped_column(JSON, default=list)
     shared_with: Mapped[str | None] = mapped_column(ForeignKey("users.id"))
-    calendar_id: Mapped[str | None] = mapped_column(ForeignKey("google_calendars.id"))
-    google_id: Mapped[str | None] = mapped_column(String(512))
-    etag: Mapped[str | None] = mapped_column(String(200))
-    remote_snapshot: Mapped[dict | None] = mapped_column(JSON)
-    recurring_event_id: Mapped[str | None] = mapped_column(String(512))
-    original_start: Mapped[dict | None] = mapped_column(JSON)
     deleted: Mapped[bool] = mapped_column(default=False)
-    sync_state: Mapped[str] = mapped_column(String(20), default="local")
-
-
-class SyncJob(Base):
-    __tablename__ = "sync_jobs"
-    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=uid)
-    event_id: Mapped[str] = mapped_column(ForeignKey("events.id"), unique=True)
-    attempts: Mapped[int] = mapped_column(default=0)
-    next_attempt: Mapped[datetime] = mapped_column(default=now)
-    last_error: Mapped[str | None] = mapped_column(Text)
-
-
-class Conflict(Base):
-    __tablename__ = "sync_conflicts"
-    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=uid)
-    event_id: Mapped[str] = mapped_column(ForeignKey("events.id"), unique=True)
-    owner_id: Mapped[str] = mapped_column(ForeignKey("users.id"))
-    local: Mapped[dict] = mapped_column(JSON)
-    remote: Mapped[dict] = mapped_column(JSON)
-    created_at: Mapped[datetime] = mapped_column(default=now)
-
-
-class OAuthState(Base):
-    __tablename__ = "oauth_states"
-    state_hash: Mapped[str] = mapped_column(String(64), primary_key=True)
-    owner_id: Mapped[str] = mapped_column(ForeignKey("users.id"))
-    verifier: Mapped[str] = mapped_column(Text)
-    expires_at: Mapped[datetime]
 
 
 class Audit(Base):
@@ -256,45 +199,6 @@ class Audit(Base):
     created_at: Mapped[datetime] = mapped_column(default=now)
 
 
-class Idempotency(Base):
-    __tablename__ = "idempotency"
-    __table_args__ = (UniqueConstraint("owner_id", "key"),)
-    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=uid)
-    owner_id: Mapped[str] = mapped_column(ForeignKey("users.id"), index=True)
-    key: Mapped[str] = mapped_column(String(160))
-    request_hash: Mapped[str] = mapped_column(String(64))
-    result: Mapped[dict | None] = mapped_column(JSON)
-    created_at: Mapped[datetime] = mapped_column(default=now)
-
-
-class ChatMessage(Base):
-    __tablename__ = "chat_messages"
-    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=uid)
-    owner_id: Mapped[str] = mapped_column(ForeignKey("users.id"), index=True)
-    role: Mapped[str] = mapped_column(String(20))
-    content: Mapped[str] = mapped_column(Text)
-    created_at: Mapped[datetime] = mapped_column(default=now)
-
-
-class AIUsage(Base):
-    __tablename__ = "ai_usage"
-    __table_args__ = (UniqueConstraint("owner_id", "date"),)
-    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=uid)
-    owner_id: Mapped[str] = mapped_column(ForeignKey("users.id"))
-    date: Mapped[Date]
-    requests: Mapped[int] = mapped_column(default=0)
-    tokens: Mapped[int] = mapped_column(default=0)
-
-
-class Briefing(Base):
-    __tablename__ = "briefings"
-    __table_args__ = (UniqueConstraint("owner_id", "date"),)
-    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=uid)
-    owner_id: Mapped[str] = mapped_column(ForeignKey("users.id"))
-    date: Mapped[Date]
-    content: Mapped[str] = mapped_column(Text)
-
-
 class Notification(Base):
     __tablename__ = "notifications"
     id: Mapped[str] = mapped_column(String(36), primary_key=True, default=uid)
@@ -305,10 +209,3 @@ class Notification(Base):
 
 
 Index("ix_events_owner_start", Event.owner_id, Event.start_at)
-
-
-class Lease(Base):
-    __tablename__ = "leases"
-    key: Mapped[str] = mapped_column(String(100), primary_key=True)
-    token: Mapped[str] = mapped_column(String(64))
-    expires_at: Mapped[datetime]

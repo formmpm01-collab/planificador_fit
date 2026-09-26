@@ -11,3 +11,6 @@ htmlcov/
 artifacts/
 .DS_Store
 .cache/
+build/
+dist/
+*.spec

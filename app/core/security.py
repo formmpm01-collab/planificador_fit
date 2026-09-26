@@ -3,10 +3,8 @@ import secrets
 from datetime import timedelta
 import jwt
 from argon2 import PasswordHasher
-from cryptography.fernet import Fernet
 from app.core.config import get_settings
 from app.domain.time import now
-from app.domain.errors import DomainError
 
 hasher = PasswordHasher()
 
@@ -32,10 +30,3 @@ def access_token(user, session):
         get_settings().secret_key,
         algorithm="HS256",
     )
-
-
-def cipher():
-    key = get_settings().encryption_key
-    if not key:
-        raise DomainError("Configura ENCRYPTION_KEY para conectar Google", 503, "not_configured")
-    return Fernet(key.encode())

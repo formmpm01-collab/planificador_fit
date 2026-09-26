@@ -12,6 +12,7 @@ from app.api.deps import DB, Actor
 from app.database.models import User, AuthSession
 from app.core.security import hasher, digest, token, access_token
 from app.core.config import get_settings
+from app.core.admin import is_administrator
 from app.domain.time import now, aware
 from app.domain.errors import DomainError
 
@@ -39,7 +40,8 @@ class Profile(Input):
 
 
 def public(user):
-    return {key: getattr(user, key) for key in ("id", "email", "name", "timezone", "professional", "is_admin")}
+    result = {key: getattr(user, key) for key in ("id", "email", "name", "timezone", "professional")}
+    return {**result, "is_admin": is_administrator(user)}
 
 
 def issue(db, user, response):

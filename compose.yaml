@@ -34,13 +34,5 @@ services:
     depends_on:
       migrate:
         condition: service_completed_successfully
-  scheduler:
-    <<: *app
-    command: [python, -m, app.scheduler.main]
-    healthcheck:
-      disable: true
-    depends_on:
-      migrate:
-        condition: service_completed_successfully
 volumes:
   postgres_data:
