@@ -22,6 +22,33 @@ def test_auth_refresh_csrf_and_revocation(client, users):
     assert client.get("/api/profile", headers=h).status_code == 401
 
 
+def test_password_reset_is_one_time_and_revokes_existing_sessions(client, users):
+    old_headers = users[1]["headers"]
+    request = client.post("/api/auth/password-reset/request", json={"email": "user1@example.com"})
+    assert request.status_code == 202, request.text
+    assert request.json()["message"] == "Si existe una cuenta, recibirás instrucciones para recuperar el acceso"
+    token = request.json()["reset_token"]
+    assert client.post(
+        "/api/auth/password-reset/confirm",
+        json={"token": token, "password": "new-strong-test-password"},
+    ).status_code == 204
+    assert client.get("/api/profile", headers=old_headers).status_code == 401
+    assert client.post(
+        "/api/auth/login", json={"email": "user1@example.com", "password": "strong-test-password"}
+    ).status_code == 401
+    login = client.post(
+        "/api/auth/login", json={"email": "user1@example.com", "password": "new-strong-test-password"}
+    )
+    assert login.status_code == 200
+    assert client.post(
+        "/api/auth/password-reset/confirm",
+        json={"token": token, "password": "another-strong-password"},
+    ).status_code == 401
+    missing = client.post("/api/auth/password-reset/request", json={"email": "missing@example.com"})
+    assert missing.status_code == 202
+    assert "reset_token" not in missing.json()
+
+
 def test_isolation_versions_and_validation(client, users):
     h = users[0]["headers"]
     r = client.post("/api/tasks", headers=h, json={"title": "Comprar fruta", "priority": "high"})

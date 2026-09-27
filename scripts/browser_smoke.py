@@ -63,7 +63,7 @@ def main():
                     page.goto(BASE)
                     page.get_by_role("button", name="Crear una cuenta").click()
                     page.get_by_label("Tu nombre", exact=True).fill("Alex Martín")
-                    page.get_by_label("Correo electrónico").fill("form.mpm.01@gmail.com")
+                    page.locator("#auth-email").fill("form.mpm.01@gmail.com")
                     page.get_by_label("Contraseña", exact=True).fill("strong-browser-password")
                     page.get_by_role("button", name="Crear mi cuenta").click()
                     expect(page.get_by_role("heading", name="Hola, Alex")).to_be_visible()
@@ -200,13 +200,27 @@ def main():
                     expect(page.locator("#main").get_by_text("Completada", exact=True)).to_be_visible()
                     page.keyboard.press("Tab")
                     assert page.evaluate("document.activeElement !== document.body"), "Keyboard focus missing"
+                    page.locator("#menu-toggle").click()
+                    page.locator("#logout").click()
+                    expect(page.get_by_role("heading", name="Qué bien verte de nuevo")).to_be_visible()
+                    page.get_by_role("button", name="He olvidado mi contraseña").click()
+                    page.locator("#reset-email").fill("form.mpm.01@gmail.com")
+                    page.get_by_role("button", name="Enviar instrucciones").click()
+                    expect(page.get_by_role("heading", name="Crea una nueva contraseña")).to_be_visible()
+                    page.get_by_label("Nueva contraseña").fill("new-strong-browser-password")
+                    page.get_by_role("button", name="Guardar nueva contraseña").click()
+                    expect(page.get_by_role("heading", name="Contraseña actualizada")).to_be_visible()
+                    page.locator("#auth-email").fill("form.mpm.01@gmail.com")
+                    page.get_by_label("Contraseña", exact=True).fill("new-strong-browser-password")
+                    page.get_by_role("button", name="Entrar en FitLife").click()
+                    expect(page.get_by_role("heading", name="Hola, Alex")).to_be_visible()
                     page.goto(BASE + "/docs")
                     expect(page.locator(".swagger-ui")).to_be_visible()
                     expect(page.locator(".info .title")).to_contain_text("FitLife")
                     assert not errors, errors
                     browser.close()
                     print(
-                        "Browser smoke passed: Excel diet import, registration, shopping, CRUD, calendar, session restore, light/dark/mobile, keyboard."
+                        "Browser smoke passed: Excel imports, registration, password recovery, shopping, CRUD, calendar, session restore, light/dark/mobile, keyboard."
                     )
             finally:
                 server.terminate()

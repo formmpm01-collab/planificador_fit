@@ -24,6 +24,8 @@ Abre `http://127.0.0.1:8000`. La documentación de la API está en `/docs`.
 
 SQLite es la opción local predeterminada. En producción configura `DATABASE_URL` con PostgreSQL, `APP_ENV=production`, una `SECRET_KEY` aleatoria, `ENCRYPTION_KEY` válida, `PUBLIC_URL` HTTPS y `COOKIE_SECURE=true`.
 
+La recuperación de contraseña genera enlaces de un solo uso que caducan en 30 minutos y revoca todas las sesiones al completar el cambio. En local se completa desde el navegador; en producción configura `SMTP_HOST`, `SMTP_PORT`, `SMTP_USERNAME`, `SMTP_PASSWORD` y `SMTP_FROM` para entregar el enlace por correo.
+
 El contenedor se construye con `docker compose up --build`; el servicio `migrate` aplica Alembic antes de iniciar la API. Haz copia de seguridad de SQLite con una copia consistente del archivo cuando la aplicación esté detenida, o usa `pg_dump` para PostgreSQL.
 
 ## Seguridad y pruebas

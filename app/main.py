@@ -41,7 +41,12 @@ async def request_policy(request: Request, call_next):
         length = request.headers.get("content-length", "")
         if length.isdigit() and int(length) > 3 * 1024 * 1024:
             return JSONResponse({"error": {"code": "too_large", "message": "La petición supera 3 MB"}}, 413)
-    if request.url.path in ("/api/auth/login", "/api/auth/token", "/api/auth/register"):
+    if request.url.path in (
+        "/api/auth/login",
+        "/api/auth/token",
+        "/api/auth/register",
+        "/api/auth/password-reset/request",
+    ):
         key = request.client.host if request.client else "unknown"
         recent = _attempts[key]
         cutoff = time.monotonic() - 60

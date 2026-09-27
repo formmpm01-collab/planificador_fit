@@ -13,6 +13,11 @@ class Settings(BaseSettings):
     encryption_key: str = ""
     public_url: str = "http://localhost:8000"
     cookie_secure: bool = False
+    smtp_host: str = ""
+    smtp_port: int = 587
+    smtp_username: str = ""
+    smtp_password: str = ""
+    smtp_from: str = ""
 
     @model_validator(mode="after")
     def production(self):

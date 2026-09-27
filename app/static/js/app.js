@@ -42,6 +42,7 @@ const legacyRoutes = {
   tasks: ['planning', 'tasks'], shopping: ['planning', 'shopping'], calendar: ['planning', 'calendar']
 };
 let registerMode = false,
+  recoveryMode = false,
   current = 'summary',
   subtab = null,
   records = [],
@@ -83,6 +84,36 @@ function showAuth() {
   $('#auth-screen').hidden = false;
 }
 
+function showPasswordReset(resetToken = '') {
+  recoveryMode = true;
+  registerMode = false;
+  $('#auth-form').hidden = true;
+  $('#password-reset-form').hidden = false;
+  $('#auth-toggle').closest('.auth-switch').hidden = true;
+  $('#auth-recovery').parentElement.hidden = true;
+  $('#auth-title').textContent = resetToken ? 'Crea una nueva contraseña' : 'Recupera el acceso';
+  $('#auth-description').textContent = resetToken
+    ? 'Elige una contraseña nueva y segura para continuar.'
+    : 'Te enviaremos un enlace de recuperación si existe una cuenta asociada.';
+  $('#reset-token-wrap').hidden = !resetToken;
+  $('#reset-email-wrap').hidden = Boolean(resetToken);
+  $('#reset-token').value = resetToken;
+  $('#reset-token').required = Boolean(resetToken);
+  $('#reset-password').required = Boolean(resetToken);
+  $('#reset-submit').textContent = resetToken ? 'Guardar nueva contraseña' : 'Enviar instrucciones';
+  $('#reset-note').textContent = '';
+  $('#reset-error').textContent = '';
+}
+
+function showSignIn() {
+  recoveryMode = false;
+  $('#password-reset-form').hidden = true;
+  $('#auth-form').hidden = false;
+  $('#auth-toggle').closest('.auth-switch').hidden = false;
+  $('#auth-recovery').parentElement.hidden = false;
+  if (registerMode) toggleAuth();
+}
+
 function enter() {
   const u = session();
   $('#auth-screen').hidden = true;
@@ -104,6 +135,7 @@ function enter() {
 }
 
 function toggleAuth() {
+  if (recoveryMode) showSignIn();
   registerMode = !registerMode;
   $('#register-fields').hidden = !registerMode;
   $('#auth-name').required = registerMode;
@@ -116,6 +148,7 @@ function toggleAuth() {
   $('#auth-error').textContent = '';
 }
 $('#auth-toggle').onclick = toggleAuth;
+$('#auth-recovery').onclick = () => showPasswordReset();
 $('#auth-form').onsubmit = async e => {
   e.preventDefault();
   $('#auth-submit').disabled = true;
@@ -138,6 +171,38 @@ $('#auth-form').onsubmit = async e => {
     $('#auth-error').textContent = error.message;
   } finally {
     $('#auth-submit').disabled = false;
+  }
+};
+$('#password-reset-form').onsubmit = async event => {
+  event.preventDefault();
+  const submit = $('#reset-submit');
+  submit.disabled = true;
+  $('#reset-error').textContent = '';
+  try {
+    const resetToken = $('#reset-token').value;
+    if (resetToken) {
+      await api('/auth/password-reset/confirm', {
+        method: 'POST', body: {token: resetToken, password: $('#reset-password').value}
+      });
+      history.replaceState(null, '', '/');
+      showSignIn();
+      $('#auth-title').textContent = 'Contraseña actualizada';
+      $('#auth-description').textContent = 'Ya puedes iniciar sesión con tu nueva contraseña.';
+      $('#auth-email').focus();
+      return;
+    }
+    const result = await api('/auth/password-reset/request', {
+      method: 'POST', body: {email: $('#reset-email').value}
+    });
+    $('#reset-note').textContent = result.message;
+    if (result.reset_token) {
+      showPasswordReset(result.reset_token);
+      $('#reset-note').textContent = 'Entorno local: continúa creando tu nueva contraseña.';
+    }
+  } catch (error) {
+    $('#reset-error').textContent = error.message;
+  } finally {
+    submit.disabled = false;
   }
 };
 $('#logout').onclick = async () => {
@@ -631,11 +696,17 @@ function bindSettings() {
     }
   };
 }
-try {
-  await refresh();
-  enter();
-} catch {
+const resetFromHash = location.hash.match(/^#reset\/([^/?#]+)$/)?.[1];
+if (resetFromHash) {
   showAuth();
+  showPasswordReset(decodeURIComponent(resetFromHash));
+} else {
+  try {
+    await refresh();
+    enter();
+  } catch {
+    showAuth();
+  }
 }
 
 $('#editor').addEventListener('close', () => {

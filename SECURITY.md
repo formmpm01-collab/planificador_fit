@@ -4,9 +4,9 @@ FitLife aplica controles verificables inspirados en OWASP ASVS y OWASP Top 10. N
 
 | Riesgo OWASP | Control aplicado | Verificación |
 |---|---|---|
-| A01: control de acceso | Propiedad por usuario, permisos de vínculo y revocación inmediata | pruebas de aislamiento, vínculos y compras |
-| A02: fallos criptográficos | Argon2, JWT firmados, cookies HttpOnly/SameSite, tokens Google cifrados | pruebas de sesión y revocación |
-| A03: inyección | Esquemas Pydantic con campos extra prohibidos y SQLAlchemy parametrizado | pruebas de validación y herramientas IA |
+| A01: control de acceso | Propiedad por usuario, administración limitada y soporte temporal auditado | pruebas de aislamiento, soporte y compras |
+| A02: fallos criptográficos | Argon2, JWT firmados, cookies HttpOnly/SameSite y tokens de recuperación hasheados | pruebas de sesión, recuperación y revocación |
+| A03: inyección | Esquemas Pydantic con campos extra prohibidos y SQLAlchemy parametrizado | pruebas de validación |
 | A05: configuración insegura | Validación de producción, secretos por entorno, CSP, HSTS bajo HTTPS | pruebas de cabeceras y configuración |
 | A07: autenticación | Rotación y revocación de refresco, CSRF y límite de intentos | pruebas de autenticación, CSRF y origen |
 | A09: registro insuficiente | Logs estructurados sin cuerpos, tokens ni cadenas de consulta; auditoría de cambios | revisión de middleware y pruebas funcionales |

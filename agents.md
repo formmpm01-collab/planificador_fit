@@ -24,6 +24,7 @@ FitLife es una SPA en español servida por FastAPI. Todo código de servidor y t
 - Las cuentas administradoras no exponen registros privados de forma masiva. Solo `form.mpm.01@gmail.com` puede abrir una sesión de soporte temporal y auditada para diagnosticar una cuenta; nunca exponer contraseñas ni hashes.
 - FitLife es personal: no introducir entrenadores, clientes, vínculos, invitaciones, datos compartidos ni parámetros `owner_id`.
 - No aceptar `owner_id`, `is_admin` ni `active` en el registro o edición del perfil.
+- La recuperación de contraseña usa tokens de un solo uso y caducidad; no revelar si un correo existe ni devolver tokens fuera del entorno local.
 - Mantener claves y tokens en el servidor; no imprimir secretos ni datos de salud en logs.
 - Validar Excel completo antes de guardarlo. Rechazar fórmulas, macros, archivos grandes y filas inválidas. Mantener los macros por 100 g y calcular totales usando gramos.
 - Guardar instantes en UTC y usar la zona del usuario para sus días y agenda.

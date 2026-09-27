@@ -9,12 +9,13 @@ from sqlalchemy.exc import IntegrityError
 from argon2.exceptions import VerificationError
 from app.schemas.resources import Input, valid_timezone
 from app.api.deps import DB, Actor
-from app.database.models import User, AuthSession
+from app.database.models import User, AuthSession, PasswordReset, Audit
 from app.core.security import hasher, digest, token, access_token
 from app.core.config import get_settings
 from app.core.admin import is_administrator
 from app.domain.time import now, aware
 from app.domain.errors import DomainError
+from app.services.password_reset import reset_link, send as send_reset
 
 router = APIRouter(prefix="/api", tags=["Identidad"])
 DUMMY_HASH = hasher.hash("constant-time-invalid-password")
@@ -35,6 +36,15 @@ class Profile(Input):
     name: str = Field(min_length=1, max_length=100)
     timezone: str
     _tz = field_validator("timezone")(valid_timezone)
+
+
+class PasswordResetRequest(Input):
+    email: EmailStr
+
+
+class PasswordResetConfirm(Input):
+    token: str = Field(min_length=32, max_length=256)
+    password: str = Field(min_length=12, max_length=128)
 
 
 def public(user):
@@ -107,6 +117,58 @@ def login(body: Login, db: DB, response: Response):
 @router.post("/auth/token")
 def oauth_token(form: Annotated[OAuth2PasswordRequestForm, Depends()], db: DB, response: Response):
     return sign_in(form.username, form.password, db, response)
+
+
+@router.post("/auth/password-reset/request", status_code=202)
+def request_password_reset(body: PasswordResetRequest, db: DB):
+    message = "Si existe una cuenta, recibirás instrucciones para recuperar el acceso"
+    user = db.scalar(select(User).where(User.email == body.email.lower(), User.active.is_(True)))
+    if not user:
+        return {"message": message}
+    raw_token = token()
+    db.execute(
+        update(PasswordReset)
+        .where(PasswordReset.user_id == user.id, PasswordReset.used_at.is_(None))
+        .values(used_at=now())
+    )
+    reset = PasswordReset(
+        user_id=user.id,
+        token_hash=digest(raw_token),
+        expires_at=now() + timedelta(minutes=30),
+    )
+    db.add(reset)
+    db.commit()
+    settings = get_settings()
+    link = reset_link(settings, raw_token)
+    if settings.app_env == "development":
+        return {"message": message, "reset_token": raw_token, "reset_url": link}
+    send_reset(settings, user.email, link)
+    return {"message": message}
+
+
+@router.post("/auth/password-reset/confirm", status_code=204)
+def confirm_password_reset(body: PasswordResetConfirm, db: DB):
+    reset = db.scalar(select(PasswordReset).where(PasswordReset.token_hash == digest(body.token)).with_for_update())
+    if not reset or reset.used_at or aware(reset.expires_at) <= now():
+        raise DomainError("El enlace de recuperación no es válido o ha caducado", 401, "invalid_reset")
+    user = db.get(User, reset.user_id)
+    if not user or not user.active:
+        raise DomainError("El enlace de recuperación no es válido o ha caducado", 401, "invalid_reset")
+    reset.used_at = now()
+    user.password_hash = hasher.hash(body.password)
+    db.execute(update(AuthSession).where(AuthSession.user_id == user.id).values(revoked=True))
+    db.add(
+        Audit(
+            actor_id=user.id,
+            owner_id=user.id,
+            resource="account",
+            resource_id=user.id,
+            action="password_reset",
+            version=None,
+            snapshot=None,
+        )
+    )
+    db.commit()
 
 
 def refresh_session(request, db):
