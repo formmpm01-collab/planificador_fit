@@ -129,6 +129,24 @@ for router in (auth.router, imports.router, imports.diet_router, admin.router, r
 app.mount("/static", StaticFiles(directory=ROOT / "static"), name="static")
 
 
+@app.get("/manifest.webmanifest", include_in_schema=False)
+def manifest():
+    return FileResponse(
+        ROOT / "static" / "manifest.webmanifest",
+        media_type="application/manifest+json",
+        headers={"Cache-Control": "no-store"},
+    )
+
+
+@app.get("/service-worker.js", include_in_schema=False)
+def service_worker():
+    return FileResponse(
+        ROOT / "static" / "service-worker.js",
+        media_type="application/javascript",
+        headers={"Cache-Control": "no-store", "Service-Worker-Allowed": "/"},
+    )
+
+
 @app.get("/", include_in_schema=False)
 def index():
     return FileResponse(ROOT / "templates" / "index.html")

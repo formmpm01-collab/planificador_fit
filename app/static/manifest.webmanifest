@@ -1,0 +1,20 @@
+{
+  "name": "FitLife · Tu bienestar",
+  "short_name": "FitLife",
+  "description": "Entrenamiento, nutrición y organización personal.",
+  "lang": "es",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#f7faf8",
+  "theme_color": "#183f36",
+  "orientation": "portrait-primary",
+  "icons": [
+    {
+      "src": "/static/images/fitlife-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

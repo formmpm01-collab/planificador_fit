@@ -20,6 +20,12 @@ cp .env.example .env
 
 Abre `http://127.0.0.1:8000`. La documentación de la API está en `/docs`.
 
+## Instalar en Android para pruebas
+
+FitLife se puede instalar como una aplicación web progresiva (PWA); no se genera un APK ni se copia la base de datos al teléfono. Publica la aplicación en una URL HTTPS, ábrela con Chrome en Android y elige **Instalar aplicación** en el menú del navegador. La aplicación aparecerá como **FitLife** en el lanzador y seguirá usando tu misma cuenta y datos del servidor.
+
+Para pruebas desde una red local, el teléfono y el equipo que ejecuta FitLife deben estar en la misma Wi-Fi y la URL debe usar HTTPS con un certificado que Android reconozca. `127.0.0.1` solo funciona en el propio equipo, no desde el teléfono.
+
 ## Datos y despliegue
 
 SQLite es la opción local predeterminada. En producción configura `DATABASE_URL` con PostgreSQL, `APP_ENV=production`, una `SECRET_KEY` aleatoria, `ENCRYPTION_KEY` válida, `PUBLIC_URL` HTTPS y `COOKIE_SECURE=true`.

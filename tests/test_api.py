@@ -9,6 +9,23 @@ from app.services.excel import template, preview
 from app.services.excel import diet_template, diet_preview
 
 
+def test_pwa_install_assets_are_available(client):
+    """Android browsers need a root-scoped manifest and service worker to install FitLife."""
+    page = client.get("/")
+    assert page.status_code == 200
+    assert 'rel="manifest" href="/manifest.webmanifest"' in page.text
+
+    manifest = client.get("/manifest.webmanifest")
+    assert manifest.status_code == 200
+    assert manifest.headers["content-type"].startswith("application/manifest+json")
+    assert manifest.json()["start_url"] == "/"
+    assert manifest.json()["display"] == "standalone"
+
+    worker = client.get("/service-worker.js")
+    assert worker.status_code == 200
+    assert "self.addEventListener(\"fetch" in worker.text
+
+
 def test_auth_refresh_csrf_and_revocation(client, users):
     h = users[2]["headers"]
     assert client.get("/api/profile", headers=h).status_code == 200

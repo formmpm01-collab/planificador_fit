@@ -15,6 +15,11 @@ import {
   resourceForm,
   readResource
 } from './forms.js?v=20260927-personal';
+
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => navigator.serviceWorker.register('/service-worker.js').catch(() => {}));
+}
+
 const $ = s => document.querySelector(s);
 const modules = [
   ['summary', 'Resumen', '◫'],
