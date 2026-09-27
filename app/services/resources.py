@@ -98,7 +98,7 @@ class ResourceService:
     def audit(self, row, action):
         self.db.add(
             m.Audit(
-                actor_id=self.actor.id,
+                actor_id=getattr(self.actor, "support_actor_id", None) or self.actor.id,
                 owner_id=row.owner_id,
                 resource=self.kind,
                 resource_id=row.id,

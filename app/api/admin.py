@@ -1,4 +1,6 @@
-"""Administrative account metadata only. Health records remain subject to normal permissions."""
+"""Administrative account controls and audited temporary support access."""
+
+from datetime import timedelta
 
 from fastapi import APIRouter, Query
 from pydantic import Field
@@ -7,6 +9,7 @@ from sqlalchemy import func, select, update
 from app.api.deps import Actor, DB
 from app.core.admin import ADMIN_EMAIL, is_administrator
 from app.database.models import Audit, AuthSession, User
+from app.core.security import access_token, digest, token
 from app.domain.errors import DomainError
 from app.domain.time import now
 from app.schemas.resources import Input
@@ -31,6 +34,48 @@ def account_view(user):
         "is_admin": is_administrator(user),
         "active": user.active,
         "created_at": user.created_at,
+    }
+
+
+@router.post("/users/{ident}/impersonate", status_code=201)
+def impersonate(ident: str, db: DB, actor: Actor):
+    """Issue a short-lived, audited support session without handling a password."""
+    require_admin(actor)
+    target = db.get(User, ident)
+    if not target:
+        raise DomainError("Cuenta no encontrada", 404, "not_found")
+    if not target.active:
+        raise DomainError("No puedes abrir una sesión de soporte para una cuenta desactivada", 409, "inactive")
+    if target.id == actor.id:
+        raise DomainError("Ya estás usando tu propia cuenta", 409, "self_impersonation")
+    expires_at = now() + timedelta(minutes=15)
+    support_session = AuthSession(
+        user_id=target.id,
+        refresh_hash=digest(token()),
+        csrf_hash=digest(token()),
+        expires_at=expires_at,
+        impersonator_id=actor.id,
+    )
+    db.add(support_session)
+    db.flush()
+    db.add(
+        Audit(
+            actor_id=actor.id,
+            owner_id=target.id,
+            resource="account",
+            resource_id=target.id,
+            action="support_start",
+            version=None,
+            snapshot={"expires_at": expires_at.isoformat()},
+        )
+    )
+    db.commit()
+    return {
+        "access_token": access_token(target, support_session),
+        "token_type": "bearer",  # nosec B105
+        "user": account_view(target),
+        "session_id": support_session.id,
+        "expires_at": expires_at,
     }
 
 

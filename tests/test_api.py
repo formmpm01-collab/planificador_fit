@@ -189,7 +189,9 @@ def test_diet_excel_preview_and_atomic_import(client, users):
 
 
 def test_admin_page_access_and_account_suspension(client, db, users):
-    from app.database.models import User
+    from sqlalchemy import func, select
+
+    from app.database.models import Audit, AuthSession, User
 
     admin = db.get(User, users[0]["user"]["id"])
     admin.email = "form.mpm.01@gmail.com"
@@ -216,6 +218,20 @@ def test_admin_page_access_and_account_suspension(client, db, users):
     assert len(directory) == 3
     assert all("password_hash" not in row for row in directory)
     target = users[2]["user"]["id"]
+    assert client.post(f"/api/admin/users/{target}/impersonate", headers=ordinary).status_code == 403
+    support = client.post(f"/api/admin/users/{target}/impersonate", headers=headers)
+    assert support.status_code == 201, support.text
+    assert "password" not in support.text.casefold()
+    support_headers = {"Authorization": "Bearer " + support.json()["access_token"]}
+    assert client.get("/api/profile", headers=support_headers).json()["id"] == target
+    created = client.post("/api/tasks", headers=support_headers, json={"title": "Comprobación de soporte"})
+    assert created.status_code == 201, created.text
+    support_write = db.scalar(select(Audit).where(Audit.resource == "tasks").order_by(Audit.created_at.desc()))
+    assert support_write.actor_id == admin.id
+    assert support_write.owner_id == target
+    support_session = db.get(AuthSession, support.json()["session_id"])
+    assert support_session.impersonator_id == admin.id
+    assert db.scalar(select(func.count()).select_from(Audit).where(Audit.action == "support_start")) == 1
     assert client.patch(f"/api/admin/users/{target}", headers=ordinary, json={"active": False}).status_code == 403
     result = client.patch(f"/api/admin/users/{target}", headers=headers, json={"active": False})
     assert result.status_code == 200, result.text

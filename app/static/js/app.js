@@ -3,7 +3,9 @@ import {
   session,
   establish,
   forget,
-  refresh
+  refresh,
+  supportActive,
+  leaveSupport
 } from './api.js';
 import {
   esc,
@@ -87,6 +89,7 @@ function enter() {
   $('#shell').hidden = false;
   $('#profile-name').textContent = u.name;
   $('#profile-role').textContent = 'Mi espacio personal';
+  $('#support-banner').hidden = !supportActive();
   $('#navigation').innerHTML = availableModules().map(([id, title, icon]) => `<a href="#${id}" data-nav="${id}"><span class="nav-icon" aria-hidden="true">${icon}</span>${title}</a>`).join('');
   const initials = u.name.split(/\s+/).slice(0, 2).map(n => n[0]).join('').toUpperCase();
   $('#avatar').textContent = initials;
@@ -146,6 +149,10 @@ $('#logout').onclick = async () => {
   } catch (error) {
     toast(error.message);
   }
+};
+$('#support-exit').onclick = () => {
+  leaveSupport();
+  location.assign('/admin');
 };
 window.addEventListener('session-expired', showAuth);
 const mobileQuery = matchMedia('(max-width:700px)');

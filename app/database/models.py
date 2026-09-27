@@ -30,6 +30,7 @@ class AuthSession(Base):
     csrf_hash: Mapped[str] = mapped_column(String(64))
     expires_at: Mapped[datetime]
     revoked: Mapped[bool] = mapped_column(default=False)
+    impersonator_id: Mapped[str | None] = mapped_column(String(36), nullable=True)
 
 
 class Owned:

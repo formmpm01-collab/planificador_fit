@@ -48,6 +48,22 @@ body {
     var(--canvas)
 }
 
+#support-banner {
+  position: fixed;
+  z-index: 20;
+  top: 14px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(720px, calc(100% - 28px));
+  padding: 12px 16px;
+  border: 1px solid color-mix(in srgb, var(--accent) 45%, var(--line));
+  border-radius: 12px;
+  background: var(--surface);
+  box-shadow: 0 14px 32px color-mix(in srgb, var(--ink) 14%, transparent);
+  text-align: center;
+  color: var(--ink);
+}
+
 a {
   color: var(--green);
   text-decoration: none

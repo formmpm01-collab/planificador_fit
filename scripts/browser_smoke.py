@@ -76,7 +76,7 @@ def main():
                     )
                     page.goto(BASE + "/admin")
                     expect(page.get_by_role("heading", name="Administración")).to_be_visible()
-                    expect(page.get_by_text("Solo metadatos de cuentas; los datos personales permanecen privados.")).to_be_visible()
+                    expect(page.get_by_text("El modo soporte abre la cuenta elegida durante 15 minutos y registra el acceso y cualquier cambio.")).to_be_visible()
                     page.goto(BASE)
                     expect(page.get_by_role("heading", name="Hola, Alex")).to_be_visible()
                     page.locator('a[data-nav="planning"]').click()

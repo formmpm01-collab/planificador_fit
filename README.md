@@ -35,6 +35,6 @@ Las contraseñas se almacenan con Argon2. La sesión usa JWT de corta duración 
 .venv/bin/ruff check app tests scripts
 ```
 
-El panel de administración se concede exclusivamente a `form.mpm.01@gmail.com`; esa restricción se aplica en el servidor, no solo en la interfaz. Tras registrar esa cuenta, concédele el rol desde el equipo que aloja la aplicación con `.venv/bin/python scripts/admin.py form.mpm.01@gmail.com`. Se abre por separado en `/admin`, sin enlace desde la aplicación personal.
+El panel de administración se concede exclusivamente a `form.mpm.01@gmail.com`; esa restricción se aplica en el servidor, no solo en la interfaz. Tras registrar esa cuenta, concédele el rol desde el equipo que aloja la aplicación con `.venv/bin/python scripts/admin.py form.mpm.01@gmail.com`. Se abre por separado en `/admin`, sin enlace desde la aplicación personal. Desde allí puedes abrir un modo de soporte de 15 minutos para reproducir una cuenta; el inicio y sus cambios quedan auditados. Las contraseñas no se muestran ni se recuperan: se almacenan como hashes Argon2.
 
 Consulta [prompt.md](prompt.md) para una especificación completa y reproducible.

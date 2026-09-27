@@ -21,7 +21,7 @@ FitLife es una SPA en español servida por FastAPI. Todo código de servidor y t
 
 ## Invariantes de seguridad y datos
 
-- Las cuentas administradoras solo ven metadatos de cuentas. El rol de administración no da acceso a comidas, entrenamientos, tareas ni agenda privada.
+- Las cuentas administradoras no exponen registros privados de forma masiva. Solo `form.mpm.01@gmail.com` puede abrir una sesión de soporte temporal y auditada para diagnosticar una cuenta; nunca exponer contraseñas ni hashes.
 - FitLife es personal: no introducir entrenadores, clientes, vínculos, invitaciones, datos compartidos ni parámetros `owner_id`.
 - No aceptar `owner_id`, `is_admin` ni `active` en el registro o edición del perfil.
 - Mantener claves y tokens en el servidor; no imprimir secretos ni datos de salud en logs.
