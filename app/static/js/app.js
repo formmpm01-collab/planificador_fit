@@ -12,15 +12,13 @@ import {
   localDateTime,
   resourceForm,
   readResource
-} from './forms.js?v=20260922-admin';
+} from './forms.js?v=20260927-personal';
 const $ = s => document.querySelector(s);
 const modules = [
   ['summary', 'Resumen', '◫'],
   ['training', 'Entrenamiento', '↗'],
   ['nutrition', 'Nutrición', '◉'],
-  ['planning', 'Organización', '☑'],
-  ['clients', 'Profesionales y clientes', '♙'],
-  ['admin', 'Administración', '⚙']
+  ['planning', 'Organización', '☑']
 ];
 const titles = {
   ...Object.fromEntries(modules.map(([id, title]) => [id, title])),
@@ -44,15 +42,13 @@ const legacyRoutes = {
 let registerMode = false,
   current = 'summary',
   subtab = null,
-  owner = null,
   records = [],
   renderCounter = 0;
 let calendarMonth = new Date(),
   calendarMode = 'month',
   calendarDay = null,
   toastTimer;
-let adminOffset = 0;
-const availableModules = () => modules.filter(([id]) => id !== 'admin' || session()?.is_admin);
+const availableModules = () => modules;
 
 function toast(message) {
   $('#toast').textContent = message;
@@ -78,10 +74,6 @@ const hour = v => v ? new Intl.DateTimeFormat('es-ES', {
 const empty = (text, link = '', label = '') => `<div class="empty"><span class="empty-symbol">✧</span>${esc(text)}${link?`<br><a href="${link}">${esc(label)} →</a>`:''}</div>`;
 const heading = (title, subtitle, actions = '') => `<div class="page-heading"><div><span class="eyebrow">TU BIENESTAR, DÍA A DÍA</span><h1>${esc(title)}</h1><p>${esc(subtitle)}</p></div><div class="heading-actions">${actions}</div></div>`;
 const panel = (title, content, link = '', label = 'Ver todo') => `<section class="panel"><div class="panel-head"><h3>${esc(title)}</h3>${link?`<a href="${link}">${label} ↗</a>`:''}</div>${content}</section>`;
-const source = s => ({
-  professional: 'Profesional',
-  manual: 'Personal'
-} [s] || 'Personal');
 
 function showAuth() {
   forget();
@@ -94,7 +86,7 @@ function enter() {
   $('#auth-screen').hidden = true;
   $('#shell').hidden = false;
   $('#profile-name').textContent = u.name;
-  $('#profile-role').textContent = u.is_admin ? 'Administración' : u.professional ? 'Perfil profesional' : 'Mi espacio personal';
+  $('#profile-role').textContent = 'Mi espacio personal';
   $('#navigation').innerHTML = availableModules().map(([id, title, icon]) => `<a href="#${id}" data-nav="${id}"><span class="nav-icon" aria-hidden="true">${icon}</span>${title}</a>`).join('');
   const initials = u.name.split(/\s+/).slice(0, 2).map(n => n[0]).join('').toUpperCase();
   $('#avatar').textContent = initials;
@@ -106,7 +98,6 @@ function enter() {
     timeZone: u.timezone
   }).format(new Date());
   route();
-  loadNotifications();
 }
 
 function toggleAuth() {
@@ -133,7 +124,6 @@ $('#auth-form').onsubmit = async e => {
     };
     if (registerMode) Object.assign(body, {
       name: $('#auth-name').value,
-      professional: $('#auth-professional').checked
     });
     establish(await api('/auth/' + (registerMode ? 'register' : 'login'), {
       method: 'POST',
@@ -186,14 +176,9 @@ $('#theme-toggle').onclick = () => {
 async function route() {
   if (!session()) return;
   const hash = location.hash.slice(1).split('?')[0] || 'summary';
-  if (hash.startsWith('invite/')) {
-    await acceptInvitation(hash.slice(7));
-    return;
-  }
   const legacy = legacyRoutes[hash];
   current = legacy ? legacy[0] : (availableModules().some(([id]) => id === hash) || hash === 'settings' ? hash : 'summary');
   subtab = legacy ? legacy[1] : null;
-  owner = null;
   $('#sidebar').classList.remove('open');
   syncMenu();
   document.querySelectorAll('[data-nav]').forEach(a => a.classList.toggle('active', a.dataset.nav === current));
@@ -208,8 +193,6 @@ async function render() {
     let html;
     if (current === 'summary') html = await dashboard();
     else if (['training', 'nutrition', 'planning'].includes(current)) html = await workspacePage();
-    else if (current === 'clients') html = await clientsPage();
-    else if (current === 'admin') html = await adminPage();
     else if (current === 'settings') html = await settingsPage();
     else html = await resourcePage();
     if (generation !== renderCounter) return;
@@ -294,25 +277,18 @@ function activeKind() {
   return subtab || tabsFor()?.[0]?.[0] || current;
 }
 
-function clientWritable(kind) {
-  return !owner || ['routine', 'diet', 'nutrition/goals'].includes(kind);
-}
 async function resourcePage() {
   const kind = activeKind();
-  const suffix = owner ? '?owner_id=' + owner : '';
-  const [data, links] = await Promise.all([api('/' + kind + suffix), api('/links')]);
+  const data = await api('/' + kind);
   records = data.items;
-  const scopes = current === 'training' ? 'training' : 'nutrition';
-  const clients = links.items.filter(l => l.status === 'active' && l.professional_id === session().id && l.scopes.includes(scopes));
   let html = heading(titles[current], {
     training: 'Sesiones, rutinas y evolución en un mismo espacio.',
     nutrition: 'Alimenta tus objetivos, disfruta del proceso.',
     planning: 'Tareas, compras y agenda para organizar tu día.'
-  } [current], `${['routine','diet'].includes(kind)?'<button class="btn btn-light" id="import-excel">Importar Excel</button>':''}${clientWritable(kind)?'<button class="btn btn-primary" id="new-record">＋ Añadir</button>':''}`);
-  if (session().professional && clients.length && current !== 'planning') html += `<div class="owner-bar"><span>Estás viendo</span><select class="form-select" id="owner-select"><option value="">Mi espacio personal</option>${clients.map(l=>`<option value="${l.client_id}" ${owner===l.client_id?'selected':''}>${esc(l.name)}</option>`).join('')}</select><small>Solo se muestran los datos autorizados.</small></div>`;
+  } [current], `${['routine','diet'].includes(kind)?'<button class="btn btn-light" id="import-excel">Importar Excel</button>':''}<button class="btn btn-primary" id="new-record">＋ Añadir</button>`);
   html += `<div class="tabs">${tabsFor().map(([id,label])=>`<button data-tab="${id}" class="${id===kind?'active':''}">${label}</button>`).join('')}</div>`;
   if (kind === 'progress') {
-    const stats = await api('/progress/stats' + suffix);
+    const stats = await api('/progress/stats');
     html += `<div class="metric-grid">${metric('Últimos 28 días',stats.sessions,'sesiones','Constancia que suma','↗')}${metric('Tiempo activo',number(stats.minutes),'minutos','Tiempo para cuidarte','◷')}${metric('Volumen',number(stats.volume_kg),'kg','Series × repeticiones × carga','◇')}${metric('Adherencia',stats.adherence_percent===null?'—':stats.adherence_percent+'%','','Sesiones de tus planes activos','☑')}</div>`;
     if (stats.measurements.length > 1) {
       const weights = stats.measurements.map(x => x.weight_kg);
@@ -335,10 +311,10 @@ function recordCard(kind, r) {
   if (kind === 'tasks') details = `<p><span class="tag ${r.priority==='high'?'orange':''}">Prioridad ${{high:'alta',medium:'media',low:'baja'}[r.priority]}</span> <span class="tag purple">${{pending:'Pendiente',in_progress:'En curso',done:'Completada'}[r.status]}</span></p>`;
   if (kind === 'shopping') details = `<p>${number(r.quantity)} ${esc(r.unit)} <span class="tag">${esc(r.category)}</span></p>`;
   if (kind === 'progress') details = `<p>${number(r.weight_kg)} kg${r.waist_cm?' · Cintura '+number(r.waist_cm)+' cm':''}${r.body_fat_percent?' · Grasa '+number(r.body_fat_percent)+'%':''}</p>`;
-  if (['routine', 'diet'].includes(kind)) details = `<p><span class="tag">${source(r.source)}</span> <span class="tag ${r.active?'':'orange'}">${r.active?'Activo':'Borrador'}</span> <span class="muted">v${r.version}</span></p>` + r.days.map(d => `<details class="mt-2"><summary>${['','Lunes','Martes','Miércoles','Jueves','Viernes','Sábado','Domingo'][d.day]} · ${kind==='routine'?d.exercises.length+' ejercicios':d.meals.length+' comidas'}</summary><ul class="detail-list">${(kind==='routine'?d.exercises.map(e=>`${e.name} · ${e.sets} × ${e.reps}`):d.meals.map(m=>`${m.title}: ${m.items.map(i=>i.name+' ('+i.grams+' g)').join(', ')}`)).map(t=>`<li>${esc(t)}</li>`).join('')}</ul>${kind==='diet'?`<small>${number(r.daily_totals.find(t=>t.day===d.day)?.calories)} kcal en este día</small>`:''}</details>`).join('');
+  if (['routine', 'diet'].includes(kind)) details = `<p><span class="tag ${r.active?'':'orange'}">${r.active?'Activo':'Borrador'}</span> <span class="muted">v${r.version}</span></p>` + r.days.map(d => `<details class="mt-2"><summary>${['','Lunes','Martes','Miércoles','Jueves','Viernes','Sábado','Domingo'][d.day]} · ${kind==='routine'?d.exercises.length+' ejercicios':d.meals.length+' comidas'}</summary><ul class="detail-list">${(kind==='routine'?d.exercises.map(e=>`${e.name} · ${e.sets} × ${e.reps}`):d.meals.map(m=>`${m.title}: ${m.items.map(i=>i.name+' ('+i.grams+' g)').join(', ')}`)).map(t=>`<li>${esc(t)}</li>`).join('')}</ul>${kind==='diet'?`<small>${number(r.daily_totals.find(t=>t.day===d.day)?.calories)} kcal en este día</small>`:''}</details>`).join('');
   if (kind === 'limitations') details = `<span class="tag">${r.active?'Activa':'Archivada'}</span>`;
   if (kind === 'food-preferences') details = `<span class="tag">${{allergy:'Alergia',intolerance:'Intolerancia',preference:'Preferencia',avoid:'Evitar'}[r.kind]}</span>`;
-  return `<article class="record-card"><div class="record-top"><span class="eyebrow">${esc(titles[kind])}</span><small>${dateLabel(r.occurred_at || r.date || r.due_date || r.week_start || r.created_at)}</small></div><h3>${esc(r.title || r.name || (kind==='progress'?'Registro corporal':'Objetivo nutricional'))}</h3>${details}${r.notes?`<p class="muted mt-3">${esc(r.notes)}</p>`:''}${clientWritable(kind)?`<div class="record-actions">${kind==='tasks'&&r.status!=='done'?`<button class="btn btn-light btn-sm" data-complete="${r.id}">✓ Completar</button>`:''}${kind==='shopping'?`<button class="btn btn-primary btn-sm" data-purchase="${r.id}">✓ Comprado</button>`:''}<button class="btn btn-light btn-sm" data-edit="${r.id}">Editar</button><button class="text-button" data-delete="${r.id}" aria-label="Eliminar ${esc(r.title || r.name || 'registro')}">Eliminar</button></div>`:''}</article>`;
+  return `<article class="record-card"><div class="record-top"><span class="eyebrow">${esc(titles[kind])}</span><small>${dateLabel(r.occurred_at || r.date || r.due_date || r.week_start || r.created_at)}</small></div><h3>${esc(r.title || r.name || (kind==='progress'?'Registro corporal':'Objetivo nutricional'))}</h3>${details}${r.notes?`<p class="muted mt-3">${esc(r.notes)}</p>`:''}<div class="record-actions">${kind==='tasks'&&r.status!=='done'?`<button class="btn btn-light btn-sm" data-complete="${r.id}">✓ Completar</button>`:''}${kind==='shopping'?`<button class="btn btn-primary btn-sm" data-purchase="${r.id}">✓ Comprado</button>`:''}<button class="btn btn-light btn-sm" data-edit="${r.id}">Editar</button><button class="text-button" data-delete="${r.id}" aria-label="Eliminar ${esc(r.title || r.name || 'registro')}">Eliminar</button></div></article>`;
 }
 async function openEditor(kind, record = {}) {
   const dialog = $('#editor');
@@ -357,7 +333,7 @@ async function openEditor(kind, record = {}) {
       $('#editor-error').textContent = '';
       try {
         const body = readResource($('#editor-fields'), kind, record);
-        await api('/' + kind + (record.id ? '/' + record.id : owner ? '?owner_id=' + owner : ''), {
+        await api('/' + kind + (record.id ? '/' + record.id : ''), {
           method: record.id ? 'PUT' : 'POST',
           headers: record.id ? {
             'If-Match': String(record.version)
@@ -436,10 +412,6 @@ function bindPage() {
     render();
   });
   if ($('#new-record')) $('#new-record').onclick = () => openEditor(activeKind());
-  if ($('#owner-select')) $('#owner-select').onchange = e => {
-    owner = e.target.value || null;
-    render();
-  };
   document.querySelectorAll('[data-edit]').forEach(b => b.onclick = () => openEditor(activeKind(), records.find(r => r.id === b.dataset.edit)));
   document.querySelectorAll('[data-delete]').forEach(b => b.onclick = async () => {
     if (await confirmDelete()) {
@@ -462,16 +434,14 @@ function bindPage() {
   document.querySelectorAll('[data-purchase]').forEach(b => b.onclick = () => purchaseShopping(b.dataset.purchase));
   if ($('#load-more')) $('#load-more').onclick = loadMore;
   if ($('#import-excel')) $('#import-excel').onclick = () => importExcel(activeKind() === 'diet' ? 'diet' : 'routine');
-  if (current === 'admin') bindAdmin();
   if (current === 'planning' && activeKind() === 'calendar') bindCalendar();
-  if (current === 'clients') bindClients();
   if (current === 'settings') bindSettings();
 }
 async function loadMore() {
   const btn = $('#load-more');
   btn.disabled = true;
   try {
-    const data = await api('/' + activeKind() + '?offset=' + records.length + (owner ? '&owner_id=' + owner : ''));
+    const data = await api('/' + activeKind() + '?offset=' + records.length);
     if (!data.items.length) {
       toast('Ya estás al día. No hay más registros.');
       return;
@@ -537,7 +507,6 @@ async function importExcel(kind = 'routine') {
     body.append('file', $('#excel-file').files[0]);
     body.append('title', $('[name="import-title"]').value);
     body.append('week_start', $('[name="import-week"]').value);
-    if (owner) body.append('owner_id', owner);
     e.submitter.disabled = true;
     try {
       await api('/imports/' + kind + '/confirm', {
@@ -604,10 +573,6 @@ function bindCalendar() {
   document.querySelectorAll('[data-event]').forEach(b => b.onclick = async () => {
     try {
       const event = await api('/calendar/' + b.dataset.event);
-      if (event.owner_id !== session().id) {
-        toast('Cita compartida: solo su creador puede editarla');
-        return;
-      }
       await openEditor('calendar', event);
       const remove = document.createElement('button');
       remove.type = 'button';
@@ -635,111 +600,9 @@ function bindCalendar() {
     }
   });
 }
-async function clientsPage() {
-  const links = await api('/links');
-  records = links.items;
-  return heading('Acompañados, llegamos más lejos', 'Tú decides con quién compartir tu progreso.', session().professional ? '<button class="btn btn-primary" id="invite-client">＋ Invitar cliente</button>' : '') + `<div class="info-box">Los vínculos permiten compartir entrenamiento y nutrición. Tus tareas, conversaciones y agenda personal siguen siendo privadas; las citas se comparten individualmente.</div>` + (links.items.length ? `<div class="record-grid">${links.items.map(l=>`<article class="record-card"><span class="eyebrow">${l.professional_id===session().id?'CLIENTE':'PROFESIONAL'}</span><h3>${esc(l.name)}</h3><p><span class="tag">${{active:'Vínculo activo',pending:'Invitación pendiente',revoked:'Acceso revocado'}[l.status]}</span></p><p class="muted">${l.scopes.map(s=>s==='training'?'Entrenamiento':'Nutrición').join(' · ')}</p>${l.status!=='revoked'?`<button class="btn btn-light btn-sm" data-revoke="${l.id}">Revocar acceso</button>`:''}</article>`).join('')}</div>` : panel('Tu red de apoyo', empty(session().professional ? 'Invita a tu primer cliente para empezar a trabajar juntos.' : 'Acepta el enlace de invitación de tu profesional para conectar.')));
-}
-
-function bindClients() {
-  if ($('#invite-client')) $('#invite-client').onclick = () => {
-    const dialog = $('#editor');
-    $('#editor-title').textContent = 'Invitar a un cliente';
-    $('#editor-error').textContent = '';
-    $('#editor-fields').innerHTML = '<p class="muted mt-3">El cliente elegirá qué permisos acepta. El enlace caduca en 7 días.</p>' + field('Entrenamiento', 'training', true, 'checkbox') + field('Nutrición', 'nutrition', true, 'checkbox') + '<div id="invitation-result"></div>';
-    dialog.showModal();
-    $('#editor-form').onsubmit = async e => {
-      e.preventDefault();
-      const scopes = ['training', 'nutrition'].filter(s => $(`[name="${s}"]`).checked);
-      e.submitter.disabled = true;
-      try {
-        const result = await api('/invitations', {
-          method: 'POST',
-          body: {
-            scopes
-          }
-        });
-        $('#invitation-result').innerHTML = field('Comparte este enlace', 'invitation-url', result.url, 'text', {
-          required: false
-        });
-        $('[name="invitation-url"]').readOnly = true;
-        $('[name="invitation-url"]').select();
-        toast('Invitación creada. Copia el enlace y compártelo.');
-      } catch (error) {
-        $('#editor-error').textContent = error.message;
-        e.submitter.disabled = false;
-      }
-    };
-  };
-  document.querySelectorAll('[data-revoke]').forEach(b => b.onclick = async () => {
-    try {
-      await api('/links/' + b.dataset.revoke, {
-        method: 'DELETE'
-      });
-      toast('Acceso revocado');
-      render();
-    } catch (error) {
-      toast(error.message);
-    }
-  });
-}
-async function adminPage() {
-  if (!session()?.is_admin) throw new Error('Acceso reservado a administración');
-  const [overview, directory] = await Promise.all([
-    api('/admin/overview'),
-    api('/admin/users?offset=' + adminOffset + '&limit=20')
-  ]);
-  const cards = directory.items.map(user => `<article class="record-card"><div class="record-top"><span class="eyebrow">${user.is_admin?'ADMINISTRACIÓN':user.professional?'PROFESIONAL':'CLIENTE'}</span><small>${dateLabel(user.created_at)}</small></div><h3>${esc(user.name)}</h3><p class="muted">${esc(user.email)}</p><p><span class="tag ${user.active?'':'orange'}">${user.active?'Cuenta activa':'Cuenta desactivada'}</span></p>${user.id===session().id?'<small>Tu cuenta</small>':`<button class="btn btn-light btn-sm" data-admin-user="${esc(user.id)}" data-admin-active="${user.active?'false':'true'}">${user.active?'Desactivar cuenta':'Reactivar cuenta'}</button>`}</article>`).join('');
-  return heading('Administración', 'Gestiona cuentas y consulta el estado general del servicio.') + `<div class="metric-grid">${metric('Usuarios', overview.users, 'cuentas', 'Cuentas registradas', '♙')}${metric('Activos', overview.active_users, 'cuentas', 'Con acceso a FitLife', '✓')}${metric('Profesionales', overview.professionals, 'cuentas', 'Perfiles profesionales', '↗')}${metric('Administradores', overview.admins, 'cuentas', 'Acceso a este panel', '⚙')}</div>` + `<div class="info-box mt-4">La administración muestra datos de cuenta. Los registros de salud conservan sus permisos privados.</div>` + panel('Cuentas registradas', cards ? `<div class="record-grid">${cards}</div>` : empty('No hay cuentas en esta página.')) + `<div class="heading-actions mt-4"><button class="btn btn-light btn-sm" id="admin-previous" ${adminOffset===0?'disabled':''}>← Anterior</button><span class="muted">${adminOffset+1}–${Math.min(adminOffset+directory.items.length,overview.users)} de ${overview.users}</span><button class="btn btn-light btn-sm" id="admin-next" ${adminOffset+directory.items.length>=overview.users?'disabled':''}>Siguiente →</button></div>`;
-}
-
-function bindAdmin() {
-  $('#admin-previous').onclick = () => { adminOffset = Math.max(0, adminOffset - 20); render(); };
-  $('#admin-next').onclick = () => { adminOffset += 20; render(); };
-  document.querySelectorAll('[data-admin-user]').forEach(button => button.onclick = async () => {
-    button.disabled = true;
-    try {
-      await api('/admin/users/' + button.dataset.adminUser, {
-        method: 'PATCH',
-        body: {active: button.dataset.adminActive === 'true'}
-      });
-      toast(button.dataset.adminActive === 'true' ? 'Cuenta reactivada' : 'Cuenta desactivada');
-      render();
-    } catch (error) {
-      toast(error.message);
-      button.disabled = false;
-    }
-  });
-}
-
-async function acceptInvitation(token) {
-  try {
-    const details = await api('/invitations/' + encodeURIComponent(token));
-    $('#main').innerHTML = heading('Una invitación para cuidarte', details.professional + ' quiere acompañarte en FitLife.') + panel('Elige qué compartir', `<form id="accept-invite">${details.scopes.map(s=>field(s==='training'?'Entrenamiento y progreso':'Nutrición y preferencias',s,true,'checkbox')).join('')}<button class="btn btn-primary mt-3">Aceptar vínculo</button></form>`);
-    $('#accept-invite').onsubmit = async e => {
-      e.preventDefault();
-      try {
-        await api('/invitations/accept', {
-          method: 'POST',
-          body: {
-            token,
-            scopes: details.scopes.filter(s => $(`[name="${s}"]`).checked)
-          }
-        });
-        toast('Ya estáis conectados');
-        location.hash = 'clients';
-      } catch (error) {
-        toast(error.message);
-      }
-    };
-  } catch (error) {
-    toast(error.message);
-    location.hash = 'clients';
-  }
-}
 async function settingsPage() {
   const u = session();
-  return heading('Tu espacio, a tu manera', 'Actualiza los datos de tu perfil de FitLife.') + panel('Tu perfil', `<form id="profile-form">${field('Nombre','profile-name',u.name)}${field('Zona horaria','profile-timezone',u.timezone)}${field('También soy profesional','profile-professional',u.professional,'checkbox')}<p class="field-help">Usamos tu zona horaria para la agenda y los resúmenes diarios.</p><button class="btn btn-primary mt-3">Guardar perfil</button></form>`);
+  return heading('Tu espacio, a tu manera', 'Actualiza los datos de tu perfil de FitLife.') + panel('Tu perfil', `<form id="profile-form">${field('Nombre','profile-name',u.name)}${field('Zona horaria','profile-timezone',u.timezone)}<p class="field-help">Usamos tu zona horaria para la agenda y los resúmenes diarios.</p><button class="btn btn-primary mt-3">Guardar perfil</button></form>`);
 }
 
 function bindSettings() {
@@ -750,8 +613,7 @@ function bindSettings() {
         method: 'PUT',
         body: {
           name: $('[name="profile-name"]').value,
-          timezone: $('[name="profile-timezone"]').value,
-          professional: $('[name="profile-professional"]').checked
+          timezone: $('[name="profile-timezone"]').value
         }
       });
       Object.assign(session(), user);
@@ -762,35 +624,6 @@ function bindSettings() {
     }
   };
 }
-async function loadNotifications() {
-  try {
-    const {
-      items
-    } = await api('/notifications');
-    $('#notification-dot').hidden = !items.some(n => !n.read);
-  } catch {}
-}
-$('#notification-toggle').onclick = async () => {
-  try {
-    const {
-      items
-    } = await api('/notifications');
-    $('#editor-title').textContent = 'Tus notificaciones';
-    $('#editor-error').textContent = '';
-    $('#editor-fields').innerHTML = items.length ? items.map(n => `<div class="mini-row"><span class="row-badge">✦</span><div class="row-body"><strong>${esc(n.content)}</strong><small>${dateLabel(n.created_at)}</small></div></div>`).join('') : empty('No tienes notificaciones pendientes.');
-    $('#editor-form').onsubmit = e => {
-      e.preventDefault();
-      $('#editor').close();
-    };
-    $('#editor').showModal();
-    await Promise.all(items.filter(n => !n.read).map(n => api('/notifications/' + n.id + '/read', {
-      method: 'POST'
-    })));
-    loadNotifications();
-  } catch (error) {
-    toast(error.message);
-  }
-};
 try {
   await refresh();
   enter();

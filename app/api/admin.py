@@ -28,7 +28,6 @@ def account_view(user):
         "id": user.id,
         "email": user.email,
         "name": user.name,
-        "professional": user.professional,
         "is_admin": is_administrator(user),
         "active": user.active,
         "created_at": user.created_at,
@@ -41,7 +40,6 @@ def overview(db: DB, actor: Actor):
     return {
         "users": db.scalar(select(func.count()).select_from(User)),
         "active_users": db.scalar(select(func.count()).select_from(User).where(User.active.is_(True))),
-        "professionals": db.scalar(select(func.count()).select_from(User).where(User.professional.is_(True))),
         "admins": db.scalar(select(func.count()).select_from(User).where(
             User.is_admin.is_(True), User.active.is_(True), func.lower(User.email) == ADMIN_EMAIL
         )),

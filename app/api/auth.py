@@ -24,7 +24,6 @@ class Register(Input):
     email: EmailStr
     password: str = Field(min_length=12, max_length=128)
     name: str = Field(min_length=1, max_length=100)
-    professional: bool = False
 
 
 class Login(Input):
@@ -35,12 +34,11 @@ class Login(Input):
 class Profile(Input):
     name: str = Field(min_length=1, max_length=100)
     timezone: str
-    professional: bool
     _tz = field_validator("timezone")(valid_timezone)
 
 
 def public(user):
-    result = {key: getattr(user, key) for key in ("id", "email", "name", "timezone", "professional")}
+    result = {key: getattr(user, key) for key in ("id", "email", "name", "timezone")}
     return {**result, "is_admin": is_administrator(user)}
 
 
@@ -77,7 +75,6 @@ def register(body: Register, db: DB, response: Response):
     user = User(
         email=body.email.lower(),
         name=body.name,
-        professional=body.professional,
         password_hash=hasher.hash(body.password),
     )
     db.add(user)

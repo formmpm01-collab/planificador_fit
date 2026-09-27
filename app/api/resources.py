@@ -10,8 +10,7 @@ from app.services.shopping import (
     purchase as purchase_item,
     restore as restore_item,
 )
-from app.services.permissions import authorize
-from app.database.models import User, Audit
+from app.database.models import Audit
 from sqlalchemy import select
 from app.domain.errors import DomainError
 
@@ -24,17 +23,13 @@ def summary(db: DB, actor: Actor):
 
 
 @router.get("/nutrition/summary", tags=["Nutrición"])
-def nutrition(db: DB, actor: Actor, date: Date, owner_id: str | None = None):
-    owner = owner_id or actor.id
-    authorize(db, actor, owner, "nutrition")
-    return nutrition_summary(db, db.get(User, owner), date)
+def nutrition(db: DB, actor: Actor, date: Date):
+    return nutrition_summary(db, actor, date)
 
 
 @router.get("/progress/stats", tags=["Entrenamiento"])
-def stats(db: DB, actor: Actor, owner_id: str | None = None):
-    owner = owner_id or actor.id
-    authorize(db, actor, owner, "training")
-    return progress_stats(db, db.get(User, owner))
+def stats(db: DB, actor: Actor):
+    return progress_stats(db, actor)
 
 
 @router.get("/calendar/agenda", tags=["Calendario"])
@@ -82,14 +77,18 @@ def register_resource(kind, spec):
         start: Date | None = None,
         end: Date | None = None,
     ):
+        if owner_id:
+            raise DomainError("Los registros siempre pertenecen a tu cuenta", 422, "personal_only")
         return {
-            "items": ResourceService(db, actor, kind).list(owner_id, offset, limit, start, end),
+            "items": ResourceService(db, actor, kind).list(offset, limit, start, end),
             "offset": offset,
             "limit": limit,
         }
 
     def creating(body, db: DB, actor: Actor, owner_id: str | None = None):
-        return ResourceService(db, actor, kind).create(body, owner_id)
+        if owner_id:
+            raise DomainError("Los registros siempre pertenecen a tu cuenta", 422, "personal_only")
+        return ResourceService(db, actor, kind).create(body)
 
     creating.__annotations__["body"] = spec.schema
 

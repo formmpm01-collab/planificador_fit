@@ -1,5 +1,23 @@
 @import url('/static/css/theme.css');
 
+.admin-body {
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  padding: 28px;
+  background: radial-gradient(circle at top right, #dcebcf, transparent 36rem), var(--canvas)
+}
+.admin-shell { width: min(920px, 100%); display: grid; gap: 28px }
+.admin-card { background: var(--surface); border: 1px solid var(--line); border-radius: 24px; padding: clamp(24px, 5vw, 48px); box-shadow: 0 24px 70px color-mix(in srgb, var(--green) 12%, transparent) }
+.compact-metrics { margin: 28px 0; grid-template-columns: repeat(3, minmax(0, 1fr)) }
+.compact-metrics .metric { min-height: 120px; display: grid; gap: 8px; align-content: center }
+.compact-metrics .metric strong { font-size: 32px }
+.admin-users { display: grid; gap: 10px }
+.admin-users article { display: flex; align-items: center; gap: 14px; padding: 14px; border: 1px solid var(--line); border-radius: 14px }
+.admin-users article div { display: grid; flex: 1; min-width: 0 }
+.admin-users small { overflow: hidden; text-overflow: ellipsis }
+@media (max-width: 700px) { .compact-metrics { grid-template-columns: 1fr } .admin-users article { align-items: flex-start; flex-wrap: wrap } }
+
 :root {
   --green: #245747;
   --green-dark: #163f33;
@@ -23,7 +41,11 @@
 body {
   margin: 0;
   font-size: 14px;
-  letter-spacing: -.15px
+  letter-spacing: -.15px;
+  background:
+    radial-gradient(circle at 88% -5%, color-mix(in srgb, var(--accent) 42%, transparent), transparent 32rem),
+    radial-gradient(circle at 5% 100%, color-mix(in srgb, #d7b887 22%, transparent), transparent 28rem),
+    var(--canvas)
 }
 
 a {
@@ -107,6 +129,9 @@ small,
   background: var(--green-dark);
   border-color: var(--green-dark)
 }
+
+.btn-primary { transition: transform .18s ease, background .18s ease, box-shadow .18s ease }
+.btn-primary:hover { transform: translateY(-1px); box-shadow: 0 9px 20px color-mix(in srgb, var(--green) 22%, transparent) !important }
 
 .btn-light {
   background: var(--surface);
@@ -387,16 +412,6 @@ nav .nav-group {
   color: var(--ink);
   font-size: 19px;
   position: relative
-}
-
-#notification-dot {
-  position: absolute;
-  top: 4px;
-  right: 4px;
-  background: #c69354;
-  width: 5px;
-  height: 5px;
-  border-radius: 50%
 }
 
 #main {

@@ -244,13 +244,7 @@ export async function resourceForm(root, kind, record = {}) {
     };
     root.querySelector('[name="all_day"]').onchange = update;
     update();
-    const links = await api('/links');
-    root.querySelector('#calendar-options').innerHTML = field('Compartir cita con', 'shared_with', r.shared_with || '', 'select', {
-      required: false,
-      items: [
-        ['', 'Cita privada'], ...links.items.filter(l => l.status === 'active').map(l => [l.professional_id === session().id ? l.client_id : l.professional_id, l.name])
-      ]
-    });
+    root.querySelector('#calendar-options').innerHTML = '<p class="field-help">Tus eventos son privados y solo están disponibles en tu agenda personal.</p>';
     if (r.recurrence?.length) {
       root.querySelector('[name="repeat"]').disabled = true;
       root.querySelector('[name="until"]').disabled = true;
@@ -321,7 +315,6 @@ export function readResource(root, kind, original = {}) {
       end_date: all ? get('end_date') : null,
       timezone: session().timezone,
       location: get('location'),
-      shared_with: get('shared_with') || null,
       recurrence: []
     });
     if (original.recurrence?.length) body.recurrence = original.recurrence;

@@ -4,7 +4,7 @@ FitLife es una aplicación de salud personal para registrar entrenamiento, nutri
 
 La navegación reúne la aplicación en tres espacios: **Entrenamiento** (sesiones, rutinas, evolución y limitaciones), **Nutrición** (comidas, plan semanal, objetivos, alimentos y preferencias) y **Organización** (tareas, lista de la compra e historial, y calendario local).
 
-No utiliza OpenAI ni sincroniza con Google Calendar. El calendario funciona localmente y puede compartir citas individuales con un vínculo profesional-cliente autorizado.
+No utiliza OpenAI ni sincroniza con Google Calendar. El calendario es local y privado para cada cuenta.
 
 ## Ejecutar en local
 
@@ -35,6 +35,6 @@ Las contraseñas se almacenan con Argon2. La sesión usa JWT de corta duración 
 .venv/bin/ruff check app tests scripts
 ```
 
-El panel de administración se concede exclusivamente a `form.mpm.01@gmail.com`; esa restricción se aplica en el servidor, no solo en la interfaz.
+El panel de administración se concede exclusivamente a `form.mpm.01@gmail.com`; esa restricción se aplica en el servidor, no solo en la interfaz. Tras registrar esa cuenta, concédele el rol desde el equipo que aloja la aplicación con `.venv/bin/python scripts/admin.py form.mpm.01@gmail.com`. Se abre por separado en `/admin`, sin enlace desde la aplicación personal.
 
 Consulta [prompt.md](prompt.md) para una especificación completa y reproducible.

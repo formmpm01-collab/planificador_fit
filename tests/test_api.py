@@ -45,39 +45,15 @@ def test_isolation_versions_and_validation(client, users):
     assert client.delete(path, headers={**h, "If-Match": "2"}).status_code == 204
 
 
-def test_professional_link_scopes_revocation(client, users):
-    customer, professional, stranger = users
-    invitation = client.post(
-        "/api/invitations", headers=professional["headers"], json={"scopes": ["training"]}
-    ).json()
-    token = invitation["url"].split("/")[-1]
-    accepted = client.post(
-        "/api/invitations/accept", headers=customer["headers"], json={"token": token, "scopes": ["training"]}
-    )
-    assert accepted.status_code == 200, accepted.text
-    owner = customer["user"]["id"]
-    assert client.get("/api/workouts?owner_id=" + owner, headers=professional["headers"]).status_code == 200
-    for kind in ("nutrition", "tasks", "calendar"):
-        assert (
-            client.get("/api/" + kind + "?owner_id=" + owner, headers=professional["headers"]).status_code
-            == 403
-        )
-    body = {
-        "title": "Rutina",
-        "week_start": "2026-09-21",
-        "days": [{"day": 1, "exercises": [{"name": "Remo", "sets": 3, "reps": 10}]}],
-    }
-    result = client.post("/api/routine?owner_id=" + owner, headers=professional["headers"], json=body)
-    assert result.status_code == 201, result.text
-    assert result.json()["source"] == "professional"
-    assert (
-        client.post("/api/routine?owner_id=" + owner, headers=stranger["headers"], json=body).status_code
-        == 403
-    )
-    assert (
-        client.delete("/api/links/" + accepted.json()["id"], headers=customer["headers"]).status_code == 204
-    )
-    assert client.get("/api/routine?owner_id=" + owner, headers=professional["headers"]).status_code == 403
+def test_personal_mode_has_no_collaboration_or_cross_account_access(client, users):
+    first, second, _ = users
+    assert client.get("/api/links", headers=first["headers"]).status_code == 404
+    assert client.post("/api/invitations", headers=first["headers"], json={"scopes": ["training"]}).status_code == 404
+    assert client.get("/api/workouts?owner_id=" + second["user"]["id"], headers=first["headers"]).status_code == 422
+    assert client.post(
+        "/api/auth/register",
+        json={"email": "personal@example.com", "password": "strong-test-password", "name": "Personal", "professional": True},
+    ).status_code == 422
 
 
 def test_nutrition_quantity_timezone_and_goals(client, users):
@@ -209,7 +185,7 @@ def test_diet_excel_preview_and_atomic_import(client, users):
         headers=users[1]["headers"],
         data={"title": "Plan ajeno", "week_start": "2026-09-21", "owner_id": users[0]["user"]["id"]},
         files={"file": ("dieta.xlsx", diet_template())},
-    ).status_code == 403
+    ).status_code == 422
 
 
 def test_admin_page_access_and_account_suspension(client, db, users):
@@ -226,13 +202,13 @@ def test_admin_page_access_and_account_suspension(client, db, users):
     assert client.put(
         "/api/profile",
         headers=users[1]["headers"],
-        json={"name": "Persona 1", "timezone": "Europe/Madrid", "professional": True, "is_admin": True},
+        json={"name": "Persona 1", "timezone": "Europe/Madrid", "is_admin": True},
     ).status_code == 422
     ordinary = users[1]["headers"]
     headers = users[0]["headers"]
     assert client.get("/api/admin/overview", headers=ordinary).status_code == 403
     assert client.get("/api/admin/users", headers=ordinary).status_code == 403
-    assert client.get("/api/tasks?owner_id=" + users[2]["user"]["id"], headers=users[0]["headers"]).status_code == 403
+    assert client.get("/api/tasks?owner_id=" + users[2]["user"]["id"], headers=users[0]["headers"]).status_code == 422
     overview = client.get("/api/admin/overview", headers=headers)
     assert overview.status_code == 200, overview.text
     assert overview.json()["users"] == 3
@@ -289,7 +265,13 @@ def test_diet_totals_and_openapi(client, users):
     schema = client.get("/openapi.json").json()
     assert "/api/nutrition/goals" in schema["paths"]
     assert schema["paths"]["/api/workouts"]["post"]["requestBody"]
-    assert client.get("/").status_code == 200
+    home = client.get("/")
+    admin_page = client.get("/admin")
+    assert home.status_code == 200
+    assert "#admin" not in home.text
+    assert "Administración" not in home.text
+    assert admin_page.status_code == 200
+    assert "ÁREA RESTRINGIDA" in admin_page.text
     assert client.get("/static/vendor/bootstrap.min.css").status_code == 200
 
 
@@ -302,35 +284,19 @@ def test_external_ai_and_google_routes_are_not_exposed(client, users):
     assert not any(path.startswith("/api/chat") or path.startswith("/api/google") for path in paths)
 
 
-def test_shared_appointment_revoked_and_private_fields_stay_private(client, users):
-    customer, professional, _ = users
-    invitation = client.post(
-        "/api/invitations", headers=professional["headers"], json={"scopes": ["training"]}
-    ).json()
-    link = client.post(
-        "/api/invitations/accept",
-        headers=customer["headers"],
-        json={"token": invitation["url"].split("/")[-1], "scopes": ["training"]},
-    ).json()
+def test_calendar_is_private_and_rejects_sharing(client, users):
+    first, second, _ = users
     event = client.post(
         "/api/calendar",
-        headers=customer["headers"],
-        json={
-            "title": "Cita compartida",
-            "start_date": "2026-09-21",
-            "end_date": "2026-09-22",
-            "shared_with": professional["user"]["id"],
-        },
+        headers=first["headers"],
+        json={"title": "Cita privada", "start_date": "2026-09-21", "end_date": "2026-09-22"},
     ).json()
-    assert client.get("/api/calendar/" + event["id"], headers=professional["headers"]).status_code == 200
-    assert (
-        client.delete(
-            "/api/calendar/" + event["id"], headers={**professional["headers"], "If-Match": "1"}
-        ).status_code
-        == 403
-    )
-    client.delete("/api/links/" + link["id"], headers=customer["headers"])
-    assert client.get("/api/calendar/" + event["id"], headers=professional["headers"]).status_code == 403
+    assert client.get("/api/calendar/" + event["id"], headers=second["headers"]).status_code == 403
+    assert client.post(
+        "/api/calendar",
+        headers=first["headers"],
+        json={"title": "No compartir", "start_date": "2026-09-21", "end_date": "2026-09-22", "shared_with": second["user"]["id"]},
+    ).status_code == 422
 
 
 def test_origin_csrf_rejected(client, users):

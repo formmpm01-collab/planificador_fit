@@ -35,13 +35,15 @@ async def confirm(
     week_start: date = Form(),
     owner_id: str | None = Form(default=None),
 ):
+    if owner_id:
+        raise DomainError("Las importaciones siempre pertenecen a tu cuenta", 422, "personal_only")
     if not (file.filename or "").lower().endswith(".xlsx"):
         raise DomainError("Selecciona un archivo .xlsx", 422)
     result = preview(await file.read(MAX_BYTES + 1))
     if not result["valid"]:
         raise DomainError("Corrige los errores antes de importar", 422, details=result["errors"])
     return ResourceService(db, actor, "routine").create(
-        {"title": title, "week_start": week_start, "days": result["days"]}, owner_id
+        {"title": title, "week_start": week_start, "days": result["days"]}
     )
 
 
@@ -70,11 +72,13 @@ async def confirm_diet(
     week_start: date = Form(),
     owner_id: str | None = Form(default=None),
 ):
+    if owner_id:
+        raise DomainError("Las importaciones siempre pertenecen a tu cuenta", 422, "personal_only")
     if not (file.filename or "").lower().endswith(".xlsx"):
         raise DomainError("Selecciona un archivo .xlsx", 422)
     result = diet_preview(await file.read(MAX_BYTES + 1))
     if not result["valid"]:
         raise DomainError("Corrige los errores antes de importar", 422, details=result["errors"])
     return ResourceService(db, actor, "diet").create(
-        {"title": title, "week_start": week_start, "days": result["days"]}, owner_id
+        {"title": title, "week_start": week_start, "days": result["days"]}
     )

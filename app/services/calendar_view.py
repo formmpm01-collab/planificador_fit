@@ -1,12 +1,11 @@
 from datetime import datetime, time, timedelta
 from zoneinfo import ZoneInfo
 from dateutil.rrule import rrulestr
-from sqlalchemy import select, or_
+from sqlalchemy import select
 from app.database.models import Event
 from app.domain.time import aware, day_bounds
 from app.domain.errors import DomainError
 from app.services.resources import present
-from app.services.permissions import linked
 
 
 def agenda(db, actor, start, end):
@@ -14,10 +13,7 @@ def agenda(db, actor, start, end):
         raise DomainError("Consulta un intervalo de hasta 366 días", 422)
     lo, _ = day_bounds(start, actor.timezone)
     _, hi = day_bounds(end, actor.timezone)
-    rows = db.scalars(
-        select(Event).where(or_(Event.owner_id == actor.id, Event.shared_with == actor.id))
-    ).all()
-    visible = [r for r in rows if r.owner_id == actor.id or linked(db, r.owner_id, actor.id)]
+    visible = db.scalars(select(Event).where(Event.owner_id == actor.id)).all()
     output = []
     for row in visible:
         if row.deleted:

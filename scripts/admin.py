@@ -1,11 +1,18 @@
 """Grant the administrator role to an existing account from a trusted server shell."""
 
 import argparse
-from sqlalchemy import select
+import sys
+from pathlib import Path
 
-from app.core.admin import ADMIN_EMAIL
-from app.database.models import User
-from app.database.session import SessionLocal
+ROOT = Path(__file__).resolve().parents[1]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+
+from sqlalchemy import select  # noqa: E402
+
+from app.core.admin import ADMIN_EMAIL  # noqa: E402
+from app.database.models import User  # noqa: E402
+from app.database.session import SessionLocal  # noqa: E402
 
 
 def grant(email):

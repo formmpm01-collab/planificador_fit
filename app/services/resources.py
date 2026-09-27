@@ -5,7 +5,6 @@ from app.database import models as m
 from app.domain.errors import DomainError
 from app.domain.time import now, day_bounds, aware
 from app.repositories.resources import RESOURCES, ResourceRepository
-from app.services.permissions import authorize, linked
 
 
 def json_value(value):
@@ -59,22 +58,16 @@ class ResourceService:
                 [{"field": ".".join(map(str, e["loc"])), "message": e["msg"]} for e in exc.errors()],
             ) from None
 
-    def access(self, owner, write=False):
-        authorize(self.db, self.actor, owner, self.spec.scope, write, self.spec.professional_write)
-
-    def get(self, ident, write=False):
+    def get(self, ident):
         row = self.repo.get(ident)
         if not row:
             raise DomainError("Registro no encontrado", 404, "not_found")
-        if isinstance(row, m.Event) and row.shared_with == self.actor.id and not write:
-            if linked(self.db, row.owner_id, self.actor.id):
-                return row
-        self.access(row.owner_id, write)
+        if row.owner_id != self.actor.id:
+            raise DomainError("No tienes acceso a estos datos", 403, "forbidden")
         return row
 
-    def list(self, owner=None, offset=0, limit=50, start=None, end=None):
-        owner = owner or self.actor.id
-        self.access(owner)
+    def list(self, offset=0, limit=50, start=None, end=None):
+        owner = self.actor.id
         query = self.repo.query(owner)
         cls = self.spec.model
         if cls is m.Event:
@@ -101,9 +94,6 @@ class ResourceService:
             routine = self.db.get(m.Routine, values["routine_id"])
             if not routine or routine.owner_id != owner:
                 raise DomainError("Rutina no disponible", 422)
-        if self.kind == "calendar":
-            if values.get("shared_with") and not linked(self.db, owner, values["shared_with"]):
-                raise DomainError("La cita requiere un vínculo activo", 403, "forbidden")
 
     def audit(self, row, action):
         self.db.add(
@@ -118,9 +108,8 @@ class ResourceService:
             )
         )
 
-    def create(self, body, owner=None, source="manual", commit=True):
-        owner = owner or self.actor.id
-        self.access(owner, True)
+    def create(self, body, commit=True):
+        owner = self.actor.id
         validated = self.validate_input(body)
         values = validated.model_dump()
         # Nested fields must be JSON-native; outer date/datetime remain typed for SQLAlchemy.
@@ -128,33 +117,22 @@ class ResourceService:
             if isinstance(value, (list, dict)):
                 values[key] = value
         self.validate_relations(values, owner)
-        if self.kind in ("routine", "diet"):
-            values.update(
-                author_id=self.actor.id, source="professional" if owner != self.actor.id else source
-            )
         row = self.spec.model(owner_id=owner, **values)
         self.db.add(row)
         self.db.flush()
         self.audit(row, "create")
-        if owner != self.actor.id:
-            self.db.add(
-                m.Notification(owner_id=owner, content=f"{self.actor.name} ha actualizado tu {self.kind}")
-            )
         if commit:
             self.db.commit()
         return present(row)
 
     def replace(self, ident, body, version):
-        row = self.get(ident, True)
+        row = self.get(ident)
         validated = self.validate_input(body)
         values = validated.model_dump()
         for key, val in validated.model_dump(mode="json").items():
             if isinstance(val, (list, dict)):
                 values[key] = val
         self.validate_relations(values, row.owner_id, row)
-        if self.kind in ("routine", "diet"):
-            values["author_id"] = self.actor.id
-            values["source"] = "professional" if row.owner_id != self.actor.id else "manual"
         result = self.db.execute(
             update(self.spec.model)
             .where(self.spec.model.id == ident, self.spec.model.version == version)
@@ -169,7 +147,7 @@ class ResourceService:
         return present(row)
 
     def remove(self, ident, version):
-        row = self.get(ident, True)
+        row = self.get(ident)
         if isinstance(row, m.Event):
             result = self.db.execute(
                 update(m.Event)

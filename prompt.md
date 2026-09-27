@@ -6,15 +6,15 @@ Usa FastAPI y Uvicorn; Pydantic 2 y Pydantic Settings; SQLAlchemy 2 y Alembic; S
 
 Organiza el código en `app/api`, `app/services`, `app/domain`, `app/repositories`, `app/database`, `app/schemas`, `app/static` y `app/templates`. Mantén las reglas de negocio independientes de FastAPI y de la persistencia. Usa UUID, UTC para instantes, zona horaria de usuario editable (por defecto `Europe/Madrid`), paginación, validación estricta y respuestas de error consistentes.
 
-Implementa registro e inicio de sesión con contraseña Argon2, JWT de acceso corto en memoria y refresh token revocable en cookie HttpOnly. Protege las rutas mutables con CSRF y validación de origen. Añade perfiles cliente/profesional, invitaciones mediante enlace que el cliente acepta, ámbitos de entrenamiento y nutrición, y revocación inmediata. Un profesional solo puede consultar o asignar datos que el cliente haya autorizado; tareas, compras y agenda privada no se comparten. Las citas se comparten individualmente. El panel de administración debe estar autorizado en el servidor exclusivamente para `form.mpm.01@gmail.com`.
+Implementa registro e inicio de sesión con contraseña Argon2, JWT de acceso corto en memoria y refresh token revocable en cookie HttpOnly. Protege las rutas mutables con CSRF y validación de origen. Cada cuenta es estrictamente personal: no implementes perfiles profesionales, entrenadores, clientes, invitaciones, vínculos, asignación de planes ni datos compartidos. El panel de administración debe estar autorizado en el servidor exclusivamente para `form.mpm.01@gmail.com` y servirse desde una URL independiente `/admin`, sin enlace en la SPA personal.
 
 La SPA debe tener modo oscuro persistente, navegación móvil accesible y solo estas áreas principales:
 
 1. **Resumen**: objetivos y consumo nutricional del día, sesiones, tareas pendientes, lista de compra pendiente y agenda diaria.
-2. **Entrenamiento**: pestañas internas para sesiones, rutinas, evolución corporal y limitaciones. Registra ejercicios, series, repeticiones, carga, descanso, duración, esfuerzo e histórico. Calcula volumen y adherencia. Las rutinas son semanales, versionadas y pueden ser manuales o asignadas por un profesional.
+2. **Entrenamiento**: pestañas internas para sesiones, rutinas, evolución corporal y limitaciones. Registra ejercicios, series, repeticiones, carga, descanso, duración, esfuerzo e histórico. Calcula volumen y adherencia. Las rutinas son semanales, versionadas y personales.
 3. **Nutrición**: pestañas internas para comidas, plan de alimentación semanal, objetivos diarios, alimentos propios y preferencias/intolerancias. Guarda macros por 100 gramos y calcula los totales de comidas y planes desde ingredientes.
-4. **Organización**: pestañas internas para tareas, lista de la compra y calendario. Las tareas tienen prioridad, estado y vencimiento. La lista permite marcar compras e incluye un historial inmutable. El calendario es local, con eventos puntuales, de día completo, recurrentes y citas compartidas.
-5. **Profesionales y clientes**, **Ajustes** y **Administración** cuando corresponda.
+4. **Organización**: pestañas internas para tareas, lista de la compra y calendario. Las tareas tienen prioridad, estado y vencimiento. La lista permite marcar compras e incluye un historial inmutable. El calendario es local, privado, con eventos puntuales, de día completo y recurrentes.
+5. **Ajustes**; la administración se mantiene separada de la aplicación personal.
 
 Incluye importación de Excel de rutinas y dietas con plantillas `.xlsx`, límites de tamaño y filas, previsualización y errores por fila. No evalúes fórmulas ni macros; solo persiste después de validar todo el archivo.
 

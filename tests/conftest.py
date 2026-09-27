@@ -40,7 +40,6 @@ def users(client):
                 "email": f"user{index}@example.com",
                 "password": "strong-test-password",
                 "name": f"Persona {index}",
-                "professional": index == 1,
             },
         )
         assert response.status_code == 201, response.text

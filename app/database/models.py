@@ -17,7 +17,6 @@ class User(Base):
     password_hash: Mapped[str] = mapped_column(Text)
     name: Mapped[str] = mapped_column(String(100))
     timezone: Mapped[str] = mapped_column(String(80), default="Europe/Madrid")
-    professional: Mapped[bool] = mapped_column(default=False)
     is_admin: Mapped[bool] = mapped_column(default=False)
     active: Mapped[bool] = mapped_column(default=True)
     created_at: Mapped[datetime] = mapped_column(default=now)
@@ -31,18 +30,6 @@ class AuthSession(Base):
     csrf_hash: Mapped[str] = mapped_column(String(64))
     expires_at: Mapped[datetime]
     revoked: Mapped[bool] = mapped_column(default=False)
-
-
-class Link(Base):
-    __tablename__ = "links"
-    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=uid)
-    professional_id: Mapped[str] = mapped_column(ForeignKey("users.id"), index=True)
-    client_id: Mapped[str | None] = mapped_column(ForeignKey("users.id"), index=True)
-    token_hash: Mapped[str] = mapped_column(String(64), unique=True)
-    scopes: Mapped[list] = mapped_column(JSON)
-    status: Mapped[str] = mapped_column(String(20), default="pending")
-    expires_at: Mapped[datetime]
-    created_at: Mapped[datetime] = mapped_column(default=now)
 
 
 class Owned:
@@ -141,8 +128,6 @@ class Routine(Owned, Base):
     week_start: Mapped[Date]
     days: Mapped[list] = mapped_column(JSON)
     active: Mapped[bool] = mapped_column(default=False)
-    source: Mapped[str] = mapped_column(String(20), default="manual")
-    author_id: Mapped[str] = mapped_column(ForeignKey("users.id"))
     notes: Mapped[str] = mapped_column(Text, default="")
 
 
@@ -152,8 +137,6 @@ class Diet(Owned, Base):
     week_start: Mapped[Date]
     days: Mapped[list] = mapped_column(JSON)
     active: Mapped[bool] = mapped_column(default=False)
-    source: Mapped[str] = mapped_column(String(20), default="manual")
-    author_id: Mapped[str] = mapped_column(ForeignKey("users.id"))
     notes: Mapped[str] = mapped_column(Text, default="")
 
 
@@ -182,7 +165,6 @@ class Event(Owned, Base):
     end_date: Mapped[Date | None]
     timezone: Mapped[str] = mapped_column(String(80), default="Europe/Madrid")
     recurrence: Mapped[list] = mapped_column(JSON, default=list)
-    shared_with: Mapped[str | None] = mapped_column(ForeignKey("users.id"))
     deleted: Mapped[bool] = mapped_column(default=False)
 
 
@@ -196,15 +178,6 @@ class Audit(Base):
     action: Mapped[str] = mapped_column(String(30))
     version: Mapped[int | None]
     snapshot: Mapped[dict | None] = mapped_column(JSON)
-    created_at: Mapped[datetime] = mapped_column(default=now)
-
-
-class Notification(Base):
-    __tablename__ = "notifications"
-    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=uid)
-    owner_id: Mapped[str] = mapped_column(ForeignKey("users.id"), index=True)
-    content: Mapped[str] = mapped_column(String(500))
-    read: Mapped[bool] = mapped_column(default=False)
     created_at: Mapped[datetime] = mapped_column(default=now)
 
 

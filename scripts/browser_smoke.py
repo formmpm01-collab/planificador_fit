@@ -65,18 +65,20 @@ def main():
                     page.get_by_label("Tu nombre", exact=True).fill("Alex Martín")
                     page.get_by_label("Correo electrónico").fill("form.mpm.01@gmail.com")
                     page.get_by_label("Contraseña", exact=True).fill("strong-browser-password")
-                    page.get_by_label("También soy profesional").check()
                     page.get_by_role("button", name="Crear mi cuenta").click()
                     expect(page.get_by_role("heading", name="Hola, Alex")).to_be_visible()
+                    assert not page.locator('a[href="#admin"]').count()
                     subprocess.run(
-                        [sys.executable, "-m", "scripts.admin", "form.mpm.01@gmail.com"],
-                        cwd=ROOT, env=env, check=True,
+                        [sys.executable, "scripts/admin.py", "form.mpm.01@gmail.com"],
+                        cwd=ROOT,
+                        env=env,
+                        check=True,
                     )
-                    page.reload()
-                    expect(page.locator('a[data-nav="admin"]')).to_be_visible()
-                    page.locator('a[data-nav="admin"]').click()
-                    expect(page.locator("#main h1")).to_have_text("Administración")
-                    expect(page.locator("#main").get_by_text("form.mpm.01@gmail.com")).to_be_visible()
+                    page.goto(BASE + "/admin")
+                    expect(page.get_by_role("heading", name="Administración")).to_be_visible()
+                    expect(page.get_by_text("Solo metadatos de cuentas; los datos personales permanecen privados.")).to_be_visible()
+                    page.goto(BASE)
+                    expect(page.get_by_role("heading", name="Hola, Alex")).to_be_visible()
                     page.locator('a[data-nav="planning"]').click()
                     page.get_by_role("button", name="＋ Añadir", exact=True).click()
                     page.get_by_label("Título", exact=True).fill("Preparar las comidas de la semana")
@@ -163,7 +165,11 @@ def main():
                     page.get_by_role("button", name="Guardar cambios", exact=True).click()
                     expect(page.get_by_role("dialog")).not_to_be_visible()
                     expect(page.locator("#main").get_by_role("heading", name="Mi plan semanal")).to_be_visible()
-                    for route in ["training", "nutrition", "planning", "clients", "settings", "admin", "summary"]:
+                    for route in [
+                        "training", "workouts", "routine", "progress", "limitations",
+                        "nutrition", "nutrition/goals", "diet", "foods", "food-preferences",
+                        "planning", "tasks", "shopping", "calendar", "settings", "summary",
+                    ]:
                         page.goto(BASE + "/#" + route)
                         expect(page.locator("#main h1")).to_be_visible()
                         expect(page.locator(".loading-state")).not_to_be_visible()
@@ -200,7 +206,7 @@ def main():
                     assert not errors, errors
                     browser.close()
                     print(
-                        "Browser smoke passed: admin, Excel diet import, registration, shopping, CRUD, calendar, session restore, light/dark/mobile, keyboard."
+                        "Browser smoke passed: Excel diet import, registration, shopping, CRUD, calendar, session restore, light/dark/mobile, keyboard."
                     )
             finally:
                 server.terminate()

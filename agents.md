@@ -6,7 +6,7 @@ FitLife es una SPA en español servida por FastAPI. Todo código de servidor y t
 
 - `app/api`: contratos HTTP y dependencias de autenticación.
 - `app/schemas`: entradas Pydantic; rechazar campos desconocidos.
-- `app/services`: reglas y casos de uso; comprobar permisos aquí, también para llamadas desde IA.
+- `app/services`: reglas y casos de uso; conservar el aislamiento estricto entre cuentas.
 - `app/database/models.py` y `alembic/versions`: esquema y migraciones. Nunca sustituir migraciones por `create_all` en producción.
 - `app/static`: SPA. Escapar todo texto procedente de usuarios al insertar HTML.
 - `tests`: PyTest con SQLite y, mediante `TEST_DATABASE_URL`, PostgreSQL desechable.
@@ -21,8 +21,8 @@ FitLife es una SPA en español servida por FastAPI. Todo código de servidor y t
 
 ## Invariantes de seguridad y datos
 
-- Las cuentas administradoras solo ven metadatos de cuentas. El rol de administración no da acceso a comidas, entrenamientos, tareas, agenda ni conversaciones privadas.
-- Los profesionales solo acceden al cliente y ámbito aceptados; revocar el vínculo debe retirar el acceso de inmediato.
+- Las cuentas administradoras solo ven metadatos de cuentas. El rol de administración no da acceso a comidas, entrenamientos, tareas ni agenda privada.
+- FitLife es personal: no introducir entrenadores, clientes, vínculos, invitaciones, datos compartidos ni parámetros `owner_id`.
 - No aceptar `owner_id`, `is_admin` ni `active` en el registro o edición del perfil.
 - Mantener claves y tokens en el servidor; no imprimir secretos ni datos de salud en logs.
 - Validar Excel completo antes de guardarlo. Rechazar fórmulas, macros, archivos grandes y filas inválidas. Mantener los macros por 100 g y calcular totales usando gramos.
