@@ -3,9 +3,7 @@ import {
   session,
   establish,
   forget,
-  refresh,
-  supportActive,
-  leaveSupport
+  refresh
 } from './api.js';
 import {
   esc,
@@ -85,6 +83,8 @@ const panel = (title, content, link = '', label = 'Ver todo') => `<section class
 
 function showAuth() {
   forget();
+  if (recoveryMode) showSignIn();
+  if (registerMode) toggleAuth();
   $('#shell').hidden = true;
   $('#auth-screen').hidden = false;
 }
@@ -125,7 +125,6 @@ function enter() {
   $('#shell').hidden = false;
   $('#profile-name').textContent = u.name;
   $('#profile-role').textContent = 'Mi espacio personal';
-  $('#support-banner').hidden = !supportActive();
   $('#navigation').innerHTML = availableModules().map(([id, title, icon]) => `<a href="#${id}" data-nav="${id}"><span class="nav-icon" aria-hidden="true">${icon}</span>${title}</a>`).join('');
   const initials = u.name.split(/\s+/).slice(0, 2).map(n => n[0]).join('').toUpperCase();
   $('#avatar').textContent = initials;
@@ -219,10 +218,6 @@ $('#logout').onclick = async () => {
   } catch (error) {
     toast(error.message);
   }
-};
-$('#support-exit').onclick = () => {
-  leaveSupport();
-  location.assign('/admin');
 };
 window.addEventListener('session-expired', showAuth);
 const mobileQuery = matchMedia('(max-width:700px)');
@@ -679,7 +674,7 @@ function bindCalendar() {
 }
 async function settingsPage() {
   const u = session();
-  return heading('Tu espacio, a tu manera', 'Actualiza los datos de tu perfil de FitLife.') + panel('Tu perfil', `<form id="profile-form">${field('Nombre','profile-name',u.name)}${field('Zona horaria','profile-timezone',u.timezone)}<p class="field-help">Usamos tu zona horaria para la agenda y los resúmenes diarios.</p><button class="btn btn-primary mt-3">Guardar perfil</button></form>`);
+  return heading('Tu espacio, a tu manera', 'Actualiza tus datos y protege el acceso a FitLife.') + panel('Tu perfil', `<form id="profile-form">${field('Nombre','profile-name',u.name)}${field('Zona horaria','profile-timezone',u.timezone)}<p class="field-help">Usamos tu zona horaria para la agenda y los resúmenes diarios.</p><button class="btn btn-primary mt-3">Guardar perfil</button></form>`) + panel('Contraseña', `<form id="password-change-form">${field('Contraseña actual','current-password','','password',{help:'Confirma tu contraseña actual para continuar.'})}${field('Nueva contraseña','new-password','','password',{help:'Al menos 12 caracteres.'})}${field('Repite la nueva contraseña','confirm-password','','password')}<p id="password-change-error" class="error-text" role="alert"></p><button class="btn btn-primary mt-3">Cambiar contraseña</button></form>`);
 }
 
 function bindSettings() {
@@ -698,6 +693,26 @@ function bindSettings() {
       enter();
     } catch (error) {
       toast(error.message);
+    }
+  };
+  $('#password-change-form').onsubmit = async e => {
+    e.preventDefault();
+    const currentPassword = $('[name="current-password"]').value;
+    const newPassword = $('[name="new-password"]').value;
+    const confirmation = $('[name="confirm-password"]').value;
+    const error = $('#password-change-error');
+    error.textContent = '';
+    if (newPassword !== confirmation) {
+      error.textContent = 'Las nuevas contraseñas no coinciden';
+      return;
+    }
+    try {
+      await api('/auth/password/change', {method: 'POST', body: {current_password: currentPassword, new_password: newPassword}});
+      forget();
+      toast('Contraseña actualizada. Inicia sesión de nuevo.');
+      showAuth();
+    } catch (requestError) {
+      error.textContent = requestError.message;
     }
   };
 }

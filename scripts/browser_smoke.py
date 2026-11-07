@@ -67,17 +67,16 @@ def main():
                     page.get_by_label("Contraseña", exact=True).fill("strong-browser-password")
                     page.get_by_role("button", name="Crear mi cuenta").click()
                     expect(page.get_by_role("heading", name="Hola, Alex")).to_be_visible()
-                    assert not page.locator('a[href="#admin"]').count()
-                    subprocess.run(
-                        [sys.executable, "scripts/admin.py", "form.mpm.01@gmail.com"],
-                        cwd=ROOT,
-                        env=env,
-                        check=True,
-                    )
-                    page.goto(BASE + "/admin")
-                    expect(page.get_by_role("heading", name="Administración")).to_be_visible()
-                    expect(page.get_by_text("El modo soporte abre la cuenta elegida durante 15 minutos y registra el acceso y cualquier cambio.")).to_be_visible()
-                    page.goto(BASE)
+                    page.locator('a[href="#settings"]').click()
+                    page.get_by_label("Contraseña actual").fill("strong-browser-password")
+                    page.locator('[name="new-password"]').fill("changed-browser-password")
+                    page.locator('[name="confirm-password"]').fill("changed-browser-password")
+                    page.get_by_role("button", name="Cambiar contraseña").click()
+                    expect(page.get_by_role("heading", name="Qué bien verte de nuevo")).to_be_visible()
+                    page.locator("#auth-email").fill("form.mpm.01@gmail.com")
+                    page.get_by_label("Contraseña", exact=True).fill("changed-browser-password")
+                    page.get_by_role("button", name="Entrar en FitLife").click()
+                    page.goto(BASE + "#summary")
                     expect(page.get_by_role("heading", name="Hola, Alex")).to_be_visible()
                     page.locator('a[data-nav="planning"]').click()
                     page.get_by_role("button", name="＋ Añadir", exact=True).click()
@@ -220,7 +219,7 @@ def main():
                     assert not errors, errors
                     browser.close()
                     print(
-                        "Browser smoke passed: Excel imports, registration, password recovery, shopping, CRUD, calendar, session restore, light/dark/mobile, keyboard."
+                        "Browser smoke passed: registration, password changes and recovery, Excel imports, shopping, CRUD, calendar, session restore, light/dark/mobile, keyboard."
                     )
             finally:
                 server.terminate()

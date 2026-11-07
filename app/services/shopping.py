@@ -81,7 +81,7 @@ def restore(db, actor, ident, if_match):
 def _audit(db, actor, item, action):
     db.add(
         m.Audit(
-            actor_id=getattr(actor, "support_actor_id", None) or actor.id,
+            actor_id=actor.id,
             owner_id=actor.id,
             resource="shopping",
             resource_id=item.id,

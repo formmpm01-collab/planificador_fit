@@ -12,7 +12,6 @@ from app.api.deps import DB, Actor
 from app.database.models import User, AuthSession, PasswordReset, Audit
 from app.core.security import hasher, digest, token, access_token
 from app.core.config import get_settings
-from app.core.admin import is_administrator
 from app.domain.time import now, aware
 from app.domain.errors import DomainError
 from app.services.password_reset import reset_link, send as send_reset
@@ -47,9 +46,13 @@ class PasswordResetConfirm(Input):
     password: str = Field(min_length=12, max_length=128)
 
 
+class PasswordChange(Input):
+    current_password: str = Field(min_length=1, max_length=128)
+    new_password: str = Field(min_length=12, max_length=128)
+
+
 def public(user):
-    result = {key: getattr(user, key) for key in ("id", "email", "name", "timezone")}
-    return {**result, "is_admin": is_administrator(user)}
+    return {key: getattr(user, key) for key in ("id", "email", "name", "timezone")}
 
 
 def issue(db, user, response):
@@ -104,8 +107,6 @@ def sign_in(email, password, db, response):
         raise DomainError("Correo o contraseña incorrectos", 401, "invalid_credentials") from None
     if not user:
         raise DomainError("Correo o contraseña incorrectos", 401, "invalid_credentials")
-    if not user.active:
-        raise DomainError("Esta cuenta está desactivada", 403, "account_disabled")
     return issue(db, user, response)
 
 
@@ -122,7 +123,7 @@ def oauth_token(form: Annotated[OAuth2PasswordRequestForm, Depends()], db: DB, r
 @router.post("/auth/password-reset/request", status_code=202)
 def request_password_reset(body: PasswordResetRequest, db: DB):
     message = "Si existe una cuenta, recibirás instrucciones para recuperar el acceso"
-    user = db.scalar(select(User).where(User.email == body.email.lower(), User.active.is_(True)))
+    user = db.scalar(select(User).where(User.email == body.email.lower()))
     if not user:
         return {"message": message}
     raw_token = token()
@@ -152,7 +153,7 @@ def confirm_password_reset(body: PasswordResetConfirm, db: DB):
     if not reset or reset.used_at or aware(reset.expires_at) <= now():
         raise DomainError("El enlace de recuperación no es válido o ha caducado", 401, "invalid_reset")
     user = db.get(User, reset.user_id)
-    if not user or not user.active:
+    if not user:
         raise DomainError("El enlace de recuperación no es válido o ha caducado", 401, "invalid_reset")
     reset.used_at = now()
     user.password_hash = hasher.hash(body.password)
@@ -164,6 +165,28 @@ def confirm_password_reset(body: PasswordResetConfirm, db: DB):
             resource="account",
             resource_id=user.id,
             action="password_reset",
+            version=None,
+            snapshot=None,
+        )
+    )
+    db.commit()
+
+
+@router.post("/auth/password/change", status_code=204)
+def change_password(body: PasswordChange, db: DB, actor: Actor):
+    try:
+        hasher.verify(actor.password_hash, body.current_password)
+    except VerificationError:
+        raise DomainError("La contraseña actual no es correcta", 401, "invalid_credentials") from None
+    actor.password_hash = hasher.hash(body.new_password)
+    db.execute(update(AuthSession).where(AuthSession.user_id == actor.id).values(revoked=True))
+    db.add(
+        Audit(
+            actor_id=actor.id,
+            owner_id=actor.id,
+            resource="account",
+            resource_id=actor.id,
+            action="password_change",
             version=None,
             snapshot=None,
         )
@@ -201,8 +224,6 @@ def refresh(request: Request, response: Response, db: DB):
         db.rollback()
         raise DomainError("La sesión ya se renovó", 401, "unauthorized")
     user = db.get(User, session.user_id)
-    if not user or not user.active:
-        raise DomainError("Esta cuenta está desactivada", 403, "account_disabled")
     db.commit()
     cookies(response, refresh_value, csrf)
     return {"access_token": access_token(user, session), "token_type": "bearer", "user": public(user)}  # nosec B105

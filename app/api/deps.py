@@ -32,11 +32,8 @@ def current_user(db: DB, token: Annotated[str, Depends(oauth)]):
         ):
             raise ValueError()
         user = db.get(User, session.user_id)
-        if not user or not user.active:
+        if not user:
             raise ValueError()
-        # Support sessions act as the selected user, while writes retain the
-        # original administrator in the audit trail.
-        user.support_actor_id = session.impersonator_id
         return user
     except jwt.PyJWTError, ValueError:
         raise DomainError("Sesión caducada. Inicia sesión de nuevo", 401, "unauthorized") from None

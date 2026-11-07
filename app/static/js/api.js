@@ -1,21 +1,6 @@
 let accessToken = null;
 let user = null;
 let refreshing = null;
-const supportKey = 'fitlife-support-session';
-let support = false;
-
-try {
-  const saved = JSON.parse(sessionStorage.getItem(supportKey) || 'null');
-  if (saved?.access_token && saved?.user && new Date(saved.expires_at) > new Date()) {
-    accessToken = saved.access_token;
-    user = saved.user;
-    support = true;
-  } else {
-    sessionStorage.removeItem(supportKey);
-  }
-} catch {
-  sessionStorage.removeItem(supportKey);
-}
 const csrf = () => decodeURIComponent(document.cookie.split('; ').find(c => c.startsWith('fitlife_csrf='))?.split('=')[1] || '');
 export function session() {
   return user;
@@ -27,20 +12,6 @@ export function establish(data) {
 export function forget() {
   accessToken = null;
   user = null;
-}
-export function supportActive() {
-  return support;
-}
-export function startSupport(data) {
-  sessionStorage.setItem(supportKey, JSON.stringify(data));
-  accessToken = data.access_token;
-  user = data.user;
-  support = true;
-}
-export function leaveSupport() {
-  sessionStorage.removeItem(supportKey);
-  support = false;
-  forget();
 }
 export async function refresh() {
   if (!refreshing) refreshing = fetch('/api/auth/refresh', {
@@ -76,11 +47,6 @@ export async function api(path, options = {}, retry = true) {
     headers
   });
   if (response.status === 401 && retry && !path.startsWith('/auth/')) {
-    if (support) {
-      leaveSupport();
-      window.dispatchEvent(new Event('session-expired'));
-      throw new Error('La sesión temporal de soporte ha caducado');
-    }
     try {
       await refresh();
       return api(path, options, false);

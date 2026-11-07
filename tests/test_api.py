@@ -232,75 +232,32 @@ def test_diet_excel_preview_and_atomic_import(client, users):
     ).status_code == 422
 
 
-def test_admin_page_access_and_account_suspension(client, db, users):
-    from sqlalchemy import func, select
-
-    from app.database.models import Audit, AuthSession, User
-
-    admin = db.get(User, users[0]["user"]["id"])
-    admin.email = "form.mpm.01@gmail.com"
-    admin.is_admin = True
-    db.commit()
+def test_password_change_requires_current_password_and_revokes_sessions(client, users):
+    current_headers = users[0]["headers"]
+    second_session = client.post(
+        "/api/auth/login", json={"email": "user0@example.com", "password": "strong-test-password"}
+    ).json()["access_token"]
     assert client.post(
-        "/api/auth/register",
-        json={"email": "fake-admin@example.com", "password": "strong-test-password", "name": "Fake", "is_admin": True},
-    ).status_code == 422
-    assert client.put(
-        "/api/profile",
-        headers=users[1]["headers"],
-        json={"name": "Persona 1", "timezone": "Europe/Madrid", "is_admin": True},
-    ).status_code == 422
-    ordinary = users[1]["headers"]
-    headers = users[0]["headers"]
-    assert client.get("/api/admin/overview", headers=ordinary).status_code == 403
-    assert client.get("/api/admin/users", headers=ordinary).status_code == 403
-    assert client.get("/api/tasks?owner_id=" + users[2]["user"]["id"], headers=users[0]["headers"]).status_code == 422
-    overview = client.get("/api/admin/overview", headers=headers)
-    assert overview.status_code == 200, overview.text
-    assert overview.json()["users"] == 3
-    directory = client.get("/api/admin/users", headers=headers).json()["items"]
-    assert len(directory) == 3
-    assert all("password_hash" not in row for row in directory)
-    target = users[2]["user"]["id"]
-    assert client.post(f"/api/admin/users/{target}/impersonate", headers=ordinary).status_code == 403
-    support = client.post(f"/api/admin/users/{target}/impersonate", headers=headers)
-    assert support.status_code == 201, support.text
-    assert "password" not in support.text.casefold()
-    support_headers = {"Authorization": "Bearer " + support.json()["access_token"]}
-    assert client.get("/api/profile", headers=support_headers).json()["id"] == target
-    created = client.post("/api/tasks", headers=support_headers, json={"title": "Comprobación de soporte"})
-    assert created.status_code == 201, created.text
-    support_write = db.scalar(select(Audit).where(Audit.resource == "tasks").order_by(Audit.created_at.desc()))
-    assert support_write.actor_id == admin.id
-    assert support_write.owner_id == target
-    support_session = db.get(AuthSession, support.json()["session_id"])
-    assert support_session.impersonator_id == admin.id
-    assert db.scalar(select(func.count()).select_from(Audit).where(Audit.action == "support_start")) == 1
-    assert client.patch(f"/api/admin/users/{target}", headers=ordinary, json={"active": False}).status_code == 403
-    result = client.patch(f"/api/admin/users/{target}", headers=headers, json={"active": False})
-    assert result.status_code == 200, result.text
-    assert not result.json()["active"]
-    assert client.get("/api/profile", headers=users[2]["headers"]).status_code == 401
-    assert client.post("/api/auth/login", json={"email": "user2@example.com", "password": "strong-test-password"}).status_code == 403
-    assert client.patch(f"/api/admin/users/{admin.id}", headers=headers, json={"active": False}).status_code == 409
-    assert client.patch(f"/api/admin/users/{target}", headers=headers, json={"active": True}).status_code == 200
-    assert client.get("/api/profile", headers=users[2]["headers"]).status_code == 401
-
-
-def test_only_designated_account_can_administer(client, db, users):
-    from app.database.models import User
-
-    impostor = db.get(User, users[1]["user"]["id"])
-    impostor.is_admin = True
-    db.commit()
-    assert client.get("/api/profile", headers=users[1]["headers"]).json()["is_admin"] is False
-    assert client.get("/api/admin/overview", headers=users[1]["headers"]).status_code == 403
-    assert client.get("/api/admin/users", headers=users[1]["headers"]).status_code == 403
-    owner = db.get(User, users[0]["user"]["id"])
-    owner.email = "form.mpm.01@gmail.com"
-    owner.is_admin = True
-    db.commit()
-    assert client.get("/api/admin/overview", headers=users[0]["headers"]).json()["admins"] == 1
+        "/api/auth/password/change",
+        headers=current_headers,
+        json={"current_password": "incorrect-password", "new_password": "new-strong-test-password"},
+    ).status_code == 401
+    changed = client.post(
+        "/api/auth/password/change",
+        headers=current_headers,
+        json={"current_password": "strong-test-password", "new_password": "new-strong-test-password"},
+    )
+    assert changed.status_code == 204, changed.text
+    assert client.get("/api/profile", headers=current_headers).status_code == 401
+    assert client.get("/api/profile", headers={"Authorization": "Bearer " + second_session}).status_code == 401
+    assert client.post(
+        "/api/auth/login", json={"email": "user0@example.com", "password": "strong-test-password"}
+    ).status_code == 401
+    login = client.post(
+        "/api/auth/login", json={"email": "user0@example.com", "password": "new-strong-test-password"}
+    )
+    assert login.status_code == 200
+    assert "is_admin" not in login.json()["user"]
 
 
 def test_diet_totals_and_openapi(client, users):
@@ -326,12 +283,10 @@ def test_diet_totals_and_openapi(client, users):
     assert "/api/nutrition/goals" in schema["paths"]
     assert schema["paths"]["/api/workouts"]["post"]["requestBody"]
     home = client.get("/")
-    admin_page = client.get("/admin")
     assert home.status_code == 200
-    assert "#admin" not in home.text
     assert "Administración" not in home.text
-    assert admin_page.status_code == 200
-    assert "ÁREA RESTRINGIDA" in admin_page.text
+    assert client.get("/admin").status_code == 404
+    assert client.get("/api/admin/overview", headers=users[0]["headers"]).status_code == 404
     assert client.get("/static/vendor/bootstrap.min.css").status_code == 200
 
 

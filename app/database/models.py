@@ -17,8 +17,6 @@ class User(Base):
     password_hash: Mapped[str] = mapped_column(Text)
     name: Mapped[str] = mapped_column(String(100))
     timezone: Mapped[str] = mapped_column(String(80), default="Europe/Madrid")
-    is_admin: Mapped[bool] = mapped_column(default=False)
-    active: Mapped[bool] = mapped_column(default=True)
     created_at: Mapped[datetime] = mapped_column(default=now)
 
 
@@ -30,7 +28,6 @@ class AuthSession(Base):
     csrf_hash: Mapped[str] = mapped_column(String(64))
     expires_at: Mapped[datetime]
     revoked: Mapped[bool] = mapped_column(default=False)
-    impersonator_id: Mapped[str | None] = mapped_column(String(36), nullable=True)
 
 
 class PasswordReset(Base):
