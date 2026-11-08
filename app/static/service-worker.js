@@ -1,5 +1,6 @@
-const CACHE = "fitlife-shell-v8-upcoming";
+const CACHE = "fitlife-shell-v9-task-board";
 const SHELL = [
+  "/static/js/task-board.js",
   "/static/js/upcoming.js",
   "/static/js/excel.js",
   "/",

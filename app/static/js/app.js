@@ -1,5 +1,6 @@
 import {excelImportCard, bindExcelImports} from './excel.js';
 import {upcomingView} from './upcoming.js';
+import {loadTaskBoard, bindTaskBoard, destroyTaskBoard} from './task-board.js';
 import {
   api,
   session,
@@ -83,6 +84,7 @@ let calendarMonth = new Date(),
   calendarDay = null,
   toastTimer;
 let filters = {};
+let taskBoardState = null;
 let settingsSection = 'goals';
 const planArea = () => ['nutrition', 'diet', 'nutrition/goals', 'foods', 'food-preferences'].includes(subtab) ? 'nutrition' : subtab === 'calendar' ? 'calendar' : 'training';
 const availableModules = () => modules;
@@ -342,14 +344,21 @@ async function route() {
 window.addEventListener('hashchange', route);
 async function render() {
   const generation = ++renderCounter;
+  destroyTaskBoard();
   $('#main').innerHTML = '<div class="loading-state" role="status">Cargando tu espacio…</div>';
   try {
-    let html;
+    let html, loadedTaskBoard = null;
     if (current === 'summary') html = await dashboard();
+    else if (current === 'planning' && activeKind() === 'tasks') {
+      const page = await tasksPage();
+      html = page.html;
+      loadedTaskBoard = page.board;
+    }
     else if (['plan', 'planning'].includes(current)) html = await workspacePage();
     else if (current === 'settings') html = await settingsPage();
     else html = await resourcePage();
     if (generation !== renderCounter) return;
+    taskBoardState = loadedTaskBoard;
     $('#main').innerHTML = html;
     bindPage();
     bindWellness({
@@ -435,6 +444,13 @@ async function workspacePage() {
   if (kind === 'calendar') return await calendarPage();
   if (kind === 'shopping') return await shoppingPage();
   return resourcePage();
+}
+
+async function tasksPage() {
+  const board = await loadTaskBoard(filters);
+  records = board.columns.flatMap(column => column.items);
+  return {board, html: heading('Organización', 'Da prioridad a lo importante y avanza a tu ritmo.', '<button class="btn btn-primary" id="new-record">＋ Añadir</button>')
+    + workspaceTabs('tasks') + filterBar('tasks') + board.html};
 }
 
 function planNavigation() {
@@ -621,6 +637,19 @@ async function purchaseShopping(id) {
 }
 
 function bindPage() {
+  if (taskBoardState && document.querySelector('#task-board')) bindTaskBoard(taskBoardState, {
+    refresh: render, notify: toast,
+    edit: record => openEditor('tasks', record),
+    add: status => openEditor('tasks', {status}),
+    remove: async record => {
+      if (!(await confirmDelete())) return;
+      try {
+        await api('/tasks/' + record.id, {method: 'DELETE', headers: {'If-Match': String(record.version)}});
+        toast('Tarea eliminada');
+        await render();
+      } catch (error) { toast(error.message); }
+    }
+  });
   document.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => {
     subtab = b.dataset.tab;
     filters = {};

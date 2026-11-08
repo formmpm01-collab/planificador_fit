@@ -1,6 +1,6 @@
 from datetime import date, datetime
 from pydantic import ValidationError
-from sqlalchemy import select, update, delete, inspect
+from sqlalchemy import select, update, delete, inspect, case
 from app.database import models as m
 from app.domain.errors import DomainError
 from app.domain.training import exercise_volume
@@ -92,10 +92,14 @@ class ResourceService:
                 query = (
                     query.where(col < day_bounds(end, user.timezone)[1]) if timed else query.where(col <= end)
                 )
+        ordering = [cls.created_at.desc(), cls.id]
+        if cls is m.Task:
+            ordering = [case((cls.priority == 'high', 0), (cls.priority == 'medium', 1), else_=2),
+                        *ordering]
         return [
             present(r)
             for r in self.db.scalars(
-                query.order_by(cls.created_at.desc(), cls.id).offset(offset).limit(limit)
+                query.order_by(*ordering).offset(offset).limit(limit)
             )
         ]
 

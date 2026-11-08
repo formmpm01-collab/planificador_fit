@@ -90,6 +90,17 @@ class TaskIn(Input):
     due_date: Date | None = None
 
 
+class TaskBoardChange(Input):
+    status: Literal["pending", "in_progress", "done"] | None = None
+    priority: Literal["low", "medium", "high"] | None = None
+
+    @model_validator(mode="after")
+    def nonempty_change(self):
+        if not self.model_fields_set or any(getattr(self, name) is None for name in self.model_fields_set):
+            raise ValueError("Indica un estado o una prioridad válidos")
+        return self
+
+
 class ShoppingItemIn(Input):
     title: Title
     quantity: Annotated[float, Field(gt=0, le=100000)] = 1

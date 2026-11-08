@@ -14,6 +14,14 @@ No utiliza OpenAI ni sincroniza con Google Calendar. El calendario es local y pr
 
 La portada incluye **Hoy y próximos 2 días**, con tareas pendientes/en curso que vencen en esos tres días y recordatorios activos, agrupados según la zona horaria del perfil. Expande las repeticiones diarias y semanales, conserva la hora local al cambiar el horario y no muestra tareas completadas ni recordatorios desactivados. Permite completar tareas y editar recordatorios desde el resumen. Las tareas sin vencimiento o de otras fechas se consultan en Organización. Si se superan 500 tareas o recordatorios en la ventana, se indica el límite y se enlazan los listados completos.
 
+## Tablero de tareas
+
+En **Organización → Tareas** hay un tablero Kanban con **Pendientes**, **En curso** y **Completadas**. Arrastra una tarjeta a otra columna para cambiar su estado. En móvil, arrastra desde el asa de puntos; al acercarte a los bordes, la página se desplaza. Fuera del asa puedes desplazarte normalmente. También puedes cambiar el estado con su selector mediante teclado o pantalla táctil.
+
+Cada tarjeta permite asignar prioridad **Alta**, **Media** o **Baja**, identificadas con texto, flechas y color. Se ordenan primero por prioridad y después por creación reciente. Conserva búsqueda y filtros por fechas, estado y prioridad. Cada columna carga 50 tarjetas y ofrece **Cargar más**; `50+` indica que hay más resultados. Desde el botón `＋` de cada columna se puede crear una tarea en ese estado.
+
+Los cambios se guardan en el servidor y quedan auditados. El tablero usa `PATCH /api/tasks/{id}` con `If-Match` para actualizar exclusivamente estado/prioridad y conservar título, notas y vencimiento. Un conflicto de versión actualiza la vista sin sobrescribir la otra edición; un fallo de red mantiene la tarjeta y pide recargar para confirmar el estado.
+
 ## Importar dietas y rutinas desde Excel
 
 En **Plan → Entrenamiento** o **Plan → Nutrición** encontrarás la tarjeta «Tu rutina/dieta, desde Excel», tanto en el registro como en los planes semanales:

@@ -60,7 +60,9 @@ export async function api(path, options = {}, retry = true) {
     const data = await response.json().catch(() => ({}));
     const error = data.error || {};
     const details = Array.isArray(error.details) ? error.details.map(d => `${d.field || 'Fila ' + d.row}: ${d.message}`).join('\n') : '';
-    throw new Error((error.message || data.detail || 'No se pudo completar la operación') + (details ? '\n' + details : ''));
+    const requestError = new Error((error.message || data.detail || 'No se pudo completar la operación') + (details ? '\n' + details : ''));
+    requestError.status = response.status;
+    throw requestError;
   }
   if (response.status === 204) return null;
   if (options.blob) return response.blob();

@@ -20,7 +20,7 @@ def assert_responsive_layout(page, context):
     issues = page.evaluate("""() => {
         const problems = [];
         if (document.documentElement.scrollWidth > innerWidth + 1) problems.push('page overflows');
-        const selectors = '.panel,.record-card,.form-control,.form-select,.settings-categories,.plan-navigation,.goal-card,dialog[open]';
+        const selectors = '.panel,.record-card,.form-control,.form-select,.settings-categories,.plan-navigation,.goal-card,.task-board,.task-column,dialog[open]';
         for (const element of document.querySelectorAll(selectors)) {
             if (!element.getClientRects().length) continue;
             const rect = element.getBoundingClientRect();
@@ -48,6 +48,8 @@ def responsive_design_review(page):
                 page.goto(BASE + '#' + route)
                 expect(page.locator('#main h1')).to_be_visible()
                 assert_responsive_layout(page, f'{theme} {width}x{height} {route}')
+                if route == 'tasks' and width in (390, 1440):
+                    page.screenshot(path=str(ARTIFACTS / f'task-board-{width}-{theme}.png'), full_page=True, animations='disabled')
                 if route == 'settings':
                     for category in ['Metas y hábitos', 'Mi cuenta', 'Mis datos', 'Aplicación']:
                         page.get_by_role('tab', name=category, exact=False).click()
@@ -176,6 +178,68 @@ def main():
                     expect(
                         page.locator("#main").get_by_role("heading", name="Preparar comidas saludables")
                     ).to_be_visible()
+                    task = page.locator('[data-board-task]').filter(has=page.get_by_role('heading', name='Preparar comidas saludables', exact=True))
+                    task.drag_to(page.locator('[data-task-column="in_progress"] .task-column-list'), source_position={'x':30, 'y':65})
+                    expect(page.locator('[data-task-column="in_progress"]')).to_contain_text('Preparar comidas saludables')
+                    task.get_by_label('Prioridad de Preparar comidas saludables', exact=True).select_option('high')
+                    expect(page.locator('#toast')).to_have_text('Prioridad actualizada')
+                    page.reload()
+                    expect(task.get_by_label('Prioridad de Preparar comidas saludables', exact=True)).to_have_value('high')
+                    task.get_by_label('Estado de Preparar comidas saludables', exact=True).focus()
+                    expect(task.get_by_label('Estado de Preparar comidas saludables', exact=True)).to_be_focused()
+                    page.keyboard.press('c')
+                    page.keyboard.press('Tab')
+                    expect(page.locator('[data-task-column="done"]')).to_contain_text('Preparar comidas saludables')
+                    # Trusted browser touch events exercise the same handle used on Android.
+                    touch = page.context.new_cdp_session(page)
+                    touch.send('Emulation.setTouchEmulationEnabled', {'enabled':True, 'maxTouchPoints':1})
+                    handle = task.locator('.task-drag-handle').bounding_box()
+                    target = page.locator('[data-task-column="pending"] .task-column-list').bounding_box()
+                    source_x, source_y = handle['x'] + handle['width']/2, handle['y'] + handle['height']/2
+                    target_x, target_y = target['x'] + target['width']/2, target['y'] + 70
+                    touch.send('Input.dispatchTouchEvent', {'type':'touchStart', 'touchPoints':[{'x':source_x, 'y':source_y}]})
+                    touch.send('Input.dispatchTouchEvent', {'type':'touchMove', 'touchPoints':[{'x':target_x, 'y':target_y}]})
+                    touch.send('Input.dispatchTouchEvent', {'type':'touchEnd', 'touchPoints':[]})
+                    expect(page.locator('[data-task-column="pending"]')).to_contain_text('Preparar comidas saludables')
+                    touch.send('Emulation.setTouchEmulationEnabled', {'enabled':False})
+                    touch.detach()
+                    page.evaluate("""async () => {
+                        const {api} = await import('/static/js/api.js');
+                        const task = (await api('/tasks')).items.find(task => task.title === 'Preparar comidas saludables');
+                        await api('/tasks/' + task.id, {method:'PATCH', headers:{'If-Match':String(task.version)}, body:{priority:'low'}});
+                    }""")
+                    task.get_by_label('Prioridad de Preparar comidas saludables', exact=True).select_option('medium')
+                    expect(page.locator('#toast')).to_contain_text('El registro ha cambiado')
+                    expect(task.get_by_label('Prioridad de Preparar comidas saludables', exact=True)).to_have_value('low')
+                    task.get_by_label('Prioridad de Preparar comidas saludables', exact=True).select_option('high')
+                    expect(page.locator('#toast')).to_have_text('Prioridad actualizada')
+                    def fail_task_update(route):
+                        route.abort() if route.request.method == 'PATCH' else route.continue_()
+                    page.route('**/api/tasks/*', fail_task_update)
+                    task.get_by_label('Prioridad de Preparar comidas saludables', exact=True).select_option('medium')
+                    expect(task.get_by_label('Prioridad de Preparar comidas saludables', exact=True)).to_have_value('high')
+                    expect(task.get_by_label('Prioridad de Preparar comidas saludables', exact=True)).to_be_enabled()
+                    expect(page.locator('#task-board-status')).not_to_be_empty()
+                    page.unroute('**/api/tasks/*', fail_task_update)
+                    page.set_viewport_size({'width':390, 'height':844})
+                    task.locator('.task-drag-handle').scroll_into_view_if_needed()
+                    task.locator('.task-drag-handle').evaluate('(element) => element.scrollIntoView({block:"center",behavior:"instant"})')
+                    touch = page.context.new_cdp_session(page)
+                    touch.send('Emulation.setTouchEmulationEnabled', {'enabled':True, 'maxTouchPoints':1})
+                    handle = task.locator('.task-drag-handle').bounding_box()
+                    touch.send('Input.dispatchTouchEvent', {'type':'touchStart', 'touchPoints':[{'x':handle['x']+22, 'y':handle['y']+22}]})
+                    touch.send('Input.dispatchTouchEvent', {'type':'touchMove', 'touchPoints':[{'x':195, 'y':754}]})
+                    page.wait_for_function('() => document.querySelector(\'[data-task-column="in_progress"]\').getBoundingClientRect().top < innerHeight - 180', timeout=5000)
+                    target = page.locator('[data-task-column="in_progress"]').bounding_box()
+                    touch.send('Input.dispatchTouchEvent', {'type':'touchMove', 'touchPoints':[{'x':195, 'y':target['y']+75}]})
+                    page.wait_for_function('() => document.querySelector(\'[data-task-column="in_progress"]\').classList.contains("drop-active")', timeout=5000)
+                    touch.send('Input.dispatchTouchEvent', {'type':'touchEnd', 'touchPoints':[]})
+                    expect(page.locator('[data-task-column="in_progress"]')).to_contain_text('Preparar comidas saludables')
+                    touch.send('Emulation.setTouchEmulationEnabled', {'enabled':False})
+                    touch.detach()
+                    task.get_by_label('Estado de Preparar comidas saludables', exact=True).select_option('pending')
+                    expect(page.locator('[data-task-column="pending"]')).to_contain_text('Preparar comidas saludables')
+                    page.set_viewport_size({'width':1440, 'height':1100})
                     page.get_by_text('Buscar y filtrar', exact=True).click()
                     page.get_by_label('Buscar por nombre').fill('no-existe')
                     page.get_by_role('button', name='Aplicar filtros').click()
@@ -416,8 +480,8 @@ def main():
                     page.locator('a[data-nav="planning"]').click()
                     expect(page.locator("#main h1")).to_have_text("Organización")
                     task_card = page.locator('.record-card').filter(has=page.get_by_role('heading', name='Preparar comidas saludables', exact=True))
-                    task_card.get_by_role("button", name="✓ Completar", exact=True).click()
-                    expect(task_card.get_by_text("Completada", exact=True)).to_be_visible()
+                    task_card.get_by_label('Estado de Preparar comidas saludables', exact=True).select_option('done')
+                    expect(page.locator('[data-task-column="done"]')).to_contain_text('Preparar comidas saludables')
                     page.keyboard.press("Tab")
                     assert page.evaluate("document.activeElement !== document.body"), "Keyboard focus missing"
                     page.locator("#menu-toggle").click()

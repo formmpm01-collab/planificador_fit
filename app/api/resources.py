@@ -13,6 +13,7 @@ from app.services.shopping import (
 from app.database.models import Audit
 from sqlalchemy import select
 from app.domain.errors import DomainError
+from app.schemas.resources import TaskBoardChange, TaskIn
 
 router = APIRouter(prefix="/api")
 
@@ -69,6 +70,15 @@ def version_number(value):
         return version
     except ValueError:
         raise DomainError("If-Match debe contener la versión del registro", 422) from None
+
+
+@router.patch('/tasks/{ident}', tags=['tasks'])
+def change_task(ident: str, body: TaskBoardChange, db: DB, actor: Actor, if_match: str = Header()):
+    service = ResourceService(db, actor, 'tasks')
+    task = service.get(ident)
+    values = {name: getattr(task, name) for name in TaskIn.model_fields}
+    values.update(body.model_dump(exclude_unset=True))
+    return service.replace(ident, values, version_number(if_match))
 
 
 def register_resource(kind, spec):

@@ -30,6 +30,7 @@ FitLife es una SPA en español servida por FastAPI. Todo código de servidor y t
 - Las series individuales conservan pesos y repeticiones, incluidos valores pendientes. El volumen suma únicamente pares completos. No inventar fechas, duración ni esfuerzo al importar; las sesiones sin fecha quedan fuera de los resúmenes por día o semana. Validar el conjunto e importar rutina y sesiones en una operación atómica e idempotente.
 - Guardar instantes en UTC y usar la zona del usuario para sus días y agenda.
 - Las escrituras sensibles deben conservar versiones, auditoría o idempotencia según el contrato existente.
+- El tablero de tareas cambia estado/prioridad con PATCH e If-Match, conservando los demás campos y su auditoría. Comprobar arrastre con ratón y asa táctil, alternativa con selector, conflictos, fallos de red y paginación por columna. No mover una tarjeta definitivamente antes de confirmar el guardado.
 - La navegación principal es Hoy, Plan, Organización y Ajustes. Los colores de progreso siempre deben acompañarse de cifras y etiquetas accesibles.
 - Mantener la identidad índigo/azul noche con acentos violeta, coral, cian y ámbar; no reintroducir el fondo verde. En móvil conservar la barra inferior y comprobar formularios, diálogos, calendario y todas las categorías de Ajustes de 320 a 1920 px en ambos temas.
 - Las copias portables son cifradas y no incluyen credenciales ni sesiones. La restauración valida antes de escribir, conserva relaciones y evita sobrescrituras y duplicados.
