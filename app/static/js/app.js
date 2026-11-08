@@ -1,3 +1,4 @@
+import {excelImportCard, bindExcelImports} from './excel.js';
 import {
   api,
   session,
@@ -498,8 +499,8 @@ async function resourcePage() {
     training: 'Sesiones, rutinas y evolución en un mismo espacio.',
     nutrition: 'Alimenta tus objetivos, disfruta del proceso.',
     planning: 'Tareas, compras y recordatorios para organizar tu día.'
-  } [current], `${['routine','diet'].includes(kind)?'<button class="btn btn-light" id="import-excel">Importar Excel</button>':''}${['workouts','nutrition'].includes(kind)?'<button class="btn btn-light" id="use-favorite">☆ Favoritos</button>':''}<button class="btn btn-primary" id="new-record">＋ Añadir</button>`);
-  html = html + workspaceTabs(kind) + filterBar(kind);
+  } [current], `${['workouts','nutrition'].includes(kind)?'<button class="btn btn-light" id="use-favorite">☆ Favoritos</button>':''}<button class="btn btn-primary" id="new-record">＋ Añadir</button>`);
+  html = html + workspaceTabs(kind) + excelImportCard(kind) + filterBar(kind);
   if (kind === 'progress') {
     const stats = await api('/progress/stats');
     html += `<div class="metric-grid">${metric('Últimos 28 días',stats.sessions,'sesiones','Constancia que suma','↗')}${metric('Tiempo activo',number(stats.minutes),'minutos','Tiempo para cuidarte','◷')}${metric('Volumen',number(stats.volume_kg),'kg','Series × repeticiones × carga','◇')}${metric('Adherencia',stats.adherence_percent===null?'—':stats.adherence_percent+'%','','Sesiones de tus planes activos','☑')}</div>`;
@@ -652,7 +653,10 @@ function bindPage() {
   if ($('#load-more')) $('#load-more').onclick = loadMore;
   if ($('#shopping-more')) $('#shopping-more').onclick = () => loadShopping(false);
   if ($('#history-more')) $('#history-more').onclick = () => loadShopping(true);
-  if ($('#import-excel')) $('#import-excel').onclick = () => importExcel(activeKind() === 'diet' ? 'diet' : 'routine');
+  bindExcelImports(kind => {
+    if (location.hash === '#' + kind) render();
+    else location.hash = '#' + kind;
+  }, toast);
   if (activeKind() === 'calendar') bindCalendar();
   if ($('#filter-form')) $('#filter-form').onsubmit = e => {
     e.preventDefault();
@@ -695,73 +699,6 @@ async function loadMore() {
   } finally {
     btn.disabled = false;
   }
-}
-async function importExcel(kind = 'routine') {
-  const dialog = $('#editor');
-  const isDiet = kind === 'diet';
-  $('#editor-title').textContent = isDiet ? 'Importar un plan de alimentación' : 'Importar una rutina';
-  $('#editor-error').textContent = '';
-  $('#editor-fields').innerHTML = '<p class="muted mt-3">Usa la plantilla de FitLife. Revisaremos cada fila antes de guardar.</p><button type="button" class="btn btn-light btn-sm" id="download-template">↓ Descargar plantilla</button>' + field(isDiet ? 'Nombre del plan' : 'Nombre de la rutina', 'import-title', isDiet ? 'Mi plan semanal' : 'Mi rutina') + field('Inicio de la semana', 'import-week', dateToday(), 'date') + '<label class="form-label" for="excel-file">Archivo Excel (.xlsx, hasta 2 MB)</label><input class="form-control" type="file" accept=".xlsx" id="excel-file" required><button type="button" class="btn btn-light mt-3" id="preview-excel">Revisar archivo</button><div id="excel-preview" class="mt-3"></div>';
-  let valid = false;
-  $('#editor-form').querySelector('[type="submit"]').disabled = true;
-  dialog.showModal();
-  $('#download-template').onclick = async () => {
-    try {
-      const blob = await api('/imports/' + kind + '/template', {
-        blob: true
-      });
-      const a = document.createElement('a');
-      a.href = URL.createObjectURL(blob);
-      a.download = (isDiet ? 'dieta' : 'rutina') + '-fitlife.xlsx';
-      a.click();
-      setTimeout(() => URL.revokeObjectURL(a.href), 1000);
-    } catch (e) {
-      $('#editor-error').textContent = e.message;
-    }
-  };
-  $('#excel-file').onchange = () => {
-    valid = false;
-    $('#editor-form').querySelector('[type="submit"]').disabled = true;
-  };
-  $('#preview-excel').onclick = async () => {
-    try {
-      const file = $('#excel-file').files[0];
-      if (!file) throw new Error('Selecciona un archivo');
-      const body = new FormData();
-      body.append('file', file);
-      const result = await api('/imports/' + kind + '/preview', {
-        method: 'POST',
-        body
-      });
-      valid = result.valid;
-      $('#excel-preview').innerHTML = result.valid ? `<p class="tag">✓ ${result.rows} filas válidas</p><ul class="detail-list">${result.days.map(d=>`<li>Día ${d.day}: ${isDiet?d.meals.map(m=>esc(m.title)+' ('+m.items.length+' alimentos)').join(', '):d.exercises.map(e=>esc(e.name)).join(', ')}</li>`).join('')}</ul>` : `<p class="error-text">${result.errors.map(e=>'Fila '+e.row+': '+esc(e.message)).join('<br>')}</p>`;
-      $('#editor-form').querySelector('[type="submit"]').disabled = !valid;
-    } catch (e) {
-      $('#editor-error').textContent = e.message;
-    }
-  };
-  $('#editor-form').onsubmit = async e => {
-    e.preventDefault();
-    if (!valid) return;
-    const body = new FormData();
-    body.append('file', $('#excel-file').files[0]);
-    body.append('title', $('[name="import-title"]').value);
-    body.append('week_start', $('[name="import-week"]').value);
-    e.submitter.disabled = true;
-    try {
-      await api('/imports/' + kind + '/confirm', {
-        method: 'POST',
-        body
-      });
-      dialog.close();
-      toast(isDiet ? 'Plan de alimentación importado' : 'Rutina importada');
-      render();
-    } catch (error) {
-      $('#editor-error').textContent = error.message;
-    } finally {
-      e.submitter.disabled = false;
-    }
-  };
 }
 async function calendarPage() {
   const y = calendarMonth.getFullYear(),
@@ -945,6 +882,7 @@ if (resetFromHash) {
 }
 
 $('#editor').addEventListener('close', () => {
+  $('#editor-form').querySelector('[type="submit"]').textContent = 'Guardar cambios';
   $('#editor-form').querySelector('[type="submit"]').disabled = false;
 });
 setInterval(() => pollReminders(toast), 60000);

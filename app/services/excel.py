@@ -1,6 +1,8 @@
 from io import BytesIO
 from zipfile import ZipFile, BadZipFile
 from openpyxl import load_workbook, Workbook
+from openpyxl.styles import Alignment, Font, PatternFill
+from openpyxl.worksheet.datavalidation import DataValidation
 from pydantic import ValidationError
 from app.schemas.resources import Exercise, Ingredient, DietIn
 from app.domain.errors import DomainError
@@ -19,11 +21,79 @@ def template():
     sheet.title = "Rutina"
     sheet.append(HEADERS)
     sheet.append([1, "Sentadilla", 3, 10, 20, 60, "Técnica controlada"])
-    sheet.freeze_panes = "A2"
-    for column in sheet.columns:
-        sheet.column_dimensions[column[0].column_letter].width = 24
+    return _finish_template(book, [
+        ("ejercicio", "Nombre del ejercicio. Una fila por ejercicio; repite el día para añadir más."),
+        ("series", "Número entero de series (por ejemplo, 3)."),
+        ("repeticiones", "Número entero de repeticiones por serie (por ejemplo, 10)."),
+        ("carga_kg", "Carga en kilogramos. Usa 0 para ejercicios sin carga."),
+        ("descanso_segundos", "Descanso entre series, en segundos."),
+        ("notas", "Indicaciones opcionales del ejercicio."),
+    ])
+
+
+def _finish_template(book, columns):
+    """Keep the machine-readable data separate from the editable workbook guide."""
+    sheet = book.active
+    sheet.freeze_panes = "C2"
+    sheet.auto_filter.ref = sheet.dimensions
+    sheet.sheet_view.showGridLines = False
+    sheet.sheet_properties.tabColor = "6152E7"
+    sheet.row_dimensions[1].height = 30
+    for cell in sheet[1]:
+        cell.font = Font(name="Calibri", bold=True, color="FFFFFF", size=11)
+        cell.fill = PatternFill("solid", fgColor="302866")
+        cell.alignment = Alignment(vertical="center")
+        sheet.column_dimensions[cell.column_letter].width = max(20, len(cell.value) + 4)
+    for row in sheet.iter_rows(min_row=2):
+        sheet.row_dimensions[row[0].row].height = 28
+        for cell in row:
+            cell.font = Font(name="Calibri", color="2459A6", size=11)
+            cell.fill = PatternFill("solid", fgColor="F2F0FF")
+            cell.alignment = Alignment(vertical="center", wrap_text=True)
+    for column in ("B", "C" if sheet.title == "Dieta" else "G"):
+        sheet.column_dimensions[column].width = 32
+    days = DataValidation(type="whole", operator="between", formula1=1, formula2=7)
+    days.errorTitle, days.error = "Día incorrecto", "Introduce un número del 1 (lunes) al 7 (domingo)."
+    days.showErrorMessage = True
+    days.errorStyle = "stop"
+    sheet.add_data_validation(days)
+    days.add("A2:A501")
+    if sheet.title == "Dieta":
+        estimated = DataValidation(type="list", formula1='"sí,no"', allow_blank=True)
+        estimated.showErrorMessage = True
+        estimated.error = "Selecciona sí o no."
+        sheet.add_data_validation(estimated)
+        estimated.add("I2:I501")
+    guide = book.create_sheet("Instrucciones")
+    guide.sheet_view.showGridLines = False
+    guide.column_dimensions["A"].width = 28
+    guide.column_dimensions["B"].width = 96
+    rows = [
+        ("FitLife", "Cómo preparar tu " + ("dieta" if sheet.title == "Dieta" else "rutina")),
+        ("1. Rellena", f"Edita la hoja {sheet.title}. Sustituye las filas de ejemplo por tus datos."),
+        ("2. Conserva el formato", "No cambies los encabezados ni añadas columnas. Guarda como .xlsx, sin fórmulas ni macros."),
+        ("3. Sube y revisa", "En FitLife, pulsa Subir Excel, elige el lunes de la semana y revisa el archivo antes de guardar."),
+        ("Límites", "Hasta 500 filas de datos y 2 MB. Deja sin filas los días de descanso."),
+        ("dia", "1 = lunes, 2 = martes, 3 = miércoles, 4 = jueves, 5 = viernes, 6 = sábado, 7 = domingo."),
+        *columns,
+        ("Datos de ejemplo", "Los ejemplos son ilustrativos. Reemplázalos por tu plan; no son una recomendación personalizada."),
+        ("Después de importar", "El plan se guarda como borrador. Puedes revisarlo, editarlo y activarlo desde FitLife."),
+    ]
+    for row in rows:
+        guide.append(row)
+    for row in guide:
+        guide.row_dimensions[row[0].row].height = 42
+        for cell in row:
+            cell.font = Font(name="Calibri", size=11, color="252342", bold=cell.column == 1)
+            cell.alignment = Alignment(vertical="center", wrap_text=True)
+            cell.fill = PatternFill("solid", fgColor="F2F0FF" if cell.row % 2 else "FFFFFF")
+    for cell in guide[1]:
+        cell.font = Font(name="Calibri", size=14, bold=True, color="FFFFFF")
+        cell.fill = PatternFill("solid", fgColor="302866")
+    book.active = 0
     out = BytesIO()
     book.save(out)
+    book.close()
     return out.getvalue()
 
 
@@ -37,7 +107,7 @@ def preview(content):
             if any("vbaproject" in name.lower() for name in archive.namelist()):
                 raise DomainError("No se admiten macros", 422)
         book = load_workbook(BytesIO(content), read_only=True, data_only=False, keep_links=False)
-        sheet = book.active
+        sheet = book["Rutina"] if "Rutina" in book.sheetnames else book.active
         rows = sheet.iter_rows()
         headers = [str(c.value or "").strip().lower() for c in next(rows)]
         if headers != HEADERS:
@@ -92,12 +162,16 @@ def diet_template():
     sheet.append(DIET_HEADERS)
     sheet.append([1, "Desayuno", "Avena", 150, 390, 17, 66, 7, "no"])
     sheet.append([1, "Desayuno", "Yogur natural", 125, 60, 4, 5, 3, "no"])
-    sheet.freeze_panes = "A2"
-    for column in sheet.columns:
-        sheet.column_dimensions[column[0].column_letter].width = 24
-    out = BytesIO()
-    book.save(out)
-    return out.getvalue()
+    return _finish_template(book, [
+        ("comida", "Nombre de la comida, por ejemplo Desayuno. Repite día y comida para agrupar sus alimentos."),
+        ("alimento", "Nombre del alimento. Una fila por ingrediente."),
+        ("cantidad_g", "Cantidad que vas a comer, en gramos."),
+        ("calorias_100g", "Kilocalorías por 100 g del alimento, según su etiqueta nutricional."),
+        ("proteinas_100g", "Gramos de proteínas por 100 g del alimento."),
+        ("carbohidratos_100g", "Gramos de carbohidratos por 100 g del alimento."),
+        ("grasas_100g", "Gramos de grasas por 100 g del alimento."),
+        ("estimado", "sí si los valores son aproximados; no si proceden de la etiqueta. FitLife calcula los totales según cantidad_g."),
+    ])
 
 
 def diet_preview(content):
@@ -111,7 +185,8 @@ def diet_preview(content):
                 raise DomainError("No se admiten macros", 422)
         book = load_workbook(BytesIO(content), read_only=True, data_only=False, keep_links=False)
         try:
-            rows = book.active.iter_rows()
+            sheet = book["Dieta"] if "Dieta" in book.sheetnames else book.active
+            rows = sheet.iter_rows()
             headers = [str(cell.value or "").strip().lower() for cell in next(rows)]
             if headers != DIET_HEADERS:
                 raise DomainError("Usa las columnas de la plantilla oficial de dietas", 422)

@@ -12,6 +12,17 @@ La configuración inicial permite definir zona horaria, sesiones y días preferi
 
 No utiliza OpenAI ni sincroniza con Google Calendar. El calendario es local y privado para cada cuenta.
 
+## Importar dietas y rutinas desde Excel
+
+En **Plan → Entrenamiento** o **Plan → Nutrición** encontrarás la tarjeta «Tu rutina/dieta, desde Excel», tanto en el registro como en los planes semanales:
+
+1. Pulsa **Descargar plantilla**. El archivo `.xlsx` contiene ejemplos y una hoja **Instrucciones**.
+2. Sustituye los ejemplos por tus datos en **Rutina** o **Dieta**, conservando los encabezados. Una fila por ejercicio o alimento; `dia` va de 1 (lunes) a 7 (domingo). Para la dieta, indica cantidades en gramos y calorías y macros por 100 g.
+3. Guarda el archivo y pulsa **Subir Excel**. Elige el nombre y el lunes de la semana, selecciona el archivo y pulsa **Revisar archivo**.
+4. Comprueba los días, ejercicios o comidas y los totales de calorías. Pulsa **Guardar importación**. Se abrirá el listado de rutinas o dietas, donde podrás editar y activar el borrador.
+
+Se admiten hasta 500 filas y 2 MB, sin fórmulas ni macros. Si hay errores, se muestran las filas que debes corregir y no se guarda ningún dato. Cambiar el archivo exige revisarlo de nuevo. Puedes usar Excel o cualquier editor que guarde `.xlsx`.
+
 ## Ejecutar en local
 
 Requiere Python 3.14 y el gestor `uv` disponible en el equipo.

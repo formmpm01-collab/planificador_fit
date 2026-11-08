@@ -11,7 +11,6 @@ from playwright.sync_api import sync_playwright, expect
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
-from app.services.excel import diet_template  # noqa: E402
 BASE = "http://127.0.0.1:8766"
 ARTIFACTS = ROOT / "artifacts"
 ARTIFACTS.mkdir(exist_ok=True)
@@ -56,6 +55,14 @@ def responsive_design_review(page):
                     if width in (390, 1440):
                         page.get_by_role('tab', name='Mi cuenta', exact=False).click()
                         page.screenshot(path=str(ARTIFACTS / f'settings-{width}-{theme}.png'), animations='disabled')
+                if route in ('routine', 'diet') and width in (320, 390, 1440):
+                    if route == 'diet' and width in (390, 1440):
+                        page.screenshot(path=str(ARTIFACTS / f'excel-page-{width}-{theme}.png'), animations='disabled')
+                    page.get_by_role('button', name='Subir Excel', exact=True).click()
+                    assert_responsive_layout(page, f'{theme} {width} {route}/import')
+                    if route == 'diet' and width in (390, 1440):
+                        page.screenshot(path=str(ARTIFACTS / f'excel-{width}-{theme}.png'), animations='disabled')
+                    page.get_by_role('button', name='Cancelar', exact=True).click()
                 if width <= 700:
                     expect(page.locator('#mobile-navigation')).to_be_visible()
                 else:
@@ -234,6 +241,18 @@ def main():
                     expect(page.get_by_role("dialog")).not_to_be_visible()
                     page.goto(BASE + '#workouts')
                     page.get_by_role("button", name="Rutinas", exact=True).click()
+                    with page.expect_download() as routine_download:
+                        page.get_by_role('button', name='Descargar plantilla', exact=True).click()
+                    routine_file = Path(temporary) / routine_download.value.suggested_filename
+                    routine_download.value.save_as(routine_file)
+                    page.get_by_role('button', name='Subir Excel', exact=True).click()
+                    expect(page.get_by_role('button', name='Guardar importación')).to_be_disabled()
+                    page.locator('#excel-file').set_input_files(routine_file)
+                    page.get_by_role('button', name='Revisar archivo', exact=True).click()
+                    expect(page.locator('#excel-preview')).to_contain_text('Sentadilla')
+                    page.get_by_role('button', name='Guardar importación', exact=True).click()
+                    expect(page.get_by_role('dialog')).not_to_be_visible()
+                    expect(page.locator('#main').get_by_role('heading', name='Mi rutina', exact=True)).to_be_visible()
                     page.get_by_role("button", name="＋ Añadir", exact=True).click()
                     page.get_by_label("Título", exact=True).fill("Rutina personal")
                     page.get_by_label("Nombre", exact=True).fill("Sentadilla")
@@ -250,15 +269,28 @@ def main():
                     expect(
                         page.locator("#main").get_by_role("heading", name="Mi semana equilibrada")
                     ).to_be_visible()
-                    page.get_by_role("button", name="Importar Excel").click()
-                    page.locator("#excel-file").set_input_files({
-                        "name": "dieta-fitlife.xlsx",
-                        "mimeType": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-                        "buffer": diet_template(),
+                    with page.expect_download() as diet_download:
+                        page.get_by_role('button', name='Descargar plantilla', exact=True).click()
+                    diet_file = Path(temporary) / diet_download.value.suggested_filename
+                    diet_download.value.save_as(diet_file)
+                    page.get_by_role("button", name="Subir Excel", exact=True).click()
+                    page.locator('#excel-file').set_input_files({
+                        'name': 'archivo-invalido.xlsx', 'mimeType': 'application/octet-stream', 'buffer': b'not an Excel file',
                     })
+                    page.get_by_role('button', name='Revisar archivo', exact=True).click()
+                    expect(page.locator('#editor-error')).to_contain_text('No es un archivo Excel válido')
+                    expect(page.get_by_role('button', name='Guardar importación')).to_be_disabled()
+                    page.locator("#excel-file").set_input_files(diet_file)
                     page.get_by_role("button", name="Revisar archivo").click()
                     expect(page.locator("#excel-preview")).to_contain_text("filas válidas")
-                    page.get_by_role("button", name="Guardar cambios", exact=True).click()
+                    revised_diet_file = Path(temporary) / 'mi-dieta-revisada.xlsx'
+                    revised_diet_file.write_bytes(diet_file.read_bytes())
+                    page.locator('#excel-file').set_input_files(revised_diet_file)
+                    expect(page.get_by_role('button', name='Guardar importación')).to_be_disabled()
+                    expect(page.locator('#excel-preview')).not_to_contain_text('filas válidas')
+                    page.get_by_role('button', name='Revisar archivo', exact=True).click()
+                    expect(page.locator('#excel-preview')).to_contain_text('660 kcal')
+                    page.get_by_role("button", name="Guardar importación", exact=True).click()
                     expect(page.get_by_role("dialog")).not_to_be_visible()
                     expect(page.locator("#main").get_by_role("heading", name="Mi plan semanal")).to_be_visible()
                     page.get_by_role('button', name='Copiar semana', exact=True).click()

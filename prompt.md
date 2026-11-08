@@ -23,7 +23,7 @@ Exporta copias portables `.fitlife` con cifrado autenticado Fernet y clave deriv
 
 Incluye instalación PWA y una instantánea de Hoy y del progreso semanal, opcional y cifrada localmente con AES-GCM y PBKDF2. Permite abrirla sin conexión con contraseña, muestra su fecha, bloquea su contenido al salir y permite borrarla. Es de solo lectura; las escrituras requieren el servidor local. El service worker solo guarda recursos estáticos, nunca respuestas privadas de la API. Todos los recursos se sirven localmente.
 
-Incluye importación de Excel de rutinas y dietas con plantillas `.xlsx`, límites de tamaño y filas, previsualización y errores por fila. No evalúes fórmulas ni macros; solo persiste después de validar todo el archivo.
+Incluye importación de Excel de rutinas y dietas con botones visibles «Descargar plantilla» y «Subir Excel» en entrenamiento y nutrición. Las plantillas `.xlsx` contienen ejemplos editables y una hoja Instrucciones: día 1 = lunes, día 7 = domingo; una fila por ejercicio o alimento; cantidades en gramos y valores nutricionales por 100 g. Permite revisar el contenido por día y las calorías antes de guardar el borrador; cambiar de archivo invalida la revisión. Usa el lunes como inicio de semana, límites de 2 MB y 500 filas y errores por fila. No evalúes fórmulas ni macros; solo persiste después de validar todo el archivo. Lee la hoja de datos aunque el archivo se haya guardado con Instrucciones como hoja activa.
 
 No implementes llamadas a OpenAI, chat de IA, claves de OpenAI, ni ninguna integración, OAuth o sincronización de Google Calendar. No incluyas paquetes, rutas, modelos de datos, tablas, tareas programadas ni elementos de interfaz de esas integraciones. El calendario es únicamente local.
 

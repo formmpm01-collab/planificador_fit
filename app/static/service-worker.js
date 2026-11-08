@@ -1,5 +1,6 @@
-const CACHE = "fitlife-shell-v5-spectrum";
+const CACHE = "fitlife-shell-v6-excel";
 const SHELL = [
+  "/static/js/excel.js",
   "/",
   "/static/vendor/bootstrap.min.css",
   "/static/css/app.css",

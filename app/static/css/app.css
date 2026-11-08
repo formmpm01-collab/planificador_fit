@@ -924,6 +924,99 @@ small {
   margin-bottom: 8px;
 }
 
+.excel-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  margin: 20px 0;
+  border-left: 4px solid var(--primary);
+}
+
+.excel-card h2 {
+  font-size: 20px;
+  margin: 0 0 8px;
+}
+
+.excel-card p, .excel-guide p {
+  font-size: 13px;
+  line-height: 1.7;
+  margin-bottom: 12px;
+}
+
+.excel-steps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 24px;
+  padding-left: 20px;
+  margin: 0;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.excel-steps li {
+  padding-right: 8px;
+}
+
+.excel-steps li::marker {
+  color: var(--primary);
+  font-weight: 700;
+}
+
+.excel-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  flex-shrink: 0;
+}
+
+.excel-guide {
+  background: var(--surface-alt);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 18px;
+  margin-top: 16px;
+}
+
+.excel-guide h3, .excel-step-title {
+  font-size: 16px;
+  margin: 0 0 10px;
+}
+
+.excel-step-title {
+  margin-top: 24px;
+}
+
+.excel-guide .field-help {
+  margin: 12px 0 0;
+}
+
+.excel-preview {
+  margin-top: 16px;
+  overflow-wrap: anywhere;
+}
+
+.excel-preview .detail-list {
+  max-height: 240px;
+  overflow-y: auto;
+}
+
+@media (max-width: 700px) {
+  .excel-card {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 18px;
+  }
+
+  .excel-card > div {
+    min-width: 0;
+  }
+
+  .excel-actions .btn {
+    width: 100%;
+  }
+}
+
 .record-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
