@@ -1,5 +1,7 @@
 # Seguridad y desarrollo guiado por pruebas
 
+La importación de libros de sesiones admite `.xlsm` únicamente si no contiene VBA. Solo lee valores literales de nombre, objetivo, fecha, peso y repeticiones. Rechaza fórmulas en esas entradas; ignora las columnas de resumen calculadas y recalcula el volumen en Python. La rutina y su histórico se guardan en una transacción con clave de idempotencia por usuario; cualquier error impide guardar el conjunto. Los pendientes no se convierten en ceros ni en actividad fechada. Las series y sesiones sin fecha se conservan en copias cifradas y auditoría.
+
 FitLife aplica controles verificables inspirados en OWASP ASVS y OWASP Top 10. No es una certificación ni sustituye una revisión independiente antes de un despliegue con datos reales.
 
 | Riesgo OWASP | Control aplicado | Verificación |

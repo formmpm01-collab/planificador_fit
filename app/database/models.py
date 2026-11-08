@@ -51,8 +51,8 @@ class Owned:
 class Workout(Owned, Base):
     __tablename__ = "workouts"
     title: Mapped[str] = mapped_column(String(160))
-    occurred_at: Mapped[datetime] = mapped_column(index=True)
-    duration_minutes: Mapped[int]
+    occurred_at: Mapped[datetime | None] = mapped_column(index=True)
+    duration_minutes: Mapped[int | None]
     exercises: Mapped[list] = mapped_column(JSON)
     effort: Mapped[int | None]
     notes: Mapped[str] = mapped_column(Text, default="")

@@ -933,6 +933,76 @@ small {
   border-left: 4px solid var(--primary);
 }
 
+.upcoming-panel {
+  margin: 22px 0;
+}
+
+.upcoming-panel h2 {
+  font-size: 22px;
+  margin: 0;
+}
+
+.upcoming-panel .field-help {
+  margin: 8px 0 0;
+}
+
+.upcoming-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.upcoming-day {
+  min-width: 0;
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-top: 3px solid var(--primary);
+  border-radius: 14px;
+  background: var(--surface-alt);
+}
+
+.upcoming-day:nth-child(2) { border-top-color: var(--coral); }
+.upcoming-day:nth-child(3) { border-top-color: var(--mint); }
+
+.upcoming-day-head {
+  display: flex;
+  align-items: start;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.upcoming-day h3 {
+  font-size: 16px;
+  margin: 0 0 5px;
+}
+
+.upcoming-day small {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.upcoming-items {
+  max-height: 350px;
+  overflow-y: auto;
+}
+
+.upcoming-item .row-body {
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+
+.upcoming-item .tag { margin-top: 6px; }
+.upcoming-item .text-button { font-size: 12px; }
+.upcoming-reminder-icon { color: var(--violet); }
+.upcoming-empty { color: var(--muted); font-size: 13px; margin: 18px 0 6px; }
+.upcoming-links { display: flex; flex-wrap: wrap; gap: 14px 24px; margin-top: 18px; font-size: 13px; }
+
+@media (max-width: 1100px) {
+  .upcoming-grid { grid-template-columns: 1fr; }
+}
+
 .excel-card h2 {
   font-size: 20px;
   margin: 0 0 8px;
@@ -999,6 +1069,48 @@ small {
 .excel-preview .detail-list {
   max-height: 240px;
   overflow-y: auto;
+}
+
+.excel-session-list {
+  max-height: 300px;
+  overflow-y: auto;
+  margin-top: 18px;
+}
+
+.excel-session-list details {
+  padding: 10px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.exercise-set {
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  margin: 14px 0;
+  min-width: 0;
+  background: var(--surface-alt);
+}
+
+.exercise-set legend {
+  float: none;
+  width: auto;
+  font-size: 13px;
+  font-weight: 700;
+  margin: 0 0 8px;
+}
+
+.exercise-set .form-label {
+  margin-top: 0;
+}
+
+.set-badge {
+  display: inline-block;
+  padding: 4px 8px;
+  margin: 4px 2px 0 0;
+  border-radius: 8px;
+  color: var(--ink);
+  background: var(--primary-soft);
+  font-size: 12px;
 }
 
 @media (max-width: 700px) {

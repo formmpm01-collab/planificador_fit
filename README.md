@@ -12,6 +12,8 @@ La configuración inicial permite definir zona horaria, sesiones y días preferi
 
 No utiliza OpenAI ni sincroniza con Google Calendar. El calendario es local y privado para cada cuenta.
 
+La portada incluye **Hoy y próximos 2 días**, con tareas pendientes/en curso que vencen en esos tres días y recordatorios activos, agrupados según la zona horaria del perfil. Expande las repeticiones diarias y semanales, conserva la hora local al cambiar el horario y no muestra tareas completadas ni recordatorios desactivados. Permite completar tareas y editar recordatorios desde el resumen. Las tareas sin vencimiento o de otras fechas se consultan en Organización. Si se superan 500 tareas o recordatorios en la ventana, se indica el límite y se enlazan los listados completos.
+
 ## Importar dietas y rutinas desde Excel
 
 En **Plan → Entrenamiento** o **Plan → Nutrición** encontrarás la tarjeta «Tu rutina/dieta, desde Excel», tanto en el registro como en los planes semanales:
@@ -22,6 +24,16 @@ En **Plan → Entrenamiento** o **Plan → Nutrición** encontrarás la tarjeta 
 4. Comprueba los días, ejercicios o comidas y los totales de calorías. Pulsa **Guardar importación**. Se abrirá el listado de rutinas o dietas, donde podrás editar y activar el borrador.
 
 Se admiten hasta 500 filas y 2 MB, sin fórmulas ni macros. Si hay errores, se muestran las filas que debes corregir y no se guarda ningún dato. Cambiar el archivo exige revisarlo de nuevo. Puedes usar Excel o cualquier editor que guarde `.xlsx`.
+
+### Libros con sesiones y series individuales
+
+Desde **Subir Excel** de entrenamiento también puedes cargar un libro `.xlsx` o `.xlsm` sin VBA con hojas **Día 1 - Nombre**, **Día 2 - Nombre**, etc. Cada hoja contiene bloques **SESIÓN 1**, **SESIÓN 2**… y encabezados **Ejercicio, Músculo, Objetivo, S1 kg, S1 reps, S2 kg, S2 reps…**. Puedes descargar este formato con **Descargar plantilla por series** dentro del importador. El objetivo admite rangos como `3 × 6-10`; los pesos aceptan coma decimal. Se admiten hasta 20 series por ejercicio y 500 filas de ejercicios en total.
+
+La revisión muestra las sesiones, las series incompletas y una distribución editable de los días de la rutina. Al guardar se crean la rutina en borrador y las sesiones que tengan algún peso o repetición, en una transacción; los reintentos de la misma operación no duplican registros. Las sesiones completamente vacías no se convierten en entrenamientos realizados. Las fórmulas de volumen, e1RM y demás resúmenes del libro se ignoran sin ejecutarlas. Se rechazan fórmulas en los datos de entrada y cualquier contenido VBA.
+
+Si conoces una fecha, escríbela junto a **Fecha**, por ejemplo en E de la fila de **SESIÓN**. Las fechas sin hora se guardan a las 00:00 en la zona del usuario. Las sesiones sin fecha permanecen como **Sin fecha** y no se cuentan en Hoy ni en el progreso semanal hasta que se les asigne una fecha. No se inventan duración ni esfuerzo. El lunes elegido para la rutina no asigna fechas al histórico.
+
+En **Historial → Añadir/Editar**, activa **Registrar peso y repeticiones por serie**. Puedes añadir y quitar series y dejar pendientes los valores desconocidos. El volumen usa la suma de `kg × repeticiones` de cada serie completa; los registros antiguos con series iguales siguen funcionando. Las series se incluyen en las copias cifradas y la auditoría de cambios.
 
 ## Ejecutar en local
 

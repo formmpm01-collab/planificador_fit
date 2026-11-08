@@ -143,7 +143,7 @@ def progress(db, actor):
                 "date": day.isoformat(),
                 "future": day > today,
                 "sessions": len(daily),
-                "minutes": sum(w.duration_minutes for w in daily),
+                "minutes": sum(w.duration_minutes or 0 for w in daily),
                 "volume_kg": sum(present(w)["volume_kg"] for w in daily),
                 "calories": nutrition["totals"]["calories"] if nutrition else 0,
                 "calorie_goal": nutrition["goals"]["calories"] if nutrition and nutrition["goals"] else None,

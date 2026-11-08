@@ -1,8 +1,8 @@
-from datetime import timedelta
+from datetime import UTC, datetime, timedelta
 from zoneinfo import ZoneInfo
-from sqlalchemy import select, func
+from sqlalchemy import select, func, and_, or_
 from app.database import models as m
-from app.domain.time import now, day_bounds
+from app.domain.time import now, day_bounds, aware
 from app.services.resources import totals, present
 from app.services.calendar_view import agenda
 
@@ -56,7 +56,48 @@ def today_summary(db, user):
             m.ShoppingItem.owner_id == user.id, m.ShoppingItem.status == 'pending')),
             "pending": [present(item) for item in shopping]},
         "events": agenda(db, user, day, day),
+        "upcoming": upcoming_organization(db, user, day),
     }
+
+
+def upcoming_organization(db, user, day):
+    """Three calendar days in the user's zone, expanding local daily/weekly reminders."""
+    end = day + timedelta(days=2)
+    lo, _ = day_bounds(day, user.timezone)
+    _, hi = day_bounds(end, user.timezone)
+    tasks = db.scalars(select(m.Task).where(
+        m.Task.owner_id == user.id, m.Task.status != 'done', m.Task.due_date >= day, m.Task.due_date <= end,
+    ).order_by(m.Task.due_date, m.Task.created_at, m.Task.id).limit(501)).all()
+    reminders = db.scalars(select(m.Reminder).where(
+        m.Reminder.owner_id == user.id, m.Reminder.enabled.is_(True),
+        or_(and_(m.Reminder.repeat == 'none', m.Reminder.remind_at >= lo, m.Reminder.remind_at < hi),
+            and_(m.Reminder.repeat.in_(['daily', 'weekly']), m.Reminder.remind_at < hi)),
+    ).order_by(m.Reminder.remind_at, m.Reminder.id).limit(501)).all()
+    groups = [{'date': (day + timedelta(days=i)).isoformat(), 'tasks': [], 'reminders': []} for i in range(3)]
+    by_date = {group['date']: group for group in groups}
+    for task in tasks[:500]:
+        by_date[task.due_date.isoformat()]['tasks'].append(present(task))
+    zone = ZoneInfo(user.timezone)
+    for reminder in reminders[:500]:
+        original = aware(reminder.remind_at).astimezone(zone)
+        for group in groups:
+            target = datetime.fromisoformat(group['date']).date()
+            if target < original.date():
+                continue
+            if reminder.repeat == 'none' and target != original.date():
+                continue
+            if reminder.repeat == 'weekly' and target.weekday() != original.weekday():
+                continue
+            occurrence = original if target == original.date() else datetime.combine(
+                target, original.time().replace(tzinfo=None), zone,
+            )
+            # Normalize nonexistent spring-forward times and emit one occurrence per local day.
+            occurrence = occurrence.astimezone(UTC).astimezone(zone)
+            group['reminders'].append({**present(reminder), 'occurs_at': occurrence.astimezone(UTC).isoformat()})
+    for group in groups:
+        group['reminders'].sort(key=lambda r: (r['occurs_at'], r['id']))
+    return {'start_date': day.isoformat(), 'end_date': end.isoformat(), 'days': groups,
+            'truncated': len(tasks) > 500 or len(reminders) > 500}
 
 
 def progress_stats(db, user):
@@ -88,7 +129,7 @@ def progress_stats(db, user):
     }
     return {
         "sessions": len(workouts),
-        "minutes": sum(w.duration_minutes for w in workouts),
+        "minutes": sum(w.duration_minutes or 0 for w in workouts),
         "volume_kg": sum(present(w)["volume_kg"] for w in workouts),
         "planned_sessions": len(planned),
         "completed_planned_sessions": len(planned & completed),

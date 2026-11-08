@@ -70,6 +70,7 @@ def responsive_design_review(page):
     page.set_viewport_size({'width': 390, 'height': 844})
     page.goto(BASE + '#workouts')
     page.get_by_role('button', name='＋ Añadir', exact=True).click()
+    page.get_by_label('Registrar peso y repeticiones por serie').check()
     assert_responsive_layout(page, 'mobile workout dialog')
     page.screenshot(path=str(ARTIFACTS / 'editor-mobile.png'), animations='disabled')
     page.get_by_role('button', name='Cancelar', exact=True).click()
@@ -260,6 +261,36 @@ def main():
                     expect(
                         page.locator("#main").get_by_role("heading", name="Rutina personal")
                     ).to_be_visible()
+                    page.get_by_role('button', name='Subir Excel', exact=True).click()
+                    with page.expect_download() as series_download:
+                        page.get_by_role('button', name='Descargar plantilla por series', exact=True).click()
+                    series_file = Path(temporary) / 'registro-sesiones.xlsm'
+                    series_download.value.save_as(series_file)
+                    page.get_by_label('Nombre de la rutina', exact=True).fill('Histórico por series')
+                    page.locator('#excel-file').set_input_files(series_file)
+                    page.get_by_role('button', name='Revisar archivo', exact=True).click()
+                    expect(page.locator('#excel-preview')).to_contain_text('1 sesión registrada')
+                    page.get_by_label('Día 1 del Excel', exact=True).select_option('6')
+                    page.locator('#excel-preview').scroll_into_view_if_needed()
+                    page.screenshot(path=str(ARTIFACTS / 'training-import-desktop.png'), animations='disabled')
+                    page.get_by_role('button', name='Guardar importación', exact=True).click()
+                    expect(page.get_by_role('dialog')).not_to_be_visible()
+                    imported = page.locator('.record-card').filter(has=page.get_by_role('heading', name='Histórico por series', exact=False))
+                    expect(imported).to_contain_text('Sin fecha')
+                    expect(imported).to_contain_text('S2: 20 kg × 10')
+                    imported.get_by_role('button', name='Editar', exact=True).click()
+                    expect(page.get_by_label('Registrar peso y repeticiones por serie')).to_be_checked()
+                    page.get_by_role('group', name='Serie 2', exact=True).get_by_label('Peso (kg)', exact=True).fill('22.5')
+                    page.get_by_role('group', name='Serie 2', exact=True).get_by_label('Repeticiones de la serie', exact=True).fill('9')
+                    page.set_viewport_size({'width': 390, 'height': 844})
+                    page.get_by_role('group', name='Serie 2', exact=True).scroll_into_view_if_needed()
+                    assert_responsive_layout(page, 'individual series on mobile')
+                    page.screenshot(path=str(ARTIFACTS / 'training-series-mobile.png'), animations='disabled')
+                    page.get_by_role('button', name='Guardar cambios', exact=True).click()
+                    expect(page.get_by_role('dialog')).not_to_be_visible()
+                    expect(imported).to_contain_text('S2: 22,5 kg × 9')
+                    expect(imported).to_contain_text('622,5 kg de volumen')
+                    page.set_viewport_size({'width': 1440, 'height': 1100})
                     page.goto(BASE + '#nutrition')
                     page.get_by_role("button", name="Plan semanal", exact=True).click()
                     page.get_by_role("button", name="＋ Añadir", exact=True).click()
@@ -301,6 +332,34 @@ def main():
                     page.get_by_label('Título', exact=True).fill('Beber agua')
                     page.get_by_role('button', name='Guardar cambios', exact=True).click()
                     expect(page.locator('#main').get_by_role('heading', name='Beber agua')).to_be_visible()
+                    page.evaluate("""async () => {
+                        const {api} = await import('/static/js/api.js');
+                        const {dateToday, toISO} = await import('/static/js/forms.js');
+                        for (let offset = 0; offset < 4; offset++) {
+                            const date = new Date(dateToday() + 'T12:00:00Z');
+                            date.setUTCDate(date.getUTCDate() + offset);
+                            const iso = date.toISOString().slice(0, 10);
+                            await api('/tasks', {method:'POST', body:{title:'Pendiente del día ' + offset, due_date:iso}});
+                            await api('/reminders', {method:'POST', body:{title:'Aviso del día ' + offset, remind_at:toISO(iso + 'T09:30'), repeat:'none', enabled:true}});
+                        }
+                    }""")
+                    page.goto(BASE + '#summary')
+                    upcoming = page.locator('#upcoming-panel')
+                    expect(upcoming.locator('.upcoming-day')).to_have_count(3)
+                    for offset in range(3):
+                        group = upcoming.locator(f'[data-upcoming-day="{offset}"]')
+                        expect(group).to_contain_text('Pendiente del día ' + str(offset))
+                        expect(group).to_contain_text('Aviso del día ' + str(offset))
+                    expect(upcoming).not_to_contain_text('del día 3')
+                    upcoming.get_by_role('checkbox', name='Completar Pendiente del día 0', exact=True).check()
+                    expect(upcoming).not_to_contain_text('Pendiente del día 0')
+                    upcoming.get_by_role('button', name='Editar recordatorio Aviso del día 1', exact=True).click()
+                    page.get_by_label('Título', exact=True).fill('Aviso de mañana actualizado')
+                    page.get_by_role('button', name='Guardar cambios', exact=True).click()
+                    expect(page.get_by_role('dialog')).not_to_be_visible()
+                    expect(upcoming).to_contain_text('Aviso de mañana actualizado')
+                    upcoming.scroll_into_view_if_needed()
+                    page.screenshot(path=str(ARTIFACTS / 'upcoming-desktop.png'), animations='disabled')
                     for route in [
                         "training", "workouts", "routine", "progress", "limitations",
                         "nutrition", "nutrition/goals", "diet", "foods", "food-preferences",
@@ -356,8 +415,9 @@ def main():
                     page.locator("#menu-toggle").click()
                     page.locator('a[data-nav="planning"]').click()
                     expect(page.locator("#main h1")).to_have_text("Organización")
-                    page.get_by_role("button", name="✓ Completar", exact=True).click()
-                    expect(page.locator(".record-card").get_by_text("Completada", exact=True)).to_be_visible()
+                    task_card = page.locator('.record-card').filter(has=page.get_by_role('heading', name='Preparar comidas saludables', exact=True))
+                    task_card.get_by_role("button", name="✓ Completar", exact=True).click()
+                    expect(task_card.get_by_text("Completada", exact=True)).to_be_visible()
                     page.keyboard.press("Tab")
                     assert page.evaluate("document.activeElement !== document.body"), "Keyboard focus missing"
                     page.locator("#menu-toggle").click()

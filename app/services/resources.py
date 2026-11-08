@@ -3,6 +3,7 @@ from pydantic import ValidationError
 from sqlalchemy import select, update, delete, inspect
 from app.database import models as m
 from app.domain.errors import DomainError
+from app.domain.training import exercise_volume
 from app.domain.time import now, day_bounds, aware
 from app.repositories.resources import RESOURCES, ResourceRepository
 
@@ -35,7 +36,7 @@ def present(row):
             {"day": d["day"], **totals([i for meal in d["meals"] for i in meal["items"]])} for d in row.days
         ]
     if isinstance(row, m.Workout):
-        data["volume_kg"] = sum(e["sets"] * e["reps"] * e["weight_kg"] for e in row.exercises)
+        data["volume_kg"] = round(sum(exercise_volume(e) for e in row.exercises), 2)
     if isinstance(row, m.ShoppingItem):
         data["purchased"] = row.status == "purchased"
     return data

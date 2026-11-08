@@ -66,8 +66,38 @@ function ingredientRow(item = {}) {
 function exerciseRow(item = {}) {
   const box = document.createElement('div');
   box.className = 'repeat-row exercise-row';
-  box.innerHTML = `<div class="repeat-row-head"><strong>Ejercicio</strong><button type="button" class="text-button remove-row">Quitar</button></div>${field('Nombre','name',item.name)}<div class="field-grid">${field('Series','sets',item.sets ?? 3,'number',{min:1,step:1,max:100})}${field('Repeticiones','reps',item.reps ?? 10,'number',{step:1,max:1000})}${field('Carga (kg)','weight_kg',item.weight_kg ?? 0,'number')}${field('Descanso (s)','rest_seconds',item.rest_seconds ?? 60,'number',{step:1,max:3600})}</div>${field('Notas','notes',item.notes,'text',{required:false})}`;
+  box.innerHTML = `<div class="repeat-row-head"><strong>Ejercicio</strong><button type="button" class="text-button remove-row">Quitar</button></div>${field('Nombre','name',item.name)}<div class="field-grid">${field('Grupo muscular','muscle',item.muscle || '', 'text', {required:false})}${field('Objetivo (por ejemplo, 3 × 8-12)','target',item.target || '', 'text', {required:false})}</div>${field('Registrar peso y repeticiones por serie','detailed',Boolean(item.set_details?.length),'checkbox')}<div class="field-grid exercise-summary-fields">${field('Series','sets',item.sets ?? 3,'number',{min:1,step:1,max:100})}${field('Repeticiones','reps',item.reps ?? 10,'number',{step:1,max:1000})}${field('Carga (kg)','weight_kg',item.weight_kg ?? 0,'number')}</div><div class="exercise-series" hidden><div class="exercise-set-list"></div><button type="button" class="btn btn-light btn-sm add-set">+ Añadir serie</button><p class="field-help">Deja vacío lo que todavía no sepas. Solo las series con peso y repeticiones suman volumen.</p></div>${field('Descanso (s)','rest_seconds',item.rest_seconds ?? 60,'number',{step:1,max:3600})}${field('Notas','notes',item.notes,'text',{required:false})}`;
   box.querySelector('.remove-row').onclick = () => box.remove();
+  const list = box.querySelector('.exercise-set-list');
+  const renumber = () => [...list.children].forEach((row, i) => {
+    row.querySelector('legend').textContent = 'Serie ' + (i + 1);
+    row.querySelector('.remove-set').disabled = list.children.length <= 1;
+  });
+  const add = (entry = {}) => {
+    if (list.children.length >= 100) return;
+    const row = document.createElement('fieldset');
+    row.className = 'exercise-set';
+    row.innerHTML = `<legend></legend><div class="field-grid">${field('Peso (kg)', 'set_weight', entry.weight_kg ?? '', 'number', {required:false})}${field('Repeticiones de la serie', 'set_reps', entry.reps ?? '', 'number', {required:false,step:1,max:1000})}</div><button type="button" class="text-button remove-set">Quitar serie</button>`;
+    row.querySelector('.remove-set').onclick = () => { row.remove(); renumber(); };
+    list.append(row);
+    renumber();
+  };
+  (item.set_details || []).forEach(add);
+  const update = () => {
+    const detailed = box.querySelector('[name="detailed"]').checked;
+    const summary = box.querySelector('.exercise-summary-fields');
+    summary.hidden = detailed;
+    summary.querySelectorAll('input').forEach(input => { input.disabled = detailed; });
+    box.querySelector('.exercise-series').hidden = !detailed;
+    list.querySelectorAll('input').forEach(input => { input.disabled = !detailed; });
+    if (detailed && !list.children.length) {
+      const count = Math.min(100, Math.max(1, num(box, 'sets')));
+      for (let i = 0; i < count; i++) add({weight_kg: num(box, 'weight_kg'), reps: num(box, 'reps')});
+    }
+  };
+  box.querySelector('[name="detailed"]').onchange = update;
+  box.querySelector('.add-set').onclick = () => add();
+  update();
   return box;
 }
 
@@ -104,7 +134,13 @@ function readExercises(root) {
     reps: num(r, 'reps'),
     weight_kg: num(r, 'weight_kg'),
     rest_seconds: num(r, 'rest_seconds'),
-    notes: val(r, 'notes')
+    notes: val(r, 'notes'),
+    muscle: val(r, 'muscle'),
+    target: val(r, 'target'),
+    set_details: r.querySelector('[name="detailed"]').checked ? [...r.querySelectorAll('.exercise-set')].map(entry => ({
+      weight_kg: val(entry, 'set_weight') === '' ? null : num(entry, 'set_weight'),
+      reps: val(entry, 'set_reps') === '' ? null : num(entry, 'set_reps')
+    })) : []
   }));
 }
 
@@ -142,10 +178,10 @@ export async function resourceForm(root, kind, record = {}) {
   const text = (label, name, value, type = 'text', opt = {}) => field(label, name, value, type, opt);
   let html = '';
   if (!['progress', 'nutrition/goals', 'foods'].includes(kind)) html += text('Título', 'title', r.title);
-  if (['workouts', 'nutrition'].includes(kind)) html += text('Fecha y hora', 'occurred_at', localDateTime(r.occurred_at), 'datetime-local', {
-    help: `Zona horaria: ${session().timezone}`
+  if (['workouts', 'nutrition'].includes(kind)) html += text('Fecha y hora', 'occurred_at', kind === 'workouts' && r.id && !r.occurred_at ? '' : localDateTime(r.occurred_at), 'datetime-local', {
+    required: kind !== 'workouts', help: `Zona horaria: ${session().timezone}${kind === 'workouts' ? '. Puedes dejarla vacía si desconoces la fecha.' : ''}`
   });
-  if (kind === 'workouts') html += `<div class="field-grid">${text('Duración (min)','duration_minutes',r.duration_minutes ?? 45,'number',{min:1,step:1,max:1440})}${text('Esfuerzo (1–10)','effort',r.effort ?? 6,'number',{min:1,step:1,max:10})}</div><div id="exercises" class="form-section"></div>`;
+  if (kind === 'workouts') html += `<div class="field-grid">${text('Duración (min)','duration_minutes',r.id ? r.duration_minutes ?? '' : 45,'number',{required:false,min:1,step:1,max:1440})}${text('Esfuerzo (1–10)','effort',r.effort ?? '', 'number',{required:false,min:1,step:1,max:10})}</div><div id="exercises" class="form-section"></div>`;
   if (kind === 'nutrition') html += '<div id="ingredients" class="form-section"></div>';
   if (['foods', 'nutrition/goals'].includes(kind)) {
     html += kind === 'foods' ? text('Alimento', 'name', r.name) : text('Objetivos desde', 'date', r.date || dateToday(), 'date');
@@ -257,10 +293,10 @@ export function readResource(root, kind, original = {}) {
   const get = n => val(root, n);
   const number = n => num(root, n);
   if (!['progress', 'foods', 'nutrition/goals'].includes(kind)) body.title = get('title');
-  if (['workouts', 'nutrition'].includes(kind)) body.occurred_at = toISO(get('occurred_at'));
+  if (['workouts', 'nutrition'].includes(kind)) body.occurred_at = get('occurred_at') ? toISO(get('occurred_at')) : null;
   if (kind === 'workouts') Object.assign(body, {
-    duration_minutes: number('duration_minutes'),
-    effort: number('effort'),
+    duration_minutes: get('duration_minutes') ? number('duration_minutes') : null,
+    effort: get('effort') ? number('effort') : null,
     exercises: readExercises(root),
     routine_id: get('routine_id') || null
   });

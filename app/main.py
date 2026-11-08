@@ -124,7 +124,7 @@ def ready():
     return {"status": "ready"}
 
 
-for router in (auth.router, imports.router, imports.diet_router, personal.router, resources.router):
+for router in (auth.router, imports.router, imports.diet_router, imports.workout_router, personal.router, resources.router):
     app.include_router(router)
 app.mount("/static", StaticFiles(directory=ROOT / "static"), name="static")
 

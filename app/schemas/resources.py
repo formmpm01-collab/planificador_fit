@@ -42,19 +42,33 @@ class GoalIn(Macros):
     date: Date
 
 
+class ExerciseSet(Input):
+    reps: int | None = Field(default=None, ge=0, le=1000)
+    weight_kg: Positive | None = None
+
+
 class Exercise(Input):
     name: Title
-    sets: int = Field(ge=1, le=100)
-    reps: int = Field(ge=0, le=1000)
+    sets: int = Field(default=1, ge=1, le=100)
+    reps: int = Field(default=0, ge=0, le=1000)
     weight_kg: Positive = 0
     rest_seconds: int = Field(default=60, ge=0, le=3600)
     notes: str = Field(default="", max_length=1000)
+    muscle: str = Field(default="", max_length=120)
+    target: str = Field(default="", max_length=100)
+    set_details: list[ExerciseSet] = Field(default_factory=list, max_length=100)
+
+    @model_validator(mode="after")
+    def detailed_sets(self):
+        if self.set_details:
+            self.sets = len(self.set_details)
+        return self
 
 
 class WorkoutIn(Input):
     title: Title
-    occurred_at: AwareDatetime
-    duration_minutes: int = Field(ge=1, le=1440)
+    occurred_at: AwareDatetime | None = None
+    duration_minutes: int | None = Field(default=None, ge=1, le=1440)
     exercises: list[Exercise] = Field(default_factory=list, max_length=100)
     effort: int | None = Field(default=None, ge=1, le=10)
     notes: str = Field(default="", max_length=5000)

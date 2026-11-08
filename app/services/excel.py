@@ -107,6 +107,12 @@ def preview(content):
             if any("vbaproject" in name.lower() for name in archive.namelist()):
                 raise DomainError("No se admiten macros", 422)
         book = load_workbook(BytesIO(content), read_only=True, data_only=False, keep_links=False)
+        from app.services.training_excel import DAY_SHEET, training_log_preview
+        if any(DAY_SHEET.fullmatch(name.strip()) for name in book.sheetnames):
+            try:
+                return training_log_preview(book)
+            finally:
+                book.close()
         sheet = book["Rutina"] if "Rutina" in book.sheetnames else book.active
         rows = sheet.iter_rows()
         headers = [str(c.value or "").strip().lower() for c in next(rows)]

@@ -50,6 +50,11 @@ def test_personal_tools_migration_preserves_existing_data(tmp_path, existing):
                     "pending",
                 ),
             )
+            db.execute(
+                "INSERT INTO workouts (id,owner_id,version,created_at,updated_at,title,occurred_at,duration_minutes,exercises,notes) VALUES (?,?,?,?,?,?,?,?,?,?)",
+                ('legacy-workout', 'legacy-user', 1, '2026-11-01', '2026-11-01', 'Sesión previa',
+                 '2026-11-01 12:00:00', 45, '[{"name":"Press","sets":3,"reps":10,"weight_kg":20}]', ''),
+            )
     alembic("upgrade", "head")
     alembic("check")
     with sqlite3.connect(path) as db:
@@ -61,7 +66,12 @@ def test_personal_tools_migration_preserves_existing_data(tmp_path, existing):
             "reminders",
             "personal_operations",
         } <= tables
+        workout_columns = {row[1]: row for row in db.execute('PRAGMA table_info(workouts)')}
+        assert workout_columns['occurred_at'][3] == 0
+        assert workout_columns['duration_minutes'][3] == 0
         if existing:
+            workout = db.execute('SELECT title,duration_minutes,exercises FROM workouts').fetchone()
+            assert workout[0] == 'Sesión previa' and workout[1] == 45 and 'weight_kg' in workout[2]
             assert (
                 db.execute("SELECT title FROM tasks WHERE id=?", ("legacy-task",)).fetchone()[0] == "Mi tarea"
             )

@@ -26,7 +26,8 @@ FitLife es una SPA en español servida por FastAPI. Todo código de servidor y t
 - No aceptar `owner_id`, `is_admin` ni `active` en el registro o edición del perfil.
 - La recuperación de contraseña usa tokens de un solo uso y caducidad; no revelar si un correo existe ni devolver tokens fuera del entorno local.
 - Mantener claves y tokens en el servidor; no imprimir secretos ni datos de salud en logs.
-- Validar Excel completo antes de guardarlo. Rechazar fórmulas, macros, archivos grandes y filas inválidas. Mantener los macros por 100 g y calcular totales usando gramos.
+- Validar Excel completo antes de guardarlo. Rechazar macros VBA, archivos grandes, filas inválidas y fórmulas en las celdas de entrada. En libros de sesiones por series, ignorar las fórmulas de resumen externas sin evaluarlas y recalcular el volumen en Python. Admitir `.xlsm` solo si no contiene VBA. Mantener los macros nutricionales por 100 g y calcular totales usando gramos.
+- Las series individuales conservan pesos y repeticiones, incluidos valores pendientes. El volumen suma únicamente pares completos. No inventar fechas, duración ni esfuerzo al importar; las sesiones sin fecha quedan fuera de los resúmenes por día o semana. Validar el conjunto e importar rutina y sesiones en una operación atómica e idempotente.
 - Guardar instantes en UTC y usar la zona del usuario para sus días y agenda.
 - Las escrituras sensibles deben conservar versiones, auditoría o idempotencia según el contrato existente.
 - La navegación principal es Hoy, Plan, Organización y Ajustes. Los colores de progreso siempre deben acompañarse de cifras y etiquetas accesibles.
