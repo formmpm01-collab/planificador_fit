@@ -4,7 +4,9 @@ FitLife es una aplicación de salud personal para registrar entrenamiento, nutri
 
 La navegación reúne la aplicación en cuatro espacios: **Hoy**, **Plan**, **Organización** y **Ajustes**. Plan integra entrenamiento, nutrición y agenda; las limitaciones, alimentos y preferencias se encuentran en «Más opciones». Las rutas antiguas siguen abriendo su sección correspondiente.
 
-**Hoy** muestra metas con barras, actividad diaria de la semana, hábitos, evolución hacia el peso objetivo y estado nutricional. Los colores se acompañan de cifras y etiquetas: azul para entrenamiento, violeta para hábitos, coral para peso y verde/azul/ámbar para el consumo respecto al objetivo. Los valores son registros personales, no recomendaciones médicas.
+**Hoy** muestra metas con barras, actividad diaria de la semana, hábitos, evolución hacia el peso objetivo y estado nutricional. Los colores se acompañan de cifras y etiquetas: azul para entrenamiento, violeta para hábitos, coral para peso y cian/azul/ámbar para el consumo respecto al objetivo. La interfaz utiliza una base índigo y azul noche y recursos locales.
+
+En escritorio, la navegación principal es lateral. En móvil hay una barra inferior con Hoy, Plan, Organización y Ajustes; el menú adicional conserva apariencia y cierre de sesión. **Ajustes** separa Metas y hábitos, Mi cuenta, Mis datos y Aplicación para mostrar solo los formularios de la categoría elegida. Los diálogos se adaptan como paneles inferiores en móvil; el calendario mensual permite pulsar un día para abrir una agenda legible. La revisión automatizada comprueba siete tamaños de 320 a 1920 píxeles y ambos temas, incluyendo categorías, formularios y navegación por teclado.
 
 La configuración inicial permite definir zona horaria, sesiones y días preferidos de entrenamiento, peso objetivo opcional, hábitos y objetivos de calorías y macros. Los favoritos reutilizan comidas, entrenamientos, artículos y listas de compra completas. «Copiar semana» duplica rutinas, dietas, tareas y eventos puntuales con una clave de idempotencia; conserva la hora local al cambiar el horario y no vuelve a copiar series recurrentes. Los listados admiten búsqueda, fechas y filtros de estado, prioridad o categoría según su tipo.
 
@@ -32,7 +34,7 @@ Para pruebas desde una red local, el teléfono y el equipo que ejecuta FitLife d
 
 ## Datos y despliegue
 
-Desde **Ajustes → Datos, copias y modo sin conexión** puedes descargar una copia `.fitlife` cifrada con una contraseña de al menos 12 caracteres. Usa scrypt para derivar la clave y Fernet para cifrado autenticado. El límite portable es 2 MB y 5.000 registros. Incluye registros personales, objetivos, planes, favoritos, recordatorios y compras; excluye credenciales, sesiones y tokens. Conserva la contraseña fuera de FitLife: no hay recuperación de una copia cifrada.
+Desde **Ajustes → Mis datos** puedes descargar una copia `.fitlife` cifrada con una contraseña de al menos 12 caracteres. Usa scrypt para derivar la clave y Fernet para cifrado autenticado. El límite portable es 2 MB y 5.000 registros. Incluye registros personales, objetivos, planes, favoritos, recordatorios y compras; excluye credenciales, sesiones y tokens. Conserva la contraseña fuera de FitLife: no hay recuperación de una copia cifrada.
 
 Para restaurar, inicia sesión, selecciona el archivo y escribe su contraseña. La operación valida el conjunto y combina los registros sin sobrescribir los existentes. Reimportar la misma copia no duplica registros; las relaciones entre sesiones y rutinas se conservan y los datos se asignan a la cuenta que restaura. La configuración existente de esa cuenta se mantiene. Para recuperar una instalación completa también puedes usar la copia consistente de SQLite o `pg_dump`.
 
@@ -58,7 +60,7 @@ Las contraseñas se almacenan con Argon2. La sesión usa JWT de corta duración 
 .venv/bin/python scripts/browser_smoke.py
 ```
 
-Cada cuenta es personal y privada. Las contraseñas se almacenan como hashes Argon2 y se pueden cambiar desde **Ajustes** tras confirmar la contraseña actual; el cambio cierra todas las sesiones activas.
+Cada cuenta es personal y privada. Las contraseñas se almacenan como hashes Argon2 y se pueden cambiar desde **Ajustes → Mi cuenta** tras confirmar la contraseña actual; el cambio cierra todas las sesiones activas.
 
 Consulta [prompt.md](prompt.md) para una especificación completa y reproducible.
 

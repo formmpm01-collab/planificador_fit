@@ -17,6 +17,66 @@ ARTIFACTS = ROOT / "artifacts"
 ARTIFACTS.mkdir(exist_ok=True)
 
 
+def assert_responsive_layout(page, context):
+    issues = page.evaluate("""() => {
+        const problems = [];
+        if (document.documentElement.scrollWidth > innerWidth + 1) problems.push('page overflows');
+        const selectors = '.panel,.record-card,.form-control,.form-select,.settings-categories,.plan-navigation,.goal-card,dialog[open]';
+        for (const element of document.querySelectorAll(selectors)) {
+            if (!element.getClientRects().length) continue;
+            const rect = element.getBoundingClientRect();
+            if (rect.width > innerWidth + 1 || rect.left < -1 || rect.right > innerWidth + 1)
+                problems.push(element.className + ' crosses viewport');
+            if (element.matches('.form-control,.form-select')) {
+                if (rect.width < 65) problems.push('input too narrow: ' + element.name);
+                if (innerWidth <= 700 && parseFloat(getComputedStyle(element).fontSize) < 16)
+                    problems.push('mobile input text too small: ' + element.name);
+            }
+        }
+        return problems;
+    }""")
+    assert not issues, f'{context}: {issues}'
+
+
+def responsive_design_review(page):
+    routes = ['summary', 'workouts', 'routine', 'nutrition', 'diet', 'tasks', 'shopping', 'calendar', 'settings']
+    cases = [(320, 740), (390, 844), (844, 390), (768, 1024), (1024, 768), (1440, 900), (1920, 1080)]
+    for theme in ['light', 'dark']:
+        for width, height in cases:
+            page.set_viewport_size({'width': width, 'height': height})
+            page.evaluate('(theme) => document.documentElement.dataset.bsTheme = theme', theme)
+            for route in routes:
+                page.goto(BASE + '#' + route)
+                expect(page.locator('#main h1')).to_be_visible()
+                assert_responsive_layout(page, f'{theme} {width}x{height} {route}')
+                if route == 'settings':
+                    for category in ['Metas y hábitos', 'Mi cuenta', 'Mis datos', 'Aplicación']:
+                        page.get_by_role('tab', name=category, exact=False).click()
+                        assert_responsive_layout(page, f'{theme} {width} settings/{category}')
+                    if width in (390, 1440):
+                        page.get_by_role('tab', name='Mi cuenta', exact=False).click()
+                        page.screenshot(path=str(ARTIFACTS / f'settings-{width}-{theme}.png'), animations='disabled')
+                if width <= 700:
+                    expect(page.locator('#mobile-navigation')).to_be_visible()
+                else:
+                    expect(page.locator('#mobile-navigation')).to_be_hidden()
+    page.set_viewport_size({'width': 390, 'height': 844})
+    page.goto(BASE + '#workouts')
+    page.get_by_role('button', name='＋ Añadir', exact=True).click()
+    assert_responsive_layout(page, 'mobile workout dialog')
+    page.screenshot(path=str(ARTIFACTS / 'editor-mobile.png'), animations='disabled')
+    page.get_by_role('button', name='Cancelar', exact=True).click()
+    page.locator('#menu-toggle').click()
+    page.keyboard.press('Escape')
+    expect(page.locator('#menu-toggle')).to_be_focused()
+    page.locator('#mobile-navigation a[data-mobile-nav="settings"]').click()
+    page.get_by_role('tab', name='Mi cuenta', exact=False).click()
+    page.get_by_role('tab', name='Mi cuenta', exact=False).press('ArrowRight')
+    expect(page.get_by_role('tab', name='Mis datos', exact=False)).to_have_attribute('aria-selected', 'true')
+    page.set_viewport_size({'width': 1440, 'height': 1100})
+    page.evaluate('document.documentElement.dataset.bsTheme = "light"')
+
+
 def main():
     with tempfile.TemporaryDirectory(prefix="fitlife-browser-") as temporary:
         env = {
@@ -74,6 +134,14 @@ def main():
                     page.get_by_label('Nombre del hábito', exact=True).fill('Caminar 20 minutos')
                     page.get_by_role('button', name='Guardar metas y hábitos').click()
                     expect(page.locator('#toast')).to_have_text('Metas y hábitos guardados')
+                    page.get_by_role('tab', name='Mi cuenta', exact=False).click()
+                    expect(page.locator('#password-change-form')).to_be_visible()
+                    expect(page.locator('#wellness-form')).to_be_hidden()
+                    page.locator('[name="profile-name"]').fill('Alex editado')
+                    page.get_by_role('tab', name='Metas y hábitos', exact=False).click()
+                    page.get_by_role('tab', name='Mi cuenta', exact=False).click()
+                    expect(page.locator('[name="profile-name"]')).to_have_value('Alex editado')
+                    page.locator('[name="profile-name"]').fill('Alex Martín')
                     page.get_by_label("Contraseña actual").fill("strong-browser-password")
                     page.locator('[name="new-password"]').fill("changed-browser-password")
                     page.locator('[name="confirm-password"]').fill("changed-browser-password")
@@ -236,6 +304,7 @@ def main():
                         path=str(ARTIFACTS / "dashboard-dark.png"), full_page=True, animations="disabled"
                     )
                     page.set_viewport_size({"width": 390, "height": 844})
+                    expect(page.locator('#mobile-navigation')).to_be_visible()
                     assert page.evaluate("document.documentElement.scrollWidth <= innerWidth"), (
                         "Horizontal overflow on mobile"
                     )
@@ -274,8 +343,9 @@ def main():
                     page.get_by_role("button", name="Entrar en FitLife").click()
                     expect(page.get_by_role("heading", name="Hola, Alex")).to_be_visible()
                     page.set_viewport_size({'width': 1440, 'height': 1100})
+                    responsive_design_review(page)
                     page.goto(BASE + '#settings')
-                    page.get_by_text('Datos, copias y modo sin conexión', exact=True).click()
+                    page.get_by_role('tab', name='Mis datos', exact=False).click()
                     page.locator('[name="backup-password"]').fill('private-backup-password')
                     with page.expect_download() as download_info:
                         page.get_by_role('button', name='Descargar copia cifrada').click()

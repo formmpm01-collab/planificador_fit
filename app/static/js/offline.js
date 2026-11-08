@@ -8,7 +8,7 @@ $('#unlock-offline').onsubmit = async e => {
   e.submitter.disabled = true;
   try {
     const stored = JSON.parse(localStorage.getItem('fitlife-offline') || 'null');
-    if (!stored) throw new Error('Guarda primero un resumen cifrado desde Ajustes → Datos, copias y modo sin conexión.');
+    if (!stored) throw new Error('Guarda primero un resumen cifrado desde Ajustes → Mis datos.');
     const decode = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
     const material = await crypto.subtle.importKey('raw', new TextEncoder().encode($('#offline-key').value), 'PBKDF2', false, ['deriveKey']);
     const key = await crypto.subtle.deriveKey({

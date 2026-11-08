@@ -30,6 +30,7 @@ FitLife es una SPA en español servida por FastAPI. Todo código de servidor y t
 - Guardar instantes en UTC y usar la zona del usuario para sus días y agenda.
 - Las escrituras sensibles deben conservar versiones, auditoría o idempotencia según el contrato existente.
 - La navegación principal es Hoy, Plan, Organización y Ajustes. Los colores de progreso siempre deben acompañarse de cifras y etiquetas accesibles.
+- Mantener la identidad índigo/azul noche con acentos violeta, coral, cian y ámbar; no reintroducir el fondo verde. En móvil conservar la barra inferior y comprobar formularios, diálogos, calendario y todas las categorías de Ajustes de 320 a 1920 px en ambos temas.
 - Las copias portables son cifradas y no incluyen credenciales ni sesiones. La restauración valida antes de escribir, conserva relaciones y evita sobrescrituras y duplicados.
 - El resumen sin conexión es una instantánea opcional cifrada y de solo lectura. Nunca cachear respuestas de la API ni almacenar claves o contraseñas de cifrado.
 - Los recordatorios locales necesitan la aplicación abierta; no prometer ejecución de notificaciones con el navegador cerrado.

@@ -1,13 +1,12 @@
-const CACHE = "fitlife-shell-v4-wellness";
+const CACHE = "fitlife-shell-v5-spectrum";
 const SHELL = [
   "/",
   "/static/vendor/bootstrap.min.css",
   "/static/css/app.css",
-  "/static/css/theme.css",
-  "/static/css/wellness.css",
   "/static/js/app.js",
   "/static/js/api.js",
   "/static/js/forms.js",
+  "/static/js/icons.js",
   "/static/js/wellness.js",
   "/static/js/offline.js",
   "/static/offline.html",
