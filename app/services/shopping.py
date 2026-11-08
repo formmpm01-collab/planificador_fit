@@ -2,7 +2,7 @@ from sqlalchemy import select, update
 
 from app.database import models as m
 from app.domain.errors import DomainError
-from app.domain.time import now
+from app.domain.time import now, day_bounds
 from app.services.resources import present
 
 
@@ -92,8 +92,18 @@ def _audit(db, actor, item, action):
     )
 
 
-def history(db, actor, offset=0, limit=50):
+def history(db, actor, offset=0, limit=50, q=None, category=None, start=None, end=None):
     query = select(m.ShoppingPurchase).where(m.ShoppingPurchase.owner_id == actor.id)
+    if start and end and end < start:
+        raise DomainError('La fecha final debe ser posterior al inicio', 422)
+    if q:
+        query = query.where(m.ShoppingPurchase.title.icontains(q, autoescape=True))
+    if category:
+        query = query.where(m.ShoppingPurchase.category == category)
+    if start:
+        query = query.where(m.ShoppingPurchase.purchased_at >= day_bounds(start, actor.timezone)[0])
+    if end:
+        query = query.where(m.ShoppingPurchase.purchased_at < day_bounds(end, actor.timezone)[1])
     rows = db.scalars(
         query.order_by(m.ShoppingPurchase.purchased_at.desc(), m.ShoppingPurchase.id)
         .offset(offset)

@@ -189,4 +189,43 @@ class Audit(Base):
     created_at: Mapped[datetime] = mapped_column(default=now)
 
 
+class PersonalSettings(Owned, Base):
+    __tablename__ = "personal_settings"
+    __table_args__ = (UniqueConstraint("owner_id"),)
+    data: Mapped[dict] = mapped_column(JSON)
+
+
+class HabitCheckin(Owned, Base):
+    __tablename__ = "habit_checkins"
+    __table_args__ = (UniqueConstraint("owner_id", "habit_id", "date"),)
+    habit_id: Mapped[str] = mapped_column(String(50))
+    date: Mapped[Date]
+    done: Mapped[bool]
+
+
+class Favorite(Owned, Base):
+    __tablename__ = "favorites"
+    title: Mapped[str] = mapped_column(String(160))
+    kind: Mapped[str] = mapped_column(String(30))
+    data: Mapped[dict] = mapped_column(JSON)
+
+
+class PersonalOperation(Base):
+    __tablename__ = "personal_operations"
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=uid)
+    owner_id: Mapped[str] = mapped_column(ForeignKey("users.id"), index=True)
+    key: Mapped[str] = mapped_column(String(160))
+    fingerprint: Mapped[str] = mapped_column(String(64))
+    result: Mapped[dict] = mapped_column(JSON)
+    __table_args__ = (UniqueConstraint("owner_id", "key"),)
+
+
+class Reminder(Owned, Base):
+    __tablename__ = 'reminders'
+    title: Mapped[str] = mapped_column(String(160))
+    remind_at: Mapped[datetime]
+    repeat: Mapped[str] = mapped_column(String(10), default='none')
+    enabled: Mapped[bool] = mapped_column(default=True)
+
+
 Index("ix_events_owner_start", Event.owner_id, Event.start_at)

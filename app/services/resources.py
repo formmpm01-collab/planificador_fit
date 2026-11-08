@@ -66,15 +66,24 @@ class ResourceService:
             raise DomainError("No tienes acceso a estos datos", 403, "forbidden")
         return row
 
-    def list(self, offset=0, limit=50, start=None, end=None):
+    def list(self, offset=0, limit=50, start=None, end=None, q=None, status=None, priority=None, category=None):
         owner = self.actor.id
         query = self.repo.query(owner)
         cls = self.spec.model
         if cls is m.Event:
             query = select(cls).where(cls.owner_id == owner, cls.deleted.is_(False))
+        if start and end and end < start:
+            raise DomainError("La fecha final debe ser posterior al inicio", 422)
+        if q:
+            column = getattr(cls, 'title', getattr(cls, 'name', None))
+            if column is not None:
+                query = query.where(column.icontains(q, autoescape=True))
+        for key, value in [('status', status), ('priority', priority), ('category', category)]:
+            if value and hasattr(cls, key):
+                query = query.where(getattr(cls, key) == value)
         if self.spec.date_field and cls is not m.Event:
             col = getattr(cls, self.spec.date_field)
-            timed = self.spec.date_field == "occurred_at"
+            timed = self.spec.date_field in ("occurred_at", 'remind_at')
             user = self.db.get(m.User, owner)
             if start:
                 query = query.where(col >= (day_bounds(start, user.timezone)[0] if timed else start))

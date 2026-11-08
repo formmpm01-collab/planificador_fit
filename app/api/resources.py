@@ -43,8 +43,12 @@ def shopping_history_endpoint(
     actor: Actor,
     offset: int = Query(0, ge=0),
     limit: int = Query(50, ge=1, le=200),
+    q: str | None = Query(None, max_length=160),
+    category: str | None = Query(None, max_length=80),
+    start: Date | None = None,
+    end: Date | None = None,
 ):
-    return {"items": shopping_history(db, actor, offset, limit), "offset": offset, "limit": limit}
+    return {"items": shopping_history(db, actor, offset, limit, q, category, start, end), "offset": offset, "limit": limit}
 
 
 @router.post("/shopping/{ident}/purchase", tags=["Lista de la compra"])
@@ -76,11 +80,15 @@ def register_resource(kind, spec):
         limit: int = Query(50, ge=1, le=200),
         start: Date | None = None,
         end: Date | None = None,
+        q: str | None = Query(None, max_length=160),
+        status: str | None = Query(None, max_length=20),
+        priority: str | None = Query(None, max_length=10),
+        category: str | None = Query(None, max_length=80),
     ):
         if owner_id:
             raise DomainError("Los registros siempre pertenecen a tu cuenta", 422, "personal_only")
         return {
-            "items": ResourceService(db, actor, kind).list(offset, limit, start, end),
+            "items": ResourceService(db, actor, kind).list(offset, limit, start, end, q, status, priority, category),
             "offset": offset,
             "limit": limit,
         }

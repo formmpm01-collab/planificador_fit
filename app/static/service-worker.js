@@ -1,11 +1,16 @@
-const CACHE = "fitlife-shell-v1";
+const CACHE = "fitlife-shell-v4-wellness";
 const SHELL = [
   "/",
   "/static/vendor/bootstrap.min.css",
   "/static/css/app.css",
+  "/static/css/theme.css",
+  "/static/css/wellness.css",
   "/static/js/app.js",
   "/static/js/api.js",
   "/static/js/forms.js",
+  "/static/js/wellness.js",
+  "/static/js/offline.js",
+  "/static/offline.html",
   "/static/images/fitlife-icon.svg"
 ];
 
@@ -29,5 +34,12 @@ self.addEventListener("fetch", event => {
       caches.open(CACHE).then(cache => cache.put(request, copy));
     }
     return response;
-  }).catch(() => caches.match(request).then(cached => cached || caches.match("/"))));
+  }).catch(() => request.mode === 'navigate' ? caches.match('/static/offline.html') : caches.match(request, {ignoreSearch: true}).then(cached => cached || Response.error())));
+});
+self.addEventListener('notificationclick', event => {
+  event.notification.close();
+  event.waitUntil(self.clients.matchAll({type: 'window'}).then(clients => {
+    const client = clients[0];
+    return client ? client.focus() : self.clients.openWindow('/#reminders');
+  }));
 });

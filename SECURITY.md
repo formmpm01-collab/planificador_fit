@@ -4,12 +4,15 @@ FitLife aplica controles verificables inspirados en OWASP ASVS y OWASP Top 10. N
 
 | Riesgo OWASP | Control aplicado | Verificación |
 |---|---|---|
-| A01: control de acceso | Propiedad por usuario, administración limitada y soporte temporal auditado | pruebas de aislamiento, soporte y compras |
+| A01: control de acceso | Propiedad estricta por usuario, sin roles de administración ni suplantación | pruebas de aislamiento, favoritos, hábitos, copias y compras |
 | A02: fallos criptográficos | Argon2, JWT firmados, cookies HttpOnly/SameSite y tokens de recuperación hasheados | pruebas de sesión, recuperación y revocación |
 | A03: inyección | Esquemas Pydantic con campos extra prohibidos y SQLAlchemy parametrizado | pruebas de validación |
 | A05: configuración insegura | Validación de producción, secretos por entorno, CSP, HSTS bajo HTTPS | pruebas de cabeceras y configuración |
 | A07: autenticación | Rotación y revocación de refresco, CSRF y límite de intentos | pruebas de autenticación, CSRF y origen |
 | A09: registro insuficiente | Logs estructurados sin cuerpos, tokens ni cadenas de consulta; auditoría de cambios | revisión de middleware y pruebas funcionales |
+| Datos locales | Copias autenticadas Fernet/scrypt, instantánea offline opcional AES-GCM/PBKDF2 y ausencia de credenciales en exportaciones | restauración íntegra, contraseña incorrecta, archivo manipulado, desbloqueo offline y exclusión de API de caché |
+
+La restauración de copias verifica el formato y todos los esquemas antes de escribir; conserva las relaciones, fusiona sin sobrescribir y reasigna la propiedad a la cuenta autenticada. Los límites son 2 MB y 5.000 registros. Los secretos de cifrado de copias e instantáneas nunca se guardan. Los recordatorios son locales y requieren la aplicación abierta; la caché PWA contiene recursos públicos, no respuestas de la API.
 
 Cada corrección empieza con una prueba que falla, continúa con la implementación mínima y termina con la suite completa. La integración continua ejecuta Ruff, PyTest sobre SQLite y PostgreSQL, migraciones, análisis Bandit, auditoría de dependencias con pip-audit y la prueba de navegador. Ejecuta localmente `uv run ruff check app tests scripts`, `uv run bandit -q -r app -x app/static`, `uv run pip-audit` y `uv run pytest -q` antes de integrar cambios.
 

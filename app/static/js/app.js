@@ -12,7 +12,14 @@ import {
   localDateTime,
   resourceForm,
   readResource
-} from './forms.js?v=20260927-personal';
+} from './forms.js';
+import {
+  progressView,
+  onboarding,
+  personalSettings,
+  bindWellness,
+  pollReminders
+} from './wellness.js';
 
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => navigator.serviceWorker.register('/service-worker.js').catch(() => {}));
@@ -20,10 +27,10 @@ if ('serviceWorker' in navigator) {
 
 const $ = s => document.querySelector(s);
 const modules = [
-  ['summary', 'Resumen', '◫'],
-  ['training', 'Entrenamiento', '↗'],
-  ['nutrition', 'Nutrición', '◉'],
-  ['planning', 'Organización', '☑']
+  ['summary', 'Hoy', '◫'],
+  ['plan', 'Plan', '↗'],
+  ['planning', 'Organización', '☑'],
+  ['settings', 'Ajustes', '⚙']
 ];
 const titles = {
   ...Object.fromEntries(modules.map(([id, title]) => [id, title])),
@@ -39,10 +46,26 @@ const titles = {
   'nutrition/goals': 'Objetivos diarios',
   'food-preferences': 'Preferencias e intolerancias'
 };
+Object.assign(titles, {
+  training: 'Entrenamiento',
+  nutrition: 'Nutrición',
+  reminders: 'Recordatorios'
+});
 const legacyRoutes = {
-  workouts: ['training', 'workouts'], routine: ['training', 'routine'], progress: ['training', 'progress'], limitations: ['training', 'limitations'],
-  diet: ['nutrition', 'diet'], foods: ['nutrition', 'foods'], 'nutrition/goals': ['nutrition', 'nutrition/goals'], 'food-preferences': ['nutrition', 'food-preferences'],
-  tasks: ['planning', 'tasks'], shopping: ['planning', 'shopping'], calendar: ['planning', 'calendar']
+  training: ['plan', 'workouts'],
+  nutrition: ['plan', 'nutrition'],
+  workouts: ['plan', 'workouts'],
+  routine: ['plan', 'routine'],
+  progress: ['plan', 'progress'],
+  limitations: ['plan', 'limitations'],
+  diet: ['plan', 'diet'],
+  foods: ['plan', 'foods'],
+  'nutrition/goals': ['plan', 'nutrition/goals'],
+  'food-preferences': ['plan', 'food-preferences'],
+  tasks: ['planning', 'tasks'],
+  shopping: ['planning', 'shopping'],
+  calendar: ['plan', 'calendar'],
+  reminders: ['planning', 'reminders']
 };
 let registerMode = false,
   recoveryMode = false,
@@ -54,6 +77,8 @@ let calendarMonth = new Date(),
   calendarMode = 'month',
   calendarDay = null,
   toastTimer;
+let filters = {};
+const planArea = () => ['nutrition', 'diet', 'nutrition/goals', 'foods', 'food-preferences'].includes(subtab) ? 'nutrition' : subtab === 'calendar' ? 'calendar' : 'training';
 const availableModules = () => modules;
 
 function toast(message) {
@@ -97,9 +122,9 @@ function showPasswordReset(resetToken = '') {
   $('#auth-toggle').closest('.auth-switch').hidden = true;
   $('#auth-recovery').parentElement.hidden = true;
   $('#auth-title').textContent = resetToken ? 'Crea una nueva contraseña' : 'Recupera el acceso';
-  $('#auth-description').textContent = resetToken
-    ? 'Elige una contraseña nueva y segura para continuar.'
-    : 'Te enviaremos un enlace de recuperación si existe una cuenta asociada.';
+  $('#auth-description').textContent = resetToken ?
+    'Elige una contraseña nueva y segura para continuar.' :
+    'Te enviaremos un enlace de recuperación si existe una cuenta asociada.';
   $('#reset-token-wrap').hidden = !resetToken;
   $('#reset-email-wrap').hidden = Boolean(resetToken);
   $('#reset-token').value = resetToken;
@@ -125,6 +150,7 @@ function enter() {
   $('#shell').hidden = false;
   $('#profile-name').textContent = u.name;
   $('#profile-role').textContent = 'Mi espacio personal';
+  pollReminders(toast);
   $('#navigation').innerHTML = availableModules().map(([id, title, icon]) => `<a href="#${id}" data-nav="${id}"><span class="nav-icon" aria-hidden="true">${icon}</span>${title}</a>`).join('');
   const initials = u.name.split(/\s+/).slice(0, 2).map(n => n[0]).join('').toUpperCase();
   $('#avatar').textContent = initials;
@@ -186,7 +212,11 @@ $('#password-reset-form').onsubmit = async event => {
     const resetToken = $('#reset-token').value;
     if (resetToken) {
       await api('/auth/password-reset/confirm', {
-        method: 'POST', body: {token: resetToken, password: $('#reset-password').value}
+        method: 'POST',
+        body: {
+          token: resetToken,
+          password: $('#reset-password').value
+        }
       });
       history.replaceState(null, '', '/');
       showSignIn();
@@ -196,7 +226,10 @@ $('#password-reset-form').onsubmit = async event => {
       return;
     }
     const result = await api('/auth/password-reset/request', {
-      method: 'POST', body: {email: $('#reset-email').value}
+      method: 'POST',
+      body: {
+        email: $('#reset-email').value
+      }
     });
     $('#reset-note').textContent = result.message;
     if (result.reset_token) {
@@ -251,6 +284,7 @@ async function route() {
   const legacy = legacyRoutes[hash];
   current = legacy ? legacy[0] : (availableModules().some(([id]) => id === hash) || hash === 'settings' ? hash : 'summary');
   subtab = legacy ? legacy[1] : null;
+  filters = {};
   $('#sidebar').classList.remove('open');
   syncMenu();
   document.querySelectorAll('[data-nav]').forEach(a => a.classList.toggle('active', a.dataset.nav === current));
@@ -264,12 +298,19 @@ async function render() {
   try {
     let html;
     if (current === 'summary') html = await dashboard();
-    else if (['training', 'nutrition', 'planning'].includes(current)) html = await workspacePage();
+    else if (['plan', 'planning'].includes(current)) html = await workspacePage();
     else if (current === 'settings') html = await settingsPage();
     else html = await resourcePage();
     if (generation !== renderCounter) return;
     $('#main').innerHTML = html;
     bindPage();
+    bindWellness({
+      render,
+      toast,
+      records,
+      kind: activeKind(),
+      openEditor
+    });
   } catch (error) {
     if (generation === renderCounter) {
       $('#main').innerHTML = heading('No hemos podido cargar esta vista', error.message, '<button class="btn btn-light" id="retry">Reintentar</button>');
@@ -277,7 +318,6 @@ async function render() {
     }
   }
 }
-const leafArt = `<svg viewBox="0 0 260 180" aria-hidden="true"><circle cx="157" cy="88" r="64" fill="#dbe6cf"/><circle cx="157" cy="88" r="80" fill="none" stroke="#cbd8bd" stroke-dasharray="3 6"/><path d="M133 149C139 104 158 75 188 36M144 118C98 117 80 89 86 62C122 58 148 81 144 118M162 88C165 47 196 27 221 32C225 67 202 91 162 88M146 112C179 95 208 102 219 129C194 151 164 142 146 112" fill="#789667"/><path d="M134 151C145 101 161 72 190 36M143 116L92 70M165 86L213 40M147 113L208 128" fill="none" stroke="#e7eedf" stroke-width="2"/><circle cx="72" cy="133" r="13" fill="#f4f5e9"/><path d="M66 133h12m-6-6v12" stroke="#95ad7f" stroke-width="2"/></svg>`;
 
 function metric(label, value, unit, foot, icon, color = '') {
   return `<section class="metric"><div class="metric-head">${label}<span class="metric-icon ${color}">${icon}</span></div><div class="metric-value"><strong>${value}</strong><span>${unit}</span></div><div class="metric-foot">${foot}</div></section>`;
@@ -291,7 +331,7 @@ function eventRows(items) {
   return items.slice(0, 5).map((e, i) => `<div class="mini-row"><span class="time-marker">${hour(e.start_at)}</span><div class="event-line ${i%2?'purple':''}"><strong>${esc(e.title)}</strong><small>${esc(e.location || (e.end_at?`${hour(e.start_at)} – ${hour(e.end_at)}`:'Todo el día'))}</small></div></div>`).join('');
 }
 async function dashboard() {
-  const data = await api('/summary/today');
+  const [data, progress] = await Promise.all([api('/summary/today'), api('/wellness/progress')]);
   records = data.tasks;
   const n = data.nutrition,
     goal = n.goals,
@@ -303,44 +343,85 @@ async function dashboard() {
   ].map(([label, key, color]) => `<div class="macro-row"><div class="macro-row-head"><span>${label}</span><span>${number(n.totals[key])} / ${goal?number(goal[key]):'—'} g</span></div><div class="thin-track"><span style="width:${goal?.[key]?Math.min(100,n.totals[key]/goal[key]*100):0}%;background:${color}"></span></div></div>`).join('');
   const nutrition = `<div class="macro-layout"><div class="calorie-ring"><svg viewBox="0 0 140 140" aria-label="${Math.round(percent)}% del objetivo calórico"><circle cx="70" cy="70" r="58" fill="none" stroke="var(--line)" stroke-width="9"/><circle cx="70" cy="70" r="58" fill="none" stroke="#a3bd83" stroke-width="9" stroke-linecap="round" stroke-dasharray="${percent*3.644} 365"/></svg><div class="ring-label"><strong>${number(n.totals.calories)}</strong><small>de ${goal?number(goal.calories):'—'} kcal</small></div></div><div class="macro-bars">${bars}</div></div><div class="meal-list">${n.meals.length?n.meals.slice(0,3).map(m=>`<div class="mini-row"><span class="row-badge">◉</span><div class="row-body"><strong>${esc(m.title)}</strong><small>${m.items.length} alimentos · ${hour(m.occurred_at)}</small></div><span class="row-meta">${number(m.totals.calories)} kcal</span></div>`).join(''):empty('Todavía no has registrado comidas.','#nutrition','Registrar mi primera comida')}</div>`;
   const pendingShopping = data.shopping?.pending || [];
-  const shopping = pendingShopping.length ? pendingShopping.slice(0, 4).map(item => `<div class="mini-row"><span class="row-badge">🛒</span><div class="row-body"><strong>${esc(item.title)}</strong><small>${number(item.quantity)} ${esc(item.unit)} · ${esc(item.category)}</small></div></div>`).join('') : empty('Tu lista está vacía.','#shopping','Crear lista');
-  return heading(`Hola, ${session().name.split(' ')[0]} ☀`, 'Cada pequeño paso cuenta. Así va tu día.', `<span class="date-pill">▦ &nbsp; ${new Intl.DateTimeFormat('es-ES',{weekday:'long',day:'numeric',month:'long',timeZone:session().timezone}).format(new Date())}</span>`) + `<section class="hero-banner"><div><span class="eyebrow">HOY ES UN BUEN DÍA PARA CUIDARTE</span><h2>Encuentra tu equilibrio,<br>construye tu mejor versión.</h2><p>Escucha a tu cuerpo, alimenta tus hábitos y haz espacio para lo que te hace bien.</p></div><div class="hero-art">${leafArt}</div><span class="hero-chip">✧ A tu ritmo, siempre</span></section><div class="metric-grid">${metric('Energía de hoy',number(n.totals.calories),'kcal',goal?`Objetivo: ${number(goal.calories)} kcal`:'Define tu objetivo diario','♧','orange')}${metric('Entrenamiento',number(data.workouts.reduce((s,w)=>s+w.duration_minutes,0)),'minutos',`${data.workouts.length} sesiones registradas`,'↗')}${metric('Tareas pendientes',number(data.tasks.length),'tareas','Un paso cada vez','☑','purple')}${metric('Lista de la compra',number(pendingShopping.length),'artículos','Pendientes por comprar','🛒','blue')}</div><div class="dashboard-grid"><div class="stack">${panel('Tu nutrición de hoy',nutrition,'#nutrition')}${panel('Movimiento que suma',data.workouts.length?data.workouts.map(w=>`<div class="mini-row"><span class="row-badge">↗</span><div class="row-body"><strong>${esc(w.title)}</strong><small>${w.duration_minutes} min · ${w.exercises.length} ejercicios</small></div><span class="tag">Completado</span></div>`).join(''):empty('Tu próxima sesión empieza con un pequeño paso.','#training','Registrar entrenamiento'),'#training')}</div><div class="stack">${panel('Lista de la compra',shopping,'#planning')}${panel('Lo que tienes por hacer',data.tasks.length?taskRows(data.tasks):empty('Todo al día. Haz espacio para ti.'),'#planning')}${panel('Tu agenda de hoy',data.events.length?eventRows(data.events):empty('Un día con espacio para lo que importa.'),'#planning')}</div></div>`;
+  const shopping = pendingShopping.length ? pendingShopping.slice(0, 4).map(item => `<div class="mini-row"><span class="row-badge">🛒</span><div class="row-body"><strong>${esc(item.title)}</strong><small>${number(item.quantity)} ${esc(item.unit)} · ${esc(item.category)}</small></div></div>`).join('') : empty('Tu lista está vacía.', '#shopping', 'Crear lista');
+  return heading(`Hola, ${session().name.split(' ')[0]} ☀`, 'Cada pequeño paso cuenta. Así va tu día.', `<span class="date-pill">▦ &nbsp; ${new Intl.DateTimeFormat('es-ES',{weekday:'long',day:'numeric',month:'long',timeZone:session().timezone}).format(new Date())}</span>`) + onboarding(progress) + `<div class="quick-actions"><a href="#workouts">↗ Registrar entrenamiento</a><a href="#nutrition">◉ Registrar comida</a><a href="#tasks">✓ Añadir tarea</a><a href="#shopping">🛒 Mi compra</a></div>` + progressView(progress) + `<div class="metric-grid">${metric('Energía de hoy',number(n.totals.calories),'kcal',goal?`Objetivo: ${number(goal.calories)} kcal`:'Define tu objetivo diario','♧','orange')}${metric('Entrenamiento',number(data.workouts.reduce((s,w)=>s+w.duration_minutes,0)),'minutos',`${data.workouts.length} sesiones registradas`,'↗')}${metric('Tareas pendientes',number(data.tasks.length),'tareas','Un paso cada vez','☑','purple')}${metric('Lista de la compra',number(data.shopping.pending_count),'artículos','Pendientes por comprar','🛒','blue')}</div><div class="dashboard-grid"><div class="stack">${panel('Tu nutrición de hoy',nutrition,'#nutrition')}${panel('Movimiento que suma',data.workouts.length?data.workouts.map(w=>`<div class="mini-row"><span class="row-badge">↗</span><div class="row-body"><strong>${esc(w.title)}</strong><small>${w.duration_minutes} min · ${w.exercises.length} ejercicios</small></div><span class="tag">Completado</span></div>`).join(''):empty('Tu próxima sesión empieza con un pequeño paso.','#training','Registrar entrenamiento'),'#training')}</div><div class="stack">${panel('Lista de la compra',shopping,'#shopping')}${panel('Lo que tienes por hacer',data.tasks.length?taskRows(data.tasks):empty('Todo al día. Haz espacio para ti.'),'#tasks')}${panel('Tu agenda de hoy',data.events.length?eventRows(data.events):empty('Un día con espacio para lo que importa.'),'#calendar')}</div></div>`;
+}
+
+let shoppingHistory = [];
+
+function purchaseCard(item) {
+  return `<article class="record-card"><div class="record-top"><span class="eyebrow">Comprado</span><small>${dateLabel(item.purchased_at)}</small></div><h3>${esc(item.title)}</h3><p>${number(item.quantity)} ${esc(item.unit)} <span class="tag">${esc(item.category)}</span></p></article>`;
 }
 
 async function shoppingPage() {
-  const [list, history] = await Promise.all([api('/shopping'), api('/shopping/history')]);
-  records = list.items.filter(item => item.status === 'pending');
-  const pending = records.length ? `<div class="record-grid mt-3">${records.map(item => recordCard('shopping', item)).join('')}</div>` : panel('Tu lista', empty('No tienes nada pendiente. Añade lo que necesites comprar.'));
-  const past = history.items.length ? `<div class="record-grid mt-3">${history.items.map(item => `<article class="record-card"><div class="record-top"><span class="eyebrow">Comprado</span><small>${dateLabel(item.purchased_at)}</small></div><h3>${esc(item.title)}</h3><p>${number(item.quantity)} ${esc(item.unit)} <span class="tag">${esc(item.category)}</span></p></article>`).join('')}</div>` : empty('Todavía no hay compras registradas.');
-  return heading('Lista de la compra', 'Prepara lo que necesitas y conserva el historial de tus compras.', '<button class="btn btn-primary" id="new-record">＋ Añadir artículo</button>') + panel('Pendiente de comprar', pending) + panel('Historial de compras', past);
+  const [list, history] = await Promise.all([api('/shopping?' + filterParams() + '&status=pending'), api('/shopping/history?' + filterParams())]);
+  records = list.items;
+  shoppingHistory = history.items;
+  const pending = `<div id="shopping-pending-grid" class="record-grid mt-3">${records.map(item => recordCard('shopping', item)).join('')}</div>${records.length ? '' : empty('No tienes nada pendiente. Añade lo que necesites comprar.')}<button class="btn btn-light btn-sm mt-3" id="shopping-more" ${records.length < 50 ? 'hidden' : ''}>Cargar más artículos</button>`;
+  const past = `<div id="shopping-history-grid" class="record-grid mt-3">${shoppingHistory.map(purchaseCard).join('')}</div>${shoppingHistory.length ? '' : empty('Todavía no hay compras registradas.')}<button class="btn btn-light btn-sm mt-3" id="history-more" ${shoppingHistory.length < 50 ? 'hidden' : ''}>Cargar más compras</button>`;
+  return heading('Lista de la compra', 'Prepara lo que necesitas y conserva el historial de tus compras.', '<button class="btn btn-light" id="use-favorite">☆ Favoritos</button><button class="btn btn-light" id="save-shopping-list">Guardar lista favorita</button><button class="btn btn-primary" id="new-record">＋ Añadir artículo</button>') + filterBar('shopping') + '<p class="field-help">El intervalo de fechas filtra el historial de compras.</p>' + panel('Pendiente de comprar', pending) + panel('Historial de compras', past);
+}
+
+async function loadShopping(history) {
+  const button = $(history ? '#history-more' : '#shopping-more');
+  button.disabled = true;
+  try {
+    const items = history ? shoppingHistory : records;
+    const data = await api((history ? '/shopping/history?' : '/shopping?status=pending&') + filterParams(items.length));
+    items.push(...data.items);
+    $(history ? '#shopping-history-grid' : '#shopping-pending-grid').insertAdjacentHTML('beforeend', data.items.map(item => history ? purchaseCard(item) : recordCard('shopping', item)).join(''));
+    button.hidden = data.items.length < 50;
+    bindPage();
+    bindWellness({
+      render,
+      toast,
+      records,
+      kind: 'shopping',
+      openEditor
+    });
+  } catch (error) {
+    toast(error.message);
+  } finally {
+    button.disabled = false;
+  }
 }
 
 async function workspacePage() {
   const kind = activeKind();
-  if (kind === 'calendar') return `<div class="tabs">${tabsFor().map(([id,label])=>`<button data-tab="${id}" class="${id===kind?'active':''}">${label}</button>`).join('')}</div>` + await calendarPage();
-  if (kind === 'shopping') return `<div class="tabs">${tabsFor().map(([id,label])=>`<button data-tab="${id}" class="${id===kind?'active':''}">${label}</button>`).join('')}</div>` + await shoppingPage();
+  if (kind === 'calendar') return planNavigation() + await calendarPage();
+  if (kind === 'shopping') return workspaceTabs(kind) + await shoppingPage();
   return resourcePage();
 }
 
+function planNavigation() {
+  return current === 'plan' ? `<div class="plan-navigation" aria-label="Áreas del plan"><a href="#workouts" class="${planArea() === 'training' ? 'active' : ''}">↗ Entrenamiento</a><a href="#nutrition" class="${planArea() === 'nutrition' ? 'active' : ''}">◉ Nutrición</a><a href="#calendar" class="${planArea() === 'calendar' ? 'active' : ''}">▦ Agenda</a><button id="copy-week" class="btn btn-light btn-sm">Copiar semana</button></div>` : '';
+}
+
+function workspaceTabs(kind) {
+  const advanced = current === 'plan' ? planArea() === 'nutrition' ? [
+    ['foods', 'Mis alimentos'],
+    ['food-preferences', 'Preferencias']
+  ] : [
+    ['limitations', 'Limitaciones']
+  ] : [];
+  return planNavigation() + (kind === 'calendar' ? '' : `<div class="tabs">${tabsFor().map(([id,label]) => `<button data-tab="${id}" class="${id === kind ? 'active' : ''}">${label}</button>`).join('')}</div>`) + (advanced.length ? `<details class="advanced-tools" ${advanced.some(([id]) => id === kind) ? 'open' : ''}><summary>Más opciones</summary><div class="tabs">${advanced.map(([id, label]) => `<button data-tab="${id}" class="${id === kind ? 'active' : ''}">${label}</button>`).join('')}</div></details>` : '');
+}
+
 function tabsFor() {
+  if (current === 'plan') return planArea() === 'nutrition' ? [
+    ['nutrition', 'Registro'],
+    ['diet', 'Plan semanal'],
+    ['nutrition/goals', 'Objetivos']
+  ] : [
+    ['workouts', 'Historial'],
+    ['routine', 'Rutinas'],
+    ['progress', 'Evolución']
+  ];
   return {
-    training: [
-      ['workouts', 'Sesiones'],
-      ['routine', 'Rutinas'],
-      ['progress', 'Evolución'],
-      ['limitations', 'Limitaciones']
-    ],
-    nutrition: [
-      ['nutrition', 'Mis comidas'],
-      ['diet', 'Plan semanal'],
-      ['nutrition/goals', 'Objetivos'],
-      ['foods', 'Mis alimentos'],
-      ['food-preferences', 'Preferencias']
-    ],
     planning: [
       ['tasks', 'Tareas'],
       ['shopping', 'Compra'],
-      ['calendar', 'Calendario']
+      ['reminders', 'Recordatorios']
     ]
   } [current];
 }
@@ -349,16 +430,30 @@ function activeKind() {
   return subtab || tabsFor()?.[0]?.[0] || current;
 }
 
+function filterParams(offset = 0) {
+  return new URLSearchParams({
+    ...Object.fromEntries(Object.entries(filters).filter(([, v]) => v)),
+    offset,
+    limit: 50
+  });
+}
+
+function filterBar(kind) {
+  const dates = ['workouts', 'nutrition', 'progress', 'nutrition/goals', 'routine', 'diet', 'tasks', 'shopping', 'reminders'].includes(kind);
+  return `<details class="filter-panel" ${Object.values(filters).some(Boolean) ? 'open' : ''}><summary>Buscar y filtrar</summary><form id="filter-form" class="filter-fields">${field('Buscar por nombre', 'q', filters.q || '', 'text', {required: false})}${dates ? field('Desde', 'start', filters.start || '', 'date', {required: false}) + field('Hasta', 'end', filters.end || '', 'date', {required: false}) : ''}${kind === 'tasks' ? field('Filtrar por estado', 'status', filters.status || '', 'select', {required: false, items: [['', 'Todos'], ['pending', 'Pendiente'], ['in_progress', 'En curso'], ['done', 'Completada']]}) + field('Filtrar por prioridad', 'priority', filters.priority || '', 'select', {required: false, items: [['', 'Todas'], ['high', 'Alta'], ['medium', 'Media'], ['low', 'Baja']]}) : ''}${kind === 'shopping' ? field('Filtrar por categoría', 'category', filters.category || '', 'text', {required: false}) : ''}<div class="heading-actions"><button class="btn btn-primary btn-sm">Aplicar filtros</button><button type="button" class="btn btn-light btn-sm" id="clear-filters">Limpiar</button></div></form></details>`;
+}
+
 async function resourcePage() {
   const kind = activeKind();
-  const data = await api('/' + kind);
+  const data = await api('/' + kind + '?' + filterParams());
   records = data.items;
-  let html = heading(titles[current], {
+  let html = heading(current === 'plan' ? titles[planArea()] : titles[current], {
+    plan: 'Organiza tu semana y consulta tu progreso.',
     training: 'Sesiones, rutinas y evolución en un mismo espacio.',
     nutrition: 'Alimenta tus objetivos, disfruta del proceso.',
-    planning: 'Tareas, compras y agenda para organizar tu día.'
-  } [current], `${['routine','diet'].includes(kind)?'<button class="btn btn-light" id="import-excel">Importar Excel</button>':''}<button class="btn btn-primary" id="new-record">＋ Añadir</button>`);
-  html += `<div class="tabs">${tabsFor().map(([id,label])=>`<button data-tab="${id}" class="${id===kind?'active':''}">${label}</button>`).join('')}</div>`;
+    planning: 'Tareas, compras y recordatorios para organizar tu día.'
+  } [current], `${['routine','diet'].includes(kind)?'<button class="btn btn-light" id="import-excel">Importar Excel</button>':''}${['workouts','nutrition'].includes(kind)?'<button class="btn btn-light" id="use-favorite">☆ Favoritos</button>':''}<button class="btn btn-primary" id="new-record">＋ Añadir</button>`);
+  html = workspaceTabs(kind) + html + filterBar(kind);
   if (kind === 'progress') {
     const stats = await api('/progress/stats');
     html += `<div class="metric-grid">${metric('Últimos 28 días',stats.sessions,'sesiones','Constancia que suma','↗')}${metric('Tiempo activo',number(stats.minutes),'minutos','Tiempo para cuidarte','◷')}${metric('Volumen',number(stats.volume_kg),'kg','Series × repeticiones × carga','◇')}${metric('Adherencia',stats.adherence_percent===null?'—':stats.adherence_percent+'%','','Sesiones de tus planes activos','☑')}</div>`;
@@ -382,11 +477,12 @@ function recordCard(kind, r) {
   if (['foods', 'nutrition/goals'].includes(kind)) details = `<p>${number(r.calories)} kcal ${kind==='foods'?'/ 100 g':'al día'}</p><p class="muted">Proteínas ${number(r.protein)} g · Carbohidratos ${number(r.carbs)} g · Grasas ${number(r.fat)} g</p>`;
   if (kind === 'tasks') details = `<p><span class="tag ${r.priority==='high'?'orange':''}">Prioridad ${{high:'alta',medium:'media',low:'baja'}[r.priority]}</span> <span class="tag purple">${{pending:'Pendiente',in_progress:'En curso',done:'Completada'}[r.status]}</span></p>`;
   if (kind === 'shopping') details = `<p>${number(r.quantity)} ${esc(r.unit)} <span class="tag">${esc(r.category)}</span></p>`;
+  if (kind === 'reminders') details = `<p>${dateLabel(r.remind_at)} · ${hour(r.remind_at)} <span class="tag">${{none:'Una vez',daily:'Cada día',weekly:'Cada semana'}[r.repeat]}</span> <span class="tag">${r.enabled ? 'Activo' : 'Pausado'}</span></p><p class="field-help">Aviso local mientras FitLife está abierto.</p>`;
   if (kind === 'progress') details = `<p>${number(r.weight_kg)} kg${r.waist_cm?' · Cintura '+number(r.waist_cm)+' cm':''}${r.body_fat_percent?' · Grasa '+number(r.body_fat_percent)+'%':''}</p>`;
   if (['routine', 'diet'].includes(kind)) details = `<p><span class="tag ${r.active?'':'orange'}">${r.active?'Activo':'Borrador'}</span> <span class="muted">v${r.version}</span></p>` + r.days.map(d => `<details class="mt-2"><summary>${['','Lunes','Martes','Miércoles','Jueves','Viernes','Sábado','Domingo'][d.day]} · ${kind==='routine'?d.exercises.length+' ejercicios':d.meals.length+' comidas'}</summary><ul class="detail-list">${(kind==='routine'?d.exercises.map(e=>`${e.name} · ${e.sets} × ${e.reps}`):d.meals.map(m=>`${m.title}: ${m.items.map(i=>i.name+' ('+i.grams+' g)').join(', ')}`)).map(t=>`<li>${esc(t)}</li>`).join('')}</ul>${kind==='diet'?`<small>${number(r.daily_totals.find(t=>t.day===d.day)?.calories)} kcal en este día</small>`:''}</details>`).join('');
   if (kind === 'limitations') details = `<span class="tag">${r.active?'Activa':'Archivada'}</span>`;
   if (kind === 'food-preferences') details = `<span class="tag">${{allergy:'Alergia',intolerance:'Intolerancia',preference:'Preferencia',avoid:'Evitar'}[r.kind]}</span>`;
-  return `<article class="record-card"><div class="record-top"><span class="eyebrow">${esc(titles[kind])}</span><small>${dateLabel(r.occurred_at || r.date || r.due_date || r.week_start || r.created_at)}</small></div><h3>${esc(r.title || r.name || (kind==='progress'?'Registro corporal':'Objetivo nutricional'))}</h3>${details}${r.notes?`<p class="muted mt-3">${esc(r.notes)}</p>`:''}<div class="record-actions">${kind==='tasks'&&r.status!=='done'?`<button class="btn btn-light btn-sm" data-complete="${r.id}">✓ Completar</button>`:''}${kind==='shopping'?`<button class="btn btn-primary btn-sm" data-purchase="${r.id}">✓ Comprado</button>`:''}<button class="btn btn-light btn-sm" data-edit="${r.id}">Editar</button><button class="text-button" data-delete="${r.id}" aria-label="Eliminar ${esc(r.title || r.name || 'registro')}">Eliminar</button></div></article>`;
+  return `<article class="record-card"><div class="record-top"><span class="eyebrow">${esc(titles[kind])}</span><small>${dateLabel(r.occurred_at || r.date || r.due_date || r.week_start || r.created_at)}</small></div><h3>${esc(r.title || r.name || (kind==='progress'?'Registro corporal':'Objetivo nutricional'))}</h3>${details}${r.notes?`<p class="muted mt-3">${esc(r.notes)}</p>`:''}<div class="record-actions">${kind==='tasks'&&r.status!=='done'?`<button class="btn btn-light btn-sm" data-complete="${r.id}">✓ Completar</button>`:''}${kind==='shopping'?`<button class="btn btn-primary btn-sm" data-purchase="${r.id}">✓ Comprado</button>`:''}<button class="btn btn-light btn-sm" data-edit="${r.id}">Editar</button>${['workouts','nutrition','shopping'].includes(kind) ? `<button class="text-button" data-favorite="${r.id}" aria-label="Guardar ${esc(r.title)} como favorito">☆ Favorito</button>` : ''}<button class="text-button" data-delete="${r.id}" aria-label="Eliminar ${esc(r.title || r.name || 'registro')}">Eliminar</button></div></article>`;
 }
 async function openEditor(kind, record = {}) {
   const dialog = $('#editor');
@@ -469,7 +565,9 @@ async function purchaseShopping(id) {
     const item = records.find(record => record.id === id) || await api('/shopping/' + id);
     await api('/shopping/' + id + '/purchase', {
       method: 'POST',
-      headers: {'If-Match': String(item.version)}
+      headers: {
+        'If-Match': String(item.version)
+      }
     });
     toast('Compra guardada en tu historial');
     render();
@@ -481,6 +579,7 @@ async function purchaseShopping(id) {
 function bindPage() {
   document.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => {
     subtab = b.dataset.tab;
+    filters = {};
     render();
   });
   if ($('#new-record')) $('#new-record').onclick = () => openEditor(activeKind());
@@ -505,23 +604,46 @@ function bindPage() {
   document.querySelectorAll('[data-task],[data-complete]').forEach(b => b.onclick = () => completeTask(b.dataset.task || b.dataset.complete));
   document.querySelectorAll('[data-purchase]').forEach(b => b.onclick = () => purchaseShopping(b.dataset.purchase));
   if ($('#load-more')) $('#load-more').onclick = loadMore;
+  if ($('#shopping-more')) $('#shopping-more').onclick = () => loadShopping(false);
+  if ($('#history-more')) $('#history-more').onclick = () => loadShopping(true);
   if ($('#import-excel')) $('#import-excel').onclick = () => importExcel(activeKind() === 'diet' ? 'diet' : 'routine');
-  if (current === 'planning' && activeKind() === 'calendar') bindCalendar();
+  if (activeKind() === 'calendar') bindCalendar();
+  if ($('#filter-form')) $('#filter-form').onsubmit = e => {
+    e.preventDefault();
+    filters = Object.fromEntries(new FormData(e.target).entries());
+    render();
+  };
+  if ($('#clear-filters')) $('#clear-filters').onclick = () => {
+    filters = {};
+    render();
+  };
   if (current === 'settings') bindSettings();
 }
 async function loadMore() {
   const btn = $('#load-more');
   btn.disabled = true;
   try {
-    const data = await api('/' + activeKind() + '?offset=' + records.length);
+    const data = await api('/' + activeKind() + '?' + filterParams(records.length));
     if (!data.items.length) {
       toast('Ya estás al día. No hay más registros.');
       return;
     }
     records.push(...data.items);
-    const grid = $('.record-grid');
+    let grid = $('.record-grid');
+    if (!grid) {
+      grid = document.createElement('div');
+      grid.className = 'record-grid mt-3';
+      $('#load-more').parentElement.before(grid);
+    }
     grid.insertAdjacentHTML('beforeend', data.items.map(r => recordCard(activeKind(), r)).join(''));
     bindPage();
+    bindWellness({
+      render,
+      toast,
+      records,
+      kind: activeKind(),
+      openEditor
+    });
   } catch (error) {
     toast(error.message);
   } finally {
@@ -674,7 +796,7 @@ function bindCalendar() {
 }
 async function settingsPage() {
   const u = session();
-  return heading('Tu espacio, a tu manera', 'Actualiza tus datos y protege el acceso a FitLife.') + panel('Tu perfil', `<form id="profile-form">${field('Nombre','profile-name',u.name)}${field('Zona horaria','profile-timezone',u.timezone)}<p class="field-help">Usamos tu zona horaria para la agenda y los resúmenes diarios.</p><button class="btn btn-primary mt-3">Guardar perfil</button></form>`) + panel('Contraseña', `<form id="password-change-form">${field('Contraseña actual','current-password','','password',{help:'Confirma tu contraseña actual para continuar.'})}${field('Nueva contraseña','new-password','','password',{help:'Al menos 12 caracteres.'})}${field('Repite la nueva contraseña','confirm-password','','password')}<p id="password-change-error" class="error-text" role="alert"></p><button class="btn btn-primary mt-3">Cambiar contraseña</button></form>`);
+  return heading('Tu espacio, a tu manera', 'Actualiza tus datos y protege el acceso a FitLife.') + await personalSettings() + panel('Tu perfil', `<form id="profile-form">${field('Nombre','profile-name',u.name)}${field('Zona horaria','profile-timezone',u.timezone)}<p class="field-help">Usamos tu zona horaria para la agenda y los resúmenes diarios.</p><button class="btn btn-primary mt-3">Guardar perfil</button></form>`) + panel('Contraseña', `<form id="password-change-form">${field('Contraseña actual','current-password','','password',{help:'Confirma tu contraseña actual para continuar.'})}${field('Nueva contraseña','new-password','','password',{help:'Al menos 12 caracteres.'})}${field('Repite la nueva contraseña','confirm-password','','password')}<p id="password-change-error" class="error-text" role="alert"></p><button class="btn btn-primary mt-3">Cambiar contraseña</button></form>`);
 }
 
 function bindSettings() {
@@ -707,7 +829,13 @@ function bindSettings() {
       return;
     }
     try {
-      await api('/auth/password/change', {method: 'POST', body: {current_password: currentPassword, new_password: newPassword}});
+      await api('/auth/password/change', {
+        method: 'POST',
+        body: {
+          current_password: currentPassword,
+          new_password: newPassword
+        }
+      });
       forget();
       toast('Contraseña actualizada. Inicia sesión de nuevo.');
       showAuth();
@@ -731,4 +859,12 @@ if (resetFromHash) {
 
 $('#editor').addEventListener('close', () => {
   $('#editor-form').querySelector('[type="submit"]').disabled = false;
+});
+setInterval(() => pollReminders(toast), 60000);
+window.addEventListener('offline', () => toast('Sin conexión. Puedes consultar tu resumen cifrado desde Ajustes o la pantalla sin conexión.'));
+window.addEventListener('online', () => {
+  if (session()) {
+    toast('Conexión recuperada');
+    render();
+  }
 });

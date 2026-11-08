@@ -1,6 +1,6 @@
 from datetime import timedelta
 from zoneinfo import ZoneInfo
-from sqlalchemy import select
+from sqlalchemy import select, func
 from app.database import models as m
 from app.domain.time import now, day_bounds
 from app.services.resources import totals, present
@@ -31,7 +31,8 @@ def today_summary(db, user):
     lo, hi = day_bounds(day, user.timezone)
     workouts = db.scalars(
         select(m.Workout).where(
-            m.Workout.owner_id == user.id, m.Workout.occurred_at >= lo, m.Workout.occurred_at < hi
+            m.Workout.owner_id == user.id, m.Workout.occurred_at >= lo, m.Workout.occurred_at < hi,
+            m.Workout.occurred_at <= now()
         )
     ).all()
     tasks = db.scalars(
@@ -51,7 +52,9 @@ def today_summary(db, user):
         "nutrition": nutrition_summary(db, user, day),
         "workouts": [present(w) for w in workouts],
         "tasks": [present(t) for t in tasks],
-        "shopping": {"pending_count": len(shopping), "pending": [present(item) for item in shopping]},
+        "shopping": {"pending_count": db.scalar(select(func.count()).select_from(m.ShoppingItem).where(
+            m.ShoppingItem.owner_id == user.id, m.ShoppingItem.status == 'pending')),
+            "pending": [present(item) for item in shopping]},
         "events": agenda(db, user, day, day),
     }
 
@@ -59,8 +62,10 @@ def today_summary(db, user):
 def progress_stats(db, user):
     day = now().astimezone(ZoneInfo(user.timezone)).date()
     lo, _ = day_bounds(day - timedelta(days=27), user.timezone)
+    _, hi = day_bounds(day, user.timezone)
     workouts = db.scalars(
-        select(m.Workout).where(m.Workout.owner_id == user.id, m.Workout.occurred_at >= lo)
+        select(m.Workout).where(m.Workout.owner_id == user.id, m.Workout.occurred_at >= lo, m.Workout.occurred_at < hi,
+                               m.Workout.occurred_at <= now())
     ).all()
     routines = db.scalars(
         select(m.Routine).where(m.Routine.owner_id == user.id, m.Routine.active.is_(True))

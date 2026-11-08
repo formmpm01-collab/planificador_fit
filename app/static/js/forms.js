@@ -158,6 +158,7 @@ export async function resourceForm(root, kind, record = {}) {
   }) + `<div class="field-grid">${text('Cintura (cm)','waist_cm',r.waist_cm ?? '','number',{required:false,max:400})}${text('Grasa corporal (%)','body_fat_percent',r.body_fat_percent ?? '','number',{required:false,max:99})}</div>`;
   if (kind === 'tasks') html += `<div class="field-grid">${text('Prioridad','priority',r.priority || 'medium','select',{items:[['low','Baja'],['medium','Media'],['high','Alta']]})}${text('Estado','status',r.status || 'pending','select',{items:[['pending','Pendiente'],['in_progress','En curso'],['done','Completada']]})}</div>${text('Fecha límite','due_date',r.due_date || '','date',{required:false})}`;
   if (kind === 'shopping') html += `<div class="field-grid">${text('Cantidad','quantity',r.quantity ?? 1,'number',{min:.01})}${text('Unidad','unit',r.unit || 'ud','text')}</div>${text('Categoría','category',r.category || 'Otros','text')}`;
+  if (kind === 'reminders') html += text('Cuándo avisar', 'remind_at', localDateTime(r.remind_at), 'datetime-local', {help: `Zona horaria: ${session().timezone}`}) + text('Repetición', 'repeat', r.repeat || 'none', 'select', {items: [['none', 'Una vez'], ['daily', 'Cada día'], ['weekly', 'Cada semana']]}) + text('Recordatorio activo', 'enabled', r.enabled ?? true, 'checkbox') + '<p class="field-help">Los avisos se muestran mientras FitLife esté abierto. Activa las notificaciones en Ajustes para recibirlos también fuera de la pestaña.</p>';
   if (['routine', 'diet'].includes(kind)) html += text('Lunes de la semana', 'week_start', r.week_start || dateToday(), 'date') + text('Activar plan', 'active', r.active, 'checkbox') + '<div id="plan-days"></div><button type="button" id="add-day" class="btn btn-light btn-sm mt-3">+ Añadir día</button>';
   if (kind === 'limitations') html += text('Limitación activa', 'active', r.active ?? true, 'checkbox');
   if (kind === 'food-preferences') html += text('Tipo', 'kind', r.kind || 'preference', 'select', {
@@ -181,7 +182,7 @@ export async function resourceForm(root, kind, record = {}) {
       required: false
     }) + '<div id="calendar-options"></div>';
   }
-  if (!['progress', 'foods', 'nutrition/goals'].includes(kind)) html += text('Notas', 'notes', r.notes || '', 'textarea', {
+  if (!['progress', 'foods', 'nutrition/goals', 'reminders'].includes(kind)) html += text('Notas', 'notes', r.notes || '', 'textarea', {
     required: false
   });
   root.innerHTML = html;
@@ -290,6 +291,7 @@ export function readResource(root, kind, original = {}) {
     unit: get('unit'),
     category: get('category')
   });
+  if (kind === 'reminders') Object.assign(body, {remind_at: toISO(get('remind_at')), repeat: get('repeat'), enabled: root.querySelector('[name="enabled"]').checked});
   if (['routine', 'diet'].includes(kind)) {
     body.week_start = get('week_start');
     body.active = root.querySelector('[name="active"]').checked;
@@ -324,6 +326,6 @@ export function readResource(root, kind, original = {}) {
       body.recurrence = [rule];
     }
   }
-  if (!['progress', 'foods', 'nutrition/goals'].includes(kind)) body.notes = get('notes');
+  if (!['progress', 'foods', 'nutrition/goals', 'reminders'].includes(kind)) body.notes = get('notes');
   return body;
 }

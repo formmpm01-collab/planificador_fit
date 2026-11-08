@@ -2,6 +2,7 @@ from dataclasses import dataclass
 from sqlalchemy import select
 from app.database import models as m
 from app.schemas import resources as s
+from app.schemas.personal import FavoriteIn, ReminderIn
 
 
 @dataclass(frozen=True)
@@ -12,6 +13,8 @@ class Resource:
 
 
 RESOURCES = {
+    "favorites": Resource(m.Favorite, FavoriteIn),
+    "reminders": Resource(m.Reminder, ReminderIn, 'remind_at'),
     "workouts": Resource(m.Workout, s.WorkoutIn, "occurred_at"),
     "progress": Resource(m.Measurement, s.MeasurementIn, "date"),
     "nutrition": Resource(m.Meal, s.MealIn, "occurred_at"),

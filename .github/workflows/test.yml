@@ -18,7 +18,7 @@ jobs:
         with:
           version: '0.13.4'
       - run: uv sync --frozen
-      - run: uv run ruff check app tests
+      - run: uv run ruff check app tests scripts
       - run: uv run bandit -q -r app -x app/static
       - run: uv run pip-audit
       - run: uv run pytest -q

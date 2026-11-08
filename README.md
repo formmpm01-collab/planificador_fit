@@ -2,18 +2,22 @@
 
 FitLife es una aplicación de salud personal para registrar entrenamiento, nutrición y organización diaria. El servidor es exclusivamente Python y el frontend es una SPA estática servida por FastAPI.
 
-La navegación reúne la aplicación en tres espacios: **Entrenamiento** (sesiones, rutinas, evolución y limitaciones), **Nutrición** (comidas, plan semanal, objetivos, alimentos y preferencias) y **Organización** (tareas, lista de la compra e historial, y calendario local).
+La navegación reúne la aplicación en cuatro espacios: **Hoy**, **Plan**, **Organización** y **Ajustes**. Plan integra entrenamiento, nutrición y agenda; las limitaciones, alimentos y preferencias se encuentran en «Más opciones». Las rutas antiguas siguen abriendo su sección correspondiente.
+
+**Hoy** muestra metas con barras, actividad diaria de la semana, hábitos, evolución hacia el peso objetivo y estado nutricional. Los colores se acompañan de cifras y etiquetas: azul para entrenamiento, violeta para hábitos, coral para peso y verde/azul/ámbar para el consumo respecto al objetivo. Los valores son registros personales, no recomendaciones médicas.
+
+La configuración inicial permite definir zona horaria, sesiones y días preferidos de entrenamiento, peso objetivo opcional, hábitos y objetivos de calorías y macros. Los favoritos reutilizan comidas, entrenamientos, artículos y listas de compra completas. «Copiar semana» duplica rutinas, dietas, tareas y eventos puntuales con una clave de idempotencia; conserva la hora local al cambiar el horario y no vuelve a copiar series recurrentes. Los listados admiten búsqueda, fechas y filtros de estado, prioridad o categoría según su tipo.
 
 No utiliza OpenAI ni sincroniza con Google Calendar. El calendario es local y privado para cada cuenta.
 
 ## Ejecutar en local
 
-Requiere Python 3.14.
+Requiere Python 3.14 y el gestor `uv` disponible en el equipo.
 
 ```bash
 cp .env.example .env
+uv sync --all-groups
 .venv/bin/python scripts/configure_local.py
-.venv/bin/uv sync --all-groups
 .venv/bin/alembic upgrade head
 .venv/bin/uvicorn app.main:app --reload
 ```
@@ -28,6 +32,14 @@ Para pruebas desde una red local, el teléfono y el equipo que ejecuta FitLife d
 
 ## Datos y despliegue
 
+Desde **Ajustes → Datos, copias y modo sin conexión** puedes descargar una copia `.fitlife` cifrada con una contraseña de al menos 12 caracteres. Usa scrypt para derivar la clave y Fernet para cifrado autenticado. El límite portable es 2 MB y 5.000 registros. Incluye registros personales, objetivos, planes, favoritos, recordatorios y compras; excluye credenciales, sesiones y tokens. Conserva la contraseña fuera de FitLife: no hay recuperación de una copia cifrada.
+
+Para restaurar, inicia sesión, selecciona el archivo y escribe su contraseña. La operación valida el conjunto y combina los registros sin sobrescribir los existentes. Reimportar la misma copia no duplica registros; las relaciones entre sesiones y rutinas se conservan y los datos se asignan a la cuenta que restaura. La configuración existente de esa cuenta se mantiene. Para recuperar una instalación completa también puedes usar la copia consistente de SQLite o `pg_dump`.
+
+El **resumen sin conexión** es una instantánea opcional, cifrada en el navegador con AES-GCM y PBKDF2, protegida por una contraseña independiente. Incluye Hoy y el progreso semanal, es de solo lectura y muestra cuándo se guardó. Debes actualizarla desde Ajustes cuando quieras renovar su contenido. Los registros completos y las escrituras requieren que el servidor local esté en ejecución; no requieren Internet. Las respuestas de la API nunca se almacenan en la caché del service worker. Puedes borrar la instantánea desde Ajustes.
+
+Los **recordatorios** se guardan en Organización, con fecha y repetición diaria o semanal. La aplicación comprueba avisos cada minuto mientras está abierta y conectada al servidor local. Si el navegador admite notificaciones, puedes conceder permiso desde Ajustes; de lo contrario muestra un aviso dentro de FitLife. El navegador puede pausar pestañas y los avisos no se garantizan con la aplicación cerrada. No se usa un proveedor de push externo.
+
 SQLite es la opción local predeterminada. En producción configura `DATABASE_URL` con PostgreSQL, `APP_ENV=production`, una `SECRET_KEY` aleatoria, `ENCRYPTION_KEY` válida, `PUBLIC_URL` HTTPS y `COOKIE_SECURE=true`.
 
 La recuperación de contraseña genera enlaces de un solo uso que caducan en 30 minutos y revoca todas las sesiones al completar el cambio. En local se completa desde el navegador; en producción configura `SMTP_HOST`, `SMTP_PORT`, `SMTP_USERNAME`, `SMTP_PASSWORD` y `SMTP_FROM` para entregar el enlace por correo.
@@ -41,8 +53,13 @@ Las contraseñas se almacenan con Argon2. La sesión usa JWT de corta duración 
 ```bash
 .venv/bin/pytest
 .venv/bin/ruff check app tests scripts
+.venv/bin/bandit -q -r app
+.venv/bin/pip-audit
+.venv/bin/python scripts/browser_smoke.py
 ```
 
 Cada cuenta es personal y privada. Las contraseñas se almacenan como hashes Argon2 y se pueden cambiar desde **Ajustes** tras confirmar la contraseña actual; el cambio cierra todas las sesiones activas.
 
 Consulta [prompt.md](prompt.md) para una especificación completa y reproducible.
+
+La suite verifica SQLite y puede ejecutarse con un PostgreSQL desechable mediante `TEST_DATABASE_URL`; **borra y recrea las tablas de esa base**. Incluye migración desde cero y desde una instalación existente, aislamiento, reintentos, cambios de hora, integridad de copias y cálculos nutricionales. GitHub Actions ejecuta ambos motores, migraciones, herramientas de seguridad y navegador. Los recorridos de navegador usan una base temporal separada y prueban modo claro, oscuro, móvil, teclado y apertura de la instantánea sin red.
