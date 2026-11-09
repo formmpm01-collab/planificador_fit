@@ -3443,3 +3443,61 @@ dialog::backdrop {
     line-height: 1.7;
   }
 }
+
+/* Guided daily training and food diary. */
+.guided-intro {margin: 1rem 0; border-top: 4px solid var(--primary);}
+.guided-intro h2 {font-size: 1.35rem; margin-top: .5rem;}
+.guided-intro details {margin-top: 1rem;}
+.session-toolbar {display: grid; grid-template-columns: 1fr 2fr; gap: 1rem; align-items: center;}
+.session-clock {display: block; font-size: 2.4rem; font-variant-numeric: tabular-nums; color: var(--primary);}
+#rest-clock {display: block; margin-top: .5rem; font-weight: 700;}
+.session-exercises {display: grid; gap: 1rem; margin: 1rem 0;}
+.session-exercise h2 {font-size: 1.25rem; overflow-wrap: anywhere;}
+.previous-performance {padding: .8rem; border-left: 3px solid #8b7cf6; background: var(--surface); font-size: .9rem; overflow-wrap: anywhere;}
+.live-set {padding: .85rem; margin: 1rem 0; border: 1px solid var(--line); border-radius: 14px; min-width: 0;}
+.live-set legend {float: none; width: auto; font-size: .95rem; font-weight: 700;}
+.live-set-inputs {display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: .75rem; margin-bottom: .75rem;}
+.live-set-inputs > * {min-width: 0;}
+.guided-history .mini-row {flex-wrap: wrap;}
+@media (max-width:700px) {
+  .session-toolbar {grid-template-columns: 1fr;}
+  .live-set-inputs {grid-template-columns: repeat(2,minmax(0,1fr));}
+  .live-set-inputs > :last-child {grid-column: 1 / -1;}
+  .session-exercise .panel-head {align-items: flex-start; flex-wrap: wrap; gap: .5rem;}
+  #guided-session input {font-size:16px; min-height:44px;}
+  #guided-session button {min-height:44px;}
+}
+
+.live-set.series-recorded {border-left: 4px solid #8b7cf6;}
+#session-progress {font-weight: 600;}
+
+/* One exercise at a time, with an accessible full-viewport rest dialog. */
+#guided-session [hidden] {display: none !important;}
+.exercise-intro {max-width: 680px; margin: 1.5rem auto; text-align: center; padding: clamp(24px,5vw,64px);}
+.exercise-intro-icon {display:block; font-size:3rem; color:var(--primary); margin:1rem;}
+.exercise-intro h2 {font-size:clamp(1.8rem,4vw,2.8rem); overflow-wrap:anywhere;}
+.exercise-intro .btn {display:block; width:100%; margin-top:1.5rem; min-height:48px;}
+.exercise-intro .text-button {margin-top:1rem;}
+.exercise-navigation {display:flex; gap:1rem; justify-content:space-between; margin:1.5rem 0; flex-wrap:wrap;}
+.session-save {padding:1rem 0; border-top:1px solid var(--line);}
+#session-review {margin-top:1rem;}
+body.rest-open {overflow:hidden;}
+dialog.rest-overlay {position:fixed; inset:0; width:100vw; height:100dvh; max-width:none; max-height:none; margin:0; border:0; border-radius:0; padding:max(24px,env(safe-area-inset-top)) max(20px,env(safe-area-inset-right)) max(24px,env(safe-area-inset-bottom)) max(20px,env(safe-area-inset-left)); background:radial-gradient(ellipse at top,#322c72,#10172d 70%); color:#f5f3ff; overflow:auto;}
+dialog.rest-overlay::backdrop {background:#10172d;}
+.rest-content {min-height:100%; max-width:720px; margin:auto; display:flex; flex-direction:column; justify-content:center; align-items:center; text-align:center; gap:1rem;}
+.rest-content .eyebrow {color:#b9afff;}
+.rest-content h2 {font-size:clamp(1.5rem,4vw,2.6rem); color:#fff; margin:0;}
+#rest-exercise {overflow-wrap:anywhere; max-width:100%; color:#c6cae5;}
+#rest-countdown {font-variant-numeric:tabular-nums; font-size:clamp(4.5rem,20vw,10rem); font-weight:800; line-height:1.1; color:#a9e9ff; letter-spacing:-.04em;}
+.rest-finished #rest-countdown {color:#ffce99;}
+.rest-content .field-help {color:#c6cae5; max-width:34rem;}
+.rest-actions {display:flex; justify-content:center; gap:12px; flex-wrap:wrap; width:100%;}
+.rest-actions button {min-height:48px;}
+.rest-actions .btn-light {background:#303b5c; border-color:#526080; color:#fff;}
+.rest-actions .btn-primary {background:#7461ee; color:#fff; border-color:#9685ff;}
+@media(max-width:700px) {
+  .exercise-navigation button {width:100%;}
+  .rest-actions {flex-direction:column;}
+}
+
+.shopping-store-title {grid-column:1 / -1; margin:1rem 0 0; font-size:1.2rem; overflow-wrap:anywhere;}

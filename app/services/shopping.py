@@ -63,6 +63,7 @@ def purchase(db, actor, ident, if_match):
             quantity=item.quantity,
             unit=item.unit,
             category=item.category,
+            supermarket=item.supermarket,
             purchased_at=item.purchased_at,
         )
     )

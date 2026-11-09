@@ -38,6 +38,29 @@ def calendar_agenda(db: DB, actor: Actor, start: Date, end: Date):
     return {"items": agenda(db, actor, start, end)}
 
 
+@router.get('/shopping/export', tags=['Lista de la compra'])
+def export_shopping(db: DB, actor: Actor):
+    from fastapi.responses import Response
+    from app.database.models import ShoppingItem
+    rows = db.scalars(select(ShoppingItem).where(
+        ShoppingItem.owner_id == actor.id, ShoppingItem.status == 'pending')
+        .order_by(ShoppingItem.supermarket, ShoppingItem.title, ShoppingItem.id))
+    lines = ['FITLIFE · LISTA DE LA COMPRA', '']
+    store = None
+    def single(value):
+        return ' '.join(str(value).split())
+    for row in rows:
+        name = row.supermarket or 'Sin supermercado'
+        if store != name:
+            lines.extend(['', single(name)])
+            store = name
+        lines.append(f'[ ] {single(row.title)} — {row.quantity:g} {single(row.unit)}'
+                     + (f' · {single(row.notes)}' if row.notes else ''))
+    return Response('\n'.join(lines), media_type='text/plain; charset=utf-8',
+                    headers={'Content-Disposition':'attachment; filename="compra-fitlife.txt"',
+                             'Cache-Control':'no-store'})
+
+
 @router.get("/shopping/history", tags=["Lista de la compra"])
 def shopping_history_endpoint(
     db: DB,

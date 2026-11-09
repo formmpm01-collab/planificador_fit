@@ -29,6 +29,7 @@ class BackupRow(Input):
 
 
 class PurchaseData(Input):
+    supermarket: str = Field(default="", max_length=120)
     shopping_item_id: UUID
     title: Title
     quantity: float = Field(gt=0, le=100000)

@@ -1,0 +1,62 @@
+(() => {
+  if (window.fitlifeDownloadsReady) return;
+  window.fitlifeDownloadsReady = true;
+  const blobs = new Map();
+  const createObjectURL = URL.createObjectURL.bind(URL);
+  const revokeObjectURL = URL.revokeObjectURL.bind(URL);
+  URL.createObjectURL = blob => {const url = createObjectURL(blob); blobs.set(url,blob); return url;};
+  URL.revokeObjectURL = url => {blobs.delete(url); revokeObjectURL(url);};
+  const save = async (anchor) => {
+    const blob = blobs.get(anchor.href);
+    if (!blob) throw new Error('No se pudo leer la descarga');
+    if (blob.size > 5 * 1024 * 1024) throw new Error('La descarga supera 5 MB');
+    const reader = new FileReader();
+    reader.onload = () => FitLifeDocuments.saveDownload(anchor.download || 'fitlife.bin',
+      blob.type || 'application/octet-stream', String(reader.result).split(',')[1]);
+    reader.readAsDataURL(blob);
+  };
+  let syncing = null;
+  const sync = async (force = false) => {
+    if (syncing) {await syncing; if (!force) return;}
+    const work = (async () => {
+    try {
+      const {api, session} = await import('/static/js/api.js');
+      if (!session()) return;
+      const timezone = (await api('/profile')).timezone;
+      const rows = [];
+      for (let offset = 0; offset < 1000; offset += 200) {
+        const data = await api('/reminders?limit=200&offset=' + offset);
+        rows.push(...data.items.filter(r => r.enabled).map(r => ({id:r.id,version:r.version,title:r.title,
+          remind_at:r.remind_at,repeat:r.repeat,timezone})));
+        if (data.items.length < 200) break;
+      }
+      FitLifeDocuments.syncReminders(JSON.stringify(rows));
+    } catch { /* Keep the last native schedule if the local request fails. */ }
+    })();
+    syncing = work;
+    try {await work;} finally {if (syncing === work) syncing = null;}
+  };
+  const originalFetch = window.fetch;
+  window.fetch = async function(input, options) {
+    const response = await originalFetch.call(this,input,options);
+    const url = new URL(typeof input === 'string' ? input : input.url, location.href);
+    const method = options?.method || input.method || 'GET';
+    if (url.origin === location.origin && response.ok) {
+      if (url.pathname === '/api/auth/logout' || url.pathname === '/api/auth/password/change' || url.pathname === '/api/auth/password-reset/confirm') FitLifeDocuments.syncReminders('[]');
+      else if (method !== 'GET' && (url.pathname.startsWith('/api/reminders') || url.pathname === '/api/backups/restore' || url.pathname === '/api/profile')) await sync(true);
+      else if (['/api/auth/login','/api/auth/register'].includes(url.pathname)) setTimeout(sync, 250);
+    }
+    return response;
+  };
+  window.addEventListener('session-expired', () => FitLifeDocuments.syncReminders('[]'));
+  setInterval(sync, 30000);
+  setTimeout(sync, 1500);
+  const click = HTMLAnchorElement.prototype.click;
+  HTMLAnchorElement.prototype.click = function () {
+    if (this.href.startsWith('blob:') && this.download) {
+      save(this).catch(() => alert('No se pudo preparar el archivo. Vuelve a intentarlo.'));
+      return;
+    }
+    return click.call(this);
+  };
+})();

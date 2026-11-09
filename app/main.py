@@ -11,7 +11,7 @@ from fastapi.responses import JSONResponse, FileResponse
 from fastapi.staticfiles import StaticFiles
 from sqlalchemy import text
 from sqlalchemy.exc import IntegrityError
-from app.api import auth, resources, imports, personal
+from app.api import auth, resources, imports, personal, guided
 from app.core.config import get_settings
 from app.database.session import engine
 from app.domain.errors import DomainError
@@ -124,7 +124,8 @@ def ready():
     return {"status": "ready"}
 
 
-for router in (auth.router, imports.router, imports.diet_router, imports.workout_router, personal.router, resources.router):
+
+for router in (guided.router, auth.router, imports.router, imports.diet_router, imports.workout_router, personal.router, resources.router):
     app.include_router(router)
 app.mount("/static", StaticFiles(directory=ROOT / "static"), name="static")
 

@@ -65,6 +65,7 @@ def test_personal_tools_migration_preserves_existing_data(tmp_path, existing):
             "favorites",
             "reminders",
             "personal_operations",
+            "training_sessions",
         } <= tables
         workout_columns = {row[1]: row for row in db.execute('PRAGMA table_info(workouts)')}
         assert workout_columns['occurred_at'][3] == 0

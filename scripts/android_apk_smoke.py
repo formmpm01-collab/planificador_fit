@@ -1,0 +1,145 @@
+"""Exercise the actual debug APK in an explicitly selected Android emulator."""
+
+import argparse
+import json
+import re
+import subprocess
+import time
+from pathlib import Path
+
+from playwright.sync_api import sync_playwright, expect
+
+ROOT = Path(__file__).resolve().parents[1]
+PACKAGE = "com.fitlife.offline.experiment"
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--serial", required=True)
+    parser.add_argument("--reset-test-data", action="store_true")
+    args = parser.parse_args()
+    if not args.serial.startswith("emulator-"):
+        raise SystemExit("Este smoke solo admite un emulador: no modifica un teléfono real.")
+    adb = Path.home() / "Library/Android/sdk/platform-tools/adb"
+
+    def run(*values):
+        return subprocess.run(
+            [str(adb), "-s", args.serial, *values], capture_output=True, check=True
+        ).stdout.decode()
+
+    def close_keyboard(page):
+        state = run("shell", "dumpsys", "input_method")
+        if re.search(r"mInputShown=true", state):
+            run("shell", "input", "keyevent", "4")
+        else:
+            page.evaluate("() => document.activeElement?.blur()")
+        page.wait_for_timeout(300)
+
+    def attach(pw):
+        for _ in range(60):
+            try:
+                pid = run("shell", "pidof", PACKAGE).strip()
+            except subprocess.CalledProcessError:
+                time.sleep(0.5)
+                continue
+            sockets = run("shell", "cat", "/proc/net/unix")
+            socket = f"webview_devtools_remote_{pid}"
+            if socket in sockets:
+                run("forward", "tcp:9223", "localabstract:" + socket)
+                browser = pw.chromium.connect_over_cdp("http://127.0.0.1:9223")
+                return browser, browser.contexts[0].pages[0]
+            time.sleep(0.5)
+        raise AssertionError("El APK no ha abierto el WebView")
+
+    if args.reset_test_data:
+        run("shell", "pm", "clear", PACKAGE)
+    run("install", "-r", str(ROOT / "dist/FitLife-autonoma-experimental-debug.apk"))
+    run("shell", "am", "force-stop", PACKAGE)
+    run("shell", "am", "start", "-n", PACKAGE + "/com.fitlife.offline.MainActivity")
+    run("shell", "pm", "grant", PACKAGE, "android.permission.POST_NOTIFICATIONS")
+    with sync_playwright() as pw:
+        browser, page = attach(pw)
+        expect(page.locator("#auth-email")).to_be_visible()
+        # Synthetic account exists only in this emulator, never in the packaged APK.
+        page.get_by_role("button", name="Crear una cuenta").click()
+        page.get_by_label("Tu nombre", exact=True).fill("Prueba Android")
+        page.locator("#auth-email").fill("apk-test@example.com")
+        page.get_by_label("Contraseña", exact=True).fill("strong-android-test-password")
+        close_keyboard(page)
+        page.get_by_role("button", name="Crear mi cuenta").evaluate(
+            '(el)=>el.scrollIntoView({block:"center",behavior:"instant"})'
+        )
+        page.get_by_role("button", name="Crear mi cuenta").click()
+        expect(page.locator("#shell")).to_be_visible()
+        page.evaluate("""async () => {
+            const {api} = await import('/static/js/api.js');
+            const routine = await api('/routine',{method:'POST',body:{title:'Rutina Android',week_start:'2026-11-09',days:[{day:1,exercises:[{name:'Sentadilla Android',sets:1,reps:8,weight_kg:20,rest_seconds:1}]}]}});
+            const item = await api('/shopping',{method:'POST',body:{title:'Compra Android sin red',supermarket:'Mi supermercado'}});
+            const task = await api('/tasks',{method:'POST',body:{title:'Tarea Android'}});
+            return {routine:routine.id,item:item.id,task:task.id};
+        }""")
+        origin = page.url.split("/#")[0].rstrip("/")
+        page.goto(origin + "/#routine")
+        card = page.locator(".record-card").filter(
+            has=page.get_by_role("heading", name="Rutina Android", exact=True)
+        )
+        card.get_by_role("button", name="Iniciar entrenamiento", exact=False).click()
+        page.get_by_role("button", name="Empezar ejercicio", exact=True).click()
+        page.get_by_label("Peso (kg)", exact=True).fill("25")
+        page.get_by_label("Repeticiones", exact=True).fill("10")
+        close_keyboard(page)
+        page.get_by_role("button", name="Guardar y revisar entrenamiento", exact=False).evaluate(
+            '(el)=>el.scrollIntoView({block:"center",behavior:"instant"})'
+        )
+        page.get_by_role("button", name="Guardar y revisar entrenamiento", exact=False).click()
+        expect(page.locator("#session-review")).to_be_visible()
+        page.get_by_role("button", name="Finalizar entrenamiento", exact=True).click()
+        expect(page.locator("#guided-session")).to_have_count(0)
+        assert (
+            page.evaluate(
+                """async () => {const {api}=await import('/static/js/api.js');return (await api('/workouts')).items[0].volume_kg;}"""
+            )
+            == 250
+        )
+        page.goto(origin + "/#shopping")
+        expect(page.get_by_role("heading", name="Compra Android sin red", exact=True)).to_be_visible()
+        page.screenshot(path=str(ROOT / "artifacts/android-shopping.png"))
+        # The device has no Wi-Fi/mobile data; CDP is an emulator debugging connection only.
+        run("shell", "cmd", "connectivity", "airplane-mode", "enable")
+        run("shell", "svc", "wifi", "disable")
+        run("shell", "svc", "data", "disable")
+        assert page.evaluate(
+            """async () => {const {api}=await import('/static/js/api.js');return (await api('/shopping')).items.some(x=>x.title==='Compra Android sin red');}"""
+        )
+        run("shell", "am", "force-stop", PACKAGE)
+        run("shell", "am", "start", "-n", PACKAGE + "/com.fitlife.offline.MainActivity")
+        browser, page = attach(pw)
+        try:
+            expect(page.locator("#shell")).to_be_visible(timeout=15000)
+        except AssertionError:
+            page.locator("#auth-email").fill("apk-test@example.com")
+            page.get_by_label("Contraseña", exact=True).fill("strong-android-test-password")
+            close_keyboard(page)
+            page.get_by_role("button", name="Entrar en FitLife").click()
+            expect(page.locator("#shell")).to_be_visible()
+        assert page.evaluate(
+            """async () => {const {api}=await import('/static/js/api.js');return (await api('/shopping')).items.some(x=>x.title==='Compra Android sin red');}"""
+        )
+        from android_native_features import exercise
+
+        features = exercise(page, run)
+        report = {
+            **features,
+            "emulator": args.serial,
+            "airplane_mode": True,
+            "registration": True,
+            "workout_sets_and_volume": True,
+            "shopping_and_task_creation": True,
+            "restart_persistence": True,
+        }
+        (ROOT / "artifacts/android-smoke.json").write_text(json.dumps(report, indent=2))
+        print(json.dumps(report))
+
+
+if __name__ == "__main__":
+    main()

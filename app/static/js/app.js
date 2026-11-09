@@ -1,3 +1,4 @@
+import {guidedIntro, dayActions, sessionPage, bindGuided, leaveGuided, resetGuided} from './guided.js';
 import {excelImportCard, bindExcelImports} from './excel.js';
 import {upcomingView} from './upcoming.js';
 import {loadTaskBoard, bindTaskBoard, destroyTaskBoard} from './task-board.js';
@@ -58,6 +59,8 @@ Object.assign(titles, {
   reminders: 'Recordatorios'
 });
 const legacyRoutes = {
+  session: ['plan', 'session'],
+  habits: ['settings', null],
   training: ['plan', 'workouts'],
   nutrition: ['plan', 'nutrition'],
   workouts: ['plan', 'workouts'],
@@ -115,6 +118,7 @@ const heading = (title, subtitle, actions = '') => `<div class="page-heading"><d
 const panel = (title, content, link = '', label = 'Ver todo') => `<section class="panel"><div class="panel-head"><h3>${esc(title)}</h3>${link?`<a href="${link}">${label} ↗</a>`:''}</div>${content}</section>`;
 
 function showAuth() {
+  resetGuided();
   forget();
   if (recoveryMode) showSignIn();
   if (registerMode) toggleAuth();
@@ -255,6 +259,7 @@ $('#password-reset-form').onsubmit = async event => {
 };
 $('#logout').onclick = async () => {
   try {
+    await leaveGuided();
     await api('/auth/logout', {
       method: 'POST'
     });
@@ -322,6 +327,7 @@ async function route() {
   if (!session()) return;
   const hash = location.hash.slice(1).split('?')[0] || 'summary';
   const legacy = legacyRoutes[hash];
+  if (hash === 'habits') settingsSection = 'goals';
   current = legacy ? legacy[0] : (availableModules().some(([id]) => id === hash) || hash === 'settings' ? hash : 'summary');
   subtab = legacy ? legacy[1] : null;
   filters = {};
@@ -343,12 +349,14 @@ async function route() {
 }
 window.addEventListener('hashchange', route);
 async function render() {
+  try { await leaveGuided(); } catch (error) { toast(error.message); return; }
   const generation = ++renderCounter;
   destroyTaskBoard();
   $('#main').innerHTML = '<div class="loading-state" role="status">Cargando tu espacio…</div>';
   try {
     let html, loadedTaskBoard = null;
-    if (current === 'summary') html = await dashboard();
+    if (subtab === 'session') html = await sessionPage();
+    else if (current === 'summary') html = await dashboard();
     else if (current === 'planning' && activeKind() === 'tasks') {
       const page = await tasksPage();
       html = page.html;
@@ -403,16 +411,27 @@ async function dashboard() {
 let shoppingHistory = [];
 
 function purchaseCard(item) {
-  return `<article class="record-card"><div class="record-top"><span class="eyebrow">Comprado</span><small>${dateLabel(item.purchased_at)}</small></div><h3>${esc(item.title)}</h3><p>${number(item.quantity)} ${esc(item.unit)} <span class="tag">${esc(item.category)}</span></p></article>`;
+  return `<article class="record-card"><div class="record-top"><span class="eyebrow">Comprado</span><small>${dateLabel(item.purchased_at)}</small></div><h3>${esc(item.title)}</h3><p>${number(item.quantity)} ${esc(item.unit)} <span class="tag">${esc(item.category)}</span> · ${esc(item.supermarket || 'Sin supermercado')}</p></article>`;
+}
+
+function shoppingGroups(items) {
+  const groups = new Map();
+  for (const item of items) {
+    const store = item.supermarket || 'Sin supermercado';
+    if (!groups.has(store)) groups.set(store, []);
+    groups.get(store).push(item);
+  }
+  return [...groups].sort(([a],[b]) => a.localeCompare(b, 'es')).map(([store, rows]) =>
+    `<h3 class="shopping-store-title">🛒 ${esc(store)}</h3>${rows.map(item => recordCard('shopping',item)).join('')}`).join('');
 }
 
 async function shoppingPage() {
   const [list, history] = await Promise.all([api('/shopping?' + filterParams() + '&status=pending'), api('/shopping/history?' + filterParams())]);
   records = list.items;
   shoppingHistory = history.items;
-  const pending = `<div id="shopping-pending-grid" class="record-grid mt-3">${records.map(item => recordCard('shopping', item)).join('')}</div>${records.length ? '' : empty('No tienes nada pendiente. Añade lo que necesites comprar.')}<button class="btn btn-light btn-sm mt-3" id="shopping-more" ${records.length < 50 ? 'hidden' : ''}>Cargar más artículos</button>`;
+  const pending = `<div id="shopping-pending-grid" class="record-grid mt-3">${shoppingGroups(records)}</div>${records.length ? '' : empty('No tienes nada pendiente. Añade lo que necesites comprar.')}<button class="btn btn-light btn-sm mt-3" id="shopping-more" ${records.length < 50 ? 'hidden' : ''}>Cargar más artículos</button>`;
   const past = `<div id="shopping-history-grid" class="record-grid mt-3">${shoppingHistory.map(purchaseCard).join('')}</div>${shoppingHistory.length ? '' : empty('Todavía no hay compras registradas.')}<button class="btn btn-light btn-sm mt-3" id="history-more" ${shoppingHistory.length < 50 ? 'hidden' : ''}>Cargar más compras</button>`;
-  return heading('Lista de la compra', 'Prepara lo que necesitas y conserva el historial de tus compras.', '<button class="btn btn-light" id="use-favorite">☆ Favoritos</button><button class="btn btn-light" id="save-shopping-list">Guardar lista favorita</button><button class="btn btn-primary" id="new-record">＋ Añadir artículo</button>') + workspaceTabs('shopping') + filterBar('shopping') + '<p class="field-help">El intervalo de fechas filtra el historial de compras.</p>' + panel('Pendiente de comprar', pending) + panel('Historial de compras', past);
+  return heading('Lista de la compra', 'Prepara lo que necesitas y conserva el historial de tus compras.', '<button class="btn btn-light" id="download-shopping">Descargar lista</button><button class="btn btn-light" id="shopping-reminder">Recordarme la compra</button><button class="btn btn-light" id="use-favorite">☆ Favoritos</button><button class="btn btn-light" id="save-shopping-list">Guardar lista favorita</button><button class="btn btn-primary" id="new-record">＋ Añadir artículo</button>') + workspaceTabs('shopping') + filterBar('shopping') + '<p class="field-help">El intervalo de fechas filtra el historial de compras.</p>' + panel('Pendiente de comprar', pending) + panel('Historial de compras', past);
 }
 
 async function loadShopping(history) {
@@ -423,6 +442,7 @@ async function loadShopping(history) {
     const data = await api((history ? '/shopping/history?' : '/shopping?status=pending&') + filterParams(items.length));
     items.push(...data.items);
     $(history ? '#shopping-history-grid' : '#shopping-pending-grid').insertAdjacentHTML('beforeend', data.items.map(item => history ? purchaseCard(item) : recordCard('shopping', item)).join(''));
+    if (!history) $('#shopping-pending-grid').innerHTML = shoppingGroups(records);
     button.hidden = data.items.length < 50;
     bindPage();
     bindWellness({
@@ -512,8 +532,8 @@ async function resourcePage() {
     training: 'Sesiones, rutinas y evolución en un mismo espacio.',
     nutrition: 'Alimenta tus objetivos, disfruta del proceso.',
     planning: 'Tareas, compras y recordatorios para organizar tu día.'
-  } [current], `${['workouts','nutrition'].includes(kind)?'<button class="btn btn-light" id="use-favorite">☆ Favoritos</button>':''}<button class="btn btn-primary" id="new-record">＋ Añadir</button>`);
-  html = html + workspaceTabs(kind) + excelImportCard(kind) + filterBar(kind);
+  } [current], `${['workouts','nutrition'].includes(kind)?'<button class="btn btn-light" id="download-shopping">Descargar lista</button><button class="btn btn-light" id="shopping-reminder">Recordarme la compra</button><button class="btn btn-light" id="use-favorite">☆ Favoritos</button>':''}<button class="btn btn-primary" id="new-record">＋ Añadir</button>`);
+  html = html + workspaceTabs(kind) + await guidedIntro(kind) + excelImportCard(kind) + filterBar(kind);
   if (kind === 'progress') {
     const stats = await api('/progress/stats');
     html += `<div class="metric-grid">${metric('Últimos 28 días',stats.sessions,'sesiones','Constancia que suma','↗')}${metric('Tiempo activo',number(stats.minutes),'minutos','Tiempo para cuidarte','◷')}${metric('Volumen',number(stats.volume_kg),'kg','Series × repeticiones × carga','◇')}${metric('Adherencia',stats.adherence_percent===null?'—':stats.adherence_percent+'%','','Sesiones de tus planes activos','☑')}</div>`;
@@ -532,14 +552,14 @@ async function resourcePage() {
 
 function recordCard(kind, r) {
   let details = '';
-  if (kind === 'workouts') details = `<p class="muted">${r.duration_minutes == null ? 'Sin duración' : r.duration_minutes + ' min'} · Esfuerzo ${r.effort ?? '—'}/10 · ${number(r.volume_kg)} kg de volumen</p><ul class="detail-list">${r.exercises.map(e=>`<li><strong>${esc(e.name)}</strong>${e.muscle ? ' · ' + esc(e.muscle) : ''}${e.target ? '<br>Objetivo: ' + esc(e.target) : ''}<br>${e.set_details?.length ? e.set_details.map((s,i)=>`<span class="set-badge">S${i+1}: ${s.weight_kg == null ? '—' : number(s.weight_kg)} kg × ${s.reps ?? '—'}${s.weight_kg == null || s.reps == null ? ' · pendiente' : ''}</span>`).join(' ') : e.sets + ' × ' + e.reps + ' · ' + number(e.weight_kg) + ' kg'}</li>`).join('')}</ul>`;
+  if (kind === 'workouts') details = `<p class="muted">${r.duration_minutes == null ? 'Sin duración' : r.duration_minutes + ' min'} · Esfuerzo ${r.effort ?? '—'}/10 · ${number(r.volume_kg)} kg de volumen</p><ul class="detail-list">${r.exercises.map(e=>`<li><strong>${esc(e.name)}</strong> <button class="text-button" data-exercise-history="${esc(e.name)}">Ver evolución</button>${e.muscle ? ' · ' + esc(e.muscle) : ''}${e.target ? '<br>Objetivo: ' + esc(e.target) : ''}<br>${e.set_details?.length ? e.set_details.map((s,i)=>`<span class="set-badge">S${i+1}: ${s.weight_kg == null ? '—' : number(s.weight_kg)} kg × ${s.reps ?? '—'}${s.duration_seconds != null ? ' · ' + s.duration_seconds + ' s' : ''}${s.reps == null && s.duration_seconds == null ? ' · pendiente' : ''}</span>`).join(' ') : e.sets + ' × ' + e.reps + ' · ' + number(e.weight_kg) + ' kg'}</li>`).join('')}</ul>`;
   if (kind === 'nutrition') details = `<p>${number(r.totals.calories)} kcal <span class="tag">${r.estimated?'Estimación editable':'Registro manual'}</span></p><p class="muted">P ${number(r.totals.protein)} g · C ${number(r.totals.carbs)} g · G ${number(r.totals.fat)} g</p><ul class="detail-list">${r.items.map(i=>`<li>${esc(i.name)} · ${number(i.grams)} g</li>`).join('')}</ul>`;
   if (['foods', 'nutrition/goals'].includes(kind)) details = `<p>${number(r.calories)} kcal ${kind==='foods'?'/ 100 g':'al día'}</p><p class="muted">Proteínas ${number(r.protein)} g · Carbohidratos ${number(r.carbs)} g · Grasas ${number(r.fat)} g</p>`;
   if (kind === 'tasks') details = `<p><span class="tag ${r.priority==='high'?'orange':''}">Prioridad ${{high:'alta',medium:'media',low:'baja'}[r.priority]}</span> <span class="tag purple">${{pending:'Pendiente',in_progress:'En curso',done:'Completada'}[r.status]}</span></p>`;
-  if (kind === 'shopping') details = `<p>${number(r.quantity)} ${esc(r.unit)} <span class="tag">${esc(r.category)}</span></p>`;
+  if (kind === 'shopping') details = `<p>${number(r.quantity)} ${esc(r.unit)} <span class="tag">${esc(r.category)}</span> · ${esc(r.supermarket || 'Sin supermercado')}</p>`;
   if (kind === 'reminders') details = `<p>${dateLabel(r.remind_at)} · ${hour(r.remind_at)} <span class="tag">${{none:'Una vez',daily:'Cada día',weekly:'Cada semana'}[r.repeat]}</span> <span class="tag">${r.enabled ? 'Activo' : 'Pausado'}</span></p><p class="field-help">Aviso local mientras FitLife está abierto.</p>`;
   if (kind === 'progress') details = `<p>${number(r.weight_kg)} kg${r.waist_cm?' · Cintura '+number(r.waist_cm)+' cm':''}${r.body_fat_percent?' · Grasa '+number(r.body_fat_percent)+'%':''}</p>`;
-  if (['routine', 'diet'].includes(kind)) details = `<p><span class="tag ${r.active?'':'orange'}">${r.active?'Activo':'Borrador'}</span> <span class="muted">v${r.version}</span></p>` + r.days.map(d => `<details class="mt-2"><summary>${['','Lunes','Martes','Miércoles','Jueves','Viernes','Sábado','Domingo'][d.day]} · ${kind==='routine'?d.exercises.length+' ejercicios':d.meals.length+' comidas'}</summary><ul class="detail-list">${(kind==='routine'?d.exercises.map(e=>`${e.name} · ${e.sets} × ${e.reps}`):d.meals.map(m=>`${m.title}: ${m.items.map(i=>i.name+' ('+i.grams+' g)').join(', ')}`)).map(t=>`<li>${esc(t)}</li>`).join('')}</ul>${kind==='diet'?`<small>${number(r.daily_totals.find(t=>t.day===d.day)?.calories)} kcal en este día</small>`:''}</details>`).join('');
+  if (['routine', 'diet'].includes(kind)) details = `<p><span class="tag ${r.active?'':'orange'}">${r.active?'Activo':'Borrador'}</span> <span class="muted">v${r.version}</span></p>` + r.days.map(d => `<details class="mt-2"><summary>${['','Lunes','Martes','Miércoles','Jueves','Viernes','Sábado','Domingo'][d.day]} · ${kind==='routine'?d.exercises.length+' ejercicios':d.meals.length+' comidas'}</summary><ul class="detail-list">${(kind==='routine'?d.exercises.map(e=>`${e.name} · ${e.sets} × ${e.reps}`):d.meals.map(m=>`${m.title}: ${m.items.map(i=>i.name+' ('+i.grams+' g)').join(', ')}`)).map(t=>`<li>${esc(t)}</li>`).join('')}</ul>${kind==='diet'?`<small>${number(r.daily_totals.find(t=>t.day===d.day)?.calories)} kcal en este día</small>`:''}</details><div class="record-actions">${dayActions(kind,r,d)}</div>`).join('');
   if (kind === 'limitations') details = `<span class="tag">${r.active?'Activa':'Archivada'}</span>`;
   if (kind === 'food-preferences') details = `<span class="tag">${{allergy:'Alergia',intolerance:'Intolerancia',preference:'Preferencia',avoid:'Evitar'}[r.kind]}</span>`;
   return `<article class="record-card"><div class="record-top"><span class="eyebrow">${esc(titles[kind])}</span><small>${dateLabel(kind === 'workouts' ? r.occurred_at : r.occurred_at || r.date || r.due_date || r.week_start || r.created_at)}</small></div><h3>${esc(r.title || r.name || (kind==='progress'?'Registro corporal':'Objetivo nutricional'))}</h3>${details}${r.notes?`<p class="muted mt-3">${esc(r.notes)}</p>`:''}<div class="record-actions">${kind==='tasks'&&r.status!=='done'?`<button class="btn btn-light btn-sm" data-complete="${r.id}">✓ Completar</button>`:''}${kind==='shopping'?`<button class="btn btn-primary btn-sm" data-purchase="${r.id}">✓ Comprado</button>`:''}<button class="btn btn-light btn-sm" data-edit="${r.id}">Editar</button>${['workouts','nutrition','shopping'].includes(kind) ? `<button class="text-button" data-favorite="${r.id}" aria-label="Guardar ${esc(r.title)} como favorito">☆ Favorito</button>` : ''}<button class="text-button" data-delete="${r.id}" aria-label="Eliminar ${esc(r.title || r.name || 'registro')}">Eliminar</button></div></article>`;
@@ -637,6 +657,18 @@ async function purchaseShopping(id) {
 }
 
 function bindPage() {
+  if ($('#shopping-reminder')) $('#shopping-reminder').onclick = () => openEditor('reminders', {title:'Hacer la compra',repeat:'weekly'});
+  if ($('#download-shopping')) $('#download-shopping').onclick = async () => {
+    const button = $('#download-shopping'); button.disabled = true;
+    try {
+      const blob = await api('/shopping/export', {blob:true});
+      const url = URL.createObjectURL(blob), link = document.createElement('a');
+      link.href = url; link.download = 'compra-fitlife.txt'; link.click();
+      setTimeout(() => URL.revokeObjectURL(url),1000);
+    } catch(error) {toast(error.message);} finally {button.disabled = false;}
+  };
+
+  bindGuided({toast, render, records, confirmDelete});
   if (taskBoardState && document.querySelector('#task-board')) bindTaskBoard(taskBoardState, {
     refresh: render, notify: toast,
     edit: record => openEditor('tasks', record),

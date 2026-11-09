@@ -1,0 +1,165 @@
+package com.fitlife.offline;
+
+import android.app.Activity;
+import android.os.Bundle;
+import android.content.Intent;
+import android.net.Uri;
+import android.webkit.WebChromeClient;
+import android.webkit.ValueCallback;
+import android.webkit.JavascriptInterface;
+import android.util.Base64;
+import android.widget.Toast;
+import java.io.OutputStream;
+import android.webkit.WebView;
+import android.webkit.WebViewClient;
+import android.webkit.WebResourceRequest;
+import android.widget.TextView;
+import com.chaquo.python.Python;
+import java.io.File;
+import java.io.InputStream;
+import java.io.FileOutputStream;
+
+public final class MainActivity extends Activity {
+    private WebView web;
+    private String origin;
+    private ValueCallback<Uri[]> selectedFile;
+    private byte[] pendingDownload;
+    private String downloadHook;
+    @Override public void onCreate(Bundle state) {
+        super.onCreate(state);
+        TextView status = new TextView(this);
+        status.setText("Preparando tu espacio privado…");
+        status.setPadding(32, 80, 32, 32);
+        setContentView(status);
+        new Thread(() -> {
+            try {
+                File bundle = new File(getFilesDir(), "backend.zip");
+                try (InputStream in = getAssets().open("backend.zip");
+                     FileOutputStream out = new FileOutputStream(bundle)) {
+                    byte[] buffer = new byte[32768]; int count;
+                    while ((count = in.read(buffer)) != -1) out.write(buffer, 0, count);
+                }
+                String url = Python.getInstance().getModule("mobile_runtime")
+                    .callAttr("start", getFilesDir().getAbsolutePath(), bundle.getAbsolutePath()).toString();
+                runOnUiThread(() -> showApp(url));
+            } catch (Exception error) {
+                if (BuildConfig.DEBUG) android.util.Log.e("FitLifeBoot", error.getMessage());
+                // Do not include secrets or Python exception bodies in the UI or logs.
+                runOnUiThread(() -> status.setText("No se pudo iniciar FitLife local. Esta compilación experimental necesita revisión de compatibilidad."));
+            }
+        }, "fitlife-start").start();
+    }
+    private void showApp(String url) {
+        if (isFinishing() || isDestroyed()) return;
+        origin = url;
+        try (InputStream in = getAssets().open("mobile-downloads.js")) {
+            java.io.ByteArrayOutputStream buffer = new java.io.ByteArrayOutputStream();
+            byte[] block = new byte[8192]; int count;
+            while ((count = in.read(block)) != -1) buffer.write(block, 0, count);
+            downloadHook = new String(buffer.toByteArray(), java.nio.charset.StandardCharsets.UTF_8);
+        } catch (Exception error) { downloadHook = ""; }
+        WebView.setWebContentsDebuggingEnabled(BuildConfig.DEBUG);
+        web = new WebView(this);
+        web.getSettings().setJavaScriptEnabled(true);
+        web.getSettings().setDomStorageEnabled(true);
+        web.getSettings().setAllowFileAccess(false);
+        web.getSettings().setAllowContentAccess(false);
+        web.addJavascriptInterface(new Documents(), "FitLifeDocuments");
+        web.setWebChromeClient(new WebChromeClient() {
+            @Override public boolean onShowFileChooser(WebView view, ValueCallback<Uri[]> callback, FileChooserParams params) {
+                if (selectedFile != null) selectedFile.onReceiveValue(null);
+                selectedFile = callback;
+                Intent intent = new Intent(Intent.ACTION_OPEN_DOCUMENT);
+                intent.addCategory(Intent.CATEGORY_OPENABLE);
+                intent.setType("*/*");
+                try { startActivityForResult(intent, 1001); }
+                catch (Exception error) { selectedFile.onReceiveValue(null); selectedFile = null; }
+                return true;
+            }
+        });
+        web.setWebViewClient(new WebViewClient() {
+            @Override public void onPageFinished(WebView view, String pageUrl) {
+                if (pageUrl.startsWith(origin + "/")) view.evaluateJavascript(downloadHook, null);
+            }
+            @Override public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
+                return !request.getUrl().toString().startsWith(origin + "/");
+            }
+        });
+        android.widget.FrameLayout container = new android.widget.FrameLayout(this);
+        container.addView(web, new android.widget.FrameLayout.LayoutParams(-1, -1));
+        container.setOnApplyWindowInsetsListener((view, insets) -> {
+            if (android.os.Build.VERSION.SDK_INT >= 30) {
+                android.graphics.Insets visible = insets.getInsets(android.view.WindowInsets.Type.systemBars() | android.view.WindowInsets.Type.ime());
+                view.setPadding(visible.left, visible.top, visible.right, visible.bottom);
+            } else {
+                view.setPadding(insets.getSystemWindowInsetLeft(), insets.getSystemWindowInsetTop(),
+                    insets.getSystemWindowInsetRight(), insets.getSystemWindowInsetBottom());
+            }
+            return insets;
+        });
+        setContentView(container);
+        container.requestApplyInsets();
+        web.loadUrl(url + "/");
+    }
+    public final class Documents {
+        @JavascriptInterface public void syncReminders(String raw) {
+            if (raw == null || raw.length() > 1024 * 1024) return;
+            runOnUiThread(() -> {
+                if (web == null || web.getUrl() == null || !web.getUrl().startsWith(origin + "/")) return;
+                ReminderReceiver.sync(MainActivity.this, raw);
+                if (!raw.equals("[]") && android.os.Build.VERSION.SDK_INT >= 33
+                    && checkSelfPermission("android.permission.POST_NOTIFICATIONS") != android.content.pm.PackageManager.PERMISSION_GRANTED
+                    && !getPreferences(MODE_PRIVATE).getBoolean("notifications-asked", false)) {
+                    getPreferences(MODE_PRIVATE).edit().putBoolean("notifications-asked", true).apply();
+                    requestPermissions(new String[] {"android.permission.POST_NOTIFICATIONS"}, 1003);
+                }
+            });
+        }
+        @JavascriptInterface public void saveDownload(String name, String type, String encoded) {
+            if (encoded == null || encoded.length() > 7 * 1024 * 1024) return;
+            final byte[] bytes;
+            try { bytes = Base64.decode(encoded, Base64.DEFAULT); }
+            catch (Exception error) { return; }
+            runOnUiThread(() -> {
+                if (web == null || web.getUrl() == null || !web.getUrl().startsWith(origin + "/") || pendingDownload != null) return;
+                pendingDownload = bytes;
+                Intent intent = new Intent(Intent.ACTION_CREATE_DOCUMENT);
+                intent.addCategory(Intent.CATEGORY_OPENABLE);
+                intent.setType(type == null || type.isEmpty() ? "application/octet-stream" : type.split(";")[0]);
+                intent.putExtra(Intent.EXTRA_TITLE, name.replaceAll("[\\\\/:]", "_"));
+                try { startActivityForResult(intent, 1002); }
+                catch (Exception error) { pendingDownload = null; }
+            });
+        }
+    }
+    @Override protected void onActivityResult(int request, int result, Intent data) {
+        super.onActivityResult(request, result, data);
+        Uri uri = result == RESULT_OK && data != null ? data.getData() : null;
+        if (request == 1001 && selectedFile != null) {
+            selectedFile.onReceiveValue(uri == null ? null : new Uri[] {uri}); selectedFile = null;
+        }
+        if (request == 1002) {
+            byte[] bytes = pendingDownload; pendingDownload = null;
+            if (uri != null && bytes != null) {
+                try (OutputStream out = getContentResolver().openOutputStream(uri)) {
+                    if (out == null) throw new java.io.IOException();
+                    out.write(bytes);
+                    Toast.makeText(this, "Archivo guardado", Toast.LENGTH_SHORT).show();
+                } catch (Exception error) { Toast.makeText(this, "No se pudo guardar el archivo", Toast.LENGTH_LONG).show(); }
+            }
+        }
+    }
+    @Override public void onBackPressed() {
+        if (web != null && web.canGoBack()) web.goBack(); else super.onBackPressed();
+    }
+    @Override protected void onPause() {
+        android.webkit.CookieManager.getInstance().flush();
+        super.onPause();
+    }
+    @Override protected void onDestroy() {
+        if (selectedFile != null) selectedFile.onReceiveValue(null);
+        pendingDownload = null;
+        if (web != null) web.destroy();
+        super.onDestroy();
+    }
+}

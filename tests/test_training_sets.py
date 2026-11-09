@@ -125,7 +125,7 @@ def test_series_template_mapping_limits_and_backup_roundtrip(client, users):
     assert restored.status_code == 200, restored.text
     workouts = client.get('/api/workouts', headers=users[1]['headers']).json()['items']
     assert len(workouts) == 1 and workouts[0]['occurred_at'] is None
-    assert workouts[0]['exercises'][0]['set_details'][2] == {'weight_kg': 22.5, 'reps': 8}
+    assert workouts[0]['exercises'][0]['set_details'][2] == {'weight_kg': 22.5, 'reps': 8, 'duration_seconds': None}
     assert workouts[0]['volume_kg'] == 620
 
 

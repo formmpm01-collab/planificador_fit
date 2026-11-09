@@ -1,0 +1,19 @@
+[tool.briefcase]
+project_name = "FitLife local"
+bundle = "com.fitlife.offline"
+version = "0.1.0"
+url = "https://example.invalid"
+author = "FitLife"
+
+[tool.briefcase.app.fitlife_mobile]
+formal_name = "FitLife local"
+description = "Salud, entrenamiento y organización personal en el dispositivo"
+sources = ["src/fitlife_mobile"]
+requires = []
+
+[tool.briefcase.app.fitlife_mobile.iOS]
+requires = [
+    # MOBILE_REQUIREMENTS
+]
+# Loopback only; no general ATS exception for Internet traffic.
+info."NSAppTransportSecurity" = {NSAllowsLocalNetworking = true}

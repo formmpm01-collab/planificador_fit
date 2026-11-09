@@ -16,3 +16,17 @@ dist/
 *.spec
 /android/.gradle/
 /android/local.properties
+/android-offline/.gradle/
+/android-offline/local.properties
+/android-offline/app/src/main/assets/backend.zip
+/android-offline/app/requirements-mobile.txt
+/ios-offline/pyproject.toml
+/ios-offline/src/fitlife_mobile/_backend.zip
+/ios-offline/src/fitlife_mobile/_runtime.py
+/ios-offline/build/
+/ios-offline/dist/
+*.jks
+*.keystore
+*.p12
+*.mobileprovision
+/mobile-release/private/

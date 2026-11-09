@@ -46,3 +46,7 @@ FitLife es una SPA en español servida por FastAPI. Todo código de servidor y t
 .venv/bin/alembic check
 .venv/bin/python scripts/browser_smoke.py
 ```
+
+- El diario guiado separa las sesiones en curso de los entrenamientos finalizados. Los borradores se guardan con If-Match y solo al finalizar se registra actividad, de forma atómica e idempotente. Las series vacías no deben convertirse en resultados realizados. Preservar segundos por serie al editar, exportar y restaurar entrenamientos.
+- Registrar una comida desde una dieta crea una instantánea editable y calcula nutrientes desde gramos reales; los planes no suman consumo automáticamente. Probar los reintentos de `/api/diary/meals` y el aislamiento de `/api/training-sessions`.
+- El entrenamiento presenta un ejercicio cada vez y guarda antes de avanzar o retroceder. Comprobar que las series de los ejercicios ocultos se conservan. Los descansos son modales de pantalla completa; comprobar el aviso visual, la programación de audio, el silencio, Escape, devolución del foco y limpieza de temporizadores sin prometer ejecución con la app cerrada.

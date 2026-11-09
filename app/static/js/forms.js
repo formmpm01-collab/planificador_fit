@@ -77,7 +77,7 @@ function exerciseRow(item = {}) {
     if (list.children.length >= 100) return;
     const row = document.createElement('fieldset');
     row.className = 'exercise-set';
-    row.innerHTML = `<legend></legend><div class="field-grid">${field('Peso (kg)', 'set_weight', entry.weight_kg ?? '', 'number', {required:false})}${field('Repeticiones de la serie', 'set_reps', entry.reps ?? '', 'number', {required:false,step:1,max:1000})}</div><button type="button" class="text-button remove-set">Quitar serie</button>`;
+    row.innerHTML = `<legend></legend><div class="field-grid">${field('Peso (kg)', 'set_weight', entry.weight_kg ?? '', 'number', {required:false})}${field('Tiempo de la serie (s)', 'set_time', entry.duration_seconds ?? '', 'number', {required:false,step:1,max:86400})}${field('Repeticiones de la serie', 'set_reps', entry.reps ?? '', 'number', {required:false,step:1,max:1000})}</div><button type="button" class="text-button remove-set">Quitar serie</button>`;
     row.querySelector('.remove-set').onclick = () => { row.remove(); renumber(); };
     list.append(row);
     renumber();
@@ -138,6 +138,7 @@ function readExercises(root) {
     muscle: val(r, 'muscle'),
     target: val(r, 'target'),
     set_details: r.querySelector('[name="detailed"]').checked ? [...r.querySelectorAll('.exercise-set')].map(entry => ({
+      duration_seconds: val(entry, 'set_time') === '' ? null : num(entry, 'set_time'),
       weight_kg: val(entry, 'set_weight') === '' ? null : num(entry, 'set_weight'),
       reps: val(entry, 'set_reps') === '' ? null : num(entry, 'set_reps')
     })) : []
@@ -193,7 +194,7 @@ export async function resourceForm(root, kind, record = {}) {
     max: 500
   }) + `<div class="field-grid">${text('Cintura (cm)','waist_cm',r.waist_cm ?? '','number',{required:false,max:400})}${text('Grasa corporal (%)','body_fat_percent',r.body_fat_percent ?? '','number',{required:false,max:99})}</div>`;
   if (kind === 'tasks') html += `<div class="field-grid">${text('Prioridad','priority',r.priority || 'medium','select',{items:[['low','Baja'],['medium','Media'],['high','Alta']]})}${text('Estado','status',r.status || 'pending','select',{items:[['pending','Pendiente'],['in_progress','En curso'],['done','Completada']]})}</div>${text('Fecha límite','due_date',r.due_date || '','date',{required:false})}`;
-  if (kind === 'shopping') html += `<div class="field-grid">${text('Cantidad','quantity',r.quantity ?? 1,'number',{min:.01})}${text('Unidad','unit',r.unit || 'ud','text')}</div>${text('Categoría','category',r.category || 'Otros','text')}`;
+  if (kind === 'shopping') html += `<div class="field-grid">${text('Cantidad','quantity',r.quantity ?? 1,'number',{min:.01})}${text('Unidad','unit',r.unit || 'ud','text')}</div>${text('Categoría','category',r.category || 'Otros','text')}${text('Supermercado (opcional)','supermarket',r.supermarket || '', 'text', {required:false,maxlength:120})}`;
   if (kind === 'reminders') html += text('Cuándo avisar', 'remind_at', localDateTime(r.remind_at), 'datetime-local', {help: `Zona horaria: ${session().timezone}`}) + text('Repetición', 'repeat', r.repeat || 'none', 'select', {items: [['none', 'Una vez'], ['daily', 'Cada día'], ['weekly', 'Cada semana']]}) + text('Recordatorio activo', 'enabled', r.enabled ?? true, 'checkbox') + '<p class="field-help">Los avisos se muestran mientras FitLife esté abierto. Activa las notificaciones en Ajustes para recibirlos también fuera de la pestaña.</p>';
   if (['routine', 'diet'].includes(kind)) html += text('Lunes de la semana', 'week_start', r.week_start || dateToday(), 'date') + text('Activar plan', 'active', r.active, 'checkbox') + '<div id="plan-days"></div><button type="button" id="add-day" class="btn btn-light btn-sm mt-3">+ Añadir día</button>';
   if (kind === 'limitations') html += text('Limitación activa', 'active', r.active ?? true, 'checkbox');
@@ -323,6 +324,7 @@ export function readResource(root, kind, original = {}) {
     due_date: get('due_date') || null
   });
   if (kind === 'shopping') Object.assign(body, {
+    supermarket: get('supermarket'),
     quantity: number('quantity'),
     unit: get('unit'),
     category: get('category')

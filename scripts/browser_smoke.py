@@ -87,6 +87,140 @@ def responsive_design_review(page):
     page.evaluate('document.documentElement.dataset.bsTheme = "light"')
 
 
+def guided_diary_review(page):
+    page.goto(BASE + '#summary')
+    page.get_by_role('link', name='Añadir o editar hábitos').click()
+    expect(page.get_by_role('button', name='＋ Añadir hábito', exact=True)).to_be_visible()
+    page.goto(BASE + '#routine')
+    page.evaluate("""async () => {
+        const {api} = await import('/static/js/api.js');
+        const routine = (await api('/routine')).items.find(r => r.title === 'Rutina personal');
+        routine.days[0].exercises.push({name:'Remo con mancuerna',sets:2,reps:12,weight_kg:10,rest_seconds:45});
+        const body = Object.fromEntries(['title','week_start','days','active','notes'].map(k => [k,routine[k]]));
+        await api('/routine/' + routine.id,{method:'PUT',headers:{'If-Match':String(routine.version)},body});
+    }""")
+    page.reload()
+    card = page.locator('.record-card').filter(has=page.get_by_role('heading', name='Rutina personal', exact=True))
+    card.get_by_role('button', name='Iniciar entrenamiento', exact=False).first.click()
+    expect(page.locator('#guided-session')).to_be_visible()
+    expect(page.locator('#exercise-intro')).to_be_visible()
+    expect(page.locator('.session-exercise:visible')).to_have_count(0)
+    expect(page.locator('#next-exercise-name')).to_have_text('Sentadilla')
+    page.get_by_role('button', name='Empezar ejercicio', exact=True).click()
+    expect(page.locator('.session-exercise:visible')).to_have_count(1)
+    expect(page.locator('#session-review')).to_be_hidden()
+    for theme in ['light', 'dark']:
+        page.evaluate('(theme) => document.documentElement.dataset.bsTheme = theme', theme)
+        for width in [320, 390, 1440]:
+            page.set_viewport_size({'width': width, 'height': 900})
+            assert_responsive_layout(page, f'guided {width} {theme}')
+            if width in [390, 1440]:
+                page.screenshot(path=str(ARTIFACTS / f'guided-{width}-{theme}.png'), full_page=True, animations='disabled')
+    first = page.locator('.live-set').first
+    first.get_by_label('Peso (kg)', exact=True).fill('32.5')
+    first.get_by_label('Repeticiones', exact=True).fill('8')
+    first.get_by_label('Tiempo (s)', exact=True).fill('40')
+    # Observe real Web Audio scheduling without replacing the audio engine.
+    page.evaluate("""() => {
+        window.alarmStarts = 0;
+        const create = AudioContext.prototype.createOscillator;
+        AudioContext.prototype.createOscillator = function(...args) {
+            const osc = create.apply(this,args), start = osc.start;
+            osc.start = function(...values) {window.alarmStarts++; return start.apply(this,values);};
+            return osc;
+        };
+    }""")
+    for theme in ['light', 'dark']:
+        page.evaluate('(theme) => document.documentElement.dataset.bsTheme = theme', theme)
+        for width in [390,1440]:
+            page.set_viewport_size({'width':width,'height':900})
+            page.get_by_label('Descanso (segundos)', exact=True).fill('60')
+            page.get_by_role('button', name='Iniciar descanso', exact=True).click()
+            expect(page.locator('#rest-overlay')).to_be_visible()
+            assert page.locator('#rest-overlay').evaluate('(el) => el.getBoundingClientRect().width === innerWidth && el.getBoundingClientRect().height === innerHeight')
+            assert_responsive_layout(page, f'rest {width} {theme}')
+            page.screenshot(path=str(ARTIFACTS / f'rest-{width}-{theme}.png'), animations='disabled')
+            page.get_by_role('button', name='+15 segundos', exact=True).click()
+            expect(page.locator('#rest-countdown')).to_have_text('01:15')
+            page.keyboard.press('Escape')
+            expect(page.locator('#rest-overlay')).to_have_count(0)
+            expect(page.get_by_role('button', name='Iniciar descanso', exact=True)).to_be_focused()
+    assert page.evaluate('window.alarmStarts') == 0
+    page.get_by_label('Descanso (segundos)', exact=True).fill('1')
+    page.get_by_role('button', name='Iniciar descanso', exact=True).click()
+    expect(page.locator('#rest-title')).to_have_text('¡Descanso terminado!')
+    page.wait_for_function('() => window.alarmStarts >= 3')
+    page.get_by_role('button', name='Detener alarma y continuar', exact=True).click()
+    alarms = page.evaluate('window.alarmStarts')
+    page.wait_for_timeout(2700)
+    assert page.evaluate('window.alarmStarts') == alarms
+    # Muting suppresses audio but retains the visual completion signal.
+    page.get_by_role('button', name='Iniciar descanso', exact=True).click()
+    page.get_by_role('button', name='Silenciar alarma', exact=True).click()
+    expect(page.locator('#rest-title')).to_have_text('¡Descanso terminado!')
+    assert page.evaluate('window.alarmStarts') == alarms
+    page.get_by_role('button', name='Detener alarma y continuar', exact=True).click()
+    first.get_by_role('button', name='Medir serie', exact=True).click()
+    first.get_by_role('button', name='Detener serie', exact=False).click()
+    expect(first.get_by_label('Tiempo (s)', exact=True)).not_to_have_value('')
+    first.get_by_label('Tiempo (s)', exact=True).fill('40')
+    # Failed writes keep the live data available for a retry.
+    page.route('**/api/training-sessions/*', lambda route: route.abort() if route.request.method == 'PUT' else route.continue_())
+    first.get_by_role('button', name='Guardar serie', exact=True).click()
+    expect(page.locator('#session-status')).to_contain_text('No se pudo guardar')
+    expect(first.get_by_label('Peso (kg)', exact=True)).to_have_value('32.5')
+    page.unroute('**/api/training-sessions/*')
+    # Keyboard-accessible save, followed by a real reload to check durable drafts.
+    page.get_by_role('button', name='Guardar avance', exact=True).focus()
+    page.keyboard.press('Enter')
+    expect(page.locator('#session-status')).to_contain_text('Avance guardado')
+    page.reload()
+    page.get_by_role('button', name='Empezar ejercicio', exact=True).click()
+    expect(page.locator('.live-set').first.get_by_label('Peso (kg)', exact=True)).to_have_value('32.5')
+    page.get_by_role('link', name='Volver a mis rutinas').click()
+    page.get_by_role('link', name='Continuar entrenamiento', exact=True).first.click()
+    expect(page.locator('#guided-session')).to_be_visible()
+    page.get_by_role('button', name='Empezar ejercicio', exact=True).click()
+    page.get_by_role('button', name='Guardar y siguiente ejercicio', exact=False).click()
+    expect(page.locator('#next-exercise-name')).to_have_text('Remo con mancuerna')
+    expect(page.locator('.session-exercise:visible')).to_have_count(0)
+    page.get_by_role('button', name='Empezar ejercicio', exact=True).click()
+    expect(page.locator('.session-exercise:visible')).to_have_count(1)
+    second = page.locator('.session-exercise:visible .live-set').first
+    second.get_by_label('Peso (kg)', exact=True).fill('12')
+    second.get_by_label('Repeticiones', exact=True).fill('10')
+    page.get_by_role('button', name='Ejercicio anterior', exact=False).click()
+    expect(page.locator('#next-exercise-name')).to_have_text('Sentadilla')
+    page.get_by_role('button', name='Empezar ejercicio', exact=True).click()
+    expect(first.get_by_label('Peso (kg)', exact=True)).to_have_value('32.5')
+    page.get_by_role('button', name='Guardar y siguiente ejercicio', exact=False).click()
+    page.get_by_role('button', name='Empezar ejercicio', exact=True).click()
+    expect(second.get_by_label('Repeticiones', exact=True)).to_have_value('10')
+    page.get_by_role('button', name='Guardar y revisar entrenamiento', exact=False).click()
+    expect(page.locator('#session-review')).to_be_visible()
+    expect(page.locator('.session-exercise:visible')).to_have_count(0)
+    expect(page.locator('#review-summary')).to_contain_text('2 de 5 series')
+    page.get_by_role('button', name='Finalizar entrenamiento', exact=True).click()
+    expect(page.locator('#guided-session')).to_have_count(0)
+    card = page.locator('.record-card').filter(has=page.get_by_role('heading', name='Rutina personal', exact=True))
+    expect(card).to_contain_text('32,5 kg × 8 · 40 s')
+    card.get_by_role('button', name='Ver evolución', exact=True).first.click()
+    expect(page.locator('#editor-fields')).to_contain_text('32.5 kg × 8 rep · 40 s')
+    page.get_by_role('button', name='Cancelar', exact=True).click()
+    page.goto(BASE + '#diet')
+    page.get_by_role('button', name='Registrar esta comida:', exact=False).first.click()
+    expect(page.get_by_role('heading', name='Registrar comida del plan')).to_be_visible()
+    page.get_by_label('Cantidad (g)', exact=True).first.fill('123')
+    page.get_by_label('Título', exact=True).fill('Comida guiada de prueba')
+    page.get_by_role('button', name='Guardar cambios', exact=True).click()
+    expect(page.get_by_role('dialog')).not_to_be_visible()
+    page.goto(BASE + '#nutrition')
+    card = page.locator('.record-card').filter(has=page.get_by_role('heading', name='Comida guiada de prueba', exact=True))
+    expect(card).to_contain_text('123 g')
+    page.set_viewport_size({'width':1440,'height':1100})
+    page.evaluate('document.documentElement.dataset.bsTheme = "light"')
+
+
 def main():
     with tempfile.TemporaryDirectory(prefix="fitlife-browser-") as temporary:
         env = {
@@ -252,8 +386,17 @@ def main():
                     page.get_by_label("Cantidad", exact=True).fill("6")
                     page.get_by_label("Unidad", exact=True).fill("ud")
                     page.get_by_label("Categoría", exact=True).fill("Verdura")
+                    page.get_by_label("Supermercado (opcional)", exact=True).fill("Mercado Norte")
                     page.get_by_role("button", name="Guardar cambios", exact=True).click()
                     expect(page.locator("#main").get_by_role("heading", name="Tomates")).to_be_visible()
+                    expect(page.locator('.shopping-store-title')).to_have_text('🛒 Mercado Norte')
+                    with page.expect_download() as shopping_download:
+                        page.get_by_role('button', name='Descargar lista', exact=True).click()
+                    assert 'Mercado Norte' in shopping_download.value.path().read_text()
+                    page.get_by_role('button', name='Recordarme la compra', exact=True).click()
+                    expect(page.get_by_label('Título', exact=True)).to_have_value('Hacer la compra')
+                    page.get_by_role('button', name='Guardar cambios', exact=True).click()
+                    expect(page.get_by_role('dialog')).not_to_be_visible()
                     page.get_by_role('button', name='Guardar lista favorita', exact=True).click()
                     page.get_by_label('Nombre de la lista', exact=True).fill('Compra de verduras')
                     page.get_by_role('button', name='Guardar cambios', exact=True).click()
@@ -499,6 +642,7 @@ def main():
                     page.get_by_role("button", name="Entrar en FitLife").click()
                     expect(page.get_by_role("heading", name="Hola, Alex")).to_be_visible()
                     page.set_viewport_size({'width': 1440, 'height': 1100})
+                    guided_diary_review(page)
                     responsive_design_review(page)
                     page.goto(BASE + '#settings')
                     page.get_by_role('tab', name='Mis datos', exact=False).click()
@@ -534,6 +678,13 @@ def main():
                     page.goto(BASE + "/docs")
                     expect(page.locator(".swagger-ui")).to_be_visible()
                     expect(page.locator(".info .title")).to_contain_text("FitLife")
+                    # Android downloads must work with connect-src self, without fetching blob URLs.
+                    page.evaluate("() => {window.nativeProof = null; window.FitLifeDocuments = {syncReminders:()=>{},saveDownload:(name,type,data)=>window.nativeProof={name,type,data}};}")
+                    page.evaluate((ROOT / 'android-offline/app/src/main/assets/mobile-downloads.js').read_text())
+                    page.evaluate("() => {const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['Prueba privada Android'],{type:'text/plain'}));a.download='proof.txt';a.click();}")
+                    page.wait_for_function('() => window.nativeProof !== null')
+                    assert page.evaluate('window.nativeProof.name') == 'proof.txt'
+                    assert page.evaluate('atob(window.nativeProof.data)') == 'Prueba privada Android'
                     assert not errors, errors
                     browser.close()
                     print(

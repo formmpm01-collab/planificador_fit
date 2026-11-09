@@ -43,6 +43,7 @@ class GoalIn(Macros):
 
 
 class ExerciseSet(Input):
+    duration_seconds: int | None = Field(default=None, ge=0, le=86400)
     reps: int | None = Field(default=None, ge=0, le=1000)
     weight_kg: Positive | None = None
 
@@ -102,6 +103,7 @@ class TaskBoardChange(Input):
 
 
 class ShoppingItemIn(Input):
+    supermarket: str = Field(default="", max_length=120)
     title: Title
     quantity: Annotated[float, Field(gt=0, le=100000)] = 1
     unit: Annotated[str, Field(min_length=1, max_length=30)] = "ud"

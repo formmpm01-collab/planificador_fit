@@ -110,6 +110,7 @@ class ShoppingItem(Owned, Base):
     title: Mapped[str] = mapped_column(String(160))
     quantity: Mapped[float] = mapped_column(default=1)
     unit: Mapped[str] = mapped_column(String(30), default="ud")
+    supermarket: Mapped[str] = mapped_column(String(120), default="")
     category: Mapped[str] = mapped_column(String(80), default="Otros")
     notes: Mapped[str] = mapped_column(Text, default="")
     status: Mapped[str] = mapped_column(String(15), default="pending", index=True)
@@ -126,6 +127,7 @@ class ShoppingPurchase(Base):
     title: Mapped[str] = mapped_column(String(160))
     quantity: Mapped[float]
     unit: Mapped[str] = mapped_column(String(30))
+    supermarket: Mapped[str] = mapped_column(String(120), default="")
     category: Mapped[str] = mapped_column(String(80))
     purchased_at: Mapped[datetime] = mapped_column(default=now, index=True)
 
@@ -229,3 +231,11 @@ class Reminder(Owned, Base):
 
 
 Index("ix_events_owner_start", Event.owner_id, Event.start_at)
+
+
+class TrainingSession(Owned, Base):
+    __tablename__ = 'training_sessions'
+    day: Mapped[int]
+    data: Mapped[dict] = mapped_column(JSON)
+    finished: Mapped[bool] = mapped_column(default=False)
+    result: Mapped[dict | None] = mapped_column(JSON, nullable=True)
