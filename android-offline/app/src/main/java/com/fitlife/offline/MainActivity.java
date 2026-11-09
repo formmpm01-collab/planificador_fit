@@ -45,7 +45,7 @@ public final class MainActivity extends Activity {
             } catch (Exception error) {
                 if (BuildConfig.DEBUG) android.util.Log.e("FitLifeBoot", error.getMessage());
                 // Do not include secrets or Python exception bodies in the UI or logs.
-                runOnUiThread(() -> status.setText("No se pudo iniciar FitLife local. Esta compilación experimental necesita revisión de compatibilidad."));
+                runOnUiThread(() -> status.setText("No se pudo abrir FitLife. Cierra la aplicación y vuelve a intentarlo."));
             }
         }, "fitlife-start").start();
     }
@@ -65,6 +65,9 @@ public final class MainActivity extends Activity {
         web.getSettings().setAllowFileAccess(false);
         web.getSettings().setAllowContentAccess(false);
         web.addJavascriptInterface(new Documents(), "FitLifeDocuments");
+        if (androidx.webkit.WebViewFeature.isFeatureSupported(androidx.webkit.WebViewFeature.DOCUMENT_START_SCRIPT)) {
+            androidx.webkit.WebViewCompat.addDocumentStartJavaScript(web, downloadHook, java.util.Collections.singleton(url));
+        }
         web.setWebChromeClient(new WebChromeClient() {
             @Override public boolean onShowFileChooser(WebView view, ValueCallback<Uri[]> callback, FileChooserParams params) {
                 if (selectedFile != null) selectedFile.onReceiveValue(null);
@@ -78,6 +81,9 @@ public final class MainActivity extends Activity {
             }
         });
         web.setWebViewClient(new WebViewClient() {
+            @Override public void onPageCommitVisible(WebView view, String pageUrl) {
+                if (pageUrl.startsWith(origin + "/")) view.evaluateJavascript(downloadHook, null);
+            }
             @Override public void onPageFinished(WebView view, String pageUrl) {
                 if (pageUrl.startsWith(origin + "/")) view.evaluateJavascript(downloadHook, null);
             }
@@ -102,10 +108,42 @@ public final class MainActivity extends Activity {
         web.loadUrl(url + "/");
     }
     public final class Documents {
+        @JavascriptInterface public void updateReminder(String raw, String removedId) {
+            if (raw == null || removedId == null || raw.length() > 32768 || removedId.length() > 100) return;
+            runOnUiThread(() -> {
+                if (web == null || web.getUrl() == null || !web.getUrl().startsWith(origin + "/")) return;
+                ReminderReceiver.update(MainActivity.this,raw,removedId);
+                if (!raw.isEmpty()) {
+                    try { if (new org.json.JSONObject(raw).optBoolean("enabled",false)) requestNotificationsIfNeeded(); }
+                    catch (Exception ignored) {}
+                }
+            });
+        }
+        private void requestNotificationsIfNeeded() {
+            if (android.os.Build.VERSION.SDK_INT >= 33
+                && checkSelfPermission("android.permission.POST_NOTIFICATIONS") != android.content.pm.PackageManager.PERMISSION_GRANTED
+                && !getPreferences(MODE_PRIVATE).getBoolean("notifications-asked",false)) {
+                getPreferences(MODE_PRIVATE).edit().putBoolean("notifications-asked",true).apply();
+                requestPermissions(new String[] {"android.permission.POST_NOTIFICATIONS"},1003);
+            }
+        }
+        @JavascriptInterface public void requestNotifications() {
+            runOnUiThread(() -> {
+                if (android.os.Build.VERSION.SDK_INT >= 33
+                    && checkSelfPermission("android.permission.POST_NOTIFICATIONS") != android.content.pm.PackageManager.PERMISSION_GRANTED
+                    && (!getPreferences(MODE_PRIVATE).getBoolean("notifications-asked",false) || shouldShowRequestPermissionRationale("android.permission.POST_NOTIFICATIONS"))) {
+                    getPreferences(MODE_PRIVATE).edit().putBoolean("notifications-asked",true).apply();
+                    requestPermissions(new String[] {"android.permission.POST_NOTIFICATIONS"},1003);
+                } else {
+                    startActivity(new Intent(android.provider.Settings.ACTION_APP_NOTIFICATION_SETTINGS)
+                        .putExtra(android.provider.Settings.EXTRA_APP_PACKAGE,getPackageName()));
+                }
+            });
+        }
         @JavascriptInterface public void syncReminders(String raw) {
             if (raw == null || raw.length() > 1024 * 1024) return;
             runOnUiThread(() -> {
-                if (web == null || web.getUrl() == null || !web.getUrl().startsWith(origin + "/")) return;
+                if (web == null || web.getUrl() == null || !web.getUrl().startsWith(origin + "/")) { if (BuildConfig.DEBUG) android.util.Log.w("FitLifeNative", "WebView state not ready for reminders"); return; }
                 ReminderReceiver.sync(MainActivity.this, raw);
                 if (!raw.equals("[]") && android.os.Build.VERSION.SDK_INT >= 33
                     && checkSelfPermission("android.permission.POST_NOTIFICATIONS") != android.content.pm.PackageManager.PERMISSION_GRANTED

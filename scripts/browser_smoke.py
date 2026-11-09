@@ -37,6 +37,44 @@ def assert_responsive_layout(page, context):
     assert not issues, f'{context}: {issues}'
 
 
+def mobile_menu_review(page):
+    for theme in ['light', 'dark']:
+        for width, height in [(320, 568), (390, 844), (412, 865), (667, 375)]:
+            page.set_viewport_size({'width': width, 'height': height})
+            page.evaluate('(theme) => document.documentElement.dataset.bsTheme = theme', theme)
+            page.locator('#menu-toggle').click()
+            expect(page.locator('#menu-close')).to_be_focused()
+            layout = page.locator('#sidebar').evaluate("""el => {
+                const r = el.getBoundingClientRect(), css = getComputedStyle(el);
+                return {left:r.left, top:r.top, width:r.width, height:r.height,
+                    transform:css.transform, scrollWidth:el.scrollWidth, clientWidth:el.clientWidth};
+            }""")
+            assert layout['width'] == width, f'Mobile menu must fill viewport: {layout}'
+            assert layout['left'] == 0 and layout['top'] == 0 and layout['height'] == height
+            assert layout['transform'] == 'none', 'Avoid transformed menu layers in Android WebView'
+            assert layout['scrollWidth'] <= layout['clientWidth'], 'Menu content clipped horizontally'
+            for link in page.locator('#navigation a').all():
+                link.scroll_into_view_if_needed()
+                box = link.bounding_box()
+                assert box['width'] >= 200 and box['height'] >= 48
+            page.locator('#logout').scroll_into_view_if_needed()
+            expect(page.locator('#logout')).to_be_in_viewport()
+            page.locator('#menu-close').scroll_into_view_if_needed()
+            if width == 390:
+                page.screenshot(path=str(ARTIFACTS / f'mobile-menu-{theme}.png'), animations='disabled')
+            # Focus trap and Escape preserve keyboard access and close reliably.
+            page.locator('#logout').focus()
+            page.keyboard.press('Tab')
+            expect(page.locator('#sidebar .brand')).to_be_focused()
+            page.keyboard.press('Escape')
+            expect(page.locator('#sidebar')).not_to_be_visible()
+            expect(page.locator('#menu-toggle')).to_be_focused()
+            expect(page.locator('#mobile-navigation')).to_be_visible()
+    page.set_viewport_size({'width': 1440, 'height': 1100})
+    page.evaluate('document.documentElement.dataset.bsTheme = "light"')
+    expect(page.locator('#sidebar')).to_be_visible()
+
+
 def responsive_design_review(page):
     routes = ['summary', 'workouts', 'routine', 'nutrition', 'diet', 'tasks', 'shopping', 'calendar', 'settings']
     cases = [(320, 740), (390, 844), (844, 390), (768, 1024), (1024, 768), (1440, 900), (1920, 1080)]
@@ -271,6 +309,7 @@ def main():
                     page.get_by_label("Contraseña", exact=True).fill("strong-browser-password")
                     page.get_by_role("button", name="Crear mi cuenta").click()
                     expect(page.get_by_role("heading", name="Hola, Alex")).to_be_visible()
+                    mobile_menu_review(page)
                     page.locator('a[data-nav="settings"]').click()
                     page.get_by_label('Entrenamientos por semana', exact=True).fill('4')
                     page.get_by_label('Peso objetivo (kg, opcional)', exact=True).fill('75')
@@ -678,6 +717,16 @@ def main():
                     page.goto(BASE + "/docs")
                     expect(page.locator(".swagger-ui")).to_be_visible()
                     expect(page.locator(".info .title")).to_contain_text("FitLife")
+                    # A native post-save failure must not turn a committed write into an API failure.
+                    native_hook = page.evaluate("""async () => {
+                        const {api}=await import('/static/js/api.js');
+                        const original=window.fetch, calls=[];
+                        window.fetch=async()=>new Response(JSON.stringify({saved:true}),{status:201,headers:{'Content-Type':'application/json'}});
+                        window.fitlifeAfterWrite=async path=>{calls.push(path);throw new Error('native scheduling failed')};
+                        try {const result=await api('/tasks',{method:'POST',body:{title:'test'}});await api('/tasks');return {result,calls};}
+                        finally {window.fetch=original;delete window.fitlifeAfterWrite;}
+                    }""")
+                    assert native_hook == {'result':{'saved':True},'calls':['/tasks']}
                     # Android downloads must work with connect-src self, without fetching blob URLs.
                     page.evaluate("() => {window.nativeProof = null; window.FitLifeDocuments = {syncReminders:()=>{},saveDownload:(name,type,data)=>window.nativeProof={name,type,data}};}")
                     page.evaluate((ROOT / 'android-offline/app/src/main/assets/mobile-downloads.js').read_text())

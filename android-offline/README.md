@@ -1,43 +1,47 @@
-# Android autónomo: experimento aislado
+# FitLife Android autónomo
 
-Estado: fuentes y arranque Python preparados. **Todavía no hay un APK autónomo compilado ni validado en Android.** El APK de `dist/FitLife-privada-debug.apk` sigue siendo la versión que necesita el ordenador.
+El empaquetado incluye Python 3.14, FastAPI, SQLite y los recursos web dentro del APK. Arranca automáticamente un servidor interno en `127.0.0.1` del propio teléfono; no pide URL, no usa el servidor del ordenador y no requiere desplegar infraestructura.
 
-Esta variante usa un identificador separado `com.fitlife.offline.experiment`, Python 3.14 con Chaquopy 17.2.0 y el backend compartido FastAPI/SQLite. No modifica `app/desktop.py`, `android/`, los requisitos del ordenador ni su base. El ZIP generado contiene únicamente código, recursos de la SPA y migraciones, nunca cuentas, bases ni secretos. Android crea claves y SQLite bajo su almacenamiento privado y desactiva copias de seguridad automáticas. Desinstalar borra los datos: exportar antes una copia cifrada.
+## Instalación privada
 
-## Construcción reproducible de la prueba
+El archivo de entrega se prepara como `dist/FitLife-Android-1.0.1.apk`. Es para Android 8 o posterior con procesador ARM de 64 bits. Enviarlo al móvil por un medio privado, abrir el archivo y conceder a esa aplicación permiso para instalarlo cuando Android lo solicite. No confundir con `FitLife-privada-debug.apk`, el contenedor antiguo que requiere un servidor externo.
 
-Requisitos del equipo de compilación (no del móvil): JDK 17, Gradle 8.9, SDK Android con plataforma 35 y build-tools compatibles, Python 3.14. Configurar `ANDROID_HOME` y `JAVA_HOME` según la instalación. No hace falta Node.js.
+La cuenta se crea localmente dentro de la nueva aplicación. Los datos del PC no se copian automáticamente: se pueden trasladar con una copia portable cifrada. No se incluyen cuentas, contraseñas, bases de datos ni claves del desarrollador dentro del APK.
 
-Desde la raíz del repositorio:
+## Funciones adaptadas a Android
+
+- WebView con insets de barras/teclado y conservación de la vista al rotar.
+- Selección de Excel/copia mediante `ACTION_OPEN_DOCUMENT` y exportación mediante `ACTION_CREATE_DOCUMENT`, sin permisos generales de almacenamiento.
+- Descargas Blob manejadas por FileReader; no se relaja la CSP para permitir `fetch(blob:)`.
+- Recordatorios locales programados mediante AlarmManager/NotificationManager y permiso de notificaciones. Se guardan y reprograman al reiniciar el dispositivo, sin necesitar abierto el servidor Python para entregar el aviso. Android puede retrasar avisos por ahorro de batería; no se solicita acceso de alarmas exactas.
+- Cancelación de recordatorios y notificaciones al borrar/desactivar o cerrar sesión; recurrencias con zona horaria local. Tras forzar la detención desde Ajustes, Android puede suspenderlos hasta volver a abrir la app.
+- SQLite/claves en almacenamiento privado, backup automático del sistema desactivado, servidor solo loopback, release no depurable. La copia portable está cifrada; SQLite no se anuncia como cifrada.
+
+## Compilación
 
 ```sh
 .venv/bin/python scripts/build_android_offline.py
+.venv/bin/python scripts/build_android_private_release.py
 ```
 
-La preparación genera `backend.zip` y `requirements-mobile.txt`, excluyendo el driver PostgreSQL. Gradle debe resolver todas las dependencias nativas para arm64-v8a y x86_64, especialmente pydantic-core, argon2-cffi-bindings, cryptography, cffi y greenlet. Su compatibilidad con Python 3.14 Android **no está aún verificada**. No omitir ni sustituir seguridad o versiones silenciosamente si faltan wheels: detener la construcción y documentar qué paquete necesita una compilación Android específica.
+Se detectan JDK 17 y Gradle 8.9 aislados en `.cache/android-tools`, y el SDK de Android Studio. La firma privada estable se conserva en `.private/android-signing/` con permisos restrictivos y excluida de Git. **Guardar una copia segura de esta carpeta: es necesaria para firmar futuras actualizaciones sin desinstalar y perder datos. No compartirla con el APK.** Para otra firma explícita usar las variables descritas en `mobile-release/README.md`.
 
-Solo si Gradle termina correctamente se crea `dist/FitLife-autonoma-experimental-debug.apk`. Compartir ese archivo por un medio privado e instalarlo manualmente permite probar sin USB, ordenador, Wi-Fi o despliegue durante el uso. La primera compilación necesita Internet para herramientas/dependencias. El permiso INTERNET permite sockets locales; el backend escucha únicamente en 127.0.0.1 y no usa servidor remoto.
+El script release genera APK y AAB en `dist/android-release`. No publica en Google Play ni sube datos. Antes de distribuir una nueva versión, incrementar `versionCode`/`versionName`, verificar firma, alineación de 16 KB y recorridos Android.
 
-## Pruebas realizadas y pendientes
+## Dependencias nativas y pruebas
 
-La prueba `tests/test_android_offline.py` verifica que el paquete no incluye datos personales y ejecuta el arranque Python en procesos separados del escritorio: migraciones, registro, compras y persistencia tras reiniciar. Esto valida el adaptador en el host, **no sustituye la ejecución Android**.
+Las cinco dependencias que no tenían ruedas Android compatibles se compilan desde sus fuentes, manteniendo las versiones del escritorio: Argon2 bindings, CFFI, cryptography, greenlet y pydantic-core. Ver `mobile-release/android-native/README.md`. Conservar las wheels arm64 y el manifiesto de hashes para reconstrucciones. No cambiar algoritmos ni degradar Python para eludir dependencias.
 
-Antes de distribuir una versión de pruebas utilizable:
+Prueba real del APK debug en emulador arm64:
 
-1. Conseguir una compilación con todas las wheels nativas y ejecutar en emulador/móvil arm64.
-2. Probar en modo avión: registro, cierre/reapertura, rutinas, dietas, compras y temporizadores.
-3. Implementar selección de Excel mediante Storage Access Framework y descargas/copias mediante documentos Android. El WebView inicial aún no incorpora esos puentes; la importación/exportación web no está lista en este contenedor.
-4. Probar cookies, renovación de sesión, WebView, criptografía, cambios de versión y migraciones con datos existentes; hacer copia SQLite antes de migrar una instalación con datos reales.
-5. Implementar recordatorios nativos y permisos Android para avisar con la app cerrada. Mientras tanto, los recordatorios solo funcionan con la vista abierta, como en escritorio.
-6. Revisar acceso al loopback por otras apps, navegación, interrupciones de proceso, ciclo de vida y bloqueo de pantalla; no prometer temporizadores con la pantalla bloqueada.
-7. Firmar con una clave de pruebas estable fuera del repositorio para que futuras APK actualicen sin perder datos. El certificado debug automático solo sirve para la prueba de compilación.
+```sh
+.venv/bin/python scripts/android_apk_smoke.py --serial emulator-5554 --reset-test-data
+```
 
-El proyecto web/escritorio continúa usando sus comandos actuales. Los datos del ordenador y móvil son independientes; las copias cifradas serán el mecanismo manual de traslado cuando se implemente el puente de documentos.
+El último argumento borra únicamente la cuenta/datos sintéticos de FitLife en ese emulador. El script rechaza teléfonos reales. La evidencia queda en `artifacts/android-smoke.json`; la firma y el binario release deben comprobarse además por separado. Las pruebas de host no sustituyen las del emulador; las de emulador no certifican todos los modelos de teléfono ni la aceptación de una tienda.
 
-Referencias: https://chaquo.com/chaquopy/doc/current/android.html y https://docs.python.org/3.14/using/android.html
+El proyecto antiguo `android/`, la aplicación de escritorio, las dependencias de `.venv` y la base personal del ordenador permanecen independientes.
 
-## Compilación real tras instalar Android Studio
+### Actualización 1.0.1: menú móvil
 
-Se han preparado JDK 17 (Eclipse Adoptium) y Gradle 8.9 en `.cache/android-tools/`, verificando sus checksums. El script detecta automáticamente esas herramientas y el SDK habitual de Android Studio; no cambia el Java global. La primera compilación real instaló SDK Platform 35 y Build-Tools 34 con las licencias existentes y llegó a `installDebugPythonRequirements`.
-
-Bloqueo observado: `argon2-cffi-bindings==26.1.0` no tiene distribución compatible en los índices consultados para Python 3.14/arm64 Android. Por tanto no se ha generado un APK autónomo nuevo. Se necesita proporcionar una wheel Android compatible de esta dependencia (y comprobar las demás), conservando Argon2. No es un problema que se solucione reinstalando Android Studio. El APK antiguo sigue necesitando el ordenador.
+El menú móvil ocupa la pantalla completa, con una superficie opaca sin transformaciones ni desenfoques, botones amplios y cierre accesible por teclado. La navegación inferior y el menú de escritorio se conservan. La versión tiene `versionCode 2` y usa la misma firma local para actualizar sin desinstalar. Pruebas: `mobile_menu_review` en `scripts/browser_smoke.py`, ambos temas, 320–667 px y orientación horizontal; capturas en `artifacts/mobile-menu-*.png`.

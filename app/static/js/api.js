@@ -64,7 +64,10 @@ export async function api(path, options = {}, retry = true) {
     requestError.status = response.status;
     throw requestError;
   }
-  if (response.status === 204) return null;
-  if (options.blob) return response.blob();
-  return response.json();
+  const result = response.status === 204 ? null : options.blob ? await response.blob() : await response.json();
+  // Optional native adapter. A saved API write stays successful even if the OS adapter fails.
+  if (['POST', 'PUT', 'PATCH', 'DELETE'].includes((options.method || '').toUpperCase()) && typeof window.fitlifeAfterWrite === 'function') {
+    try { await window.fitlifeAfterWrite(path, result, {timezone:user?.timezone, method:options.method}); } catch { /* Retry native reconciliation when the app resumes. */ }
+  }
+  return result;
 }

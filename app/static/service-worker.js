@@ -1,4 +1,4 @@
-const CACHE = "fitlife-shell-v12-shopping-stores";
+const CACHE = "fitlife-shell-v14-mobile-menu";
 const SHELL = [
   "/static/js/rest-timer.js",
   "/static/js/guided.js",

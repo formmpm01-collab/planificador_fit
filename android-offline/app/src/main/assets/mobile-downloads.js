@@ -36,19 +36,28 @@
     syncing = work;
     try {await work;} finally {if (syncing === work) syncing = null;}
   };
-  const originalFetch = window.fetch;
-  window.fetch = async function(input, options) {
-    const response = await originalFetch.call(this,input,options);
-    const url = new URL(typeof input === 'string' ? input : input.url, location.href);
-    const method = options?.method || input.method || 'GET';
-    if (url.origin === location.origin && response.ok) {
-      if (url.pathname === '/api/auth/logout' || url.pathname === '/api/auth/password/change' || url.pathname === '/api/auth/password-reset/confirm') FitLifeDocuments.syncReminders('[]');
-      else if (method !== 'GET' && (url.pathname.startsWith('/api/reminders') || url.pathname === '/api/backups/restore' || url.pathname === '/api/profile')) await sync(true);
-      else if (['/api/auth/login','/api/auth/register'].includes(url.pathname)) setTimeout(sync, 250);
+  window.fitlifeAfterWrite = async (path, data, context = {}) => {
+    if (path.startsWith('/reminders') && data?.id && typeof FitLifeDocuments.updateReminder === 'function') {
+      FitLifeDocuments.updateReminder(JSON.stringify({id:data.id,version:data.version,title:data.title,
+        remind_at:data.remind_at,repeat:data.repeat,enabled:data.enabled,timezone:context.timezone || 'Europe/Madrid'}), '');
+      return;
     }
-    return response;
+    if (path.startsWith('/reminders/') && context.method === 'DELETE' && typeof FitLifeDocuments.updateReminder === 'function') {
+      FitLifeDocuments.updateReminder('', path.split('/').at(-1));
+      return;
+    }
+    if (['/auth/logout','/auth/password/change','/auth/password-reset/confirm'].includes(path)) FitLifeDocuments.syncReminders('[]');
+    else if (path.startsWith('/reminders') || path === '/backups/restore' || path === '/profile') await sync(true);
+    else if (['/auth/login','/auth/register'].includes(path)) setTimeout(sync, 250);
   };
-  window.addEventListener('session-expired', () => FitLifeDocuments.syncReminders('[]'));
+  document.addEventListener('click', event => {
+    if (!event.target.closest('#enable-notifications') || typeof FitLifeDocuments.requestNotifications !== 'function') return;
+    event.preventDefault(); event.stopImmediatePropagation();
+    const status = document.querySelector('#notification-status');
+    if (status) status.textContent = 'Configura el permiso de avisos en Android.';
+    FitLifeDocuments.requestNotifications();
+  }, true);
+  window.addEventListener('session-expired' , () => FitLifeDocuments.syncReminders('[]'));
   setInterval(sync, 30000);
   setTimeout(sync, 1500);
   const click = HTMLAnchorElement.prototype.click;

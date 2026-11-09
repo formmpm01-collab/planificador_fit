@@ -63,7 +63,17 @@ public final class ReminderReceiver extends BroadcastReceiver {
                 if (!found) schedule(c,item,false);
             }
             prefs(c).edit().putString("items",next.toString()).apply();
-        } catch (Exception ignored) { /* Never log reminder contents. */ }
+        } catch (Exception ignored) { android.util.Log.w("FitLifeNative", "Reminder sync failed: " + ignored.getClass().getSimpleName()); }
+    }
+    public static void update(Context c, String raw, String removedId) {
+        try {
+            JSONObject change=raw.isEmpty() ? null : new JSONObject(raw);
+            String ident=change == null ? removedId : change.getString("id");
+            JSONArray old=new JSONArray(prefs(c).getString("items","[]")), rows=new JSONArray();
+            for (int i=0;i<old.length();i++) if (!old.getJSONObject(i).getString("id").equals(ident)) rows.put(old.getJSONObject(i));
+            if (change != null && change.optBoolean("enabled",false)) rows.put(change);
+            sync(c,rows.toString());
+        } catch (Exception error) { android.util.Log.w("FitLifeNative", "Reminder update failed: " + error.getClass().getSimpleName()); }
     }
     @Override public void onReceive(Context c, Intent intent) {
         try {

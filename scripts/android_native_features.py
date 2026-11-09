@@ -87,8 +87,12 @@ def exercise(page, run):
     else:
         raise AssertionError("La descarga nativa no conserva los bytes del archivo")
     page.wait_for_timeout(800)
+    print("Android: descarga guardada", flush=True)
     upload_template("routine", "FitLife-rutina-demo.xlsx")
+    print("Android: rutina importada", flush=True)
     upload_template("diet", "FitLife-dieta-demo.xlsx")
+    print("Android: dieta importada", flush=True)
+    page.wait_for_function("() => typeof window.fitlifeAfterWrite === 'function'")
     backup = page.evaluate("""async()=>{
         const {api}=await import('/static/js/api.js');
         const blob=await api('/backups/export',{method:'POST',body:{passphrase:'private-android-backup-test'},blob:true});
@@ -96,13 +100,18 @@ def exercise(page, run):
         return await api('/backups/restore',{method:'POST',body});
     }""")
     assert backup["created"] == 0
-    ident = page.evaluate(
-        """async()=>{const {api}=await import('/static/js/api.js');const r=await api('/reminders',{method:'POST',body:{title:'Prueba notificación APK',remind_at:new Date(Date.now()+10000).toISOString(),repeat:'none',enabled:true}});return r.id;}"""
+    print("Android: copia cifrada restaurada", flush=True)
+    reminder = page.evaluate(
+        """async()=>{const {api}=await import('/static/js/api.js');const r=await api('/reminders',{method:'POST',body:{title:'Prueba notificación APK '+Date.now(),remind_at:new Date(Date.now()+10000).toISOString(),repeat:'none',enabled:true}});return {id:r.id,title:r.title};}"""
     )
+    ident = reminder["id"]
     for _ in range(20):
-        raw = run(
-            "shell", "run-as", "com.fitlife.offline.experiment", "cat", "shared_prefs/local-reminders.xml"
-        )
+        try:
+            raw = run(
+                "shell", "run-as", "com.fitlife.offline.experiment", "cat", "shared_prefs/local-reminders.xml"
+            )
+        except Exception:
+            raw = ""
         if ident in raw:
             break
         page.wait_for_timeout(300)
@@ -111,7 +120,7 @@ def exercise(page, run):
     run("shell", "input", "keyevent", "3")
     for _ in range(90):
         notification = run("shell", "dumpsys", "notification", "--noredact")
-        if "Prueba notificación APK" in notification:
+        if reminder["title"] in notification:
             break
         time.sleep(1)
     else:

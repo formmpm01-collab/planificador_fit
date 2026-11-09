@@ -1,6 +1,6 @@
 # Preparación de entrega Android e iOS
 
-Estado: fuentes de empaquetado y herramientas de comprobación preparadas. **No existen binarios autónomos finales verificados.** El escritorio conserva su configuración, dependencias y base. Cada móvil conserva datos propios: no hay sincronización automática entre dispositivos.
+Estado: Android ya dispone de compilación autónoma privada firmada; su evidencia se conserva por binario. iOS sigue en preparación, sin IPA compilado. La entrega pública en tiendas no está aprobada. El escritorio conserva su configuración, dependencias y base. Cada móvil conserva datos propios: no hay sincronización automática entre dispositivos.
 
 ## Rutas de compilación
 
@@ -31,6 +31,8 @@ python scripts/mobile_release_check.py ios dist/ios-release
 
 La comprobación rechaza entregas sin pruebas o cuyo hash no corresponde al binario. Verifica la integridad/completitud del registro, no certifica que las pruebas declaradas se hayan ejecutado. La aprobación humana y cualquier subida a tiendas siguen siendo pasos separados. No introducir certificados, perfiles, claves ni datos de salud en las evidencias versionadas.
 
-## Herramientas ausentes detectadas en este equipo
+## Estado del equipo
 
-Android Studio y su SDK ya están instalados; se han preparado JDK 17 y Gradle 8.9 aislados en la caché del proyecto. La compilación real llega a las dependencias Python y falla por ausencia de una distribución Android compatible de argon2-cffi-bindings 26.1.0. Aún falta Xcode completo. No se han proporcionado claves de firma o un equipo Apple. Una entrega final requiere resolver esos bloqueos y los requisitos anteriores.
+Android Studio, SDK 35, JDK 17 y Gradle 8.9 están preparados. Las dependencias nativas Android se han compilado para Python 3.14/arm64 manteniendo los pins de escritorio; ver `android-native/README.md`. La firma de la entrega privada se guarda fuera de Git en `.private/android-signing/`; conservar una copia segura para futuras actualizaciones. No se ha publicado nada en tiendas.
+
+Xcode completo y el equipo/certificados Apple continúan pendientes para iOS. Los controles de distribución final exigen evidencia física y revisiones adicionales: un APK privado probado en emulador no equivale a aprobar todos los puntos de publicación.
