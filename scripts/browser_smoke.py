@@ -37,6 +37,83 @@ def assert_responsive_layout(page, context):
     assert not issues, f'{context}: {issues}'
 
 
+def adversarial_journey_review(page):
+    # User text stays literal in the board, editor and delete confirmation.
+    title = '<img src=x onerror="window.qaXss=1">'
+    page.goto(BASE + '#tasks')
+    page.get_by_role('button', name='＋ Añadir', exact=True).click()
+    page.get_by_label('Título', exact=True).fill(title)
+    page.get_by_label('Notas', exact=True).fill('<script>window.qaXss=1</script>')
+    page.get_by_role('button', name='Guardar cambios', exact=True).click()
+    card = page.locator('[data-board-task]').filter(has=page.get_by_role('heading', name=title, exact=True))
+    expect(card).to_be_visible()
+    assert page.evaluate('window.qaXss === undefined')
+    expect(card.locator('img,script')).to_have_count(0)
+    card.get_by_role('button', name='Editar', exact=True).click()
+    expect(page.get_by_label('Título', exact=True)).to_have_value(title)
+    page.get_by_role('button', name='Cancelar', exact=True).click()
+    card.get_by_role('button', name='Eliminar ' + title, exact=True).click()
+    page.locator('#confirm-yes').click()
+    expect(card).to_have_count(0)
+
+    # Editing a recurring event in a different profile zone must not change its zone.
+    event = page.evaluate("""async () => {
+        const {api,session} = await import('/static/js/api.js');
+        const {dateToday} = await import('/static/js/forms.js');
+        const day = dateToday();
+        const event = await api('/calendar',{method:'POST',body:{title:'Recurrencia QA',
+            start_at:day+'T12:00:00Z',end_at:day+'T13:00:00Z',timezone:'Europe/Madrid',
+            recurrence:['RRULE:FREQ=DAILY;COUNT=3']}});
+        const user = await api('/profile',{method:'PUT',body:{name:session().name,timezone:'America/New_York'}});
+        Object.assign(session(),user);
+        return event;
+    }""")
+    page.goto(BASE + '#calendar')
+    page.locator('[data-event="' + event['id'] + '"]').first.click()
+    page.get_by_label('Título', exact=True).fill('Recurrencia QA editada')
+    page.get_by_role('button', name='Guardar cambios', exact=True).click()
+    expect(page.get_by_role('dialog')).not_to_be_visible()
+    saved = page.evaluate("""async id => {
+        const {api} = await import('/static/js/api.js');
+        return api('/calendar/'+id);
+    }""", event['id'])
+    assert saved['timezone'] == 'Europe/Madrid', saved
+    assert saved['recurrence'] == event['recurrence']
+    assert saved['start_at'] == event['start_at']
+    page.evaluate("""async event => {
+        const {api,session} = await import('/static/js/api.js');
+        await api('/calendar/'+event.id,{method:'DELETE',headers:{'If-Match':String(event.version)}});
+        Object.assign(session(),await api('/profile',{method:'PUT',body:{name:session().name,timezone:'Europe/Madrid'}}));
+    }""", saved)
+    page.goto(BASE + '#summary')
+
+
+def mobile_plan_review(page):
+    for theme in ['light', 'dark']:
+        page.set_viewport_size({'width': 390, 'height': 844})
+        page.evaluate('(theme) => document.documentElement.dataset.bsTheme = theme', theme)
+        page.goto(BASE + '#workouts')
+        expect(page.locator('#main h1')).to_have_text('Entrenamiento')
+        expect(page.locator('#download-shopping')).to_have_count(0)
+        expect(page.locator('#shopping-reminder')).to_have_count(0)
+        expect(page.get_by_label('Sección del plan', exact=True)).to_be_visible()
+        assert page.locator('.plan-navigation').bounding_box()['height'] <= 60
+        action = page.get_by_role('link', name='Elegir mi rutina', exact=True)
+        assert action.bounding_box()['y'] + action.bounding_box()['height'] < 600
+        expect(page.locator('.advanced-tools')).not_to_have_attribute('open', '')
+        expect(page.locator('#copy-week')).not_to_be_visible()
+        page.screenshot(path=str(ARTIFACTS / f'plan-simple-mobile-{theme}.png'), animations='disabled')
+        page.get_by_label('Sección del plan', exact=True).select_option('nutrition')
+        expect(page.locator('#main h1')).to_have_text('Nutrición')
+        expect(page.locator('#download-shopping')).to_have_count(0)
+        expect(page.get_by_role('link', name='Elegir comida del plan', exact=True)).to_be_in_viewport()
+        page.get_by_label('Sección del plan', exact=True).select_option('calendar')
+        expect(page.locator('#main h1')).to_have_text('Tu tiempo, en equilibrio')
+    page.set_viewport_size({'width':1440, 'height':1100})
+    page.evaluate('document.documentElement.dataset.bsTheme = "light"')
+    page.goto(BASE + '#summary')
+
+
 def mobile_menu_review(page):
     for theme in ['light', 'dark']:
         for width, height in [(320, 568), (390, 844), (412, 865), (667, 375)]:
@@ -309,6 +386,8 @@ def main():
                     page.get_by_label("Contraseña", exact=True).fill("strong-browser-password")
                     page.get_by_role("button", name="Crear mi cuenta").click()
                     expect(page.get_by_role("heading", name="Hola, Alex")).to_be_visible()
+                    adversarial_journey_review(page)
+                    mobile_plan_review(page)
                     mobile_menu_review(page)
                     page.locator('a[data-nav="settings"]').click()
                     page.get_by_label('Entrenamientos por semana', exact=True).fill('4')
@@ -463,6 +542,7 @@ def main():
                     ).to_be_visible()
                     page.get_by_role('button', name='Guardar Desayuno con energía como favorito').click()
                     expect(page.locator('#toast')).to_have_text('Guardado como favorito')
+                    page.locator('.advanced-tools > summary').click()
                     page.get_by_role('button', name='☆ Favoritos', exact=True).click()
                     page.get_by_role('button', name='Usar', exact=True).click()
                     page.get_by_label('Título', exact=True).fill('Desayuno repetido')
@@ -570,6 +650,7 @@ def main():
                     page.get_by_role("button", name="Guardar importación", exact=True).click()
                     expect(page.get_by_role("dialog")).not_to_be_visible()
                     expect(page.locator("#main").get_by_role("heading", name="Mi plan semanal")).to_be_visible()
+                    page.locator('.advanced-tools > summary').click()
                     page.get_by_role('button', name='Copiar semana', exact=True).click()
                     page.get_by_role('button', name='Guardar cambios', exact=True).click()
                     expect(page.get_by_role('dialog')).not_to_be_visible()

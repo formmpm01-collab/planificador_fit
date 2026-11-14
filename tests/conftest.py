@@ -1,6 +1,6 @@
 import os
 import pytest
-from sqlalchemy import create_engine
+from sqlalchemy import create_engine, event
 from sqlalchemy.orm import sessionmaker
 from fastapi.testclient import TestClient
 from app.database.session import Base, get_db
@@ -12,6 +12,10 @@ def db(tmp_path):
     # TEST_DATABASE_URL must point at a disposable database; tables are recreated.
     url = os.getenv("TEST_DATABASE_URL", f"sqlite:///{tmp_path / 'test.db'}")
     engine = create_engine(url, connect_args={"check_same_thread": False} if url.startswith("sqlite") else {})
+    if engine.dialect.name == 'sqlite':
+        @event.listens_for(engine, 'connect')
+        def enforce_foreign_keys(connection, _):
+            connection.execute('PRAGMA foreign_keys=ON')
     Base.metadata.drop_all(engine)
     Base.metadata.create_all(engine)
     factory = sessionmaker(engine, expire_on_commit=False)

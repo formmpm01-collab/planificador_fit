@@ -4,7 +4,7 @@ El empaquetado incluye Python 3.14, FastAPI, SQLite y los recursos web dentro de
 
 ## Instalación privada
 
-El archivo de entrega se prepara como `dist/FitLife-Android-1.0.1.apk`. Es para Android 8 o posterior con procesador ARM de 64 bits. Enviarlo al móvil por un medio privado, abrir el archivo y conceder a esa aplicación permiso para instalarlo cuando Android lo solicite. No confundir con `FitLife-privada-debug.apk`, el contenedor antiguo que requiere un servidor externo.
+El archivo de entrega se prepara como `dist/FitLife-Android-1.0.2.apk`. Es para Android 8 o posterior con procesador ARM de 64 bits. Enviarlo al móvil por un medio privado, abrir el archivo y conceder a esa aplicación permiso para instalarlo cuando Android lo solicite. No confundir con `FitLife-privada-debug.apk`, el contenedor antiguo que requiere un servidor externo.
 
 La cuenta se crea localmente dentro de la nueva aplicación. Los datos del PC no se copian automáticamente: se pueden trasladar con una copia portable cifrada. No se incluyen cuentas, contraseñas, bases de datos ni claves del desarrollador dentro del APK.
 
@@ -45,3 +45,7 @@ El proyecto antiguo `android/`, la aplicación de escritorio, las dependencias d
 ### Actualización 1.0.1: menú móvil
 
 El menú móvil ocupa la pantalla completa, con una superficie opaca sin transformaciones ni desenfoques, botones amplios y cierre accesible por teclado. La navegación inferior y el menú de escritorio se conservan. La versión tiene `versionCode 2` y usa la misma firma local para actualizar sin desinstalar. Pruebas: `mobile_menu_review` en `scripts/browser_smoke.py`, ambos temas, 320–667 px y orientación horizontal; capturas en `artifacts/mobile-menu-*.png`.
+
+### Actualización 1.0.2: Plan simplificado
+
+En móvil, un selector permite elegir Entrenamiento, Nutrición o Agenda. La acción guiada aparece antes de las herramientas secundarias; se han acortado las instrucciones y eliminado accesos redundantes al diario. Favoritos, copiar semana y opciones avanzadas se encuentran en «Más opciones». Las acciones de compra solo aparecen en Compra. Se conservan las pestañas del escritorio y la barra inferior del móvil. La versión usa `versionCode 3` y la misma firma privada.

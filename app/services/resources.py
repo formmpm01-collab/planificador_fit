@@ -1,6 +1,7 @@
 from datetime import date, datetime
 from pydantic import ValidationError
 from sqlalchemy import select, update, delete, inspect, case
+from sqlalchemy.exc import IntegrityError
 from app.database import models as m
 from app.domain.errors import DomainError
 from app.domain.training import exercise_volume
@@ -133,7 +134,14 @@ class ResourceService:
         self.validate_relations(values, owner)
         row = self.spec.model(owner_id=owner, **values)
         self.db.add(row)
-        self.db.flush()
+        try:
+            self.db.flush()
+        except IntegrityError:
+            self.db.rollback()
+            if self.kind == 'nutrition/goals':
+                raise DomainError('Ya hay un objetivo para esa fecha. Edita el objetivo existente.',
+                                  409, 'duplicate_goal') from None
+            raise
         self.audit(row, "create")
         if commit:
             self.db.commit()
@@ -147,11 +155,18 @@ class ResourceService:
             if isinstance(val, (list, dict)):
                 values[key] = val
         self.validate_relations(values, row.owner_id, row)
-        result = self.db.execute(
-            update(self.spec.model)
-            .where(self.spec.model.id == ident, self.spec.model.version == version)
-            .values(**values, version=version + 1, updated_at=now())
-        )
+        try:
+            result = self.db.execute(
+                update(self.spec.model)
+                .where(self.spec.model.id == ident, self.spec.model.version == version)
+                .values(**values, version=version + 1, updated_at=now())
+            )
+        except IntegrityError:
+            self.db.rollback()
+            if self.kind == 'nutrition/goals':
+                raise DomainError('Ya hay un objetivo para esa fecha. Edita el objetivo existente.',
+                                  409, 'duplicate_goal') from None
+            raise
         if result.rowcount != 1:
             self.db.rollback()
             raise DomainError("El registro ha cambiado. Recarga antes de guardar", 409, "version_conflict")
@@ -162,6 +177,15 @@ class ResourceService:
 
     def remove(self, ident, version):
         row = self.get(ident)
+        if isinstance(row, m.Routine):
+            used = self.db.scalar(select(m.Workout.id).where(m.Workout.routine_id == ident).limit(1))
+            draft = self.db.scalar(select(m.TrainingSession.id).where(
+                m.TrainingSession.owner_id == self.actor.id,
+                m.TrainingSession.finished.is_(False),
+                m.TrainingSession.data['routine_id'].as_string() == ident).limit(1))
+            if used or draft:
+                raise DomainError('Esta rutina tiene entrenamientos asociados. Puedes desactivarla '
+                                  'al editarla para conservar el histórico.', 409, 'routine_in_use')
         if isinstance(row, m.Event):
             result = self.db.execute(
                 update(m.Event)

@@ -1,5 +1,6 @@
 import json
 import sqlite3
+from contextlib import closing
 
 import pytest
 from cryptography.fernet import Fernet
@@ -21,14 +22,14 @@ def test_desktop_uses_private_persistent_data(tmp_path):
 
 def test_desktop_import_copies_sqlite_without_changing_source(tmp_path):
     source = tmp_path / "source.db"
-    with sqlite3.connect(source) as db:
+    with closing(sqlite3.connect(source)) as db, db:
         db.execute("CREATE TABLE example (name TEXT)")
         db.execute("INSERT INTO example VALUES ('original')")
     data = prepare_data(tmp_path / "FitLife", import_db=source, secrets=("s" * 48, Fernet.generate_key().decode()))
-    with sqlite3.connect(data.database) as db:
+    with closing(sqlite3.connect(data.database)) as db, db:
         assert db.execute("SELECT name FROM example").fetchone()[0] == "original"
         db.execute("UPDATE example SET name='desktop'")
-    with sqlite3.connect(source) as db:
+    with closing(sqlite3.connect(source)) as db, db:
         assert db.execute("SELECT name FROM example").fetchone()[0] == "original"
     assert data.secret_key == "s" * 48
     with pytest.raises(ValueError, match="ya contiene"):

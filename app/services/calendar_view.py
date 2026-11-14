@@ -33,8 +33,9 @@ def agenda(db, actor, start, end):
             )
             try:
                 rules = rrulestr("\n".join(row.recurrence), dtstart=first)
-                lower = lo if row.start_at else lo.astimezone(tz).replace(tzinfo=None)
-                upper = hi if row.start_at else hi.astimezone(tz).replace(tzinfo=None)
+                # All-day events are calendar dates, independent of either timezone.
+                lower = lo if row.start_at else datetime.combine(start, time.min)
+                upper = hi if row.start_at else datetime.combine(end + timedelta(days=1), time.min)
                 occurrences = rules.xafter(lower - duration, count=1000, inc=True)
                 for occurrence in occurrences:
                     if occurrence >= upper:

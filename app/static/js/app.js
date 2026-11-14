@@ -474,17 +474,19 @@ async function tasksPage() {
 }
 
 function planNavigation() {
-  return current === 'plan' ? `<div class="plan-navigation" aria-label="Áreas del plan"><a href="#workouts" class="${planArea() === 'training' ? 'active' : ''}">↗ Entrenamiento</a><a href="#nutrition" class="${planArea() === 'nutrition' ? 'active' : ''}">◉ Nutrición</a><a href="#calendar" class="${planArea() === 'calendar' ? 'active' : ''}">▦ Agenda</a><button id="copy-week" class="btn btn-light btn-sm">Copiar semana</button></div>` : '';
+  if (current !== 'plan') return '';
+  const areas = [['training', 'workouts', 'Entrenamiento'], ['nutrition', 'nutrition', 'Nutrición'], ['calendar', 'calendar', 'Agenda']];
+  return `<div class="plan-navigation" aria-label="Áreas del plan"><div class="plan-area-links">${areas.map(([area, route, label]) => `<a href="#${route}" class="${planArea() === area ? 'active' : ''}" ${planArea() === area ? 'aria-current="page"' : ''}>${label}</a>`).join('')}</div><div class="mobile-plan-picker"><label class="visually-hidden" for="plan-area">Sección del plan</label><select id="plan-area" class="form-select">${areas.map(([area, route, label]) => `<option value="${route}" ${planArea() === area ? 'selected' : ''}>${label}</option>`).join('')}</select></div></div>`;
 }
 
 function workspaceTabs(kind) {
-  const advanced = current === 'plan' ? planArea() === 'nutrition' ? [
-    ['foods', 'Mis alimentos'],
-    ['food-preferences', 'Preferencias']
-  ] : [
-    ['limitations', 'Limitaciones']
-  ] : [];
-  return planNavigation() + (kind === 'calendar' ? '' : `<div class="tabs">${tabsFor().map(([id,label]) => `<button data-tab="${id}" class="${id === kind ? 'active' : ''}">${label}</button>`).join('')}</div>`) + (advanced.length ? `<details class="advanced-tools" ${advanced.some(([id]) => id === kind) ? 'open' : ''}><summary>Más opciones</summary><div class="tabs">${advanced.map(([id, label]) => `<button data-tab="${id}" class="${id === kind ? 'active' : ''}">${label}</button>`).join('')}</div></details>` : '');
+  return planNavigation() + (kind === 'calendar' ? '' : `<div class="tabs workspace-tabs">${tabsFor().map(([id,label]) => `<button data-tab="${id}" class="${id === kind ? 'active' : ''}" aria-pressed="${id === kind}">${label}</button>`).join('')}</div>`);
+}
+
+function planTools(kind) {
+  if (current !== 'plan') return '';
+  const advanced = planArea() === 'nutrition' ? [['foods', 'Mis alimentos'], ['food-preferences', 'Preferencias']] : planArea() === 'training' ? [['limitations', 'Limitaciones']] : [];
+  return `<details class="advanced-tools" ${advanced.some(([id]) => id === kind) ? 'open' : ''}><summary>Más opciones</summary><div class="heading-actions"><button id="copy-week" class="btn btn-light btn-sm">Copiar semana</button>${['workouts','nutrition'].includes(kind) ? '<button class="btn btn-light btn-sm" id="use-favorite">☆ Favoritos</button>' : ''}</div>${advanced.length ? `<div class="tabs">${advanced.map(([id,label]) => `<button data-tab="${id}" class="${id === kind ? 'active' : ''}">${label}</button>`).join('')}</div>` : ''}</details>`;
 }
 
 function tabsFor() {
@@ -532,8 +534,8 @@ async function resourcePage() {
     training: 'Sesiones, rutinas y evolución en un mismo espacio.',
     nutrition: 'Alimenta tus objetivos, disfruta del proceso.',
     planning: 'Tareas, compras y recordatorios para organizar tu día.'
-  } [current], `${['workouts','nutrition'].includes(kind)?'<button class="btn btn-light" id="download-shopping">Descargar lista</button><button class="btn btn-light" id="shopping-reminder">Recordarme la compra</button><button class="btn btn-light" id="use-favorite">☆ Favoritos</button>':''}<button class="btn btn-primary" id="new-record">＋ Añadir</button>`);
-  html = html + workspaceTabs(kind) + await guidedIntro(kind) + excelImportCard(kind) + filterBar(kind);
+  } [current], '<button class="btn btn-primary" id="new-record">＋ Añadir</button>' );
+  html = `<div class="resource-workspace ${current === 'plan' ? 'plan-workspace' : ''}">` + html + workspaceTabs(kind) + await guidedIntro(kind) + planTools(kind) + excelImportCard(kind) + filterBar(kind);
   if (kind === 'progress') {
     const stats = await api('/progress/stats');
     html += `<div class="metric-grid">${metric('Últimos 28 días',stats.sessions,'sesiones','Constancia que suma','↗')}${metric('Tiempo activo',number(stats.minutes),'minutos','Tiempo para cuidarte','◷')}${metric('Volumen',number(stats.volume_kg),'kg','Series × repeticiones × carga','◇')}${metric('Adherencia',stats.adherence_percent===null?'—':stats.adherence_percent+'%','','Sesiones de tus planes activos','☑')}</div>`;
@@ -547,7 +549,7 @@ async function resourcePage() {
   }
   html += records.length ? `<div class="record-grid mt-3">${records.map(r=>recordCard(kind,r)).join('')}</div>` : panel(titles[kind], empty('Aquí empieza tu próximo hábito. Añade tu primer registro.'));
   html += `<div class="heading-actions mt-4"><button class="btn btn-light btn-sm" id="load-more">Cargar más registros</button></div>`;
-  return html;
+  return html + '</div>';
 }
 
 function recordCard(kind, r) {
@@ -657,6 +659,7 @@ async function purchaseShopping(id) {
 }
 
 function bindPage() {
+  if ($('#plan-area')) $('#plan-area').onchange = e => { location.hash = e.target.value; };
   if ($('#shopping-reminder')) $('#shopping-reminder').onclick = () => openEditor('reminders', {title:'Hacer la compra',repeat:'weekly'});
   if ($('#download-shopping')) $('#download-shopping').onclick = async () => {
     const button = $('#download-shopping'); button.disabled = true;
@@ -774,7 +777,7 @@ async function calendarPage() {
   calendarDay = calendarDay || dateToday();
   const data = await api('/calendar/agenda?start=' + (calendarMode === 'agenda' ? calendarDay : iso(first)) + '&end=' + (calendarMode === 'agenda' ? calendarDay : iso(last)));
   records = data.items;
-  let html = heading('Tu tiempo, en equilibrio', 'Haz espacio para tus objetivos y para ti.', '<button id="new-event" class="btn btn-primary">＋ Crear evento</button>') + planNavigation() + `<div class="calendar-toolbar"><div class="heading-actions"><button class="btn btn-light btn-sm" id="prev-month" aria-label="Mes anterior">←</button><h2 class="m-0">${new Intl.DateTimeFormat('es-ES',{month:'long',year:'numeric'}).format(first)}</h2><button class="btn btn-light btn-sm" id="next-month" aria-label="Mes siguiente">→</button></div><div class="heading-actions"><button id="calendar-today" class="btn btn-light btn-sm">Hoy</button><button id="calendar-view" class="btn btn-light btn-sm">${calendarMode==='month'?'Ver día':'Ver mes'}</button></div></div>`;
+  let html = heading('Tu tiempo, en equilibrio', 'Haz espacio para tus objetivos y para ti.', '<button id="new-event" class="btn btn-primary">＋ Crear evento</button>') + planNavigation() + planTools('calendar') + `<div class="calendar-toolbar"><div class="heading-actions"><button class="btn btn-light btn-sm" id="prev-month" aria-label="Mes anterior">←</button><h2 class="m-0">${new Intl.DateTimeFormat('es-ES',{month:'long',year:'numeric'}).format(first)}</h2><button class="btn btn-light btn-sm" id="next-month" aria-label="Mes siguiente">→</button></div><div class="heading-actions"><button id="calendar-today" class="btn btn-light btn-sm">Hoy</button><button id="calendar-view" class="btn btn-light btn-sm">${calendarMode==='month'?'Ver día':'Ver mes'}</button></div></div>`;
   if (calendarMode === 'agenda') return html + field('Día de la agenda', 'calendar-day', calendarDay, 'date') + panel('Tu agenda', data.items.length ? data.items.map(e => `<div class="mini-row"><span class="time-marker">${dateLabel(e.start_at || e.start_date)}</span><div class="row-body"><strong>${esc(e.title)}</strong><small>${hour(e.start_at)} · ${esc(e.location || 'Sin ubicación')}</small></div><button class="btn btn-light btn-sm" data-event="${e.id}">Ver</button></div>`).join('') : empty('No tienes eventos este día.'));
   const start = new Date(first);
   start.setDate(start.getDate() - ((start.getDay() + 6) % 7));

@@ -3,6 +3,7 @@
 import os
 from pathlib import Path
 import sqlite3
+from contextlib import closing
 import subprocess
 import sys
 
@@ -24,7 +25,7 @@ def test_personal_tools_migration_preserves_existing_data(tmp_path, existing):
 
     if existing:
         alembic("upgrade", "d5a1b2c3e4f5")
-        with sqlite3.connect(path) as db:
+        with closing(sqlite3.connect(path)) as db, db:
             db.execute(
                 "INSERT INTO users (id,email,password_hash,name,timezone,created_at) VALUES (?,?,?,?,?,?)",
                 (
@@ -57,7 +58,7 @@ def test_personal_tools_migration_preserves_existing_data(tmp_path, existing):
             )
     alembic("upgrade", "head")
     alembic("check")
-    with sqlite3.connect(path) as db:
+    with closing(sqlite3.connect(path)) as db, db:
         tables = {row[0] for row in db.execute("SELECT name FROM sqlite_master WHERE type='table'")}
         assert {
             "personal_settings",

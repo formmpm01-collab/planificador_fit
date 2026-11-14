@@ -353,7 +353,7 @@ export function readResource(root, kind, original = {}) {
       end_at: all ? null : toISO(get('end_at')),
       start_date: all ? get('start_date') : null,
       end_date: all ? get('end_date') : null,
-      timezone: session().timezone,
+      timezone: original.timezone || session().timezone,
       location: get('location'),
       recurrence: []
     });
