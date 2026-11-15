@@ -6,13 +6,14 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
 class Settings(BaseSettings):
-    model_config = SettingsConfigDict(env_file=".env", extra="ignore")
+    model_config = SettingsConfigDict(env_file=".env", extra="ignore", hide_input_in_errors=True)
     app_env: str = "development"
     database_url: str = "sqlite:///./fitlife.db"
     secret_key: str = "local-development-only-change-before-deployment"
     encryption_key: str = ""
     public_url: str = "http://localhost:8000"
     cookie_secure: bool = False
+    log_directory: str = ""
     smtp_host: str = ""
     smtp_port: int = 587
     smtp_username: str = ""

@@ -1,0 +1,10 @@
+{
+  "fresh_database": {
+    "postgresql_migrations": true,
+    "alembic_check": true
+  },
+  "existing_upgrade": {
+    "postgresql_migrations": true,
+    "alembic_check": true
+  }
+}

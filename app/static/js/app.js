@@ -1,3 +1,5 @@
+import {createSettings} from './settings.js';
+import {createAuth} from './authentication.js';
 import {guidedIntro, dayActions, sessionPage, bindGuided, leaveGuided, resetGuided} from './guided.js';
 import {excelImportCard, bindExcelImports} from './excel.js';
 import {upcomingView} from './upcoming.js';
@@ -5,8 +7,6 @@ import {loadTaskBoard, bindTaskBoard, destroyTaskBoard} from './task-board.js';
 import {
   api,
   session,
-  establish,
-  forget,
   refresh
 } from './api.js';
 import {
@@ -20,7 +20,6 @@ import {
 import {
   progressView,
   onboarding,
-  personalSettings,
   bindWellness,
   pollReminders
 } from './wellness.js';
@@ -76,9 +75,7 @@ const legacyRoutes = {
   calendar: ['plan', 'calendar'],
   reminders: ['planning', 'reminders']
 };
-let registerMode = false,
-  recoveryMode = false,
-  current = 'summary',
+let current = 'summary',
   subtab = null,
   records = [],
   renderCounter = 0;
@@ -88,7 +85,7 @@ let calendarMonth = new Date(),
   toastTimer;
 let filters = {};
 let taskBoardState = null;
-let settingsSection = 'goals';
+
 const planArea = () => ['nutrition', 'diet', 'nutrition/goals', 'foods', 'food-preferences'].includes(subtab) ? 'nutrition' : subtab === 'calendar' ? 'calendar' : 'training';
 const availableModules = () => modules;
 
@@ -117,46 +114,11 @@ const empty = (text, link = '', label = '') => `<div class="empty"><span class="
 const heading = (title, subtitle, actions = '') => `<div class="page-heading"><div><span class="eyebrow">TU BIENESTAR, DÍA A DÍA</span><h1>${esc(title)}</h1><p>${esc(subtitle)}</p></div><div class="heading-actions">${actions}</div></div>`;
 const panel = (title, content, link = '', label = 'Ver todo') => `<section class="panel"><div class="panel-head"><h3>${esc(title)}</h3>${link?`<a href="${link}">${label} ↗</a>`:''}</div>${content}</section>`;
 
-function showAuth() {
+const {showAuth, showPasswordReset} = createAuth({enter, beforeAuth: () => {
   ++renderCounter;
   $('#main').replaceChildren();
   resetGuided();
-  forget();
-  if (recoveryMode) showSignIn();
-  if (registerMode) toggleAuth();
-  $('#shell').hidden = true;
-  $('#auth-screen').hidden = false;
-}
-
-function showPasswordReset(resetToken = '') {
-  recoveryMode = true;
-  registerMode = false;
-  $('#auth-form').hidden = true;
-  $('#password-reset-form').hidden = false;
-  $('#auth-toggle').closest('.auth-switch').hidden = true;
-  $('#auth-recovery').parentElement.hidden = true;
-  $('#auth-title').textContent = resetToken ? 'Crea una nueva contraseña' : 'Recupera el acceso';
-  $('#auth-description').textContent = resetToken ?
-    'Elige una contraseña nueva y segura para continuar.' :
-    'Te enviaremos un enlace de recuperación si existe una cuenta asociada.';
-  $('#reset-token-wrap').hidden = !resetToken;
-  $('#reset-email-wrap').hidden = Boolean(resetToken);
-  $('#reset-token').value = resetToken;
-  $('#reset-token').required = Boolean(resetToken);
-  $('#reset-password').required = Boolean(resetToken);
-  $('#reset-submit').textContent = resetToken ? 'Guardar nueva contraseña' : 'Enviar instrucciones';
-  $('#reset-note').textContent = '';
-  $('#reset-error').textContent = '';
-}
-
-function showSignIn() {
-  recoveryMode = false;
-  $('#password-reset-form').hidden = true;
-  $('#auth-form').hidden = false;
-  $('#auth-toggle').closest('.auth-switch').hidden = false;
-  $('#auth-recovery').parentElement.hidden = false;
-  if (registerMode) toggleAuth();
-}
+}});
 
 function enter() {
   const u = session();
@@ -181,84 +143,6 @@ function enter() {
   route();
 }
 
-function toggleAuth() {
-  if (recoveryMode) showSignIn();
-  registerMode = !registerMode;
-  $('#register-fields').hidden = !registerMode;
-  $('#auth-name').required = registerMode;
-  $('#auth-title').textContent = registerMode ? 'Un nuevo comienzo' : 'Qué bien verte de nuevo';
-  $('#auth-description').textContent = registerMode ? 'Crea tu cuenta y empieza a cuidar de ti.' : 'Entra en tu espacio de bienestar.';
-  $('#auth-submit').textContent = registerMode ? 'Crear mi cuenta ↗' : 'Entrar en FitLife ↗';
-  $('#auth-switch-text').textContent = registerMode ? '¿Ya tienes una cuenta?' : '¿Es tu primera vez?';
-  $('#auth-toggle').textContent = registerMode ? 'Iniciar sesión' : 'Crear una cuenta';
-  $('#auth-password').autocomplete = registerMode ? 'new-password' : 'current-password';
-  $('#auth-error').textContent = '';
-}
-$('#auth-toggle').onclick = toggleAuth;
-$('#auth-recovery').onclick = () => showPasswordReset();
-$('#auth-form').onsubmit = async e => {
-  e.preventDefault();
-  $('#auth-submit').disabled = true;
-  $('#auth-error').textContent = '';
-  try {
-    let body = {
-      email: $('#auth-email').value,
-      password: $('#auth-password').value
-    };
-    if (registerMode) Object.assign(body, {
-      name: $('#auth-name').value,
-    });
-    establish(await api('/auth/' + (registerMode ? 'register' : 'login'), {
-      method: 'POST',
-      body
-    }));
-    $('#auth-password').value = '';
-    enter();
-  } catch (error) {
-    $('#auth-error').textContent = error.message;
-  } finally {
-    $('#auth-submit').disabled = false;
-  }
-};
-$('#password-reset-form').onsubmit = async event => {
-  event.preventDefault();
-  const submit = $('#reset-submit');
-  submit.disabled = true;
-  $('#reset-error').textContent = '';
-  try {
-    const resetToken = $('#reset-token').value;
-    if (resetToken) {
-      await api('/auth/password-reset/confirm', {
-        method: 'POST',
-        body: {
-          token: resetToken,
-          password: $('#reset-password').value
-        }
-      });
-      history.replaceState(null, '', '/');
-      showSignIn();
-      $('#auth-title').textContent = 'Contraseña actualizada';
-      $('#auth-description').textContent = 'Ya puedes iniciar sesión con tu nueva contraseña.';
-      $('#auth-email').focus();
-      return;
-    }
-    const result = await api('/auth/password-reset/request', {
-      method: 'POST',
-      body: {
-        email: $('#reset-email').value
-      }
-    });
-    $('#reset-note').textContent = result.message;
-    if (result.reset_token) {
-      showPasswordReset(result.reset_token);
-      $('#reset-note').textContent = 'Entorno local: continúa creando tu nueva contraseña.';
-    }
-  } catch (error) {
-    $('#reset-error').textContent = error.message;
-  } finally {
-    submit.disabled = false;
-  }
-};
 async function signOut() {
   try {
     await leaveGuided();
@@ -293,7 +177,7 @@ async function route() {
   if (!session()) return;
   const hash = location.hash.slice(1).split('?')[0] || 'summary';
   const legacy = legacyRoutes[hash];
-  if (hash === 'habits') settingsSection = 'goals';
+  if (hash === 'habits') settingsUI.selectSection('goals');
   current = legacy ? legacy[0] : (availableModules().some(([id]) => id === hash) || hash === 'settings' ? hash : 'summary');
   subtab = legacy ? legacy[1] : null;
   filters = {};
@@ -814,94 +698,8 @@ function bindCalendar() {
     }
   });
 }
-async function settingsPage() {
-  const u = session();
-  const parts = await personalSettings();
-  const categories = [
-    ['goals', 'Metas y hábitos', 'Tu ritmo y tus objetivos', 'target'],
-    ['account', 'Mi cuenta', 'Perfil y contraseña', 'user'],
-    ['data', 'Mis datos', 'Copias y modo sin conexión', 'data'],
-    ['application', 'Aplicación', 'Instalación y avisos', 'phone']
-  ];
-  const account = panel('Tu perfil', `<p class="section-description">Mantén tus datos al día para personalizar tu experiencia.</p><form id="profile-form"><div class="field-grid">${field('Nombre','profile-name',u.name)}${field('Zona horaria','profile-timezone',u.timezone)}</div><p class="field-help">Usamos tu zona horaria para la agenda y los resúmenes diarios.</p><button class="btn btn-primary mt-3">Guardar perfil</button></form>`) + panel('Contraseña', `<p class="section-description">Protege tu espacio personal. Al cambiarla se cerrarán tus sesiones activas.</p><form id="password-change-form">${field('Contraseña actual','current-password','','password',{help:'Confirma tu contraseña actual para continuar.'})}<div class="field-grid">${field('Nueva contraseña','new-password','','password',{help:'Al menos 12 caracteres.'})}${field('Repite la nueva contraseña','confirm-password','','password')}</div><p id="password-change-error" class="error-text" role="alert"></p><button class="btn btn-primary mt-3">Cambiar contraseña</button></form>`);
-  const content = {
-    goals: parts.goals,
-    account: account + panel('Sesión', '<p class="section-description">Cierra tu sesión en este dispositivo. Tus registros se conservarán.</p><button type="button" id="settings-logout" class="btn btn-light">Cerrar sesión</button>'),
-    data: parts.data,
-    application: panel('Apariencia', `<button type="button" id="settings-theme-toggle" class="btn btn-light appearance-toggle" aria-pressed="${theme === 'dark'}">${icon('moon')}<span>Modo oscuro</span><span id="settings-theme-state">${theme === 'dark' ? 'Activado' : 'Desactivado'}</span></button>`) + parts.application
-  };
-  return heading('Ajustes', 'Tu espacio, tus reglas. Personaliza cómo quieres cuidarte.') + `<div class="settings-layout"><div class="settings-rail"><div class="settings-categories" role="tablist" aria-label="Secciones de Ajustes">${categories.map(([id, label, description, glyph]) => `<button role="tab" id="setting-tab-${id}" data-setting-tab="${id}" aria-controls="setting-${id}" aria-selected="${id === settingsSection}" tabindex="${id === settingsSection ? 0 : -1}" class="setting-category ${id === settingsSection ? 'active' : ''}"><span class="setting-icon">${icon(glyph)}</span><span><strong>${label}</strong><small>${description}</small></span></button>`).join('')}</div><div class="privacy-card">${icon('shield')}<strong>Tu espacio es privado</strong><p>Tus metas, tus registros y tus datos. Siempre bajo tu control.</p></div></div><div class="settings-content">${categories.map(([id]) => `<section id="setting-${id}" role="tabpanel" aria-labelledby="setting-tab-${id}" ${id === settingsSection ? '' : 'hidden'}>${content[id]}</section>`).join('')}</div></div>`;
-}
-
-function bindSettings() {
-  $('#settings-theme-toggle').onclick = toggleTheme;
-  $('#settings-logout').onclick = signOut;
-  const selectSection = id => {
-    settingsSection = id;
-    document.querySelectorAll('[data-setting-tab]').forEach(button => {
-      const selected = button.dataset.settingTab === id;
-      button.classList.toggle('active', selected);
-      button.setAttribute('aria-selected', String(selected));
-      button.tabIndex = selected ? 0 : -1;
-    });
-    document.querySelectorAll('.settings-content > section').forEach(section => section.hidden = section.id !== 'setting-' + id);
-  };
-  document.querySelectorAll('[data-setting-tab]').forEach(button => {
-    button.onclick = () => selectSection(button.dataset.settingTab);
-    button.onkeydown = e => {
-      if (!['ArrowDown', 'ArrowUp', 'ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(e.key)) return;
-      e.preventDefault();
-      const buttons = [...document.querySelectorAll('[data-setting-tab]')];
-      const index = buttons.indexOf(button);
-      const target = e.key === 'Home' ? 0 : e.key === 'End' ? buttons.length - 1 : (index + (['ArrowDown', 'ArrowRight'].includes(e.key) ? 1 : -1) + buttons.length) % buttons.length;
-      selectSection(buttons[target].dataset.settingTab);
-      buttons[target].focus();
-    };
-  });
-  $('#profile-form').onsubmit = async e => {
-    e.preventDefault();
-    try {
-      const user = await api('/profile', {
-        method: 'PUT',
-        body: {
-          name: $('[name="profile-name"]').value,
-          timezone: $('[name="profile-timezone"]').value
-        }
-      });
-      Object.assign(session(), user);
-      toast('Perfil actualizado');
-      enter();
-    } catch (error) {
-      toast(error.message);
-    }
-  };
-  $('#password-change-form').onsubmit = async e => {
-    e.preventDefault();
-    const currentPassword = $('[name="current-password"]').value;
-    const newPassword = $('[name="new-password"]').value;
-    const confirmation = $('[name="confirm-password"]').value;
-    const error = $('#password-change-error');
-    error.textContent = '';
-    if (newPassword !== confirmation) {
-      error.textContent = 'Las nuevas contraseñas no coinciden';
-      return;
-    }
-    try {
-      await api('/auth/password/change', {
-        method: 'POST',
-        body: {
-          current_password: currentPassword,
-          new_password: newPassword
-        }
-      });
-      forget();
-      toast('Contraseña actualizada. Inicia sesión de nuevo.');
-      showAuth();
-    } catch (requestError) {
-      error.textContent = requestError.message;
-    }
-  };
-}
+const settingsUI = createSettings({panel, heading, getTheme: () => theme, toggleTheme, enter, showAuth, signOut, toast});
+const {settingsPage, bindSettings} = settingsUI;
 const resetFromHash = location.hash.match(/^#reset\/([^/?#]+)$/)?.[1];
 if (resetFromHash) {
   showAuth();

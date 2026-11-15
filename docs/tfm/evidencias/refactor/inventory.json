@@ -1,0 +1,928 @@
+{
+  "tests": [
+    {
+      "id": "tests/contracts/test_http_contracts.py::test_openapi_declares_personal_auth_and_versioned_task_changes",
+      "level": "integration",
+      "aspects": [
+        "contract",
+        "security"
+      ]
+    },
+    {
+      "id": "tests/contracts/test_http_contracts.py::test_error_and_version_contract_preserves_the_record",
+      "level": "integration",
+      "aspects": [
+        "contract"
+      ]
+    },
+    {
+      "id": "tests/contracts/test_observability_policy.py::test_rejected_requests_have_security_headers_and_a_correlated_log[origin-403]",
+      "level": "integration",
+      "aspects": [
+        "observability",
+        "security"
+      ]
+    },
+    {
+      "id": "tests/contracts/test_observability_policy.py::test_rejected_requests_have_security_headers_and_a_correlated_log[size-413]",
+      "level": "integration",
+      "aspects": [
+        "observability",
+        "security"
+      ]
+    },
+    {
+      "id": "tests/contracts/test_observability_policy.py::test_rejected_requests_have_security_headers_and_a_correlated_log[rate-429]",
+      "level": "integration",
+      "aspects": [
+        "observability",
+        "security"
+      ]
+    },
+    {
+      "id": "tests/contracts/test_observability_policy.py::test_unexpected_failure_is_generic_and_logged_without_exception_payload",
+      "level": "integration",
+      "aspects": [
+        "observability",
+        "security"
+      ]
+    },
+    {
+      "id": "tests/contracts/test_security_observability.py::test_invalid_or_cross_session_jwt_is_rejected[signature]",
+      "level": "integration",
+      "aspects": [
+        "security"
+      ]
+    },
+    {
+      "id": "tests/contracts/test_security_observability.py::test_invalid_or_cross_session_jwt_is_rejected[expired]",
+      "level": "integration",
+      "aspects": [
+        "security"
+      ]
+    },
+    {
+      "id": "tests/contracts/test_security_observability.py::test_invalid_or_cross_session_jwt_is_rejected[issuer]",
+      "level": "integration",
+      "aspects": [
+        "security"
+      ]
+    },
+    {
+      "id": "tests/contracts/test_security_observability.py::test_invalid_or_cross_session_jwt_is_rejected[audience]",
+      "level": "integration",
+      "aspects": [
+        "security"
+      ]
+    },
+    {
+      "id": "tests/contracts/test_security_observability.py::test_invalid_or_cross_session_jwt_is_rejected[unsigned]",
+      "level": "integration",
+      "aspects": [
+        "security"
+      ]
+    },
+    {
+      "id": "tests/contracts/test_security_observability.py::test_invalid_or_cross_session_jwt_is_rejected[foreign_subject]",
+      "level": "integration",
+      "aspects": [
+        "security"
+      ]
+    },
+    {
+      "id": "tests/contracts/test_security_observability.py::test_structured_request_logs_do_not_contain_health_payloads_or_tokens",
+      "level": "integration",
+      "aspects": [
+        "observability",
+        "security"
+      ]
+    },
+    {
+      "id": "tests/e2e/test_user_journeys.py::test_guided_workout_saved_from_browser_and_visible_after_reload",
+      "level": "e2e",
+      "aspects": []
+    },
+    {
+      "id": "tests/e2e/test_user_journeys.py::test_task_creation_and_state_survive_a_browser_reload",
+      "level": "e2e",
+      "aspects": []
+    },
+    {
+      "id": "tests/e2e/test_user_journeys.py::test_html_in_a_task_stays_literal_in_the_browser",
+      "level": "e2e",
+      "aspects": [
+        "security"
+      ]
+    },
+    {
+      "id": "tests/e2e/test_user_journeys.py::test_mobile_navigation_keyboard_theme_and_form_labels[light]",
+      "level": "e2e",
+      "aspects": [
+        "accessibility"
+      ]
+    },
+    {
+      "id": "tests/e2e/test_user_journeys.py::test_mobile_navigation_keyboard_theme_and_form_labels[dark]",
+      "level": "e2e",
+      "aspects": [
+        "accessibility"
+      ]
+    },
+    {
+      "id": "tests/system/test_runtime_quality.py::test_two_simultaneous_updates_have_one_winner_and_one_conflict",
+      "level": "system",
+      "aspects": [
+        "concurrency"
+      ]
+    },
+    {
+      "id": "tests/system/test_runtime_quality.py::test_small_local_read_workload_meets_an_explicit_latency_budget",
+      "level": "system",
+      "aspects": [
+        "performance"
+      ]
+    },
+    {
+      "id": "tests/test_android_build_tools.py::test_build_detects_isolated_tools_without_changing_process",
+      "level": "component",
+      "aspects": []
+    },
+    {
+      "id": "tests/test_android_native_release.py::test_native_pins_match_desktop_security_versions",
+      "level": "component",
+      "aspects": [
+        "security"
+      ]
+    },
+    {
+      "id": "tests/test_android_native_release.py::test_changed_native_wheel_invalidates_generated_requirements",
+      "level": "component",
+      "aspects": []
+    },
+    {
+      "id": "tests/test_android_native_release.py::test_runtime_error_diagnostics_never_expose_exception_body",
+      "level": "component",
+      "aspects": []
+    },
+    {
+      "id": "tests/test_android_offline.py::test_android_bundle_excludes_personal_data_and_preserves_desktop",
+      "level": "component",
+      "aspects": []
+    },
+    {
+      "id": "tests/test_android_offline.py::test_embedded_runtime_persists_without_desktop_database",
+      "level": "system",
+      "aspects": []
+    },
+    {
+      "id": "tests/test_api.py::test_pwa_install_assets_are_available",
+      "level": "integration",
+      "aspects": []
+    },
+    {
+      "id": "tests/test_api.py::test_auth_refresh_csrf_and_revocation",
+      "level": "integration",
+      "aspects": [
+        "security"
+      ]
+    },
+    {
+      "id": "tests/test_api.py::test_password_reset_is_one_time_and_revokes_existing_sessions",
+      "level": "integration",
+      "aspects": [
+        "security"
+      ]
+    },
+    {
+      "id": "tests/test_api.py::test_isolation_versions_and_validation",
+      "level": "integration",
+      "aspects": [
+        "security"
+      ]
+    },
+    {
+      "id": "tests/test_api.py::test_personal_mode_has_no_collaboration_or_cross_account_access",
+      "level": "integration",
+      "aspects": []
+    },
+    {
+      "id": "tests/test_api.py::test_nutrition_quantity_timezone_and_goals",
+      "level": "integration",
+      "aspects": []
+    },
+    {
+      "id": "tests/test_api.py::test_daylight_savings_boundaries",
+      "level": "component",
+      "aspects": []
+    },
+    {
+      "id": "tests/test_api.py::test_calendar_recurrence_dst_all_day_delete",
+      "level": "integration",
+      "aspects": []
+    },
+    {
+      "id": "tests/test_api.py::test_excel_preview_and_atomic_import",
+      "level": "integration",
+      "aspects": []
+    },
+    {
+      "id": "tests/test_api.py::test_diet_excel_preview_and_atomic_import",
+      "level": "integration",
+      "aspects": []
+    },
+    {
+      "id": "tests/test_api.py::test_password_change_requires_current_password_and_revokes_sessions",
+      "level": "integration",
+      "aspects": [
+        "security"
+      ]
+    },
+    {
+      "id": "tests/test_api.py::test_diet_totals_and_openapi",
+      "level": "integration",
+      "aspects": []
+    },
+    {
+      "id": "tests/test_api.py::test_external_ai_and_google_routes_are_not_exposed",
+      "level": "integration",
+      "aspects": []
+    },
+    {
+      "id": "tests/test_api.py::test_calendar_is_private_and_rejects_sharing",
+      "level": "integration",
+      "aspects": [
+        "security"
+      ]
+    },
+    {
+      "id": "tests/test_api.py::test_origin_csrf_rejected",
+      "level": "integration",
+      "aspects": [
+        "security"
+      ]
+    },
+    {
+      "id": "tests/test_api.py::test_loopback_alias_is_allowed_in_development",
+      "level": "integration",
+      "aspects": []
+    },
+    {
+      "id": "tests/test_api.py::test_all_day_recurrence_until_inclusive",
+      "level": "integration",
+      "aspects": []
+    },
+    {
+      "id": "tests/test_api.py::test_shopping_list_purchase_history_summary_and_isolation",
+      "level": "integration",
+      "aspects": [
+        "security"
+      ]
+    },
+    {
+      "id": "tests/test_api.py::test_shopping_rejects_unknown_fields_and_invalid_purchases",
+      "level": "integration",
+      "aspects": []
+    },
+    {
+      "id": "tests/test_api.py::test_security_headers_and_no_cache_on_api",
+      "level": "integration",
+      "aspects": [
+        "security"
+      ]
+    },
+    {
+      "id": "tests/test_api.py::test_production_configuration_rejects_insecure_defaults",
+      "level": "component",
+      "aspects": []
+    },
+    {
+      "id": "tests/test_desktop.py::test_desktop_uses_private_persistent_data",
+      "level": "component",
+      "aspects": [
+        "security"
+      ]
+    },
+    {
+      "id": "tests/test_desktop.py::test_desktop_import_copies_sqlite_without_changing_source",
+      "level": "component",
+      "aspects": []
+    },
+    {
+      "id": "tests/test_desktop.py::test_desktop_settings_require_loopback_sqlite_and_real_secrets",
+      "level": "component",
+      "aspects": []
+    },
+    {
+      "id": "tests/test_desktop.py::test_default_data_directory_is_outside_installation",
+      "level": "component",
+      "aspects": []
+    },
+    {
+      "id": "tests/test_desktop_build_tools.py::test_desktop_package_includes_local_assets_on_each_os[darwin]",
+      "level": "component",
+      "aspects": []
+    },
+    {
+      "id": "tests/test_desktop_build_tools.py::test_desktop_package_includes_local_assets_on_each_os[win32]",
+      "level": "component",
+      "aspects": []
+    },
+    {
+      "id": "tests/test_desktop_build_tools.py::test_desktop_package_includes_local_assets_on_each_os[linux]",
+      "level": "component",
+      "aspects": []
+    },
+    {
+      "id": "tests/test_desktop_build_tools.py::test_desktop_packaging_rejects_unvalidated_platform",
+      "level": "component",
+      "aspects": []
+    },
+    {
+      "id": "tests/test_excel_templates.py::test_download_edit_preview_and_import_template[routine-Rutina-rutina-fitlife.xlsx]",
+      "level": "integration",
+      "aspects": []
+    },
+    {
+      "id": "tests/test_excel_templates.py::test_download_edit_preview_and_import_template[diet-Dieta-dieta-fitlife.xlsx]",
+      "level": "integration",
+      "aspects": []
+    },
+    {
+      "id": "tests/test_guided.py::test_guided_session_resume_finish_and_privacy",
+      "level": "integration",
+      "aspects": []
+    },
+    {
+      "id": "tests/test_guided.py::test_guided_meal_idempotency_validation_and_totals",
+      "level": "integration",
+      "aspects": []
+    },
+    {
+      "id": "tests/test_guided.py::test_session_requires_performed_series_and_can_be_discarded",
+      "level": "integration",
+      "aspects": []
+    },
+    {
+      "id": "tests/test_ios_build_tools.py::test_ios_environment_does_not_change_global_xcode_selection",
+      "level": "component",
+      "aspects": []
+    },
+    {
+      "id": "tests/test_ios_build_tools.py::test_ios_plan_updates_existing_project_instead_of_reusing_stale_source",
+      "level": "component",
+      "aspects": []
+    },
+    {
+      "id": "tests/test_ios_build_tools.py::test_ios_stage_only_delivers_current_clean_sources_without_xcode",
+      "level": "component",
+      "aspects": []
+    },
+    {
+      "id": "tests/test_ios_build_tools.py::test_ios_build_uses_project_wheels_without_changing_desktop_environment",
+      "level": "component",
+      "aspects": []
+    },
+    {
+      "id": "tests/test_ios_build_tools.py::test_ios_update_refreshes_version_without_replacing_other_plist_settings",
+      "level": "component",
+      "aspects": []
+    },
+    {
+      "id": "tests/test_ios_native_build.py::test_ios_native_dependencies_keep_desktop_security_pins",
+      "level": "component",
+      "aspects": [
+        "security"
+      ]
+    },
+    {
+      "id": "tests/test_ios_native_build.py::test_simulator_and_device_use_separate_python_and_crypto_libraries",
+      "level": "component",
+      "aspects": []
+    },
+    {
+      "id": "tests/test_maintainability.py::test_backend_complexity_stays_at_or_below_ten",
+      "level": "component",
+      "aspects": []
+    },
+    {
+      "id": "tests/test_migrations.py::test_personal_tools_migration_preserves_existing_data[False]",
+      "level": "component",
+      "aspects": []
+    },
+    {
+      "id": "tests/test_migrations.py::test_personal_tools_migration_preserves_existing_data[True]",
+      "level": "component",
+      "aspects": []
+    },
+    {
+      "id": "tests/test_mobile_release.py::test_ios_staging_contains_runtime_and_no_user_data",
+      "level": "component",
+      "aspects": []
+    },
+    {
+      "id": "tests/test_mobile_release.py::test_mobile_release_gate_refuses_unverified_binaries",
+      "level": "component",
+      "aspects": []
+    },
+    {
+      "id": "tests/test_mobile_release.py::test_release_evidence_must_match_exact_binary",
+      "level": "component",
+      "aspects": []
+    },
+    {
+      "id": "tests/test_personal_tools.py::test_settings_habits_and_personal_progress",
+      "level": "integration",
+      "aspects": []
+    },
+    {
+      "id": "tests/test_personal_tools.py::test_initial_setup_is_atomic_and_sets_profile_goals_and_schedule",
+      "level": "integration",
+      "aspects": []
+    },
+    {
+      "id": "tests/test_personal_tools.py::test_favorites_validate_and_remain_private",
+      "level": "integration",
+      "aspects": [
+        "security"
+      ]
+    },
+    {
+      "id": "tests/test_personal_tools.py::test_shopping_list_template_applies_atomically_without_retry_duplicates",
+      "level": "integration",
+      "aspects": []
+    },
+    {
+      "id": "tests/test_personal_tools.py::test_copy_week_idempotent_private_and_pending",
+      "level": "integration",
+      "aspects": [
+        "security"
+      ]
+    },
+    {
+      "id": "tests/test_personal_tools.py::test_search_filters_apply_before_pagination_and_are_private",
+      "level": "integration",
+      "aspects": [
+        "security"
+      ]
+    },
+    {
+      "id": "tests/test_personal_tools.py::test_long_shopping_lists_keep_exact_summary_counts_and_paginate",
+      "level": "integration",
+      "aspects": []
+    },
+    {
+      "id": "tests/test_personal_tools.py::test_encrypted_backup_restore_is_atomic_private_and_repeatable",
+      "level": "integration",
+      "aspects": [
+        "security"
+      ]
+    },
+    {
+      "id": "tests/test_personal_tools.py::test_reminders_are_persistent_and_private",
+      "level": "integration",
+      "aspects": [
+        "security"
+      ]
+    },
+    {
+      "id": "tests/test_personal_tools.py::test_copy_week_respects_dst_and_skips_recurrent_events",
+      "level": "integration",
+      "aspects": []
+    },
+    {
+      "id": "tests/test_personal_tools.py::test_backup_preserves_purchase_history_and_workout_relationships",
+      "level": "integration",
+      "aspects": []
+    },
+    {
+      "id": "tests/test_personal_tools.py::test_weekly_stats_exclude_future_sessions_and_nutrition_uses_grams",
+      "level": "integration",
+      "aspects": []
+    },
+    {
+      "id": "tests/test_qa_regressions.py::test_deleting_used_routine_returns_actionable_conflict_without_losing_history",
+      "level": "integration",
+      "aspects": [
+        "regression"
+      ]
+    },
+    {
+      "id": "tests/test_qa_regressions.py::test_duplicate_nutrition_goal_is_recoverable_and_does_not_change_original",
+      "level": "integration",
+      "aspects": [
+        "regression"
+      ]
+    },
+    {
+      "id": "tests/test_qa_regressions.py::test_recurring_all_day_events_keep_dates_in_other_profile_timezones[America/New_York]",
+      "level": "integration",
+      "aspects": [
+        "regression"
+      ]
+    },
+    {
+      "id": "tests/test_qa_regressions.py::test_recurring_all_day_events_keep_dates_in_other_profile_timezones[Pacific/Auckland]",
+      "level": "integration",
+      "aspects": [
+        "regression"
+      ]
+    },
+    {
+      "id": "tests/test_qa_regressions.py::test_editing_goal_to_an_existing_date_is_atomic",
+      "level": "integration",
+      "aspects": [
+        "regression"
+      ]
+    },
+    {
+      "id": "tests/test_qa_regressions.py::test_deleting_routine_with_draft_keeps_it_resumable",
+      "level": "integration",
+      "aspects": [
+        "regression"
+      ]
+    },
+    {
+      "id": "tests/test_resource_journeys.py::test_resource_full_lifecycle_is_private_versioned_and_audited[workouts]",
+      "level": "integration",
+      "aspects": [
+        "security"
+      ]
+    },
+    {
+      "id": "tests/test_resource_journeys.py::test_resource_full_lifecycle_is_private_versioned_and_audited[progress]",
+      "level": "integration",
+      "aspects": [
+        "security"
+      ]
+    },
+    {
+      "id": "tests/test_resource_journeys.py::test_resource_full_lifecycle_is_private_versioned_and_audited[nutrition]",
+      "level": "integration",
+      "aspects": [
+        "security"
+      ]
+    },
+    {
+      "id": "tests/test_resource_journeys.py::test_resource_full_lifecycle_is_private_versioned_and_audited[foods]",
+      "level": "integration",
+      "aspects": [
+        "security"
+      ]
+    },
+    {
+      "id": "tests/test_resource_journeys.py::test_resource_full_lifecycle_is_private_versioned_and_audited[nutrition/goals]",
+      "level": "integration",
+      "aspects": [
+        "security"
+      ]
+    },
+    {
+      "id": "tests/test_resource_journeys.py::test_resource_full_lifecycle_is_private_versioned_and_audited[tasks]",
+      "level": "integration",
+      "aspects": [
+        "security"
+      ]
+    },
+    {
+      "id": "tests/test_resource_journeys.py::test_resource_full_lifecycle_is_private_versioned_and_audited[shopping]",
+      "level": "integration",
+      "aspects": [
+        "security"
+      ]
+    },
+    {
+      "id": "tests/test_resource_journeys.py::test_resource_full_lifecycle_is_private_versioned_and_audited[routine]",
+      "level": "integration",
+      "aspects": [
+        "security"
+      ]
+    },
+    {
+      "id": "tests/test_resource_journeys.py::test_resource_full_lifecycle_is_private_versioned_and_audited[diet]",
+      "level": "integration",
+      "aspects": [
+        "security"
+      ]
+    },
+    {
+      "id": "tests/test_resource_journeys.py::test_resource_full_lifecycle_is_private_versioned_and_audited[limitations]",
+      "level": "integration",
+      "aspects": [
+        "security"
+      ]
+    },
+    {
+      "id": "tests/test_resource_journeys.py::test_resource_full_lifecycle_is_private_versioned_and_audited[food-preferences]",
+      "level": "integration",
+      "aspects": [
+        "security"
+      ]
+    },
+    {
+      "id": "tests/test_resource_journeys.py::test_resource_full_lifecycle_is_private_versioned_and_audited[calendar]",
+      "level": "integration",
+      "aspects": [
+        "security"
+      ]
+    },
+    {
+      "id": "tests/test_resource_journeys.py::test_resource_full_lifecycle_is_private_versioned_and_audited[reminders]",
+      "level": "integration",
+      "aspects": [
+        "security"
+      ]
+    },
+    {
+      "id": "tests/test_resource_journeys.py::test_resource_full_lifecycle_is_private_versioned_and_audited[favorites]",
+      "level": "integration",
+      "aspects": [
+        "security"
+      ]
+    },
+    {
+      "id": "tests/test_shopping_stores.py::test_supermarket_history_download_and_isolation",
+      "level": "integration",
+      "aspects": [
+        "security"
+      ]
+    },
+    {
+      "id": "tests/test_task_board.py::test_board_changes_preserve_task_fields_and_require_current_version",
+      "level": "integration",
+      "aspects": []
+    },
+    {
+      "id": "tests/test_task_board.py::test_task_columns_paginate_in_priority_order_without_losing_filters",
+      "level": "integration",
+      "aspects": []
+    },
+    {
+      "id": "tests/test_tfm_demo.py::test_tfm_demo_seeds_disposable_data_without_touching_existing_database",
+      "level": "system",
+      "aspects": []
+    },
+    {
+      "id": "tests/test_training_sets.py::test_individual_sets_volume_edit_history_and_privacy",
+      "level": "integration",
+      "aspects": []
+    },
+    {
+      "id": "tests/test_training_sets.py::test_import_session_workbook_atomically_and_idempotently",
+      "level": "integration",
+      "aspects": []
+    },
+    {
+      "id": "tests/test_training_sets.py::test_session_import_rejects_formulas_in_inputs_and_vba[True-False]",
+      "level": "integration",
+      "aspects": [
+        "security"
+      ]
+    },
+    {
+      "id": "tests/test_training_sets.py::test_session_import_rejects_formulas_in_inputs_and_vba[False-True]",
+      "level": "integration",
+      "aspects": [
+        "security"
+      ]
+    },
+    {
+      "id": "tests/test_training_sets.py::test_series_template_mapping_limits_and_backup_roundtrip",
+      "level": "integration",
+      "aspects": []
+    },
+    {
+      "id": "tests/test_training_sets.py::test_training_import_rolls_back_when_a_later_write_fails",
+      "level": "integration",
+      "aspects": []
+    },
+    {
+      "id": "tests/test_upcoming_summary.py::test_home_shows_three_local_days_of_pending_tasks_and_reminders[Europe/Madrid]",
+      "level": "integration",
+      "aspects": []
+    },
+    {
+      "id": "tests/test_upcoming_summary.py::test_home_shows_three_local_days_of_pending_tasks_and_reminders[America/Los_Angeles]",
+      "level": "integration",
+      "aspects": []
+    },
+    {
+      "id": "tests/unit/test_business_rules.py::test_training_volume_counts_only_complete_pairs[exercise0-480]",
+      "level": "unit",
+      "aspects": []
+    },
+    {
+      "id": "tests/unit/test_business_rules.py::test_training_volume_counts_only_complete_pairs[exercise1-0]",
+      "level": "unit",
+      "aspects": []
+    },
+    {
+      "id": "tests/unit/test_business_rules.py::test_training_volume_counts_only_complete_pairs[exercise2-0]",
+      "level": "unit",
+      "aspects": []
+    },
+    {
+      "id": "tests/unit/test_business_rules.py::test_training_volume_counts_only_complete_pairs[exercise3-300]",
+      "level": "unit",
+      "aspects": []
+    },
+    {
+      "id": "tests/unit/test_business_rules.py::test_training_volume_counts_only_complete_pairs[exercise4-0]",
+      "level": "unit",
+      "aspects": []
+    },
+    {
+      "id": "tests/unit/test_business_rules.py::test_training_volume_counts_only_complete_pairs[exercise5-100]",
+      "level": "unit",
+      "aspects": []
+    },
+    {
+      "id": "tests/unit/test_business_rules.py::test_training_volume_counts_only_complete_pairs[exercise6-20]",
+      "level": "unit",
+      "aspects": []
+    },
+    {
+      "id": "tests/unit/test_business_rules.py::test_macros_use_actual_grams[100-250-250]",
+      "level": "unit",
+      "aspects": []
+    },
+    {
+      "id": "tests/unit/test_business_rules.py::test_macros_use_actual_grams[150-200-300]",
+      "level": "unit",
+      "aspects": []
+    },
+    {
+      "id": "tests/unit/test_business_rules.py::test_macros_use_actual_grams[25-400-100]",
+      "level": "unit",
+      "aspects": []
+    },
+    {
+      "id": "tests/unit/test_business_rules.py::test_macros_use_actual_grams[50-0-0]",
+      "level": "unit",
+      "aspects": []
+    },
+    {
+      "id": "tests/unit/test_business_rules.py::test_macros_use_actual_grams[12.5-80-10]",
+      "level": "unit",
+      "aspects": []
+    },
+    {
+      "id": "tests/unit/test_business_rules.py::test_calendar_days_have_correct_dst_duration[day0-Europe/Madrid-23]",
+      "level": "unit",
+      "aspects": []
+    },
+    {
+      "id": "tests/unit/test_business_rules.py::test_calendar_days_have_correct_dst_duration[day1-Europe/Madrid-25]",
+      "level": "unit",
+      "aspects": []
+    },
+    {
+      "id": "tests/unit/test_business_rules.py::test_calendar_days_have_correct_dst_duration[day2-America/New_York-23]",
+      "level": "unit",
+      "aspects": []
+    },
+    {
+      "id": "tests/unit/test_business_rules.py::test_calendar_days_have_correct_dst_duration[day3-America/New_York-25]",
+      "level": "unit",
+      "aspects": []
+    },
+    {
+      "id": "tests/unit/test_business_rules.py::test_calendar_days_have_correct_dst_duration[day4-UTC-24]",
+      "level": "unit",
+      "aspects": []
+    },
+    {
+      "id": "tests/unit/test_business_rules.py::test_aware_preserves_an_aware_instant_and_treats_legacy_naive_as_utc",
+      "level": "unit",
+      "aspects": []
+    },
+    {
+      "id": "tests/unit/test_business_rules.py::test_series_reject_invalid_boundary_values[body0]",
+      "level": "unit",
+      "aspects": []
+    },
+    {
+      "id": "tests/unit/test_business_rules.py::test_series_reject_invalid_boundary_values[body1]",
+      "level": "unit",
+      "aspects": []
+    },
+    {
+      "id": "tests/unit/test_business_rules.py::test_series_reject_invalid_boundary_values[body2]",
+      "level": "unit",
+      "aspects": []
+    },
+    {
+      "id": "tests/unit/test_business_rules.py::test_series_reject_invalid_boundary_values[body3]",
+      "level": "unit",
+      "aspects": []
+    },
+    {
+      "id": "tests/unit/test_business_rules.py::test_series_reject_invalid_boundary_values[body4]",
+      "level": "unit",
+      "aspects": []
+    },
+    {
+      "id": "tests/unit/test_business_rules.py::test_series_reject_invalid_boundary_values[body5]",
+      "level": "unit",
+      "aspects": []
+    },
+    {
+      "id": "tests/unit/test_business_rules.py::test_series_reject_invalid_boundary_values[body6]",
+      "level": "unit",
+      "aspects": []
+    },
+    {
+      "id": "tests/unit/test_business_rules.py::test_series_reject_invalid_boundary_values[body7]",
+      "level": "unit",
+      "aspects": []
+    },
+    {
+      "id": "tests/unit/test_business_rules.py::test_ingredients_require_finite_positive_grams[0]",
+      "level": "unit",
+      "aspects": []
+    },
+    {
+      "id": "tests/unit/test_business_rules.py::test_ingredients_require_finite_positive_grams[-1]",
+      "level": "unit",
+      "aspects": []
+    },
+    {
+      "id": "tests/unit/test_business_rules.py::test_ingredients_require_finite_positive_grams[10001]",
+      "level": "unit",
+      "aspects": []
+    },
+    {
+      "id": "tests/unit/test_business_rules.py::test_ingredients_require_finite_positive_grams[nan]",
+      "level": "unit",
+      "aspects": []
+    },
+    {
+      "id": "tests/unit/test_business_rules.py::test_ingredients_require_finite_positive_grams[inf]",
+      "level": "unit",
+      "aspects": []
+    },
+    {
+      "id": "tests/unit/test_business_rules.py::test_board_patch_cannot_clear_or_overwrite_unrelated_fields[body0]",
+      "level": "unit",
+      "aspects": []
+    },
+    {
+      "id": "tests/unit/test_business_rules.py::test_board_patch_cannot_clear_or_overwrite_unrelated_fields[body1]",
+      "level": "unit",
+      "aspects": []
+    },
+    {
+      "id": "tests/unit/test_business_rules.py::test_board_patch_cannot_clear_or_overwrite_unrelated_fields[body2]",
+      "level": "unit",
+      "aspects": []
+    },
+    {
+      "id": "tests/unit/test_business_rules.py::test_board_patch_cannot_clear_or_overwrite_unrelated_fields[body3]",
+      "level": "unit",
+      "aspects": []
+    },
+    {
+      "id": "tests/unit/test_business_rules.py::test_bounded_properties_for_volume_and_nutrients",
+      "level": "unit",
+      "aspects": [
+        "property"
+      ]
+    },
+    {
+      "id": "tests/unit/test_log_metrics.py::test_log_summary_aggregates_errors_latency_and_slow_requests_without_payloads",
+      "level": "unit",
+      "aspects": []
+    },
+    {
+      "id": "tests/unit/test_log_metrics.py::test_empty_logs_have_no_latency_instead_of_zero_as_a_measurement",
+      "level": "unit",
+      "aspects": []
+    },
+    {
+      "id": "tests/unit/test_log_metrics.py::test_non_request_or_invalid_metrics_are_not_accepted",
+      "level": "unit",
+      "aspects": []
+    },
+    {
+      "id": "tests/unit/test_quality_reports.py::test_a_later_e2e_run_replaces_a_skip_without_double_counting",
+      "level": "unit",
+      "aspects": []
+    },
+    {
+      "id": "tests/unit/test_quality_reports.py::test_repeating_an_executed_case_is_rejected_instead_of_inflating_totals",
+      "level": "unit",
+      "aspects": []
+    },
+    {
+      "id": "tests/unit/test_quality_reports.py::test_levels_are_exclusive_and_security_is_an_overlapping_aspect",
+      "level": "unit",
+      "aspects": [
+        "security"
+      ]
+    },
+    {
+      "id": "tests/unit/test_quality_reports.py::test_absent_results_stay_not_run",
+      "level": "unit",
+      "aspects": []
+    }
+  ]
+}

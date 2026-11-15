@@ -1,0 +1,18 @@
+{
+  "mobile_version": "1.0.6",
+  "android_version_code": 7,
+  "android_signature_preserved": true,
+  "android_16kb_zip_alignment": true,
+  "ios_simulator_build": true,
+  "ios_device_arm64_build": true,
+  "ios_device_apple_signed": false,
+  "physical_devices_tested": false,
+  "windows_linux_native_tested": false,
+  "sha256": {
+    "dist/FitLife-Android-1.0.6.apk": "0fa414d450684bf6b3c19b0a779eb64cdfe8facb7477b7e2271caf0a99a776c8",
+    "dist/FitLife-Android-1.0.6.aab": "ee264882e30a680c6ac44eb0b7f7b3e256bf66354d96a66e477674b11b957cef",
+    "dist/ios-simulator/FitLife-iOS-1.0.6-simulador.zip": "1d650b46e0c570b854010a738ee5a2c018798df428c274f2cebe375c57e0e068",
+    "dist/FitLife.app/Contents/MacOS/FitLife": "bd286cb3e0f489f08c8d3d63504d59fe5d1b4808d8d579930dc8c802c18a38f9"
+  },
+  "android_signed_update_preserved_account": true
+}

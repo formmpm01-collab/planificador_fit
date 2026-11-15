@@ -12,11 +12,31 @@ dependencies = [
 [project.optional-dependencies]
 desktop = ["pywebview==6.2.1"]
 [dependency-groups]
-dev = ["pytest>=8", "pytest-cov>=6", "ruff>=0.12", "bandit>=1.8", "pip-audit>=2.9", "playwright>=1.55", "jsbeautifier>=1.15", "cssbeautifier>=1.15", "httpx>=0.28"]
+dev = [
+    "pytest>=8",
+    "pytest-cov>=6",
+    "ruff>=0.12",
+    "bandit>=1.8",
+    "pip-audit>=2.9",
+    "playwright>=1.55",
+    "jsbeautifier>=1.15",
+    "cssbeautifier>=1.15",
+    "httpx>=0.28",
+    "httpx2==2.13.0",
+]
 desktop-build = ["pyinstaller==6.22.3"]
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 pythonpath = ["."]
+addopts = "--strict-markers"
+markers = [
+  "unit: pure business rule without I/O", "component: bounded file/schema/build component",
+  "integration: HTTP/service and real database", "system: actual process/runtime boundary",
+  "e2e: browser-driven user journey", "security: security acceptance aspect",
+  "contract: HTTP/schema contract aspect", "regression: reproduced defect",
+  "property: bounded business invariants", "accessibility: selected keyboard and semantics checks",
+  "performance: local latency experiment", "concurrency: simultaneous writes", "observability: structured logs without sensitive payloads",
+]
 [tool.ruff]
 target-version = "py314"
 line-length = 110

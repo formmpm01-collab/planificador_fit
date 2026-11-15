@@ -1,0 +1,100 @@
+{
+  "total": 152,
+  "passed": 152,
+  "failed": 0,
+  "skipped": 0,
+  "not_run": 0,
+  "levels": {
+    "integration": 76,
+    "e2e": 5,
+    "system": 4,
+    "component": 27,
+    "unit": 40
+  },
+  "aspects": {
+    "contract": 2,
+    "security": 43,
+    "observability": 1,
+    "accessibility": 2,
+    "concurrency": 1,
+    "performance": 1,
+    "regression": 6,
+    "property": 1
+  },
+  "tested_at": "2026-11-15T11:16:07.207166+00:00",
+  "host": "Darwin arm64",
+  "levels_are_exclusive": true,
+  "aspects_are_additive": false,
+  "github_execution_verified": false,
+  "performance": {
+    "requests": 40,
+    "workers": 4,
+    "warmup_requests": 5,
+    "endpoint": "/api/summary/today",
+    "database": "temporary SQLite",
+    "dataset": "synthetic TFM demo, plus preceding quality test writes",
+    "p50_ms": 8.07,
+    "p95_ms": 9.7,
+    "max_ms": 10.12,
+    "elapsed_seconds": 0.084,
+    "throughput_rps": 477.58,
+    "budget_p95_ms": 1500,
+    "errors": 0,
+    "production_capacity_claim": false
+  },
+  "mutations": {
+    "scope": "exercise_volume only, five controlled semantic mutants",
+    "baseline_passed": true,
+    "mutants": [
+      {
+        "mutation": "legacy_addition",
+        "status": "killed_by_assertion"
+      },
+      {
+        "mutation": "detail_double_volume",
+        "status": "killed_by_assertion"
+      },
+      {
+        "mutation": "always_zero",
+        "status": "killed_by_assertion"
+      },
+      {
+        "mutation": "truncate_detail_weight",
+        "status": "killed_by_assertion"
+      },
+      {
+        "mutation": "drop_last_series",
+        "status": "killed_by_assertion"
+      }
+    ],
+    "killed": 5,
+    "total": 5,
+    "application_source_unchanged": true,
+    "application_wide_mutation_claim": false
+  },
+  "coverage": {
+    "covered_lines": 1925,
+    "num_statements": 2210,
+    "percent_covered": 87.10407239819004,
+    "percent_covered_display": "87",
+    "missing_lines": 285,
+    "excluded_lines": 0,
+    "percent_statements_covered": 87.10407239819004,
+    "percent_statements_covered_display": "87"
+  },
+  "postgres_integration": {
+    "passed": 76,
+    "failed": 0,
+    "included_in_overall_total": false
+  },
+  "evidence_sha256": {
+    "artifacts/quality/inventory.json": "e22e41831b0d7e45e4fc5d2f5682d99ace064537be8f3376531d1dcd82378539",
+    "artifacts/quality/all.xml": "420697781101733476abb9ab8aaf705abef4922fcf1f8f9fda971a142091751c",
+    "artifacts/quality/coverage.json": "0280bd30e5912e8dccb1e11a6384fb7ada846fbc7ff6d7a604a34b8aad68508f",
+    "artifacts/quality/performance.json": "fada2034f00f86733015b89c3e740ac7b10fcd2d2ef61f0291b1440e6ac3972f",
+    "artifacts/quality/mutations.json": "8898bdfab079750657a9a2d6ba0aaa67950c4b6a33b535949b135c55fec735db",
+    "artifacts/quality/postgres.xml": "e48a87d72920adc91ec8436e2148ec970558def23cfde32457c28b8445e7df6a"
+  },
+  "base_commit": "37e81ee17a7289ae196a08c2d6dbb345cf17e430",
+  "workspace_has_uncommitted_changes": true
+}

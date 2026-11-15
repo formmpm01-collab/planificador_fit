@@ -1,0 +1,30 @@
+{
+  "scope": "exercise_volume only, five controlled semantic mutants",
+  "baseline_passed": true,
+  "mutants": [
+    {
+      "mutation": "legacy_addition",
+      "status": "killed_by_assertion"
+    },
+    {
+      "mutation": "detail_double_volume",
+      "status": "killed_by_assertion"
+    },
+    {
+      "mutation": "always_zero",
+      "status": "killed_by_assertion"
+    },
+    {
+      "mutation": "truncate_detail_weight",
+      "status": "killed_by_assertion"
+    },
+    {
+      "mutation": "drop_last_series",
+      "status": "killed_by_assertion"
+    }
+  ],
+  "killed": 5,
+  "total": 5,
+  "application_source_unchanged": true,
+  "application_wide_mutation_claim": false
+}

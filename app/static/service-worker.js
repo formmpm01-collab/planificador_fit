@@ -1,5 +1,8 @@
-const CACHE = "fitlife-shell-v18-bottom-navigation";
+const CACHE = "fitlife-shell-v20-release-110";
 const SHELL = [
+  "/static/js/authentication.js",
+  "/static/js/settings.js",
+  "/static/js/account.js",
   "/static/js/rest-timer.js",
   "/static/js/guided.js",
   "/static/js/task-board.js",

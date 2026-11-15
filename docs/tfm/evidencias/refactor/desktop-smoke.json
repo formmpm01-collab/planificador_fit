@@ -1,0 +1,10 @@
+{
+  "platform": "macOS ARM64",
+  "native_executable_start": true,
+  "isolated_data_directory": true,
+  "registration": true,
+  "restart_persistence": true,
+  "executable_sha256": "bd286cb3e0f489f08c8d3d63504d59fe5d1b4808d8d579930dc8c802c18a38f9",
+  "windows_tested": false,
+  "linux_tested": false
+}

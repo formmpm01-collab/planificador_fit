@@ -1,0 +1,32 @@
+{
+  "version": "1.0.6",
+  "simulator_udid": "5DABB5A8-46D0-4178-9698-098A31390212",
+  "tested_at": "2026-11-15T12:43:27Z",
+  "resource_create_read": [
+    "workouts",
+    "progress",
+    "nutrition",
+    "foods",
+    "nutrition/goals",
+    "tasks",
+    "shopping",
+    "routine",
+    "diet",
+    "limitations",
+    "food-preferences",
+    "calendar",
+    "reminders",
+    "favorites"
+  ],
+  "registration": true,
+  "nutrition_calculations": true,
+  "workout_volume": true,
+  "encrypted_backup_roundtrip": true,
+  "routine_and_diet_excel_preview": true,
+  "restart_persistence": true,
+  "physical_iphone_tested": false,
+  "native_document_picker_tested": false,
+  "native_notifications_tested": false,
+  "app_executable_sha256": "955a78b25f336f0be0dab5b09f086758f089faba5c09c0dbe1d4883af46a2e24",
+  "backend_sha256": "c4a3391dcc736a7f829af31f891c089fe12679166d17206130b9bc4cc6115658"
+}

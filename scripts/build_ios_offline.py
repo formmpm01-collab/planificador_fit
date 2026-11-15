@@ -40,7 +40,7 @@ def prepare_sources():
     archive = target / 'FitLife-iOS-source.zip'
     files = [folder / name for name in ('pyproject.toml', 'README.md', 'requirements-build.txt', 'LICENSE')]
     files += [p for p in (folder / 'src').rglob('*') if p.is_file()
-              and p.suffix in ('.py', '.zip') and '__pycache__' not in p.parts]
+              and p.suffix in ('.py', '.zip', '.js') and '__pycache__' not in p.parts]
     with ZipFile(archive, 'w', ZIP_DEFLATED) as package:
         for path in sorted(files):
             package.write(path, path.relative_to(folder))

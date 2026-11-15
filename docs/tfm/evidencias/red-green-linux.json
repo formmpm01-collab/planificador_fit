@@ -1,0 +1,19 @@
+{
+  "date": "2026-11-15",
+  "case": "Linux packaging contract",
+  "baseline_commit": "37e81ee17a7289ae196a08c2d6dbb345cf17e430",
+  "kind": "retrospective_isolated_reproduction",
+  "historical_tdd_claim": false,
+  "results": {
+    "red": {
+      "returncode": 1,
+      "summary": "2 failed, 2 passed in 0.01s",
+      "source_sha256": "6c6e8ab4867d30af6e64f5eb785d6dd66c0b243052eb7f9f2c5ede10caff7c5d"
+    },
+    "green": {
+      "returncode": 0,
+      "summary": "4 passed in 0.00s",
+      "source_sha256": "ec31773a3a57085cecd7a4ab6faf01eb454d5b11a4bde68171047ae5166dae8e"
+    }
+  }
+}

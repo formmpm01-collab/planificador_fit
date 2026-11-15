@@ -32,7 +32,8 @@ def desktop_data_dir() -> Path:
     return Path(os.environ.get("XDG_DATA_HOME", str(Path.home() / ".local" / "share"))) / "FitLife"
 
 
-def prepare_data(directory: Path, import_db: Path | None = None, secrets: tuple[str, str] | None = None) -> DesktopData:
+def prepare_data(directory: Path, import_db: Path | None = None, secrets: tuple[str, str] | None = None,
+                 credential_store=None) -> DesktopData:
     directory = directory.expanduser().resolve()
     directory.mkdir(mode=0o700, parents=True, exist_ok=True)
     directory.chmod(0o700)
@@ -41,25 +42,22 @@ def prepare_data(directory: Path, import_db: Path | None = None, secrets: tuple[
         raise ValueError("La carpeta de escritorio ya contiene una base de datos; no se sobrescribirá")
 
     settings_path = directory / "settings.json"
+    from app.core.secret_store import protected_settings
+    from app.database.vault import atomic_write
+    identity = None
     if settings_path.exists():
-        values = json.loads(settings_path.read_text())
-        if secrets is not None and (values["secret_key"], values["encryption_key"]) != secrets:
-            raise ValueError("La configuración existente utiliza otras claves")
+        previous = json.loads(settings_path.read_text())
+        identity = previous.get('identity')
+        legacy = previous if 'secret_key' in previous else None
     else:
         from secrets import token_urlsafe
-
-        values = {
-            "secret_key": secrets[0] if secrets else token_urlsafe(48),
-            "encryption_key": secrets[1] if secrets else Fernet.generate_key().decode(),
-        }
-        flags = os.O_WRONLY | os.O_CREAT | os.O_EXCL
-        fd = os.open(settings_path, flags, 0o600)
-        with os.fdopen(fd, "w") as output:
-            json.dump(values, output)
-    settings_path.chmod(0o600)
-    Fernet(values["encryption_key"].encode())
-    if len(values["secret_key"]) < 32:
-        raise ValueError("SECRET_KEY local demasiado corta")
+        legacy = {'secret_key': secrets[0] if secrets else token_urlsafe(48),
+                  'encryption_key': secrets[1] if secrets else Fernet.generate_key().decode()}
+    values, identity = protected_settings(directory, legacy, credential_store, identity)
+    if secrets is not None and (values['secret_key'], values['encryption_key']) != secrets:
+        raise ValueError('La configuración existente utiliza otras claves')
+    Fernet(values['encryption_key'].encode())
+    atomic_write(settings_path, json.dumps({'storage': 'os-protected', 'identity': identity}).encode())
 
     if import_db is not None:
         source = import_db.expanduser().resolve(strict=True)
@@ -106,6 +104,7 @@ def start(import_db: Path | None = None, data_dir: Path | None = None):
         ENCRYPTION_KEY=data.encryption_key,
         PUBLIC_URL=f"http://127.0.0.1:{port}",
         COOKIE_SECURE="false",
+        LOG_DIRECTORY=str(data.directory / "logs"),
     )
     from app.core.config import get_settings
 

@@ -1,0 +1,15 @@
+{
+  "native_download": true,
+  "native_excel_routine_import": true,
+  "native_excel_diet_import": true,
+  "encrypted_backup_roundtrip": true,
+  "native_background_notification": true,
+  "apk_sha256": "12ba7a200f800ceae5549f120d33ab38d654c611b815469c60e756e1b30e485f",
+  "simplified_plan": true,
+  "emulator": "emulator-5560",
+  "airplane_mode": true,
+  "registration": true,
+  "workout_sets_and_volume": true,
+  "shopping_and_task_creation": true,
+  "restart_persistence": true
+}

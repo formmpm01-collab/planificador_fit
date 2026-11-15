@@ -69,3 +69,7 @@ Entrenamientos y hábitos comparten fila en móvil; el peso ocupa una tarjeta ba
 ### Versión 1.0.5: navegación móvil sin menú duplicado
 
 En Android e iOS se usa solo la barra inferior, también en horizontal táctil. Se elimina el botón hamburguesa. Apariencia pasa a Ajustes → Aplicación y cerrar sesión a Ajustes → Mi cuenta. El lateral del escritorio se mantiene. El cierre de sesión limpia la vista privada. Las pruebas comprueban ambos temas, teclado, formularios sin perder cambios y recuperación de contraseña tras cerrar sesión. Pasan 91 pruebas y el recorrido de navegador; verificación visual en simulador iPhone. Las comprobaciones completas de Android nativo y de teléfonos físicos no se han repetido para este cambio.
+
+## Versión 1.1.0: almacenamiento y cuenta
+
+Vault SQLite autenticado, llavero del sistema, recuperación sin correo y borrado operativo. Se mantienen identificadores y claves anteriores; no desinstalar para actualizar ni copiar solo la base cifrada a otro dispositivo. Usar copias portables cifradas. [Estado y límites de la entrega](../docs/DEUDA_TECNICA_1.1.0.md). iOS requiere todavía firma Apple y aceptación nativa/física; Android conserva la firma existente.

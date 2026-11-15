@@ -135,6 +135,31 @@ def main():
         from android_native_features import exercise
 
         features = exercise(page, run)
+        run('shell', 'am', 'start', '-n', PACKAGE + '/com.fitlife.offline.MainActivity')
+        awaitable = page.evaluate("""async () => {
+            const {api,establish} = await import('/static/js/api.js');
+            if ((await api('/auth/recovery-options')).email_recovery) throw new Error('Native recovery configuration is incorrect');
+            const result=await api('/auth/recovery-code',{method:'POST',body:{current_password:'strong-android-test-password'}});
+            await api('/auth/recovery-code/confirm',{method:'POST',body:{email:'apk-test@example.com',recovery_code:result.recovery_code,new_password:'recovered-android-qa-password'}});
+            establish(await api('/auth/login',{method:'POST',body:{email:'apk-test@example.com',password:'recovered-android-qa-password'}}));
+            return true;
+        }""")
+        assert awaitable
+        metadata = json.loads(run('shell','run-as',PACKAGE,'cat','files/personal/settings.json'))
+        assert 'secret_key' not in metadata and 'encryption_key' not in metadata
+        run('shell','run-as',PACKAGE,'mkdir','-p','files/personal/migration-backups')
+        history = 'files/personal/migration-backups/qa-erasure.db'
+        run('shell','run-as',PACKAGE,'cp','files/personal/fitlife.db',history)
+        before = run('shell','run-as',PACKAGE,'sha256sum',history).split()[0]
+        page.evaluate("""async () => {
+            const {api,forget} = await import('/static/js/api.js');
+            await api('/profile',{method:'DELETE',body:{current_password:'recovered-android-qa-password',confirmation:'ELIMINAR'}});
+            forget();window.dispatchEvent(new Event('session-expired'));
+        }""")
+        expect(page.locator('#auth-screen')).to_be_visible()
+        after = run('shell','run-as',PACKAGE,'sha256sum',history).split()[0]
+        assert before != after
+
         report = {
             **features,
             "apk_sha256": hashlib.sha256((ROOT / 'dist/FitLife-autonoma-experimental-debug.apk').read_bytes()).hexdigest(),
@@ -145,6 +170,10 @@ def main():
             "workout_sets_and_volume": True,
             "shopping_and_task_creation": True,
             "restart_persistence": True,
+            "offline_recovery_code": True,
+            "account_erasure": True,
+            "managed_history_rewritten": True,
+            "key_metadata_verified": True,
         }
         (ROOT / "artifacts/android-smoke.json").write_text(json.dumps(report, indent=2))
         print(json.dumps(report))

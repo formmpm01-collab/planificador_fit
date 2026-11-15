@@ -1,9 +1,6 @@
 """Android-only host adapter; all business rules come from the existing Python app."""
 import os
 import sys
-import sqlite3
-from datetime import datetime, UTC
-from contextlib import closing
 import threading
 import time
 from pathlib import Path
@@ -16,7 +13,7 @@ _thread = None
 _url = None
 
 
-def _start(files_dir, bundle):
+def _start(files_dir, bundle, credential_store=None):
     global _server, _thread, _url
     with _lock:
         if _thread and _thread.is_alive():
@@ -35,13 +32,13 @@ def _start(files_dir, bundle):
                     target.write_bytes(archive.read(item))
         sys.path.insert(0, str(root))
         from app.desktop import prepare_data, reserve_loopback_port
-        data = prepare_data(Path(files_dir) / 'personal')
+        data = prepare_data(Path(files_dir) / 'personal', credential_store=credential_store)
         listener = reserve_loopback_port()
         _url = f'http://127.0.0.1:{listener.getsockname()[1]}'
         # Configuration is process-local to this APK, never the desktop environment.
         os.environ.update(APP_ENV='desktop', DATABASE_URL=f'sqlite:///{data.database}',
                           SECRET_KEY=data.secret_key, ENCRYPTION_KEY=data.encryption_key,
-                          PUBLIC_URL=_url, COOKIE_SECURE='false')
+                          PUBLIC_URL=_url, COOKIE_SECURE='false', LOG_DIRECTORY=str(data.directory / 'logs'))
         from app.core.config import get_settings
         get_settings.cache_clear()
         get_settings()
@@ -50,14 +47,6 @@ def _start(files_dir, bundle):
         config = Config()
         config.set_main_option('script_location', str(root / 'alembic'))
         try:
-            if data.database.exists():
-                backups = data.directory / 'migration-backups'
-                backups.mkdir(mode=0o700, exist_ok=True)
-                name = datetime.now(UTC).strftime('%Y%m%dT%H%M%S%f') + '.db'
-                with closing(sqlite3.connect(data.database)) as source:
-                    with closing(sqlite3.connect(backups / name)) as target:
-                        source.backup(target)
-                (backups / name).chmod(0o600)
             command.upgrade(config, 'head')
             from app.main import app
             import uvicorn
@@ -82,9 +71,9 @@ def _start(files_dir, bundle):
             raise
 
 
-def start(files_dir, bundle):
+def start(files_dir, bundle, credential_store=None):
     try:
-        return _start(files_dir, bundle)
+        return _start(files_dir, bundle, credential_store)
     except Exception as error:
         # Safe diagnostics: never include exception bodies, settings or local variables.
         import traceback

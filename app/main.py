@@ -1,23 +1,45 @@
-import json
 import logging
-import time
-from collections import defaultdict, deque
+import asyncio
+from contextlib import asynccontextmanager, suppress
 from pathlib import Path
-from uuid import uuid4
-from fastapi import FastAPI, Request
+from fastapi import FastAPI
 from fastapi.exceptions import RequestValidationError
 from starlette.exceptions import HTTPException
 from fastapi.responses import JSONResponse, FileResponse
 from fastapi.staticfiles import StaticFiles
 from sqlalchemy import text
 from sqlalchemy.exc import IntegrityError
-from app.api import auth, resources, imports, personal, guided
-from app.core.config import get_settings
+from app.api import auth, resources, imports, personal, guided, account
 from app.database.session import engine
 from app.domain.errors import DomainError
+from app.core.observability import TransferTelemetry, configure_logging, protect_server_logs
+from app.core.config import get_settings
+from app.core.http_policy import request_policy, _attempts  # noqa: F401 - test/reset compatibility
+
+
+@asynccontextmanager
+async def maintenance(application):
+    async def retry_erasure():
+        from app.services.erasure import drain_pending
+        while True:
+            try:
+                await asyncio.to_thread(drain_pending)
+            except Exception as error:
+                # Fixed metadata only: keep the process alive and retry, without secrets.
+                logging.getLogger('fitlife').error('{"event":"maintenance_failed","type":"' + type(error).__name__ + '"}')
+            await asyncio.sleep(60)
+    task = asyncio.create_task(retry_erasure()) if get_settings().app_env == 'desktop' else None
+    try:
+        yield
+    finally:
+        if task:
+            task.cancel()
+            with suppress(asyncio.CancelledError):
+                await task
 
 ROOT = Path(__file__).parent
 app = FastAPI(
+    lifespan=maintenance,
     docs_url=None,
     redoc_url=None,
     title="FitLife API",
@@ -26,64 +48,11 @@ app = FastAPI(
 )
 log = logging.getLogger("fitlife")
 logging.basicConfig(level=logging.INFO, format="%(message)s")
-# Per-worker coarse abuse protection for authentication endpoints.
-_attempts = defaultdict(deque)
-
-
-@app.middleware("http")
-async def request_policy(request: Request, call_next):
-    request_id = str(uuid4())
-    start = time.monotonic()
-    if request.method in ("POST", "PUT", "PATCH", "DELETE") and request.url.path.startswith("/api"):
-        origin = request.headers.get("origin")
-        if not get_settings().origin_is_allowed(origin):
-            return JSONResponse({"error": {"code": "csrf", "message": "Origen no permitido"}}, 403)
-        length = request.headers.get("content-length", "")
-        if length.isdigit() and int(length) > 3 * 1024 * 1024:
-            return JSONResponse({"error": {"code": "too_large", "message": "La petición supera 3 MB"}}, 413)
-    if request.url.path in (
-        "/api/auth/login",
-        "/api/auth/token",
-        "/api/auth/register",
-        "/api/auth/password-reset/request",
-    ):
-        key = request.client.host if request.client else "unknown"
-        recent = _attempts[key]
-        cutoff = time.monotonic() - 60
-        while recent and recent[0] < cutoff:
-            recent.popleft()
-        if len(recent) >= 20:
-            return JSONResponse(
-                {"error": {"code": "rate_limit", "message": "Espera un minuto antes de reintentar"}}, 429
-            )
-        recent.append(time.monotonic())
-    response = await call_next(request)
-    response.headers.update(
-        {
-            "X-Request-ID": request_id,
-            "X-Content-Type-Options": "nosniff",
-            "Referrer-Policy": "same-origin",
-            "X-Frame-Options": "DENY",
-            "Content-Security-Policy": "default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self'; img-src 'self' data:; connect-src 'self'; frame-ancestors 'none'",
-        }
-    )
-    if request.url.path.startswith("/api") or request.url.path == "/" or request.url.path.startswith("/static/js/"):
-        response.headers["Cache-Control"] = "no-store"
-    if get_settings().cookie_secure:
-        response.headers["Strict-Transport-Security"] = "max-age=31536000; includeSubDomains"
-    # Do not log query strings, OAuth codes, payloads, health data or tokens.
-    log.info(
-        json.dumps(
-            {
-                "request_id": request_id,
-                "method": request.method,
-                "route": getattr(request.scope.get("route"), "path", "/static"),
-                "status": response.status_code,
-                "duration_ms": round((time.monotonic() - start) * 1000),
-            }
-        )
-    )
-    return response
+protect_server_logs()
+app.middleware("http")(request_policy)
+app.add_middleware(TransferTelemetry)
+if get_settings().log_directory:
+    configure_logging(get_settings().log_directory)
 
 
 @app.exception_handler(DomainError)
@@ -125,7 +94,7 @@ def ready():
 
 
 
-for router in (guided.router, auth.router, imports.router, imports.diet_router, imports.workout_router, personal.router, resources.router):
+for router in (account.router, guided.router, auth.router, imports.router, imports.diet_router, imports.workout_router, personal.router, resources.router):
     app.include_router(router)
 app.mount("/static", StaticFiles(directory=ROOT / "static"), name="static")
 

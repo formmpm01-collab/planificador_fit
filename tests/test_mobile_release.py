@@ -40,3 +40,13 @@ def test_release_evidence_must_match_exact_binary(tmp_path):
     assert gate.check('android',tmp_path) == []
     artifact.write_bytes(b'different build')
     assert any('hash' in error for error in gate.check('android', tmp_path))
+
+
+def test_android_and_ios_release_versions_are_consistent():
+    import re
+    import tomllib
+    root = Path(__file__).resolve().parents[1]
+    gradle = (root/'android-offline/app/build.gradle').read_text()
+    android = re.search(r"versionName\s+['\"]([^'\"]+)['\"]", gradle).group(1)
+    ios = tomllib.loads((root/'ios-offline/pyproject.template.toml').read_text())['tool']['briefcase']['version']
+    assert android == ios

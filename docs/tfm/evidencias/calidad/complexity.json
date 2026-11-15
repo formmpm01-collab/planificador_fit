@@ -1,0 +1,173 @@
+[
+  {
+    "cell": null,
+    "code": "C901",
+    "end_location": {
+      "column": 16,
+      "row": 61
+    },
+    "filename": "/Users/manuelperladomaldonado/planificador_fit/app/services/backup.py",
+    "fix": null,
+    "location": {
+      "column": 5,
+      "row": 61
+    },
+    "message": "`export_data` is too complex (11 > 10)",
+    "name": "complex-structure",
+    "noqa_row": 61,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/complex-structure"
+  },
+  {
+    "cell": null,
+    "code": "C901",
+    "end_location": {
+      "column": 17,
+      "row": 112
+    },
+    "filename": "/Users/manuelperladomaldonado/planificador_fit/app/services/backup.py",
+    "fix": null,
+    "location": {
+      "column": 5,
+      "row": 112
+    },
+    "message": "`restore_data` is too complex (23 > 10)",
+    "name": "complex-structure",
+    "noqa_row": 112,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/complex-structure"
+  },
+  {
+    "cell": null,
+    "code": "C901",
+    "end_location": {
+      "column": 11,
+      "row": 11
+    },
+    "filename": "/Users/manuelperladomaldonado/planificador_fit/app/services/calendar_view.py",
+    "fix": null,
+    "location": {
+      "column": 5,
+      "row": 11
+    },
+    "message": "`agenda` is too complex (12 > 10)",
+    "name": "complex-structure",
+    "noqa_row": 11,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/complex-structure"
+  },
+  {
+    "cell": null,
+    "code": "C901",
+    "end_location": {
+      "column": 12,
+      "row": 100
+    },
+    "filename": "/Users/manuelperladomaldonado/planificador_fit/app/services/excel.py",
+    "fix": null,
+    "location": {
+      "column": 5,
+      "row": 100
+    },
+    "message": "`preview` is too complex (16 > 10)",
+    "name": "complex-structure",
+    "noqa_row": 100,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/complex-structure"
+  },
+  {
+    "cell": null,
+    "code": "C901",
+    "end_location": {
+      "column": 17,
+      "row": 183
+    },
+    "filename": "/Users/manuelperladomaldonado/planificador_fit/app/services/excel.py",
+    "fix": null,
+    "location": {
+      "column": 5,
+      "row": 183
+    },
+    "message": "`diet_preview` is too complex (19 > 10)",
+    "name": "complex-structure",
+    "noqa_row": 183,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/complex-structure"
+  },
+  {
+    "cell": null,
+    "code": "C901",
+    "end_location": {
+      "column": 14,
+      "row": 190
+    },
+    "filename": "/Users/manuelperladomaldonado/planificador_fit/app/services/personal.py",
+    "fix": null,
+    "location": {
+      "column": 5,
+      "row": 190
+    },
+    "message": "`copy_week` is too complex (17 > 10)",
+    "name": "complex-structure",
+    "noqa_row": 190,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/complex-structure"
+  },
+  {
+    "cell": null,
+    "code": "C901",
+    "end_location": {
+      "column": 13,
+      "row": 71
+    },
+    "filename": "/Users/manuelperladomaldonado/planificador_fit/app/services/resources.py",
+    "fix": null,
+    "location": {
+      "column": 9,
+      "row": 71
+    },
+    "message": "`list` is too complex (11 > 10)",
+    "name": "complex-structure",
+    "noqa_row": 71,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/complex-structure"
+  },
+  {
+    "cell": null,
+    "code": "C901",
+    "end_location": {
+      "column": 25,
+      "row": 60
+    },
+    "filename": "/Users/manuelperladomaldonado/planificador_fit/app/services/training_excel.py",
+    "fix": null,
+    "location": {
+      "column": 5,
+      "row": 60
+    },
+    "message": "`training_log_preview` is too complex (29 > 10)",
+    "name": "complex-structure",
+    "noqa_row": 60,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/complex-structure"
+  },
+  {
+    "cell": null,
+    "code": "C901",
+    "end_location": {
+      "column": 24,
+      "row": 151
+    },
+    "filename": "/Users/manuelperladomaldonado/planificador_fit/app/services/training_excel.py",
+    "fix": null,
+    "location": {
+      "column": 5,
+      "row": 151
+    },
+    "message": "`import_training_log` is too complex (14 > 10)",
+    "name": "complex-structure",
+    "noqa_row": 151,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/complex-structure"
+  }
+]

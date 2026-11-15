@@ -1,5 +1,6 @@
 """Native iOS window around the shared local Python application (device validation pending)."""
 import asyncio
+import sys
 from pathlib import Path
 import toga
 from toga.style import Pack
@@ -18,7 +19,11 @@ class FitLife(toga.App):
             origin = await asyncio.to_thread(_runtime.start, str(self.paths.data),
                                              str(Path(__file__).with_name('_backend.zip')))
             self.origin = origin
-            self.web = toga.WebView(url=origin + '/', on_navigation_starting=self.navigation, style=Pack(flex=1))
+            self.web = toga.WebView(on_navigation_starting=self.navigation, style=Pack(flex=1))
+            if sys.platform == 'ios':
+                from .native_bridge import install
+                self.host_bridge = install(self)
+            self.web.url = origin + '/'
             self.main_window.content = self.web
         except Exception:
             self.main_window.content = toga.Label('No se pudo iniciar FitLife local. Revisa esta compilación antes de distribuirla.')

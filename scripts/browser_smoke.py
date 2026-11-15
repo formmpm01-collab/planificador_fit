@@ -792,7 +792,7 @@ def main():
                     page.locator("#reset-email").fill("form.mpm.01@gmail.com")
                     page.get_by_role("button", name="Enviar instrucciones").click()
                     expect(page.get_by_role("heading", name="Crea una nueva contraseña")).to_be_visible()
-                    page.get_by_label("Nueva contraseña").fill("new-strong-browser-password")
+                    page.get_by_label("Nueva contraseña", exact=True).fill("new-strong-browser-password")
                     page.get_by_role("button", name="Guardar nueva contraseña").click()
                     expect(page.get_by_role("heading", name="Contraseña actualizada")).to_be_visible()
                     page.locator("#auth-email").fill("form.mpm.01@gmail.com")

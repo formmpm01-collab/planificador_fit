@@ -74,3 +74,7 @@ Una vez compile y se valide en simulador, abrir el proyecto en Xcode, selecciona
 - Probar modo avión, migraciones, interrupciones, audio, teclado, rotación, VoiceOver, tamaños de texto, documentos y actualización conservando datos en simulador y iPhone físico.
 
 Seguir también `mobile-release/README.md`. **No apto todavía para distribución final en iOS.**
+
+## Versión 1.1.0: almacenamiento y cuenta
+
+Vault SQLite autenticado, llavero del sistema, recuperación sin correo y borrado operativo. Se mantienen identificadores y claves anteriores; no desinstalar para actualizar ni copiar solo la base cifrada a otro dispositivo. Usar copias portables cifradas. [Estado y límites de la entrega](../docs/DEUDA_TECNICA_1.1.0.md). iOS requiere todavía firma Apple y aceptación nativa/física; Android conserva la firma existente.

@@ -1,0 +1,3 @@
+# Evidencias del refactor
+
+Ejecución local del 15/11/2026 sobre árbol sin commit. `report.json` recoge 160 casos y 80 de integración PostgreSQL por separado. Los JUnit eliminan únicamente el nombre de host; los hashes de originales en el informe pueden diferir de estos XML saneados. `smells.json` es la salida vacía de Ruff C901 y reglas adicionales. `builds.json` identifica binarios privados no versionados. `source-parity.json` compara los 77 ficheros compartidos dentro de Android e iOS con el árbol actual. `android-smoke.json` corresponde a debug; la firma y el arranque de release tienen evidencia separada. No se incluyen logs, bases, credenciales ni capturas de cuentas personales.

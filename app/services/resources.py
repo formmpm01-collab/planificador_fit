@@ -1,11 +1,12 @@
+from app.domain.nutrition import totals
 from datetime import date, datetime
 from pydantic import ValidationError
-from sqlalchemy import select, update, delete, inspect, case
+from sqlalchemy import select, update, delete, inspect
 from sqlalchemy.exc import IntegrityError
 from app.database import models as m
 from app.domain.errors import DomainError
 from app.domain.training import exercise_volume
-from app.domain.time import now, day_bounds, aware
+from app.domain.time import now, aware
 from app.repositories.resources import RESOURCES, ResourceRepository
 
 
@@ -21,11 +22,15 @@ def serialize(row):
     return {c.key: json_value(getattr(row, c.key)) for c in inspect(type(row)).columns}
 
 
-def totals(items):
-    return {
-        k: round(sum(float(i.get(k, 0)) * float(i.get("grams", 100)) / 100 for i in items), 2)
-        for k in ("calories", "protein", "carbs", "fat")
-    }
+
+
+def storage_values(validated):
+    """Keep outer SQL date types and make nested JSON fields portable."""
+    values = validated.model_dump()
+    for key, value in validated.model_dump(mode="json").items():
+        if isinstance(value, (list, dict)):
+            values[key] = value
+    return values
 
 
 def present(row):
@@ -44,10 +49,10 @@ def present(row):
 
 
 class ResourceService:
-    def __init__(self, db, actor, kind):
+    def __init__(self, db, actor, kind, repository=None):
         self.db, self.actor, self.kind = db, actor, kind
         self.spec = RESOURCES[kind]
-        self.repo = ResourceRepository(db, self.spec)
+        self.repo = repository if repository is not None else ResourceRepository(db, self.spec)
 
     def validate_input(self, body):
         try:
@@ -69,40 +74,10 @@ class ResourceService:
         return row
 
     def list(self, offset=0, limit=50, start=None, end=None, q=None, status=None, priority=None, category=None):
-        owner = self.actor.id
-        query = self.repo.query(owner)
-        cls = self.spec.model
-        if cls is m.Event:
-            query = select(cls).where(cls.owner_id == owner, cls.deleted.is_(False))
         if start and end and end < start:
             raise DomainError("La fecha final debe ser posterior al inicio", 422)
-        if q:
-            column = getattr(cls, 'title', getattr(cls, 'name', None))
-            if column is not None:
-                query = query.where(column.icontains(q, autoescape=True))
-        for key, value in [('status', status), ('priority', priority), ('category', category)]:
-            if value and hasattr(cls, key):
-                query = query.where(getattr(cls, key) == value)
-        if self.spec.date_field and cls is not m.Event:
-            col = getattr(cls, self.spec.date_field)
-            timed = self.spec.date_field in ("occurred_at", 'remind_at')
-            user = self.db.get(m.User, owner)
-            if start:
-                query = query.where(col >= (day_bounds(start, user.timezone)[0] if timed else start))
-            if end:
-                query = (
-                    query.where(col < day_bounds(end, user.timezone)[1]) if timed else query.where(col <= end)
-                )
-        ordering = [cls.created_at.desc(), cls.id]
-        if cls is m.Task:
-            ordering = [case((cls.priority == 'high', 0), (cls.priority == 'medium', 1), else_=2),
-                        *ordering]
-        return [
-            present(r)
-            for r in self.db.scalars(
-                query.order_by(*ordering).offset(offset).limit(limit)
-            )
-        ]
+        rows = self.repo.list(self.actor, offset, limit, start, end, q, status, priority, category)
+        return [present(row) for row in rows]
 
     def validate_relations(self, values, owner, existing=None):
         if self.kind == "workouts" and values.get("routine_id"):
@@ -126,11 +101,7 @@ class ResourceService:
     def create(self, body, commit=True):
         owner = self.actor.id
         validated = self.validate_input(body)
-        values = validated.model_dump()
-        # Nested fields must be JSON-native; outer date/datetime remain typed for SQLAlchemy.
-        for key, value in validated.model_dump(mode="json").items():
-            if isinstance(value, (list, dict)):
-                values[key] = value
+        values = storage_values(validated)
         self.validate_relations(values, owner)
         row = self.spec.model(owner_id=owner, **values)
         self.db.add(row)
@@ -150,10 +121,7 @@ class ResourceService:
     def replace(self, ident, body, version):
         row = self.get(ident)
         validated = self.validate_input(body)
-        values = validated.model_dump()
-        for key, val in validated.model_dump(mode="json").items():
-            if isinstance(val, (list, dict)):
-                values[key] = val
+        values = storage_values(validated)
         self.validate_relations(values, row.owner_id, row)
         try:
             result = self.db.execute(

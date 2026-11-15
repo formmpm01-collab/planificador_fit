@@ -1,0 +1,1 @@
+{"passed": true, "script": "scripts/browser_smoke.py", "isolated_database": true, "mobile_desktop_both_themes_keyboard": true}

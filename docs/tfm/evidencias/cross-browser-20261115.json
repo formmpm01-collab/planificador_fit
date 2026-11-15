@@ -1,0 +1,28 @@
+{
+  "webkit": {
+    "registration": true,
+    "resource_creation": 14,
+    "routes_forms_keyboard": true,
+    "themes": [
+      "light",
+      "dark"
+    ],
+    "widths": [
+      320,
+      390,
+      768,
+      844,
+      1024,
+      1440,
+      1920
+    ],
+    "xss_literal": true,
+    "calendar_timezone_edit": true,
+    "native_container_test": false
+  },
+  "firefox": {
+    "status": "blocked",
+    "reason": "El motor no pudo abrir el perfil temporal en este equipo",
+    "app_tested": false
+  }
+}

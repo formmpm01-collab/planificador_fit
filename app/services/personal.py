@@ -187,6 +187,66 @@ def progress(db, actor):
     }
 
 
+def _source_day(row, kind, actor):
+    if kind in ("routine", "diet"):
+        return row.week_start
+    if kind == "tasks":
+        return row.due_date
+    if row.deleted:
+        return None
+    return row.start_date or aware(row.start_at).astimezone(ZoneInfo(actor.timezone)).date()
+
+
+def _shift_event(values, row, shift):
+    for field in ("start_at", "end_at", "start_date", "end_date"):
+        value = getattr(row, field)
+        if value is None:
+            continue
+        if field.endswith("_at"):
+            zone = ZoneInfo(row.timezone)
+            moved = aware(value).astimezone(zone) + shift
+            if moved.astimezone(UTC).astimezone(zone).replace(tzinfo=None) != moved.replace(tzinfo=None):
+                raise DomainError("Una hora del evento no existe por el cambio de horario. Ajusta el evento antes de copiar", 422)
+            values[field] = moved.isoformat()
+        else:
+            values[field] = value + shift
+
+
+def _copy_values(row, kind, schema, shift):
+    values = {k: v for k, v in present(row).items() if k in schema.model_fields}
+    if kind in ("routine", "diet"):
+        values["week_start"] = row.week_start + shift
+    elif kind == "tasks":
+        values.update(due_date=row.due_date + shift, status="pending")
+    else:
+        _shift_event(values, row, shift)
+    return values
+
+
+def _copy_kind(db, actor, body, kind):
+    spec = RESOURCES[kind]
+    rows = db.scalars(select(spec.model).where(spec.model.owner_id == actor.id)).all()
+    if len(rows) > 5000:
+        raise DomainError("Demasiados registros para copiar en una operación", 422)
+    created, skipped = 0, 0
+    end = body.source_start + timedelta(days=7)
+    for row in rows:
+        day = _source_day(row, kind, actor)
+        if day is None or not body.source_start <= day < end:
+            continue
+        if kind == "calendar" and row.recurrence:
+            skipped += 1
+            continue
+        try:
+            values = _copy_values(row, kind, spec.schema, body.target_start - body.source_start)
+        except DomainError:
+            db.rollback()
+            raise
+        ResourceService(db, actor, kind).create(values, commit=False)
+        created += 1
+    return created, skipped
+
+
 def copy_week(db, actor, body, key):
     fingerprint = hashlib.sha256(
         json.dumps(body.model_dump(mode="json"), sort_keys=True).encode()
@@ -201,53 +261,11 @@ def copy_week(db, actor, body, key):
         if previous.fingerprint != fingerprint:
             raise DomainError("Esta clave ya se utilizó con otra semana", 409, "idempotency_conflict")
         return previous.result
-    shift = body.target_start - body.source_start
-    end = body.source_start + timedelta(days=7)
     created, skipped = 0, 0
     for kind in body.kinds:
-        spec = RESOURCES[kind]
-        rows = db.scalars(select(spec.model).where(spec.model.owner_id == actor.id)).all()
-        if len(rows) > 5000:
-            raise DomainError("Demasiados registros para copiar en una operación", 422)
-        for row in rows:
-            values = {k: v for k, v in present(row).items() if k in spec.schema.model_fields}
-            if kind in ("routine", "diet"):
-                date = row.week_start
-            elif kind == "tasks":
-                date = row.due_date
-            else:
-                if row.deleted:
-                    continue
-                date = row.start_date or aware(row.start_at).astimezone(ZoneInfo(actor.timezone)).date()
-            if date is None or not body.source_start <= date < end:
-                continue
-            if kind == "calendar" and row.recurrence:
-                skipped += 1  # Existing recurring series already covers later weeks.
-                continue
-            if kind in ("routine", "diet"):
-                values["week_start"] = row.week_start + shift
-            elif kind == "tasks":
-                values.update(due_date=row.due_date + shift, status="pending")
-            else:
-                for field in ("start_at", "end_at", "start_date", "end_date"):
-                    val = getattr(row, field)
-                    if val is not None:
-                        if field.endswith("_at"):
-                            zone = ZoneInfo(row.timezone)
-                            moved = aware(val).astimezone(zone) + shift
-                            if moved.astimezone(UTC).astimezone(zone).replace(tzinfo=None) != moved.replace(
-                                tzinfo=None
-                            ):
-                                db.rollback()
-                                raise DomainError(
-                                    "Una hora del evento no existe por el cambio de horario. Ajusta el evento antes de copiar",
-                                    422,
-                                )
-                            values[field] = moved.isoformat()
-                        else:
-                            values[field] = val + shift
-            ResourceService(db, actor, kind).create(values, commit=False)
-            created += 1
+        added, recurring = _copy_kind(db, actor, body, kind)
+        created += added
+        skipped += recurring
     result = {"created": created, "recurring_skipped": skipped}
     db.add(m.PersonalOperation(owner_id=actor.id, key=key, fingerprint=fingerprint, result=result))
     db.commit()

@@ -4,7 +4,7 @@ La importación de libros de sesiones admite `.xlsm` únicamente si no contiene 
 
 FitLife aplica controles verificables inspirados en OWASP ASVS y OWASP Top 10. No es una certificación ni sustituye una revisión independiente antes de un despliegue con datos reales.
 
-| Riesgo OWASP | Control aplicado | Verificación |
+| Riesgo OWASP Top 10 (numeración 2021) | Control aplicado | Verificación |
 |---|---|---|
 | A01: control de acceso | Propiedad estricta por usuario, sin roles de administración ni suplantación | pruebas de aislamiento, favoritos, hábitos, copias y compras |
 | A02: fallos criptográficos | Argon2, JWT firmados, cookies HttpOnly/SameSite y tokens de recuperación hasheados | pruebas de sesión, recuperación y revocación |
@@ -19,3 +19,7 @@ La restauración de copias verifica el formato y todos los esquemas antes de esc
 Cada corrección empieza con una prueba que falla, continúa con la implementación mínima y termina con la suite completa. La integración continua ejecuta Ruff, PyTest sobre SQLite y PostgreSQL, migraciones, análisis Bandit, auditoría de dependencias con pip-audit y la prueba de navegador. Ejecuta localmente `uv run ruff check app tests scripts`, `uv run bandit -q -r app -x app/static`, `uv run pip-audit` y `uv run pytest -q` antes de integrar cambios.
 
 Las comprobaciones automatizadas reducen riesgos, pero no eliminan la necesidad de mantener dependencias actualizadas, configurar TLS, almacenar secretos en un gestor seguro y realizar pruebas de penetración proporcionales al despliegue.
+
+## Revisión multiplataforma de noviembre de 2026
+
+La revisión usa ASVS y MASVS como referencias, sin atribuir conformidad completa. La versión 1.1.0 incorpora almacenamiento local autenticado AES-GCM y llaveros del SO, recuperación con código de un solo uso, borrado operativo de cuenta, límites de cuerpo reales y logs privados rotados. Ver [soluciones, modelo de protección y límites](docs/DEUDA_TECNICA_1.1.0.md). Las bases de desarrollo siguen reservadas a datos ficticios. Las pruebas físicas, la aceptación DPAPI/Secret Service, el borrado de archivos históricos y la firma Apple permanecen pendientes. Ninguna prueba garantiza seguridad absoluta.

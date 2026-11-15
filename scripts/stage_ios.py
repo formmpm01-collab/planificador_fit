@@ -15,6 +15,7 @@ def stage(destination):
     spec.loader.exec_module(shared)
     shared.stage(destination / '_backend.zip')
     shutil.copy2(ROOT / 'android-offline/app/src/main/python/mobile_runtime.py', destination / '_runtime.py')
+    shutil.copy2(ROOT / 'android-offline/app/src/main/assets/mobile-downloads.js', destination / '_host.js')
 
 
 def main():

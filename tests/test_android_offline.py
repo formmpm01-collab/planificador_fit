@@ -40,7 +40,14 @@ from pathlib import Path
 import httpx
 sys.path.insert(0, sys.argv[1])
 import mobile_runtime
-url = mobile_runtime.start(sys.argv[2], sys.argv[3])
+import json
+class TestStore:
+    def get(self, key):
+        p=Path(sys.argv[2])/'qa-keys.json'
+        return p.read_text() if p.exists() else None
+    def set(self, key, value):
+        (Path(sys.argv[2])/'qa-keys.json').write_text(value)
+url = mobile_runtime.start(sys.argv[2], sys.argv[3], TestStore())
 try:
     assert url.startswith('http://127.0.0.1:')
     assert httpx.get(url + '/health/ready').status_code == 200

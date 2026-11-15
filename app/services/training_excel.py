@@ -57,21 +57,41 @@ def _session_date(cells):
     raise ValueError("Fecha no válida: usa una fecha de Excel o dd/mm/aaaa")
 
 
-def training_log_preview(book):
-    days, sessions, errors, warnings = {}, [], [], []
-    count = 0
-    for sheet in book:
-        match = DAY_SHEET.fullmatch(sheet.title.strip())
-        if not match:
-            continue
-        day = int(match[1])
-        if day in days:
-            errors.append({"sheet": sheet.title, "row": 1, "message": "Hay dos hojas con el mismo día"})
-            continue
-        plans, seen_sessions, seen_exercises = {}, set(), set()
-        days[day] = plans
-        current, pairs = None, []
-        for line, cells in enumerate(sheet.iter_rows(max_col=48), 1):
+def _series_columns(cells):
+    columns = {}
+    for index, cell in enumerate(cells):
+        header = SET_COLUMN.fullmatch(str(cell.value or "").strip())
+        if header:
+            columns.setdefault(int(header[1]), {})[header[2].lower()] = index
+    if not columns or sorted(columns) != list(range(1, len(columns) + 1)) or len(columns) > 20:
+        raise ValueError("Usa pares S1 kg / S1 reps, S2 kg / S2 reps (hasta 20 series)")
+    if any(set(pair) != {"kg", "reps"} for pair in columns.values()):
+        raise ValueError("Cada serie necesita una columna kg y otra reps")
+    return [columns[n] for n in sorted(columns)]
+
+
+def _planned_exercise(first, cells, details):
+    muscle, target = str(cells[1].value or ""), str(cells[2].value or "")
+    prescription = re.fullmatch(r"\s*(\d+)\s*[×xX]\s*(\d+)(?:\s*[-–]\s*(\d+))?\s*", target)
+    if target and not prescription:
+        raise ValueError("Objetivo no válido: usa, por ejemplo, 3 × 6-10")
+    if prescription and prescription[3] and int(prescription[3]) < int(prescription[2]):
+        raise ValueError("El rango de repeticiones está invertido")
+    return Exercise(name=first, muscle=muscle, target=target,
+                    sets=int(prescription[1]) if prescription else max(1, len(details)),
+                    reps=int(prescription[2]) if prescription else 0)
+
+
+class _SheetPreview:
+    """Parsing state for one sheet, kept separate from workbook and database orchestration."""
+    def __init__(self, sheet, day, count, errors, warnings, sessions):
+        self.sheet, self.day, self.count = sheet, day, count
+        self.errors, self.warnings, self.sessions = errors, warnings, sessions
+        self.plans, self.seen_sessions, self.seen_exercises = {}, set(), set()
+        self.current, self.pairs = None, []
+
+    def read(self):
+        for line, cells in enumerate(self.sheet.iter_rows(max_col=48), 1):
             if line > 10000:
                 raise DomainError("El área del libro es demasiado grande; elimina las filas vacías sobrantes", 422)
             first = str(cells[0].value or "").strip()
@@ -80,72 +100,110 @@ def training_log_preview(book):
             if line > 501:
                 raise DomainError("Máximo 500 filas con datos por hoja de entrenamiento", 422)
             try:
-                session = SESSION.fullmatch(first)
-                if session:
-                    number = int(session[1])
-                    if not 1 <= number <= 100 or number in seen_sessions:
-                        raise ValueError("Número de sesión inválido o repetido")
-                    seen_sessions.add(number)
-                    seen_exercises = set()
-                    current = {"sheet": sheet.title, "session": number, "day": day,
-                               "date": _session_date(cells), "exercises": []}
-                    sessions.append(current)
-                    pairs = []
-                    continue
-                if first.lower() == "ejercicio":
-                    columns = {}
-                    for index, cell in enumerate(cells):
-                        header = SET_COLUMN.fullmatch(str(cell.value or "").strip())
-                        if header:
-                            columns.setdefault(int(header[1]), {})[header[2].lower()] = index
-                    if not columns or sorted(columns) != list(range(1, len(columns) + 1)) or len(columns) > 20:
-                        raise ValueError("Usa pares S1 kg / S1 reps, S2 kg / S2 reps (hasta 20 series)")
-                    if any(set(pair) != {"kg", "reps"} for pair in columns.values()):
-                        raise ValueError("Cada serie necesita una columna kg y otra reps")
-                    pairs = [columns[n] for n in sorted(columns)]
-                    continue
-                if first.upper().startswith("VOLUMEN") or not current or not pairs:
-                    continue
-                count += 1
-                if count > 500:
-                    raise DomainError("Máximo 500 filas de ejercicios entre todas las hojas", 422)
-                if any(c.data_type == "f" for c in cells[:3]):
-                    raise ValueError("Nombre, músculo y objetivo deben ser valores, no fórmulas")
-                if first in seen_exercises:
-                    raise ValueError("Ejercicio repetido en la misma sesión")
-                seen_exercises.add(first)
-                muscle, target = str(cells[1].value or ""), str(cells[2].value or "")
-                prescription = re.fullmatch(r"\s*(\d+)\s*[×xX]\s*(\d+)(?:\s*[-–]\s*(\d+))?\s*", target)
-                if target and not prescription:
-                    raise ValueError("Objetivo no válido: usa, por ejemplo, 3 × 6-10")
-                if prescription and prescription[3] and int(prescription[3]) < int(prescription[2]):
-                    raise ValueError("El rango de repeticiones está invertido")
-                details = [ExerciseSet(weight_kg=_number(cells[p['kg']]), reps=_number(cells[p['reps']])) for p in pairs]
-                while details and details[-1].weight_kg is None and details[-1].reps is None:
-                    details.pop()
-                planned = Exercise(name=first, muscle=muscle, target=target,
-                                   sets=int(prescription[1]) if prescription else max(1, len(details)),
-                                   reps=int(prescription[2]) if prescription else 0)
-                plans.setdefault(first, planned.model_dump())
-                if details:
-                    actual = planned.model_copy(update={"sets": len(details), "set_details": details})
-                    current['exercises'].append(actual.model_dump())
-                    if len(current['exercises']) > 100:
-                        raise ValueError("Máximo 100 ejercicios por sesión")
-                    for index, entry in enumerate(details, 1):
-                        if entry.reps is None or entry.weight_kg is None:
-                            warnings.append({"sheet": sheet.title, "row": line,
-                                             "message": f"Serie {index} incompleta: se conserva y no suma volumen hasta completarla"})
+                self._row(first, cells, line)
             except (ValueError, TypeError, ValidationError) as exc:
-                errors.append({"sheet": sheet.title, "row": line, "message": str(exc)[:300]})
-        if len(plans) > 50:
-            errors.append({"sheet": sheet.title, "row": 1, "message": "Máximo 50 ejercicios distintos por día"})
+                self.errors.append({"sheet": self.sheet.title, "row": line, "message": str(exc)[:300]})
+        if len(self.plans) > 50:
+            self.errors.append({"sheet": self.sheet.title, "row": 1, "message": "Máximo 50 ejercicios distintos por día"})
+
+    def _row(self, first, cells, line):
+        session = SESSION.fullmatch(first)
+        if session:
+            self._session(int(session[1]), cells)
+        elif first.lower() == "ejercicio":
+            self.pairs = _series_columns(cells)
+        elif not (first.upper().startswith("VOLUMEN") or not self.current or not self.pairs):
+            self._exercise(first, cells, line)
+
+    def _session(self, number, cells):
+        if not 1 <= number <= 100 or number in self.seen_sessions:
+            raise ValueError("Número de sesión inválido o repetido")
+        self.seen_sessions.add(number)
+        self.seen_exercises = set()
+        self.current = {"sheet": self.sheet.title, "session": number, "day": self.day,
+                        "date": _session_date(cells), "exercises": []}
+        self.sessions.append(self.current)
+        self.pairs = []
+
+    def _exercise(self, first, cells, line):
+        self.count += 1
+        if self.count > 500:
+            raise DomainError("Máximo 500 filas de ejercicios entre todas las hojas", 422)
+        if any(cell.data_type == "f" for cell in cells[:3]):
+            raise ValueError("Nombre, músculo y objetivo deben ser valores, no fórmulas")
+        if first in self.seen_exercises:
+            raise ValueError("Ejercicio repetido en la misma sesión")
+        self.seen_exercises.add(first)
+        details = [ExerciseSet(weight_kg=_number(cells[p['kg']]), reps=_number(cells[p['reps']])) for p in self.pairs]
+        while details and details[-1].weight_kg is None and details[-1].reps is None:
+            details.pop()
+        planned = _planned_exercise(first, cells, details)
+        self.plans.setdefault(first, planned.model_dump())
+        if details:
+            actual = planned.model_copy(update={"sets": len(details), "set_details": details})
+            self.current['exercises'].append(actual.model_dump())
+            if len(self.current['exercises']) > 100:
+                raise ValueError("Máximo 100 ejercicios por sesión")
+            self._warn_pending(details, line)
+
+    def _warn_pending(self, details, line):
+        for index, entry in enumerate(details, 1):
+            if entry.reps is None or entry.weight_kg is None:
+                self.warnings.append({"sheet": self.sheet.title, "row": line,
+                    "message": f"Serie {index} incompleta: se conserva y no suma volumen hasta completarla"})
+
+
+def training_log_preview(book):
+    days, sessions, errors, warnings, count = {}, [], [], [], 0
+    for sheet in book:
+        match = DAY_SHEET.fullmatch(sheet.title.strip())
+        if not match:
+            continue
+        day = int(match[1])
+        if day in days:
+            errors.append({"sheet": sheet.title, "row": 1, "message": "Hay dos hojas con el mismo día"})
+            continue
+        parser = _SheetPreview(sheet, day, count, errors, warnings, sessions)
+        days[day] = parser.plans
+        parser.read()
+        count = parser.count
     if not days or not count:
         errors.append({"row": 1, "message": "No se han encontrado hojas Día 1…Día 7 con sesiones y ejercicios"})
-    sessions = [s for s in sessions if s['exercises']]
     return {"format": "workout_log", "valid": not errors, "errors": errors, "warnings": warnings,
-            "rows": count, "sessions": sessions,
-            "days": [{"day": day, "exercises": list(exercises.values())} for day, exercises in sorted(days.items()) if exercises]}
+            "rows": count, "sessions": [session for session in sessions if session['exercises']],
+            "days": [{"day": day, "exercises": list(exercises.values())}
+                     for day, exercises in sorted(days.items()) if exercises]}
+
+
+def _day_mapping(parsed, supplied_json):
+    mapping = {day['day']: day['day'] for day in parsed['days']}
+    if supplied_json:
+        try:
+            supplied = json.loads(supplied_json)
+            mapping = {int(k): int(v) for k, v in supplied.items()}
+            if set(mapping) != {day['day'] for day in parsed['days']} or len(set(mapping.values())) != len(mapping):
+                raise ValueError()
+            if any(v < 1 or v > 7 for v in mapping.values()):
+                raise ValueError()
+        except (ValueError, TypeError, AttributeError):
+            raise DomainError("Asigna un día de la semana distinto a cada hoja", 422) from None
+    return mapping
+
+
+def _import_sessions(db, actor, sessions, title, routine_id):
+    identifiers = []
+    for session in sessions:
+        occurred = datetime.combine(date.fromisoformat(session['date']), time.min,
+                                    tzinfo=ZoneInfo(actor.timezone)) if session['date'] else None
+        workout = ResourceService(db, actor, 'workouts').create({
+            'title': f"{title} · {session['sheet']} · Sesión {session['session']}"[:160],
+            'occurred_at': occurred, 'duration_minutes': None, 'routine_id': routine_id,
+            'exercises': session['exercises'],
+            'notes': f"Importado de {session['sheet']}, sesión {session['session']}. "
+                     + ("Fecha del Excel; hora no indicada (00:00 local)." if occurred else "Sin fecha en el Excel."),
+        }, commit=False)
+        identifiers.append(workout['id'])
+    return identifiers
 
 
 def import_training_log(db, actor, content, title, week_start, key, parsed, day_mapping=None):
@@ -153,17 +211,7 @@ def import_training_log(db, actor, content, title, week_start, key, parsed, day_
         raise DomainError("Corrige los errores antes de importar", 422, details=parsed['errors'])
     if week_start.weekday():
         raise DomainError("Selecciona el lunes de la semana", 422)
-    mapping = {d['day']: d['day'] for d in parsed['days']}
-    if day_mapping:
-        try:
-            supplied = json.loads(day_mapping)
-            mapping = {int(k): int(v) for k, v in supplied.items()}
-            if set(mapping) != {d['day'] for d in parsed['days']} or len(set(mapping.values())) != len(mapping):
-                raise ValueError()
-            if any(v < 1 or v > 7 for v in mapping.values()):
-                raise ValueError()
-        except (ValueError, TypeError, AttributeError):
-            raise DomainError("Asigna un día de la semana distinto a cada hoja", 422) from None
+    mapping = _day_mapping(parsed, day_mapping)
     fingerprint = hashlib.sha256(content + json.dumps([title, week_start.isoformat(), mapping], sort_keys=True).encode()).hexdigest()
     operation_key = 'training-import:' + key
 
@@ -181,18 +229,7 @@ def import_training_log(db, actor, content, title, week_start, key, parsed, day_
             'title': title, 'week_start': week_start,
             'days': [{**d, 'day': mapping[d['day']]} for d in parsed['days']],
         }, commit=False)
-        identifiers = []
-        for session in parsed['sessions']:
-            occurred = datetime.combine(date.fromisoformat(session['date']), time.min,
-                                        tzinfo=ZoneInfo(actor.timezone)) if session['date'] else None
-            workout = ResourceService(db, actor, 'workouts').create({
-                'title': f"{title} · {session['sheet']} · Sesión {session['session']}"[:160],
-                'occurred_at': occurred, 'duration_minutes': None, 'routine_id': routine['id'],
-                'exercises': session['exercises'],
-                'notes': f"Importado de {session['sheet']}, sesión {session['session']}. "
-                         + ("Fecha del Excel; hora no indicada (00:00 local)." if occurred else "Sin fecha en el Excel."),
-            }, commit=False)
-            identifiers.append(workout['id'])
+        identifiers = _import_sessions(db, actor, parsed['sessions'], title, routine['id'])
         result = {'routine_id': routine['id'], 'workout_ids': identifiers, 'sessions_created': len(identifiers)}
         db.add(PersonalOperation(owner_id=actor.id, key=operation_key, fingerprint=fingerprint, result=result))
         db.commit()

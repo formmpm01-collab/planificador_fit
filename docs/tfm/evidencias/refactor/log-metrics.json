@@ -1,0 +1,429 @@
+{
+  "requests": 815,
+  "client_errors": 3,
+  "server_errors": 0,
+  "slow_requests": 0,
+  "p95_ms": 7.446,
+  "routes": {
+    "/": {
+      "requests": 8,
+      "client_errors": 0,
+      "server_errors": 0,
+      "slow_requests": 0,
+      "p95_ms": 30.706
+    },
+    "/api/auth/login": {
+      "requests": 2,
+      "client_errors": 0,
+      "server_errors": 0,
+      "slow_requests": 0,
+      "p95_ms": 30.276
+    },
+    "/api/auth/logout": {
+      "requests": 1,
+      "client_errors": 0,
+      "server_errors": 0,
+      "slow_requests": 0,
+      "p95_ms": 2.824
+    },
+    "/api/auth/password-reset/confirm": {
+      "requests": 1,
+      "client_errors": 0,
+      "server_errors": 0,
+      "slow_requests": 0,
+      "p95_ms": 40.375
+    },
+    "/api/auth/password-reset/request": {
+      "requests": 1,
+      "client_errors": 0,
+      "server_errors": 0,
+      "slow_requests": 0,
+      "p95_ms": 3.687
+    },
+    "/api/auth/password/change": {
+      "requests": 1,
+      "client_errors": 0,
+      "server_errors": 0,
+      "slow_requests": 0,
+      "p95_ms": 56.832
+    },
+    "/api/auth/refresh": {
+      "requests": 7,
+      "client_errors": 1,
+      "server_errors": 0,
+      "slow_requests": 0,
+      "p95_ms": 5.093
+    },
+    "/api/auth/register": {
+      "requests": 1,
+      "client_errors": 0,
+      "server_errors": 0,
+      "slow_requests": 0,
+      "p95_ms": 29.156
+    },
+    "/api/backups/export": {
+      "requests": 1,
+      "client_errors": 0,
+      "server_errors": 0,
+      "slow_requests": 0,
+      "p95_ms": 58.608
+    },
+    "/api/backups/restore": {
+      "requests": 1,
+      "client_errors": 0,
+      "server_errors": 0,
+      "slow_requests": 0,
+      "p95_ms": 56.249
+    },
+    "/api/calendar": {
+      "requests": 2,
+      "client_errors": 0,
+      "server_errors": 0,
+      "slow_requests": 0,
+      "p95_ms": 2.51
+    },
+    "/api/calendar/agenda": {
+      "requests": 22,
+      "client_errors": 0,
+      "server_errors": 0,
+      "slow_requests": 0,
+      "p95_ms": 1.749
+    },
+    "/api/calendar/{ident}": {
+      "requests": 4,
+      "client_errors": 0,
+      "server_errors": 0,
+      "slow_requests": 0,
+      "p95_ms": 3.505
+    },
+    "/api/diary/meals": {
+      "requests": 1,
+      "client_errors": 0,
+      "server_errors": 0,
+      "slow_requests": 0,
+      "p95_ms": 2.693
+    },
+    "/api/diet": {
+      "requests": 22,
+      "client_errors": 0,
+      "server_errors": 0,
+      "slow_requests": 0,
+      "p95_ms": 2.914
+    },
+    "/api/favorites": {
+      "requests": 4,
+      "client_errors": 0,
+      "server_errors": 0,
+      "slow_requests": 0,
+      "p95_ms": 2.68
+    },
+    "/api/favorites/{ident}/apply": {
+      "requests": 1,
+      "client_errors": 0,
+      "server_errors": 0,
+      "slow_requests": 0,
+      "p95_ms": 3.48
+    },
+    "/api/food-preferences": {
+      "requests": 1,
+      "client_errors": 0,
+      "server_errors": 0,
+      "slow_requests": 0,
+      "p95_ms": 2.172
+    },
+    "/api/foods": {
+      "requests": 4,
+      "client_errors": 0,
+      "server_errors": 0,
+      "slow_requests": 0,
+      "p95_ms": 2.669
+    },
+    "/api/imports/diet/confirm": {
+      "requests": 1,
+      "client_errors": 0,
+      "server_errors": 0,
+      "slow_requests": 0,
+      "p95_ms": 3.894
+    },
+    "/api/imports/diet/preview": {
+      "requests": 3,
+      "client_errors": 1,
+      "server_errors": 0,
+      "slow_requests": 0,
+      "p95_ms": 3.709
+    },
+    "/api/imports/diet/template": {
+      "requests": 1,
+      "client_errors": 0,
+      "server_errors": 0,
+      "slow_requests": 0,
+      "p95_ms": 5.335
+    },
+    "/api/imports/routine/confirm": {
+      "requests": 1,
+      "client_errors": 0,
+      "server_errors": 0,
+      "slow_requests": 0,
+      "p95_ms": 4.325
+    },
+    "/api/imports/routine/preview": {
+      "requests": 2,
+      "client_errors": 0,
+      "server_errors": 0,
+      "slow_requests": 0,
+      "p95_ms": 4.052
+    },
+    "/api/imports/routine/template": {
+      "requests": 1,
+      "client_errors": 0,
+      "server_errors": 0,
+      "slow_requests": 0,
+      "p95_ms": 7.683
+    },
+    "/api/imports/workouts/confirm": {
+      "requests": 1,
+      "client_errors": 0,
+      "server_errors": 0,
+      "slow_requests": 0,
+      "p95_ms": 4.986
+    },
+    "/api/imports/workouts/template": {
+      "requests": 1,
+      "client_errors": 0,
+      "server_errors": 0,
+      "slow_requests": 0,
+      "p95_ms": 4.045
+    },
+    "/api/limitations": {
+      "requests": 1,
+      "client_errors": 0,
+      "server_errors": 0,
+      "slow_requests": 0,
+      "p95_ms": 2.368
+    },
+    "/api/nutrition": {
+      "requests": 24,
+      "client_errors": 0,
+      "server_errors": 0,
+      "slow_requests": 0,
+      "p95_ms": 2.419
+    },
+    "/api/nutrition/goals": {
+      "requests": 3,
+      "client_errors": 0,
+      "server_errors": 0,
+      "slow_requests": 0,
+      "p95_ms": 1.76
+    },
+    "/api/nutrition/goals/{ident}": {
+      "requests": 1,
+      "client_errors": 0,
+      "server_errors": 0,
+      "slow_requests": 0,
+      "p95_ms": 3.218
+    },
+    "/api/nutrition/summary": {
+      "requests": 11,
+      "client_errors": 0,
+      "server_errors": 0,
+      "slow_requests": 0,
+      "p95_ms": 2.301
+    },
+    "/api/planning/copy-week": {
+      "requests": 1,
+      "client_errors": 0,
+      "server_errors": 0,
+      "slow_requests": 0,
+      "p95_ms": 4.286
+    },
+    "/api/profile": {
+      "requests": 2,
+      "client_errors": 0,
+      "server_errors": 0,
+      "slow_requests": 0,
+      "p95_ms": 2.157
+    },
+    "/api/progress": {
+      "requests": 1,
+      "client_errors": 0,
+      "server_errors": 0,
+      "slow_requests": 0,
+      "p95_ms": 1.866
+    },
+    "/api/progress/stats": {
+      "requests": 1,
+      "client_errors": 0,
+      "server_errors": 0,
+      "slow_requests": 0,
+      "p95_ms": 1.678
+    },
+    "/api/reminders": {
+      "requests": 18,
+      "client_errors": 0,
+      "server_errors": 0,
+      "slow_requests": 0,
+      "p95_ms": 4.002
+    },
+    "/api/reminders/{ident}": {
+      "requests": 2,
+      "client_errors": 0,
+      "server_errors": 0,
+      "slow_requests": 0,
+      "p95_ms": 3.047
+    },
+    "/api/routine": {
+      "requests": 26,
+      "client_errors": 0,
+      "server_errors": 0,
+      "slow_requests": 0,
+      "p95_ms": 2.928
+    },
+    "/api/routine/{ident}": {
+      "requests": 1,
+      "client_errors": 0,
+      "server_errors": 0,
+      "slow_requests": 0,
+      "p95_ms": 3.944
+    },
+    "/api/shopping": {
+      "requests": 77,
+      "client_errors": 0,
+      "server_errors": 0,
+      "slow_requests": 0,
+      "p95_ms": 3.937
+    },
+    "/api/shopping/export": {
+      "requests": 1,
+      "client_errors": 0,
+      "server_errors": 0,
+      "slow_requests": 0,
+      "p95_ms": 1.67
+    },
+    "/api/shopping/history": {
+      "requests": 23,
+      "client_errors": 0,
+      "server_errors": 0,
+      "slow_requests": 0,
+      "p95_ms": 3.479
+    },
+    "/api/shopping/{ident}/purchase": {
+      "requests": 1,
+      "client_errors": 0,
+      "server_errors": 0,
+      "slow_requests": 0,
+      "p95_ms": 3.178
+    },
+    "/api/summary/today": {
+      "requests": 42,
+      "client_errors": 0,
+      "server_errors": 0,
+      "slow_requests": 0,
+      "p95_ms": 9.066
+    },
+    "/api/tasks": {
+      "requests": 142,
+      "client_errors": 0,
+      "server_errors": 0,
+      "slow_requests": 0,
+      "p95_ms": 5.444
+    },
+    "/api/tasks/{ident}": {
+      "requests": 13,
+      "client_errors": 1,
+      "server_errors": 0,
+      "slow_requests": 0,
+      "p95_ms": 5.366
+    },
+    "/api/training-sessions": {
+      "requests": 58,
+      "client_errors": 0,
+      "server_errors": 0,
+      "slow_requests": 0,
+      "p95_ms": 1.45
+    },
+    "/api/training-sessions/{ident}": {
+      "requests": 6,
+      "client_errors": 0,
+      "server_errors": 0,
+      "slow_requests": 0,
+      "p95_ms": 3.608
+    },
+    "/api/training-sessions/{ident}/finish": {
+      "requests": 1,
+      "client_errors": 0,
+      "server_errors": 0,
+      "slow_requests": 0,
+      "p95_ms": 4.658
+    },
+    "/api/wellness/habits/{ident}/{day}": {
+      "requests": 1,
+      "client_errors": 0,
+      "server_errors": 0,
+      "slow_requests": 0,
+      "p95_ms": 2.618
+    },
+    "/api/wellness/progress": {
+      "requests": 86,
+      "client_errors": 0,
+      "server_errors": 0,
+      "slow_requests": 0,
+      "p95_ms": 8.415
+    },
+    "/api/wellness/settings": {
+      "requests": 33,
+      "client_errors": 0,
+      "server_errors": 0,
+      "slow_requests": 0,
+      "p95_ms": 2.161
+    },
+    "/api/wellness/setup": {
+      "requests": 1,
+      "client_errors": 0,
+      "server_errors": 0,
+      "slow_requests": 0,
+      "p95_ms": 3.895
+    },
+    "/api/workouts": {
+      "requests": 42,
+      "client_errors": 0,
+      "server_errors": 0,
+      "slow_requests": 0,
+      "p95_ms": 2.699
+    },
+    "/api/workouts/{ident}": {
+      "requests": 1,
+      "client_errors": 0,
+      "server_errors": 0,
+      "slow_requests": 0,
+      "p95_ms": 3.254
+    },
+    "/docs": {
+      "requests": 1,
+      "client_errors": 0,
+      "server_errors": 0,
+      "slow_requests": 0,
+      "p95_ms": 0.901
+    },
+    "/health/ready": {
+      "requests": 1,
+      "client_errors": 0,
+      "server_errors": 0,
+      "slow_requests": 0,
+      "p95_ms": 1.892
+    },
+    "/service-worker.js": {
+      "requests": 6,
+      "client_errors": 0,
+      "server_errors": 0,
+      "slow_requests": 0,
+      "p95_ms": 1.289
+    },
+    "/unmatched": {
+      "requests": 91,
+      "client_errors": 0,
+      "server_errors": 0,
+      "slow_requests": 0,
+      "p95_ms": 3.279
+    }
+  }
+}

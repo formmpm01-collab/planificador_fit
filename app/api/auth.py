@@ -4,12 +4,12 @@ from typing import Annotated
 from fastapi import APIRouter, Depends, Request, Response
 from fastapi.security import OAuth2PasswordRequestForm
 from pydantic import EmailStr, Field, field_validator
-from sqlalchemy import select, update
+from sqlalchemy import select, update, delete
 from sqlalchemy.exc import IntegrityError
 from argon2.exceptions import VerificationError
 from app.schemas.resources import Input, valid_timezone
 from app.api.deps import DB, Actor
-from app.database.models import User, AuthSession, PasswordReset, Audit
+from app.database.models import User, AuthSession, PasswordReset, RecoveryCode, Audit
 from app.core.security import hasher, digest, token, access_token
 from app.core.config import get_settings
 from app.domain.time import now, aware
@@ -120,6 +120,13 @@ def oauth_token(form: Annotated[OAuth2PasswordRequestForm, Depends()], db: DB, r
     return sign_in(form.username, form.password, db, response)
 
 
+@router.get('/auth/recovery-options')
+def recovery_options():
+    settings = get_settings()
+    return {'email_recovery':settings.app_env == 'development' or bool(settings.smtp_host and settings.smtp_from),
+            'offline_code':settings.app_env in ('desktop', 'development')}
+
+
 @router.post("/auth/password-reset/request", status_code=202)
 def request_password_reset(body: PasswordResetRequest, db: DB):
     message = "Si existe una cuenta, recibirás instrucciones para recuperar el acceso"
@@ -157,6 +164,7 @@ def confirm_password_reset(body: PasswordResetConfirm, db: DB):
         raise DomainError("El enlace de recuperación no es válido o ha caducado", 401, "invalid_reset")
     reset.used_at = now()
     user.password_hash = hasher.hash(body.password)
+    db.execute(delete(RecoveryCode).where(RecoveryCode.user_id == user.id))
     db.execute(update(AuthSession).where(AuthSession.user_id == user.id).values(revoked=True))
     db.add(
         Audit(
@@ -179,6 +187,7 @@ def change_password(body: PasswordChange, db: DB, actor: Actor):
     except VerificationError:
         raise DomainError("La contraseña actual no es correcta", 401, "invalid_credentials") from None
     actor.password_hash = hasher.hash(body.new_password)
+    db.execute(delete(RecoveryCode).where(RecoveryCode.user_id == actor.id))
     db.execute(update(AuthSession).where(AuthSession.user_id == actor.id).values(revoked=True))
     db.add(
         Audit(

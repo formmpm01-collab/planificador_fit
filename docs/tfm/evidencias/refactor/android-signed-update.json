@@ -1,0 +1,9 @@
+{
+  "signed_update_from": "1.0.5",
+  "signed_update_to": "1.0.6",
+  "account_preserved": true,
+  "signed_release_launch": true,
+  "not_debuggable": true,
+  "emulator": "emulator-5560",
+  "physical_phone_tested": false
+}

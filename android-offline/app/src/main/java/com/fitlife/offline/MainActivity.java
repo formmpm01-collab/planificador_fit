@@ -27,6 +27,7 @@ public final class MainActivity extends Activity {
     private String downloadHook;
     @Override public void onCreate(Bundle state) {
         super.onCreate(state);
+        NativeSecrets.initialize(this);
         TextView status = new TextView(this);
         status.setText("Preparando tu espacio privado…");
         status.setPadding(32, 80, 32, 32);

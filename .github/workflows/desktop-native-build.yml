@@ -1,0 +1,30 @@
+name: FitLife desktop native builds
+on:
+  workflow_dispatch:
+  pull_request:
+    paths: ['app/**', 'scripts/build_desktop.py', 'scripts/desktop_entry.py', 'pyproject.toml', 'uv.lock', '.github/workflows/desktop-native-build.yml']
+  push:
+    paths: ['app/**', 'scripts/build_desktop.py', 'scripts/desktop_entry.py', 'pyproject.toml', 'uv.lock', '.github/workflows/desktop-native-build.yml']
+permissions:
+  contents: read
+jobs:
+  package:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          version: '0.13.4'
+      - run: uv sync --frozen --extra desktop --group desktop-build
+      - run: uv run pytest -q tests/test_desktop.py tests/test_desktop_build_tools.py tests/components/test_local_vault.py tests/components/test_secret_store.py
+      - run: uv run python scripts/build_desktop.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: FitLife-${{ matrix.os }}
+          path: dist/FitLife*
+          retention-days: 7
+      # A compiled artifact does not replace native window, accessibility or physical acceptance.

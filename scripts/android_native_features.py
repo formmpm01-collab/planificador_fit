@@ -108,7 +108,7 @@ def exercise(page, run):
     for _ in range(20):
         try:
             raw = run(
-                "shell", "run-as", "com.fitlife.offline.experiment", "cat", "shared_prefs/local-reminders.xml"
+                "shell", "dumpsys", "activity", "intents"
             )
         except Exception:
             raw = ""

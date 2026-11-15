@@ -50,3 +50,15 @@ Actualización visual 1.0.4: resumen de progreso móvil compacto, objetivos sin 
 ### Versión 1.0.5: navegación móvil sin menú duplicado
 
 En Android e iOS se usa solo la barra inferior, también en horizontal táctil. Se elimina el botón hamburguesa. Apariencia pasa a Ajustes → Aplicación y cerrar sesión a Ajustes → Mi cuenta. El lateral del escritorio se mantiene. El cierre de sesión limpia la vista privada. Las pruebas comprueban ambos temas, teclado, formularios sin perder cambios y recuperación de contraseña tras cerrar sesión. Pasan 91 pruebas y el recorrido de navegador; verificación visual en simulador iPhone. Las comprobaciones completas de Android nativo y de teléfonos físicos no se han repetido para este cambio.
+
+## Revisión del 15/11/2026
+
+Estado vigente en [QA multiplataforma](../docs/QA_2026-11-15.md). Se repitió el smoke nativo de Android debug 1.0.5, incluida entrega de aviso en segundo plano, y el smoke de API/persistencia de iOS 1.0.5 en el simulador. Los apartados anteriores son históricos. Los recorridos físicos, la paridad nativa iOS y su firma de distribución siguen pendientes. No hay aprobación final de tiendas.
+
+## Refactor y observabilidad: versión 1.0.6
+
+La [revisión actual de mantenibilidad](../docs/tfm/MANTENIBILIDAD_Y_OBSERVABILIDAD.md) documenta 160 pruebas completas, 80 de integración PostgreSQL y 88,21 % de cobertura. Se resuelven los nueve avisos C901 sin elevar el umbral y se añade correlación HTTP incluso en rechazos y errores. macOS, Android e iOS simulador se reconstruyeron con el mismo núcleo; los 77 ficheros compartidos de Android e iOS coinciden con el árbol actual. APK firmada 1.0.6 en `dist/FitLife-Android-1.0.6.apk`; ZIP de simulador en `dist/ios-simulator/FitLife-iOS-1.0.6-simulador.zip`. Persistencia comprobada en los tres anfitriones; sin aceptación física ni firma Apple de distribución. Los apartados anteriores conservan su fecha y alcance.
+
+## Versión 1.1.0: almacenamiento y cuenta
+
+Vault SQLite autenticado, llavero del sistema, recuperación sin correo y borrado operativo. Se mantienen identificadores y claves anteriores; no desinstalar para actualizar ni copiar solo la base cifrada a otro dispositivo. Usar copias portables cifradas. [Estado y límites de la entrega](../docs/DEUDA_TECNICA_1.1.0.md). iOS requiere todavía firma Apple y aceptación nativa/física; Android conserva la firma existente.

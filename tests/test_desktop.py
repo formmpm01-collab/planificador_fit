@@ -1,5 +1,6 @@
 import json
 import sqlite3
+import os
 from contextlib import closing
 
 import pytest
@@ -9,15 +10,24 @@ from app.core.config import Settings
 from app.desktop import desktop_data_dir, prepare_data
 
 
+@pytest.fixture(autouse=True)
+def isolated_keychain(monkeypatch):
+    from tests.components.test_secret_store import MemoryStore
+    store = MemoryStore()
+    monkeypatch.setattr("app.core.secret_store.default_store", lambda directory: store)
+
+
 def test_desktop_uses_private_persistent_data(tmp_path):
     data = prepare_data(tmp_path / "FitLife")
     assert data.database == tmp_path / "FitLife" / "fitlife.db"
     assert len(data.secret_key) >= 32
     assert data.encryption_key
     assert prepare_data(tmp_path / "FitLife") == data
-    assert (data.directory.stat().st_mode & 0o777) == 0o700
-    assert ((data.directory / "settings.json").stat().st_mode & 0o777) == 0o600
-    assert json.loads((data.directory / "settings.json").read_text())["secret_key"] == data.secret_key
+    # POSIX mode bits do not describe Windows ACLs. Windows inherits the profile ACL.
+    if os.name != "nt":
+        assert (data.directory.stat().st_mode & 0o777) == 0o700
+        assert ((data.directory / "settings.json").stat().st_mode & 0o777) == 0o600
+    assert "secret_key" not in json.loads((data.directory / "settings.json").read_text())
 
 
 def test_desktop_import_copies_sqlite_without_changing_source(tmp_path):

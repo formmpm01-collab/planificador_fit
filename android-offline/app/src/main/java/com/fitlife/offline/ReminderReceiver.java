@@ -18,6 +18,15 @@ import java.time.ZonedDateTime;
 
 public final class ReminderReceiver extends BroadcastReceiver {
     private static SharedPreferences prefs(Context c) { return c.getSharedPreferences("local-reminders", Context.MODE_PRIVATE); }
+    private static String stored(Context c) throws Exception {
+        NativeSecrets.initialize(c);
+        String value = NativeSecrets.loadSchedule();
+        if (value != null) return value;
+        value = prefs(c).getString("items", "[]");
+        NativeSecrets.saveSchedule(value);
+        prefs(c).edit().remove("items").commit();
+        return value;
+    }
     private static PendingIntent pending(Context c, String key) {
         Intent intent = new Intent(c, ReminderReceiver.class).setAction("com.fitlife.REMIND");
         intent.setData(Uri.parse("fitlife-reminder:" + Uri.encode(key)));
@@ -48,7 +57,7 @@ public final class ReminderReceiver extends BroadcastReceiver {
         try {
             JSONArray next = new JSONArray(raw);
             if (next.length() > 1000) return;
-            JSONArray old = new JSONArray(prefs(c).getString("items", "[]"));
+            JSONArray old = new JSONArray(stored(c));
             for (int i=0;i<old.length();i++) {
                 String oldKey = key(old.getJSONObject(i)); boolean found=false;
                 for (int j=0;j<next.length();j++) if (key(next.getJSONObject(j)).equals(oldKey)) found=true;
@@ -62,14 +71,14 @@ public final class ReminderReceiver extends BroadcastReceiver {
                 for (int j=0;j<old.length();j++) if (key(old.getJSONObject(j)).equals(k)) found=true;
                 if (!found) schedule(c,item,false);
             }
-            prefs(c).edit().putString("items",next.toString()).apply();
+            NativeSecrets.saveSchedule(next.toString());
         } catch (Exception ignored) { android.util.Log.w("FitLifeNative", "Reminder sync failed: " + ignored.getClass().getSimpleName()); }
     }
     public static void update(Context c, String raw, String removedId) {
         try {
             JSONObject change=raw.isEmpty() ? null : new JSONObject(raw);
             String ident=change == null ? removedId : change.getString("id");
-            JSONArray old=new JSONArray(prefs(c).getString("items","[]")), rows=new JSONArray();
+            JSONArray old=new JSONArray(stored(c)), rows=new JSONArray();
             for (int i=0;i<old.length();i++) if (!old.getJSONObject(i).getString("id").equals(ident)) rows.put(old.getJSONObject(i));
             if (change != null && change.optBoolean("enabled",false)) rows.put(change);
             sync(c,rows.toString());
@@ -77,7 +86,7 @@ public final class ReminderReceiver extends BroadcastReceiver {
     }
     @Override public void onReceive(Context c, Intent intent) {
         try {
-            JSONArray items = new JSONArray(prefs(c).getString("items", "[]"));
+            JSONArray items = new JSONArray(stored(c));
             if (Intent.ACTION_BOOT_COMPLETED.equals(intent.getAction()) || Intent.ACTION_MY_PACKAGE_REPLACED.equals(intent.getAction())) {
                 for (int i=0;i<items.length();i++) schedule(c,items.getJSONObject(i),false);
                 return;

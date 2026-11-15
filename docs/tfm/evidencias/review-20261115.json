@@ -1,0 +1,25 @@
+{
+  "date": "2026-11-15",
+  "sqlite_pytest_passed": 95,
+  "postgres_pytest_passed": 95,
+  "ruff_passed": true,
+  "bandit_passed": true,
+  "python_known_vulnerabilities": 0,
+  "python_audited_packages": 84,
+  "backend_coverage_lines": {
+    "covered": 1925,
+    "total": 2210
+  },
+  "chromium_smoke_passed": true,
+  "webkit_smoke_passed": true,
+  "firefox": "blocked_before_app_start",
+  "android": "debug_emulator_native_smoke_passed",
+  "ios": "simulator_embedded_api_passed",
+  "desktop": "macos_native_start_and_persistence_passed",
+  "windows_linux_native": "pending",
+  "physical_devices": "pending",
+  "github_ci_run": "not_triggered",
+  "complete_owasp_verification": false,
+  "embedded_git_credential_removed": true,
+  "github_token_revocation": "pending"
+}

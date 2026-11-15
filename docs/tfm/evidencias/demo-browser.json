@@ -1,0 +1,14 @@
+{
+  "date": "2026-11-15",
+  "isolated_demo_browser": true,
+  "login": true,
+  "seeded_routine_diet_shopping_visible": true,
+  "desktop_sidebar": true,
+  "mobile_bottom_navigation": true,
+  "themes": [
+    "light",
+    "dark"
+  ],
+  "native_mobile_test": false,
+  "demo_closed_normally": true
+}

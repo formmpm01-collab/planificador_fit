@@ -1,12 +1,57 @@
 # FitLife
 
+## Proyecto Final de Máster: acceso del evaluador
+
+FitLife es una aplicación personal de planificación y registro de salud, entrenamiento, nutrición y organización, desarrollada con asistencia de IA. La [documentación del TFM](docs/tfm/README.md) incluye memoria, alcance, decisiones, proceso con IA y evidencias. La [presentación PowerPoint](docs/tfm/presentacion/FitLife_TFM_Defensa_2026.pptx) se adjunta al código.
+
+**Vídeo con explicación propia y captura de pantalla: pendiente de grabación/publicación.** No hay enlace disponible todavía. El [guion y la demo](docs/tfm/DEMO_Y_VIDEO.md) están preparados. No existe un despliegue cloud público; se ofrece ejecución local reproducible. El [checklist de entrega](docs/tfm/ENTREGA.md) conserva los campos pendientes y la justificación propuesta de acceso privado.
+
+### Stack tecnológico
+
+Backend Python 3.14, FastAPI, Uvicorn, Pydantic/Settings, SQLAlchemy 2 y Alembic. SQLite local y PostgreSQL opcional. Frontend HTML/CSS/JavaScript nativo y Bootstrap local. OpenPyXL para Excel, Argon2/JWT para autenticación y Cryptography para copias. PyTest/Playwright, Ruff, Bandit y pip-audit para calidad. pywebview/PyInstaller en escritorio, WebView/Chaquopy en Android y Toga/Briefcase/WKWebView en iOS. El servidor no usa Node.js y el producto actual no llama a OpenAI ni Google Calendar.
+
+### Demo con cuenta de prueba
+
+Con Python 3.14 y `uv` instalados, desde la raíz del repositorio:
+
+```sh
+uv sync --frozen
+uv run python scripts/run_tfm_demo.py
+```
+
+Abrir la URL loopback que imprime el terminal en una **ventana privada**, para no mezclar cookies con una instalación personal. Usuario: **`demo.tfm@example.com`**. Contraseña ficticia: **`FitLife-TFM-2026!`**. El lanzador crea una base temporal independiente con rutina, dieta, histórico y organización; no abre la base personal. Ctrl+C cierra y elimina los datos en un cierre normal. Esta cuenta no existe en las instalaciones personales ni en los paquetes móviles. No introducir datos reales en la demo ni reutilizar su contraseña.
+
+Para usar la aplicación con datos persistentes, seguir «Ejecutar en local» o los lanzadores nativos; no utilizar la demo temporal. Escritorio macOS y Android tienen pruebas de alcance definido. iOS es experimental; Windows/Linux y aceptación física siguen pendientes.
+
+### Estructura del proyecto
+
+```text
+app/
+  api/          # HTTP y autenticación
+  schemas/      # Validación de entradas
+  services/     # Reglas y casos de uso
+  domain/       # Errores y utilidades del dominio
+  repositories/ # Acceso a datos
+  database/     # Modelos SQLAlchemy y sesiones
+  core/         # Configuración y seguridad
+  static/       # SPA y recursos locales
+  templates/    # HTML servido por FastAPI
+alembic/        # Migraciones de esquema
+android-offline/# Anfitrión Android autónomo
+ios-offline/    # Anfitrión iOS experimental
+scripts/        # Compilación, demo y comprobaciones
+tests/          # Pruebas automatizadas
+docs/tfm/       # Memoria, slides y entrega académica
+```
+
+
 FitLife es una aplicación de salud personal para registrar entrenamiento, nutrición y organización diaria. El servidor es exclusivamente Python y el frontend es una SPA estática servida por FastAPI.
 
 La navegación reúne la aplicación en cuatro espacios: **Hoy**, **Plan**, **Organización** y **Ajustes**. Plan integra entrenamiento, nutrición y agenda; las limitaciones, alimentos y preferencias se encuentran en «Más opciones». Las rutas antiguas siguen abriendo su sección correspondiente.
 
 **Hoy** muestra metas con barras, actividad diaria de la semana, hábitos, evolución hacia el peso objetivo y estado nutricional. Los colores se acompañan de cifras y etiquetas: azul para entrenamiento, violeta para hábitos, coral para peso y cian/azul/ámbar para el consumo respecto al objetivo. La interfaz utiliza una base índigo y azul noche y recursos locales.
 
-En escritorio, la navegación principal es lateral. En móvil hay una barra inferior con Hoy, Plan, Organización y Ajustes; el menú adicional conserva apariencia y cierre de sesión. **Ajustes** separa Metas y hábitos, Mi cuenta, Mis datos y Aplicación para mostrar solo los formularios de la categoría elegida. Los diálogos se adaptan como paneles inferiores en móvil; el calendario mensual permite pulsar un día para abrir una agenda legible. La revisión automatizada comprueba siete tamaños de 320 a 1920 píxeles y ambos temas, incluyendo categorías, formularios y navegación por teclado.
+En escritorio, la navegación principal es lateral. En móvil hay una barra inferior con Hoy, Plan, Organización y Ajustes; Apariencia está en Ajustes → Aplicación y cerrar sesión en Ajustes → Mi cuenta. El lateral se conserva solo en escritorio. **Ajustes** separa Metas y hábitos, Mi cuenta, Mis datos y Aplicación para mostrar solo los formularios de la categoría elegida. Los diálogos se adaptan como paneles inferiores en móvil; el calendario mensual permite pulsar un día para abrir una agenda legible. La revisión automatizada comprueba siete tamaños de 320 a 1920 píxeles y ambos temas, incluyendo categorías, formularios y navegación por teclado.
 
 La configuración inicial permite definir zona horaria, sesiones y días preferidos de entrenamiento, peso objetivo opcional, hábitos y objetivos de calorías y macros. Los favoritos reutilizan comidas, entrenamientos, artículos y listas de compra completas. «Copiar semana» duplica rutinas, dietas, tareas y eventos puntuales con una clave de idempotencia; conserva la hora local al cambiar el horario y no vuelve a copiar series recurrentes. Los listados admiten búsqueda, fechas y filtros de estado, prioridad o categoría según su tipo.
 
@@ -59,9 +104,9 @@ Abre `http://127.0.0.1:8000`. La documentación de la API está en `/docs`.
 
 ## Instalar en Android para pruebas
 
-FitLife se puede instalar como una aplicación web progresiva (PWA); no se genera un APK ni se copia la base de datos al teléfono. Publica la aplicación en una URL HTTPS, ábrela con Chrome en Android y elige **Instalar aplicación** en el menú del navegador. La aplicación aparecerá como **FitLife** en el lanzador y seguirá usando tu misma cuenta y datos del servidor.
+La app autónoma privada Android 1.0.5 se entrega como APK firmado ARM64 (Android 8 o posterior) en `dist/FitLife-Android-1.0.5.apk`. Incluye Python, FastAPI, la SPA y SQLite local: su uso no necesita una URL ni un ordenador. Cada dispositivo guarda sus propios datos y no los sincroniza. La firma se conserva entre actualizaciones. Las pruebas actuales se realizaron en emulador; la aceptación física sigue pendiente. Consulta `android-offline/README.md`.
 
-Para pruebas desde una red local, el teléfono y el equipo que ejecuta FitLife deben estar en la misma Wi-Fi y la URL debe usar HTTPS con un certificado que Android reconozca. `127.0.0.1` solo funciona en el propio equipo, no desde el teléfono.
+iOS 1.0.5 compila y funciona en simulador. El IPA sin firma/perfil Apple no puede instalarse en un iPhone. Consulta `ios-offline/README.md` para sus límites y herramientas. La alternativa PWA usa un servidor propio y HTTPS y no equivale a las apps autónomas.
 
 ## Datos y despliegue
 
@@ -118,10 +163,24 @@ Cada artículo permite escribir un supermercado opcional. Los pendientes se agru
 
 Se prepara en [`android-offline/`](android-offline/README.md). Reutiliza el backend Python 3.14 mediante un lanzador interno y SQLite privada en el móvil, con identificador de aplicación separado. El proyecto `android/` anterior y el escritorio permanecen independientes. Ya se ha generado una compilación autónoma Android privada firmada; consulta la guía del paquete para sus pruebas, compatibilidad y firma. La validación final en el teléfono del usuario sigue siendo necesaria. Consulta el documento para el estado real, comandos y limitaciones antes de probar.
 
-La preparación conjunta de Android/iOS y sus bloqueos de distribución final están documentados en [`mobile-release/README.md`](mobile-release/README.md). iOS tiene un shell independiente en `ios-offline/`; Android admite configuración externa de firma release. Android dispone de APK autónomo firmado para pruebas privadas; iOS aún no dispone de IPA y la publicación final en tiendas sigue pendiente. Los comandos y datos de escritorio se mantienen separados.
+La preparación conjunta de Android/iOS y sus bloqueos de distribución final están documentados en [`mobile-release/README.md`](mobile-release/README.md). iOS tiene un shell independiente en `ios-offline/`; Android admite configuración externa de firma release. Android dispone de APK autónomo firmado para pruebas privadas; iOS dispone de un IPA técnico sin firma de distribución, no instalable en iPhone, y la publicación final en tiendas sigue pendiente. Los comandos y datos de escritorio se mantienen separados.
 
 La revisión funcional local del 14 de noviembre de 2026, sus regresiones y sus límites están documentados en [el informe de pruebas](docs/QA_REPORT.md).
 
-Actualización móvil del 14 de noviembre: APK Android 1.0.3 en `dist/FitLife-Android-1.0.5.apk`; fuentes iOS preparadas en `dist/ios-source/FitLife-iOS-source.zip`. El ZIP de fuentes iOS no es un instalador. Xcode ya está instalado y la app compila y arranca en el simulador; falta la firma Apple y la validación en iPhone físico. Consulta las instrucciones específicas de cada plataforma.
+Actualización móvil del 14 de noviembre: APK Android 1.0.5 en `dist/FitLife-Android-1.0.5.apk`; fuentes iOS preparadas en `dist/ios-source/FitLife-iOS-source.zip`. El ZIP de fuentes iOS no es un instalador. Xcode ya está instalado y la app compila y arranca en el simulador; falta la firma Apple y la validación en iPhone físico. Consulta las instrucciones específicas de cada plataforma.
 
-La app iOS para simulador ARM64 está en `dist/ios-simulator/FitLife-iOS-1.0.3-simulador.zip`; no se instala en un iPhone. Proyecto Xcode y pruebas actuales documentados en `ios-offline/README.md`.
+La app iOS para simulador ARM64 está en `dist/ios-simulator/FitLife-iOS-1.0.5-simulador.zip`; no se instala en un iPhone. Proyecto Xcode y pruebas actuales documentados en `ios-offline/README.md`.
+
+## Revisión multiplataforma
+
+La [revisión del 15/11/2026](docs/QA_2026-11-15.md) detalla arquitectura, controles OWASP seleccionados, pruebas ejecutadas y pendientes. Pasan 95 casos en SQLite y PostgreSQL, Chromium, WebKit y recorridos nativos de alcance definido. Windows/Linux y teléfonos físicos requieren aceptación propia; no se afirma compatibilidad universal ni certificación OWASP.
+
+### Estrategia de pruebas del TFM
+
+La [revisión de deuda y calidad 1.1.0](docs/DEUDA_TECNICA_1.1.0.md) separa 46 unitarias, 46 de componentes, 88 de integración, 4 de sistema y 6 E2E: **190 casos pasan** con `--run-e2e`, sin omisiones. Los 88 de integración pasan también en PostgreSQL. Cobertura Python: 85,47 %, con mínimo del 80 % en CI. Seguridad, accesibilidad, rendimiento, concurrencia, contratos y observabilidad son aspectos transversales y no se suman dos veces. Las cifras previas se conservan como líneas base.
+
+La [revisión de mantenibilidad y observabilidad](docs/tfm/MANTENIBILIDAD_Y_OBSERVABILIDAD.md) documenta el refactor de nueve funciones complejas, las nuevas regresiones, las señales HTTP y el registro de deuda priorizada.
+
+## Seguridad y recuperación: actualización 1.1.0
+
+Las apps autónomas guardan SQLite cifrada y las claves en el almacén del sistema. En Ajustes → Mi cuenta puedes generar un código de recuperación sin correo y eliminar tus datos operativos. Guarda el código y una copia cifrada fuera del dispositivo. El [informe de implementación y límites](docs/DEUDA_TECNICA_1.1.0.md) explica migración, recuperación, instalación, observabilidad y aceptación pendiente. Para empaquetar escritorio: `uv sync --frozen --extra desktop --group desktop-build`.

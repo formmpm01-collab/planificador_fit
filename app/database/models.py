@@ -239,3 +239,20 @@ class TrainingSession(Owned, Base):
     data: Mapped[dict] = mapped_column(JSON)
     finished: Mapped[bool] = mapped_column(default=False)
     result: Mapped[dict | None] = mapped_column(JSON, nullable=True)
+
+
+class RecoveryCode(Base):
+    __tablename__ = 'recovery_codes'
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=uid)
+    user_id: Mapped[str] = mapped_column(ForeignKey('users.id'), unique=True)
+    code_hash: Mapped[str] = mapped_column(String(64), unique=True)
+    used_at: Mapped[datetime | None] = mapped_column(nullable=True)
+    created_at: Mapped[datetime] = mapped_column(default=now)
+
+
+class ErasureJob(Base):
+    """Retry marker only: no identity, health payload or FK to an erased account."""
+    __tablename__ = 'erasure_jobs'
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=uid)
+    subject_id: Mapped[str] = mapped_column(String(36), unique=True)
+    created_at: Mapped[datetime] = mapped_column(default=now)

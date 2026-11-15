@@ -46,6 +46,7 @@
       FitLifeDocuments.updateReminder('', path.split('/').at(-1));
       return;
     }
+    if (path === '/profile' && context.method === 'DELETE') { FitLifeDocuments.syncReminders('[]'); return; }
     if (['/auth/logout','/auth/password/change','/auth/password-reset/confirm'].includes(path)) FitLifeDocuments.syncReminders('[]');
     else if (path.startsWith('/reminders') || path === '/backups/restore' || path === '/profile') await sync(true);
     else if (['/auth/login','/auth/register'].includes(path)) setTimeout(sync, 250);
@@ -54,7 +55,7 @@
     if (!event.target.closest('#enable-notifications') || typeof FitLifeDocuments.requestNotifications !== 'function') return;
     event.preventDefault(); event.stopImmediatePropagation();
     const status = document.querySelector('#notification-status');
-    if (status) status.textContent = 'Configura el permiso de avisos en Android.';
+    if (status) status.textContent = 'Configura el permiso de avisos en tu dispositivo.';
     FitLifeDocuments.requestNotifications();
   }, true);
   window.addEventListener('session-expired' , () => FitLifeDocuments.syncReminders('[]'));
