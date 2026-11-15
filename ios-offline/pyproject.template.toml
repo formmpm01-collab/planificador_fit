@@ -1,12 +1,13 @@
 [tool.briefcase]
-project_name = "FitLife local"
+project_name = "FitLife"
 bundle = "com.fitlife.offline"
-version = "0.1.0"
-url = "https://example.invalid"
+version = "1.0.5"
 author = "FitLife"
+license = "LicenseRef-Proprietary"
+license-files = ["LICENSE"]
 
 [tool.briefcase.app.fitlife_mobile]
-formal_name = "FitLife local"
+formal_name = "FitLife"
 description = "Salud, entrenamiento y organización personal en el dispositivo"
 sources = ["src/fitlife_mobile"]
 requires = []

@@ -37,6 +37,45 @@ def assert_responsive_layout(page, context):
     assert not issues, f'{context}: {issues}'
 
 
+def compact_progress_review(page):
+    page.goto(BASE + '#summary')
+    expect(page.locator('.progress-overview')).to_be_visible()
+    for theme in ['light', 'dark']:
+        for width in [320, 390, 430]:
+            page.set_viewport_size({'width':width, 'height':844})
+            page.evaluate('(theme) => document.documentElement.dataset.bsTheme = theme', theme)
+            grid = page.locator('.progress-overview .goal-grid')
+            assert grid.bounding_box()['height'] <= 310, 'Progress summary consumes the mobile screen'
+            cards = grid.locator('.goal-card')
+            a, b, weight = [card.bounding_box() for card in cards.all()]
+            assert abs(a['y'] - b['y']) < 2, 'Training and habits should share one row'
+            assert weight['width'] > a['width'] * 1.8
+            expect(grid.get_by_role('progressbar', name='Entrenamientos', exact=True)).to_be_visible()
+            expect(grid.get_by_role('link', name='Registrar medidas', exact=False)).to_be_visible()
+            assert_responsive_layout(page, f'compact progress {width} {theme}')
+            if width == 390:
+                page.locator('.progress-overview').scroll_into_view_if_needed()
+                page.screenshot(path=str(ARTIFACTS / f'compact-progress-{theme}.png'), animations='disabled')
+    page.set_viewport_size({'width':390,'height':844})
+    page.evaluate("""async () => {
+        const {api} = await import('/static/js/api.js');
+        const {progressView} = await import('/static/js/wellness.js');
+        const progress = await api('/wellness/progress');
+        progress.weight = {initial:80, latest:77, target:75, percent:60};
+        document.querySelector('.progress-overview').outerHTML = progressView(progress);
+    }""")
+    expect(page.get_by_role('progressbar', name='Avance hacia el peso objetivo')).to_have_attribute('aria-valuenow','60')
+    assert page.locator('.progress-overview .goal-grid').bounding_box()['height'] <= 310
+    assert_responsive_layout(page, 'compact progress with weight target')
+    page.reload()
+    expect(page.locator('.progress-overview')).to_be_visible()
+    page.set_viewport_size({'width':1440,'height':1100})
+    page.evaluate('document.documentElement.dataset.bsTheme = "light"')
+    positions = page.locator('.progress-overview .goal-card').evaluate_all('(cards) => cards.map(c=>c.getBoundingClientRect().top)')
+    assert max(positions) - min(positions) < 2, 'Keep three progress cards on desktop'
+    page.goto(BASE + '#summary')
+
+
 def adversarial_journey_review(page):
     # User text stays literal in the board, editor and delete confirmation.
     title = '<img src=x onerror="window.qaXss=1">'
@@ -114,42 +153,41 @@ def mobile_plan_review(page):
     page.goto(BASE + '#summary')
 
 
-def mobile_menu_review(page):
+def mobile_navigation_review(page):
+    touch = page.context.new_cdp_session(page)
     for theme in ['light', 'dark']:
-        for width, height in [(320, 568), (390, 844), (412, 865), (667, 375)]:
-            page.set_viewport_size({'width': width, 'height': height})
+        for width, height in [(320,568),(390,844),(412,865),(667,375),(844,390)]:
+            touch.send('Emulation.setTouchEmulationEnabled', {'enabled':True,'maxTouchPoints':1})
+            page.set_viewport_size({'width':width,'height':height})
             page.evaluate('(theme) => document.documentElement.dataset.bsTheme = theme', theme)
-            page.locator('#menu-toggle').click()
-            expect(page.locator('#menu-close')).to_be_focused()
-            layout = page.locator('#sidebar').evaluate("""el => {
-                const r = el.getBoundingClientRect(), css = getComputedStyle(el);
-                return {left:r.left, top:r.top, width:r.width, height:r.height,
-                    transform:css.transform, scrollWidth:el.scrollWidth, clientWidth:el.clientWidth};
-            }""")
-            assert layout['width'] == width, f'Mobile menu must fill viewport: {layout}'
-            assert layout['left'] == 0 and layout['top'] == 0 and layout['height'] == height
-            assert layout['transform'] == 'none', 'Avoid transformed menu layers in Android WebView'
-            assert layout['scrollWidth'] <= layout['clientWidth'], 'Menu content clipped horizontally'
-            for link in page.locator('#navigation a').all():
-                link.scroll_into_view_if_needed()
-                box = link.bounding_box()
-                assert box['width'] >= 200 and box['height'] >= 48
-            page.locator('#logout').scroll_into_view_if_needed()
-            expect(page.locator('#logout')).to_be_in_viewport()
-            page.locator('#menu-close').scroll_into_view_if_needed()
-            if width == 390:
-                page.screenshot(path=str(ARTIFACTS / f'mobile-menu-{theme}.png'), animations='disabled')
-            # Focus trap and Escape preserve keyboard access and close reliably.
-            page.locator('#logout').focus()
-            page.keyboard.press('Tab')
-            expect(page.locator('#sidebar .brand')).to_be_focused()
-            page.keyboard.press('Escape')
-            expect(page.locator('#sidebar')).not_to_be_visible()
-            expect(page.locator('#menu-toggle')).to_be_focused()
-            expect(page.locator('#mobile-navigation')).to_be_visible()
-    page.set_viewport_size({'width': 1440, 'height': 1100})
-    page.evaluate('document.documentElement.dataset.bsTheme = "light"')
+            expect(page.locator('#sidebar')).to_be_hidden()
+            expect(page.locator('#menu-toggle')).to_have_count(0)
+            expect(page.locator('#mobile-navigation a')).to_have_count(4)
+            for route, title in [('summary','Hola, Alex'),('plan','Entrenamiento'),('planning','Organización'),('settings','Ajustes')]:
+                page.locator(f'#mobile-navigation a[data-mobile-nav="{route}"]').click()
+                expect(page.locator('#main h1')).to_contain_text(title)
+            page.get_by_role('tab',name='Mi cuenta',exact=False).click()
+            expect(page.locator('#settings-logout')).to_be_visible()
+            page.locator('[name="profile-name"]').fill('Borrador sin perder')
+            page.get_by_role('tab',name='Aplicación',exact=False).click()
+            toggle = page.locator('#settings-theme-toggle')
+            before = toggle.get_attribute('aria-pressed')
+            toggle.focus()
+            page.keyboard.press('Space')
+            expect(toggle).to_have_attribute('aria-pressed', 'false' if before == 'true' else 'true')
+            assert page.evaluate('localStorage.getItem("fitlife-theme") === document.documentElement.dataset.bsTheme')
+            page.get_by_role('tab',name='Mi cuenta',exact=False).click()
+            expect(page.locator('[name="profile-name"]')).to_have_value('Borrador sin perder')
+            page.locator('[name="profile-name"]').fill('Alex Martín')
+            assert_responsive_layout(page, f'bottom navigation {width} {theme}')
+    touch.send('Emulation.setTouchEmulationEnabled', {'enabled':False})
+    touch.detach()
+    page.set_viewport_size({'width':1440,'height':1100})
     expect(page.locator('#sidebar')).to_be_visible()
+    expect(page.locator('#mobile-navigation')).to_be_hidden()
+    page.evaluate('localStorage.setItem("fitlife-theme","light")')
+    page.reload()
+    expect(page.locator('#main h1')).to_be_visible()
 
 
 def responsive_design_review(page):
@@ -191,9 +229,6 @@ def responsive_design_review(page):
     assert_responsive_layout(page, 'mobile workout dialog')
     page.screenshot(path=str(ARTIFACTS / 'editor-mobile.png'), animations='disabled')
     page.get_by_role('button', name='Cancelar', exact=True).click()
-    page.locator('#menu-toggle').click()
-    page.keyboard.press('Escape')
-    expect(page.locator('#menu-toggle')).to_be_focused()
     page.locator('#mobile-navigation a[data-mobile-nav="settings"]').click()
     page.get_by_role('tab', name='Mi cuenta', exact=False).click()
     page.get_by_role('tab', name='Mi cuenta', exact=False).press('ArrowRight')
@@ -386,9 +421,10 @@ def main():
                     page.get_by_label("Contraseña", exact=True).fill("strong-browser-password")
                     page.get_by_role("button", name="Crear mi cuenta").click()
                     expect(page.get_by_role("heading", name="Hola, Alex")).to_be_visible()
+                    compact_progress_review(page)
                     adversarial_journey_review(page)
                     mobile_plan_review(page)
-                    mobile_menu_review(page)
+                    mobile_navigation_review(page)
                     page.locator('a[data-nav="settings"]').click()
                     page.get_by_label('Entrenamientos por semana', exact=True).fill('4')
                     page.get_by_label('Peso objetivo (kg, opcional)', exact=True).fill('75')
@@ -734,21 +770,23 @@ def main():
                         expect(page.locator('#main h1')).to_be_visible()
                         assert page.evaluate('document.documentElement.scrollWidth <= innerWidth'), mobile_route
                     page.goto(BASE + '#summary')
-                    page.locator('#menu-toggle').click()
-                    page.locator('#theme-toggle').click()
-                    page.locator('#menu-close').click()
+                    page.locator('#mobile-navigation a[data-mobile-nav="settings"]').click()
+                    page.get_by_role('tab',name='Aplicación',exact=False).click()
+                    page.locator('#settings-theme-toggle').click()
+                    page.locator('#mobile-navigation a[data-mobile-nav="summary"]').click()
                     expect(page.locator('html')).to_have_attribute('data-bs-theme', 'light')
                     page.screenshot(path=str(ARTIFACTS / 'dashboard-mobile-light.png'), full_page=True, animations='disabled')
-                    page.locator("#menu-toggle").click()
-                    page.locator('a[data-nav="planning"]').click()
+                    page.locator('#mobile-navigation a[data-mobile-nav="planning"]').click()
                     expect(page.locator("#main h1")).to_have_text("Organización")
                     task_card = page.locator('.record-card').filter(has=page.get_by_role('heading', name='Preparar comidas saludables', exact=True))
                     task_card.get_by_label('Estado de Preparar comidas saludables', exact=True).select_option('done')
                     expect(page.locator('[data-task-column="done"]')).to_contain_text('Preparar comidas saludables')
                     page.keyboard.press("Tab")
                     assert page.evaluate("document.activeElement !== document.body"), "Keyboard focus missing"
-                    page.locator("#menu-toggle").click()
-                    page.locator("#logout").click()
+                    page.locator('#mobile-navigation a[data-mobile-nav="settings"]').click()
+                    page.get_by_role('tab',name='Mi cuenta',exact=False).click()
+                    page.locator('#settings-logout').click()
+                    expect(page.locator('#main')).to_be_empty()
                     expect(page.get_by_role("heading", name="Qué bien verte de nuevo")).to_be_visible()
                     page.get_by_role("button", name="He olvidado mi contraseña").click()
                     page.locator("#reset-email").fill("form.mpm.01@gmail.com")

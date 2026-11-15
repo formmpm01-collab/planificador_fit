@@ -1,29 +1,76 @@
-# FitLife autónomo para iOS — preparación, no entrega final
+# FitLife para iOS — fuentes preparadas, compilación pendiente
 
-El contenedor Toga/Briefcase abre la SPA en un WebView y arranca el mismo Python 3.14/FastAPI/SQLite del experimento Android. `scripts/stage_ios.py` copia el adaptador compartido y genera un paquete limpio de código y dependencias con los mismos pins del escritorio, excluyendo PostgreSQL. No contiene usuarios, datos, claves ni `.env`.
+La aplicación reutiliza la SPA, FastAPI, SQLite y las migraciones Python 3.14 dentro del dispositivo. No usa un servidor remoto ni requiere Node.js. El contenedor Toga abre el servidor privado en loopback. Versión preparada: 1.0.5; identificador de proyecto `com.fitlife.offline.fitlife-mobile`.
 
-## Entorno aislado
+## Estado verificado el 14 de noviembre de 2026
 
-Instalar Xcode completo con SDK/simuladores iOS, aceptar su licencia y seleccionar esa instalación. Crear un entorno Python 3.14 independiente (no reutilizar ni modificar `.venv` de escritorio), instalar Briefcase y registrar su versión exacta en la evidencia de compilación. Confirmar soporte Python 3.14 en la versión utilizada. El proyecto incluye Toga iOS 0.5.7; sus wheels y las de pydantic-core/argon2/cryptography/cffi/greenlet deben estar disponibles o compilarse específicamente para iOS. No degradar versiones ni eliminar validaciones para conseguir la compilación.
+Xcode 27.2, SDK iOS 27.2 y runtime del simulador ya están instalados. **FitLife 1.0.3 ha compilado y arrancado en un simulador iPhone ARM64**. Se han probado el registro, creación/consulta de los 14 tipos de registros, cálculos nutricionales y de volumen, exportación/restauración cifrada, previsualización de plantillas Excel y persistencia tras reiniciar el proceso. Son pruebas de API contra el Python embebido y comprobación visual del acceso en WKWebView; no certifican todos los recorridos táctiles ni los puentes nativos.
+
+También compila la variante ARM64 para iPhone, con firmas ad hoc internas solo para comprobar el enlace. **No hay IPA firmado ni instalable en un iPhone físico**: faltan el equipo/certificados/perfil de Apple y completar la validación nativa. Los datos de las pruebas quedan en el contenedor privado del simulador, fuera de los paquetes de aplicación.
+
+Las diez wheels nativas de iPhone/simulador están en `.cache/ios-native/wheels`; receta y versiones en `mobile-release/ios-native/README.md`. La suite automatizada completa pasa 91 casos. La prueba Toga Dummy sigue siendo un contrato adicional, no un sustituto del simulador.
+
+Entregas locales:
+
+- `dist/ios-simulator/FitLife-iOS-1.0.5-simulador.zip`: aplicación para simulador ARM64; no sirve para instalar en iPhone.
+- `dist/ios-device/FitLife-iOS-1.0.5-SIN-FIRMA-NO-INSTALABLE.ipa`: compilación de dispositivo para revisión técnica; no es un instalador.
+- Proyecto Xcode: `ios-offline/build/fitlife_mobile/ios/xcode/FitLife.xcodeproj`.
+- Evidencia: `artifacts/ios-simulator-smoke.json` y `artifacts/ios-first-launch.png`.
+
+## Continuar en Xcode
+
+Abre el proyecto y selecciona el esquema FitLife. Para probar, elige el simulador **FitLife QA iOS** y ejecuta. Para un iPhone físico, configura tu cuenta en Xcode, elige tu equipo en **Signing & Capabilities** y un método de instalación válido. TestFlight y la exportación para distribución requieren la configuración Apple correspondiente. No se han utilizado credenciales Apple ni publicado la app.
+
+## Instalar Xcode
+
+1. Instalar Xcode desde <https://apps.apple.com/app/xcode/id497799835>.
+2. Abrirlo, completar su instalación y aceptar la licencia.
+3. Descargar el SDK y un simulador iOS desde los componentes de Xcode.
+
+El script usa `/Applications/Xcode.app/Contents/Developer` si existe; no cambia `xcode-select` del sistema. También acepta `DEVELOPER_DIR` para otra instalación.
+
+## Herramientas aisladas
+
+Desde la raíz del repositorio:
 
 ```sh
-# Ejecutar con el Python del entorno móvil que tenga Briefcase instalado:
-python scripts/build_ios_offline.py
+.venv/bin/python -m venv .cache/ios-tools
+.cache/ios-tools/bin/python -m pip install -r ios-offline/requirements-build.txt
+.cache/ios-tools/bin/python scripts/build_ios_offline.py --doctor
+.cache/ios-tools/bin/python scripts/build_ios_offline.py
 ```
 
-Esto prepara y construye un proyecto Xcode; **no genera un IPA firmado automáticamente**. Si falta Xcode, se detiene. El dominio example.invalid del template es un marcador: sustituir metadatos, bundle ID y propietario antes de cualquier distribución. No usar esa URL como enlace de soporte ni política de privacidad.
+Briefcase está fijado en 0.4.7 y Toga iOS en 0.5.7. El script prepara primero el código compartido y comprueba Xcode, ambos SDK y Briefcase. Si existen wheels locales en `.cache/ios-native/wheels`, las pasa al instalador mediante su entorno privado. Si ya existe el proyecto Xcode, ejecuta `update iOS -r` antes de compilar para incluir los cambios actuales y sus dependencias. El caché de Briefcase queda en `.cache/ios-briefcase`, separado del escritorio.
 
-## Firma y pruebas privadas
+Para preparar fuentes sin Xcode:
 
-Abrir el proyecto generado, seleccionar un equipo de desarrollo propio y un identificador disponible. Mantener certificados, perfiles y credenciales en Keychain o en el almacén de secretos de CI, nunca en Git. Ejecutar primero en simulador y luego dispositivo físico, generar Archive y exportar el IPA para el método de distribución elegido. TestFlight o distribución Ad Hoc requieren la configuración Apple correspondiente; un IPA no se instala universalmente como un APK. No subir nada a App Store Connect sin autorización explícita.
+```sh
+.venv/bin/python scripts/build_ios_offline.py --stage-only
+```
 
-## Bloqueos conocidos antes de una versión final
+Se genera `dist/ios-source/FitLife-iOS-source.zip`, con el backend, runtime, interfaz y configuración de Briefcase actuales. Es un paquete de fuentes, **no un instalador para iPhone**. El archivo `preparation.json` registra hashes y marca explícitamente `compiled: false` y `signed: false`.
 
-- No se ha compilado ni ejecutado esta interfaz Toga en iOS. La prueba del adaptador Python en macOS no valida WebKit, ATS, ciclo de vida ni paquetes binarios iOS.
-- Implementar/verificar selección y descarga de documentos (Excel y copias cifradas), permisos mínimos y navegación. No prometer que la importación/exportación web funcione dentro de este shell inicial.
-- Implementar las notificaciones locales nativas y su cancelación/reprogramación al editar, cerrar sesión y cambiar de zona horaria. El aviso web sigue necesitando la vista abierta.
-- Añadir la política de privacidad definitiva, PrivacyInfo.xcprivacy y declaraciones de APIs de motivos obligatorios tras inventariar las APIs del shell y todas sus dependencias. No inventar motivos ni declaraciones sin analizar el binario. Declarar correctamente el uso de cifrado.
-- Revisar eliminación de la cuenta/datos locales, protección de archivos y exclusión de copias del sistema. El runtime actual usa almacenamiento local de Toga; la configuración de protección y backup iOS aún no está verificada.
-- Probar migraciones, cierre forzoso, llamadas/interrupciones, audio, VoiceOver, tamaños de texto, teclado, rotación, modo avión, reinstalación y actualización firmada conservando datos. No descargar código Python ejecutable tras instalar.
+Si se extrae el ZIP en otro Mac, instalar Python 3.14 y las herramientas de `requirements-build.txt` en un entorno aislado; después ejecutar desde esa carpeta `python -m briefcase create iOS` y `python -m briefcase build iOS`. Tras modificar fuentes de un proyecto ya creado, usar `python -m briefcase update iOS -r` antes de compilar de nuevo.
 
-Seguir `mobile-release/README.md`. Estado actual: **NO APTO PARA DISTRIBUCIÓN FINAL**.
+Prueba del contenedor sin iOS (no se incluye Toga Dummy en la app):
+
+```sh
+.cache/ios-tools/bin/python -m pip install toga-dummy==0.5.7
+.venv/bin/python scripts/stage_ios.py
+.cache/ios-tools/bin/python scripts/ios_shell_smoke.py
+```
+
+## Firma y distribución privada
+
+Una vez compile y se valide en simulador, abrir el proyecto en Xcode, seleccionar un equipo Apple y comprobar que el identificador esté disponible. Certificados y perfiles permanecen en Keychain o un almacén privado, nunca en Git. La exportación de IPA y su instalación requieren un método de firma válido; un IPA no se instala universalmente como un APK. No se ha subido nada a App Store Connect.
+
+## Trabajo que aún requiere Xcode y pruebas nativas
+
+- Las wheels ARM64 de dispositivo y simulador ya están compiladas; falta aceptación en iPhone físico. No bajar versiones ni suprimir controles al reconstruir.
+- Completar y comprobar selección/importación y descarga de documentos (Excel, lista de compra y copias cifradas). No se afirma que el selector y las descargas de WKWebView funcionen con el contenedor inicial.
+- Integrar notificaciones locales nativas y cancelación/reprogramación al editar, cerrar sesión o cambiar de zona. Los recordatorios web requieren la vista abierta.
+- Revisar protección de archivos y exclusión de backups del sistema, cookies, ciclo de vida, loopback y borrado de datos.
+- Inventariar las API realmente usadas antes de preparar `PrivacyInfo.xcprivacy`, motivos de API y declaraciones de cifrado/privacidad. No se han inventado declaraciones de tienda.
+- Probar modo avión, migraciones, interrupciones, audio, teclado, rotación, VoiceOver, tamaños de texto, documentos y actualización conservando datos en simulador y iPhone físico.
+
+Seguir también `mobile-release/README.md`. **No apto todavía para distribución final en iOS.**

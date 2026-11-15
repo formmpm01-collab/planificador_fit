@@ -1,6 +1,7 @@
 """Exercise the actual debug APK in an explicitly selected Android emulator."""
 
 import argparse
+import hashlib
 import json
 import re
 import subprocess
@@ -51,9 +52,9 @@ def main():
             time.sleep(0.5)
         raise AssertionError("El APK no ha abierto el WebView")
 
+    run("install", "-r", str(ROOT / "dist/FitLife-autonoma-experimental-debug.apk"))
     if args.reset_test_data:
         run("shell", "pm", "clear", PACKAGE)
-    run("install", "-r", str(ROOT / "dist/FitLife-autonoma-experimental-debug.apk"))
     run("shell", "am", "force-stop", PACKAGE)
     run("shell", "am", "start", "-n", PACKAGE + "/com.fitlife.offline.MainActivity")
     run("shell", "pm", "grant", PACKAGE, "android.permission.POST_NOTIFICATIONS")
@@ -125,11 +126,19 @@ def main():
         assert page.evaluate(
             """async () => {const {api}=await import('/static/js/api.js');return (await api('/shopping')).items.some(x=>x.title==='Compra Android sin red');}"""
         )
+        page.goto(page.url.split('/#')[0].rstrip('/') + '/#workouts')
+        expect(page.get_by_label('Sección del plan', exact=True)).to_be_visible()
+        expect(page.locator('#download-shopping')).to_have_count(0)
+        expect(page.get_by_role('link', name='Elegir mi rutina', exact=True)).to_be_in_viewport()
+        page.get_by_label('Sección del plan', exact=True).select_option('nutrition')
+        expect(page.locator('#main h1')).to_have_text('Nutrición')
         from android_native_features import exercise
 
         features = exercise(page, run)
         report = {
             **features,
+            "apk_sha256": hashlib.sha256((ROOT / 'dist/FitLife-autonoma-experimental-debug.apk').read_bytes()).hexdigest(),
+            "simplified_plan": True,
             "emulator": args.serial,
             "airplane_mode": True,
             "registration": True,

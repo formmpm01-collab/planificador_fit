@@ -2,6 +2,7 @@
 import asyncio
 from pathlib import Path
 import toga
+from toga.style import Pack
 from . import _runtime
 
 
@@ -17,7 +18,7 @@ class FitLife(toga.App):
             origin = await asyncio.to_thread(_runtime.start, str(self.paths.data),
                                              str(Path(__file__).with_name('_backend.zip')))
             self.origin = origin
-            self.web = toga.WebView(url=origin + '/', on_navigation_starting=self.navigation)
+            self.web = toga.WebView(url=origin + '/', on_navigation_starting=self.navigation, style=Pack(flex=1))
             self.main_window.content = self.web
         except Exception:
             self.main_window.content = toga.Label('No se pudo iniciar FitLife local. Revisa esta compilación antes de distribuirla.')
@@ -27,4 +28,4 @@ class FitLife(toga.App):
 
 
 def main():
-    return FitLife('FitLife local', 'com.fitlife.offline.ios')
+    return FitLife('FitLife', 'com.fitlife.offline.fitlife-mobile')

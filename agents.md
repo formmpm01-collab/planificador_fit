@@ -19,6 +19,23 @@ FitLife es una SPA en español servida por FastAPI. Todo código de servidor y t
 4. Si cambia la SPA, ejecutar `scripts/browser_smoke.py` y comprobar móvil, teclado y ambos temas.
 5. Antes de integrar, ejecutar `ruff check`, `pytest`, `bandit` y `pip-audit`. Consultar `SECURITY.md`.
 
+## Entrega obligatoria en Android, iOS y escritorio
+
+Todo cambio de la aplicación, tanto funcional como visual, debe aplicarse en **Android, iOS y escritorio**. Esta es la regla por defecto para cualquier petición, aunque el usuario mencione solo una plataforma. No dar por terminado un cambio únicamente porque funcione en el navegador local o en un simulador.
+
+1. Antes de editar, revisar el impacto en las tres plataformas: código Python/SPA compartido, adaptadores nativos, permisos, almacenamiento, recursos, configuración, pruebas y documentación.
+2. Implementar la lógica compartida en una única fuente. Adaptar las integraciones nativas cuando corresponda, manteniendo el mismo comportamiento de producto y sin romper la aplicación de escritorio.
+3. Después de modificar código o recursos, regenerar los paquetes móviles desde las fuentes actuales y reconstruir Android e iOS. No entregar APK, IPA o aplicaciones de simulador anteriores al cambio. En escritorio comprobar el servidor local y reconstruir también el ejecutable si forma parte de la entrega.
+4. Verificar el recorrido afectado en escritorio y en las aplicaciones Android e iOS, además de las pruebas automatizadas. En cambios de interfaz comprobar ambos temas, teclado, controles táctiles, orientación y tamaños de pantalla. Una prueba de navegador móvil no sustituye la validación del contenedor nativo.
+5. Conservar identificadores de aplicación, firmas y datos existentes. Al generar una actualización, incrementar las versiones y números de compilación correspondientes, comprobar que el paquete contiene las fuentes nuevas y validar la actualización sin desinstalar ni borrar datos de usuario.
+6. Actualizar las instrucciones y evidencias de entrega. Informar por separado del estado de **escritorio, Android e iOS**, indicando qué se implementó, qué se compiló, qué se probó y dónde están los archivos resultantes. Distinguir navegador, emulador/simulador y dispositivo físico; asociar las evidencias al binario mediante su SHA-256.
+
+Si una plataforma queda impedida por herramientas, dependencias, certificados o perfiles de firma, completar el trabajo posible en las otras y dejar preparado el código de la afectada. Indicar el impedimento concreto y la acción necesaria para resolverlo; esa plataforma queda **pendiente**, no completada. Nunca presentar fuentes, una app de simulador o un IPA sin firma válida como una aplicación instalable en un iPhone.
+
+Los cambios exclusivos de documentación deben mantener coherentes las instrucciones de las tres plataformas; no requieren reconstruir binarios cuyo código y recursos no hayan cambiado.
+
+Consultar `android-offline/README.md`, `ios-offline/README.md` y `mobile-release/README.md` para las herramientas, comandos y límites de cada entrega.
+
 ## Invariantes de seguridad y datos
 
 - FitLife es una aplicación personal y no tiene roles ni paneles de administración. Nunca exponer contraseñas ni hashes.
@@ -54,3 +71,7 @@ FitLife es una SPA en español servida por FastAPI. Todo código de servidor y t
 - Mantener firma y contraseñas Android en `.private/` ignorada por Git, nunca dentro del APK. No sustituir una clave existente al actualizar. Diferenciar validación en emulador, arranque de release firmada y aceptación pendiente en dispositivo físico.
 
 - En Plan móvil, priorizar la acción guiada y mantener un selector de sección; las herramientas secundarias van en «Más opciones». Las acciones de compra solo pertenecen a Compra. Probar selector, acceso a favoritos/copiar semana y acción principal visible antes de 600 px en 390×844.
+
+- El resumen de progreso móvil usa dos tarjetas para entrenamiento/hábitos y una fila de peso. Comprobar altura de hasta 310 px en 320/390/430 px, ambos temas y con/sin objetivo de peso; conservar cifras y etiquetas, y tres tarjetas en escritorio.
+
+- En móvil no hay panel lateral ni botón hamburguesa: usar solo la barra inferior, también en horizontal táctil. Apariencia está en Ajustes → Aplicación y cerrar sesión en Ajustes → Mi cuenta. Mantener el lateral del escritorio y probar teclado, temas y cierre de sesión sin vistas privadas residuales.

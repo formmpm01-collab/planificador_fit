@@ -4,7 +4,7 @@ El empaquetado incluye Python 3.14, FastAPI, SQLite y los recursos web dentro de
 
 ## Instalación privada
 
-El archivo de entrega se prepara como `dist/FitLife-Android-1.0.2.apk`. Es para Android 8 o posterior con procesador ARM de 64 bits. Enviarlo al móvil por un medio privado, abrir el archivo y conceder a esa aplicación permiso para instalarlo cuando Android lo solicite. No confundir con `FitLife-privada-debug.apk`, el contenedor antiguo que requiere un servidor externo.
+El archivo de entrega se prepara como `dist/FitLife-Android-1.0.5.apk`. Es para Android 8 o posterior con procesador ARM de 64 bits. Enviarlo al móvil por un medio privado, abrir el archivo y conceder a esa aplicación permiso para instalarlo cuando Android lo solicite. No confundir con `FitLife-privada-debug.apk`, el contenedor antiguo que requiere un servidor externo.
 
 La cuenta se crea localmente dentro de la nueva aplicación. Los datos del PC no se copian automáticamente: se pueden trasladar con una copia portable cifrada. No se incluyen cuentas, contraseñas, bases de datos ni claves del desarrollador dentro del APK.
 
@@ -49,3 +49,23 @@ El menú móvil ocupa la pantalla completa, con una superficie opaca sin transfo
 ### Actualización 1.0.2: Plan simplificado
 
 En móvil, un selector permite elegir Entrenamiento, Nutrición o Agenda. La acción guiada aparece antes de las herramientas secundarias; se han acortado las instrucciones y eliminado accesos redundantes al diario. Favoritos, copiar semana y opciones avanzadas se encuentran en «Más opciones». Las acciones de compra solo aparecen en Compra. Se conservan las pestañas del escritorio y la barra inferior del móvil. La versión usa `versionCode 3` y la misma firma privada.
+
+### Actualización 1.0.3: revisión funcional completa
+
+`versionCode 4`, con la misma firma que 1.0.2. Incluye el Plan simplificado, el menú móvil y las correcciones de QA: fechas de recurrencias de día completo, zona del evento al editarlo, objetivos nutricionales duplicados y protección de rutinas con histórico/borradores. Las pruebas de empaquetado comparan los archivos compartidos con el código incluido.
+
+Entregas locales: `dist/FitLife-Android-1.0.5.apk` y `dist/FitLife-Android-1.0.3.aab`, con SHA-256 adjunto. El APK sirve para instalación privada; el AAB es un paquete de publicación, no se instala directamente. No hay publicación automática en tiendas.
+
+Comprobación nativa realizada en un AVD exclusivo (`FitLife_QA_20261114`), sin modificar el emulador personal: registro, Plan simplificado, entrenamiento por series, compra/tareas, modo avión, reinicio, descarga mediante selector del sistema, importación de rutinas y dietas Excel, restauración cifrada y notificación nativa en segundo plano. Estos recorridos se ejecutaron sobre la variante debug construida con el mismo código; los hashes y resultados quedan en `artifacts/android-smoke.json`. Las comprobaciones de la release firmada se registran por separado. La aceptación en teléfono físico sigue pendiente.
+
+Actualizar instalando sobre la versión anterior; no desinstalar ni borrar almacenamiento si quieres conservar datos. Protección Avanzada puede impedir la instalación directa en un teléfono: no es necesario desactivarla para probar en emulador.
+
+La release firmada se ha actualizado de 1.0.2 a 1.0.3 en el AVD de pruebas conservando una cuenta sintética. Se han comprobado su arranque, menú y depuración desactivada. Evidencia: `artifacts/android-1.0.3-signed-update.json` y `artifacts/android-1.0.3-release-menu.png`. Esto no sustituye la prueba de actualización con datos reales en un teléfono físico.
+
+### Actualización 1.0.4: progreso compacto
+
+Entrenamientos y hábitos comparten fila en móvil; el peso ocupa una tarjeta baja. Sin meta definida no se presenta un porcentaje ficticio. El bloque se comprueba con una altura de hasta 310 px a 320, 390 y 430 px, ambos temas y con/sin objetivo de peso; se mantienen tres tarjetas en escritorio. 91 pruebas pasan y el recorrido de navegador pasa. Se ha comprobado visualmente en iPhone simulado. APK firmado: `dist/FitLife-Android-1.0.5.apk`, código 5; no se ha repetido el recorrido nativo completo Android ni la prueba de teléfono físico.
+
+### Versión 1.0.5: navegación móvil sin menú duplicado
+
+En Android e iOS se usa solo la barra inferior, también en horizontal táctil. Se elimina el botón hamburguesa. Apariencia pasa a Ajustes → Aplicación y cerrar sesión a Ajustes → Mi cuenta. El lateral del escritorio se mantiene. El cierre de sesión limpia la vista privada. Las pruebas comprueban ambos temas, teclado, formularios sin perder cambios y recuperación de contraseña tras cerrar sesión. Pasan 91 pruebas y el recorrido de navegador; verificación visual en simulador iPhone. Las comprobaciones completas de Android nativo y de teléfonos físicos no se han repetido para este cambio.

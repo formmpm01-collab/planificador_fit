@@ -1,0 +1,2 @@
+# Build tools only; install in .cache/ios-tools, never in the desktop environment.
+briefcase==0.4.7

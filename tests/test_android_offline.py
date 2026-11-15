@@ -15,6 +15,9 @@ def test_android_bundle_excludes_personal_data_and_preserves_desktop(tmp_path):
         names = archive.namelist()
         assert 'app/main.py' in names
         assert 'app/static/js/app.js' in names
+        for source in ['app/services/resources.py', 'app/services/calendar_view.py',
+                       'app/static/js/forms.js', 'app/static/css/app.css']:
+            assert archive.read(source) == (ROOT / source).read_bytes()
         assert any(n.startswith('alembic/versions/') for n in names)
         assert not any(n.endswith(('.db','.env','.pyc')) or '__pycache__' in n for n in names)
         assert not any(n.startswith(('backups/','tests/','android/')) for n in names)

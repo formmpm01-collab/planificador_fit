@@ -121,3 +121,7 @@ Se prepara en [`android-offline/`](android-offline/README.md). Reutiliza el back
 La preparación conjunta de Android/iOS y sus bloqueos de distribución final están documentados en [`mobile-release/README.md`](mobile-release/README.md). iOS tiene un shell independiente en `ios-offline/`; Android admite configuración externa de firma release. Android dispone de APK autónomo firmado para pruebas privadas; iOS aún no dispone de IPA y la publicación final en tiendas sigue pendiente. Los comandos y datos de escritorio se mantienen separados.
 
 La revisión funcional local del 14 de noviembre de 2026, sus regresiones y sus límites están documentados en [el informe de pruebas](docs/QA_REPORT.md).
+
+Actualización móvil del 14 de noviembre: APK Android 1.0.3 en `dist/FitLife-Android-1.0.5.apk`; fuentes iOS preparadas en `dist/ios-source/FitLife-iOS-source.zip`. El ZIP de fuentes iOS no es un instalador. Xcode ya está instalado y la app compila y arranca en el simulador; falta la firma Apple y la validación en iPhone físico. Consulta las instrucciones específicas de cada plataforma.
+
+La app iOS para simulador ARM64 está en `dist/ios-simulator/FitLife-iOS-1.0.3-simulador.zip`; no se instala en un iPhone. Proyecto Xcode y pruebas actuales documentados en `ios-offline/README.md`.

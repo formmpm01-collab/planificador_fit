@@ -1,6 +1,6 @@
 # Preparación de entrega Android e iOS
 
-Estado: Android ya dispone de compilación autónoma privada firmada; su evidencia se conserva por binario. iOS sigue en preparación, sin IPA compilado. La entrega pública en tiendas no está aprobada. El escritorio conserva su configuración, dependencias y base. Cada móvil conserva datos propios: no hay sincronización automática entre dispositivos.
+Estado: Android ya dispone de compilación autónoma privada firmada; su evidencia se conserva por binario. iOS ya compila y arranca en simulador; no hay IPA firmado para iPhone. La entrega pública en tiendas no está aprobada. El escritorio conserva su configuración, dependencias y base. Cada móvil conserva datos propios: no hay sincronización automática entre dispositivos.
 
 ## Rutas de compilación
 
@@ -35,4 +35,18 @@ La comprobación rechaza entregas sin pruebas o cuyo hash no corresponde al bina
 
 Android Studio, SDK 35, JDK 17 y Gradle 8.9 están preparados. Las dependencias nativas Android se han compilado para Python 3.14/arm64 manteniendo los pins de escritorio; ver `android-native/README.md`. La firma de la entrega privada se guarda fuera de Git en `.private/android-signing/`; conservar una copia segura para futuras actualizaciones. No se ha publicado nada en tiendas.
 
-Xcode completo y el equipo/certificados Apple continúan pendientes para iOS. Los controles de distribución final exigen evidencia física y revisiones adicionales: un APK privado probado en emulador no equivale a aprobar todos los puntos de publicación.
+Xcode completo y los SDK ya están instalados; el equipo/certificados/perfil Apple continúan pendientes para iPhone físico. Los controles de distribución final exigen evidencia física y revisiones adicionales: un APK privado probado en emulador no equivale a aprobar todos los puntos de publicación.
+
+## Actualización del 14 de noviembre de 2026
+
+Android 1.0.3 (código 4) incorpora la revisión funcional actual y mantiene la firma anterior. APK y AAB están en `dist/`, junto con sus checksums. Evidencia nativa de debug y de firma/alineación se conserva por separado en `artifacts/`; no equivale a aceptación en dispositivo físico.
+
+iOS 1.0.3 dispone de fuentes limpias en `dist/ios-source/FitLife-iOS-source.zip`, generadas con `--stage-only`. Se ha instalado Briefcase 0.4.7 en `.cache/ios-tools` y verificado el contenedor con Toga Dummy. `--doctor` confirma que faltan Xcode y ambos SDK. No se ha compilado ni firmado un IPA. Véase `ios-offline/README.md` para continuar sin modificar el entorno del escritorio.
+
+Avance iOS: Xcode 27.2 y runtime iOS 27.2 instalados; aplicación compilada y arrancada en simulador. Pasan registro, 14 recursos, cálculos, copias cifradas, Excel y reinicio contra el backend embebido. Compilación de dispositivo comprobada sin firma Apple. Entregas y límites en `ios-offline/README.md`; 91 casos automatizados pasan. No se ha publicado ni generado un IPA instalable.
+
+Actualización visual 1.0.4: resumen de progreso móvil compacto, objetivos sin meta identificados sin porcentaje engañoso y caché de recursos renovada. Verificado en navegador (320/390/430 px, ambos temas, estado con y sin objetivo) y en el simulador iPhone. 91 pruebas pasan. Android se entrega con código 5 y la firma anterior; los recorridos nativos completos de Android no se han repetido en esta revisión visual.
+
+### Versión 1.0.5: navegación móvil sin menú duplicado
+
+En Android e iOS se usa solo la barra inferior, también en horizontal táctil. Se elimina el botón hamburguesa. Apariencia pasa a Ajustes → Aplicación y cerrar sesión a Ajustes → Mi cuenta. El lateral del escritorio se mantiene. El cierre de sesión limpia la vista privada. Las pruebas comprueban ambos temas, teclado, formularios sin perder cambios y recuperación de contraseña tras cerrar sesión. Pasan 91 pruebas y el recorrido de navegador; verificación visual en simulador iPhone. Las comprobaciones completas de Android nativo y de teléfonos físicos no se han repetido para este cambio.

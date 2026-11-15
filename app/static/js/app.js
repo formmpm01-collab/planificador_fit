@@ -118,6 +118,8 @@ const heading = (title, subtitle, actions = '') => `<div class="page-heading"><d
 const panel = (title, content, link = '', label = 'Ver todo') => `<section class="panel"><div class="panel-head"><h3>${esc(title)}</h3>${link?`<a href="${link}">${label} ↗</a>`:''}</div>${content}</section>`;
 
 function showAuth() {
+  ++renderCounter;
+  $('#main').replaceChildren();
   resetGuided();
   forget();
   if (recoveryMode) showSignIn();
@@ -257,7 +259,7 @@ $('#password-reset-form').onsubmit = async event => {
     submit.disabled = false;
   }
 };
-$('#logout').onclick = async () => {
+async function signOut() {
   try {
     await leaveGuided();
     await api('/auth/logout', {
@@ -267,62 +269,26 @@ $('#logout').onclick = async () => {
   } catch (error) {
     toast(error.message);
   }
-};
-window.addEventListener('session-expired', showAuth);
-const mobileQuery = matchMedia('(max-width:700px)');
-
-function syncMenu() {
-  const open = mobileQuery.matches && $('#sidebar').classList.contains('open');
-  $('#sidebar').inert = mobileQuery.matches && !open;
-  $('.workspace').inert = open;
-  $('#mobile-navigation').inert = open;
-  $('#menu-backdrop').hidden = !open;
-  document.body.classList.toggle('menu-open', open);
-  $('#menu-toggle').setAttribute('aria-expanded', String(open));
 }
-mobileQuery.addEventListener('change', syncMenu);
-syncMenu();
-$('#menu-toggle').onclick = () => {
-  $('#sidebar').classList.toggle('open');
-  syncMenu();
-  if ($('#sidebar').classList.contains('open')) $('#menu-close').focus();
-};
-$('#menu-close').onclick = () => {
-  $('#sidebar').classList.remove('open');
-  syncMenu();
-  $('#menu-toggle').focus();
-};
-$('#menu-backdrop').onclick = () => $('#menu-close').click();
-document.addEventListener('keydown', e => {
-  if (!mobileQuery.matches || !$('#sidebar').classList.contains('open')) return;
-  if (e.key === 'Escape') {
-    e.preventDefault();
-    $('#menu-close').click();
-  }
-  if (e.key !== 'Tab') return;
-  const controls = [...$('#sidebar').querySelectorAll('a,button')].filter(el => el.getClientRects().length);
-  const first = controls[0],
-    last = controls.at(-1);
-  if (e.shiftKey && document.activeElement === first) {
-    e.preventDefault();
-    last.focus();
-  } else if (!e.shiftKey && document.activeElement === last) {
-    e.preventDefault();
-    first.focus();
-  }
-});
+$('#logout').onclick = signOut;
+window.addEventListener('session-expired', showAuth);
 let theme = localStorage.getItem('fitlife-theme') || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
 
 function applyTheme() {
   document.documentElement.dataset.bsTheme = theme;
   document.querySelector('meta[name="theme-color"]').content = theme === 'dark' ? '#0d1426' : '#6152e7';
+  if ($('#settings-theme-toggle')) {
+    $('#settings-theme-toggle').setAttribute('aria-pressed', String(theme === 'dark'));
+    $('#settings-theme-state').textContent = theme === 'dark' ? 'Activado' : 'Desactivado';
+  }
 }
 applyTheme();
-$('#theme-toggle').onclick = () => {
+function toggleTheme() {
   theme = theme === 'dark' ? 'light' : 'dark';
   applyTheme();
   localStorage.setItem('fitlife-theme', theme);
-};
+}
+$('#theme-toggle').onclick = toggleTheme;
 async function route() {
   if (!session()) return;
   const hash = location.hash.slice(1).split('?')[0] || 'summary';
@@ -331,8 +297,6 @@ async function route() {
   current = legacy ? legacy[0] : (availableModules().some(([id]) => id === hash) || hash === 'settings' ? hash : 'summary');
   subtab = legacy ? legacy[1] : null;
   filters = {};
-  $('#sidebar').classList.remove('open');
-  syncMenu();
   document.querySelectorAll('[data-nav]').forEach(a => a.classList.toggle('active', a.dataset.nav === current));
   document.querySelectorAll('[data-mobile-nav]').forEach(a => {
     const selected = a.dataset.mobileNav === current;
@@ -862,14 +826,16 @@ async function settingsPage() {
   const account = panel('Tu perfil', `<p class="section-description">Mantén tus datos al día para personalizar tu experiencia.</p><form id="profile-form"><div class="field-grid">${field('Nombre','profile-name',u.name)}${field('Zona horaria','profile-timezone',u.timezone)}</div><p class="field-help">Usamos tu zona horaria para la agenda y los resúmenes diarios.</p><button class="btn btn-primary mt-3">Guardar perfil</button></form>`) + panel('Contraseña', `<p class="section-description">Protege tu espacio personal. Al cambiarla se cerrarán tus sesiones activas.</p><form id="password-change-form">${field('Contraseña actual','current-password','','password',{help:'Confirma tu contraseña actual para continuar.'})}<div class="field-grid">${field('Nueva contraseña','new-password','','password',{help:'Al menos 12 caracteres.'})}${field('Repite la nueva contraseña','confirm-password','','password')}</div><p id="password-change-error" class="error-text" role="alert"></p><button class="btn btn-primary mt-3">Cambiar contraseña</button></form>`);
   const content = {
     goals: parts.goals,
-    account,
+    account: account + panel('Sesión', '<p class="section-description">Cierra tu sesión en este dispositivo. Tus registros se conservarán.</p><button type="button" id="settings-logout" class="btn btn-light">Cerrar sesión</button>'),
     data: parts.data,
-    application: parts.application
+    application: panel('Apariencia', `<button type="button" id="settings-theme-toggle" class="btn btn-light appearance-toggle" aria-pressed="${theme === 'dark'}">${icon('moon')}<span>Modo oscuro</span><span id="settings-theme-state">${theme === 'dark' ? 'Activado' : 'Desactivado'}</span></button>`) + parts.application
   };
   return heading('Ajustes', 'Tu espacio, tus reglas. Personaliza cómo quieres cuidarte.') + `<div class="settings-layout"><div class="settings-rail"><div class="settings-categories" role="tablist" aria-label="Secciones de Ajustes">${categories.map(([id, label, description, glyph]) => `<button role="tab" id="setting-tab-${id}" data-setting-tab="${id}" aria-controls="setting-${id}" aria-selected="${id === settingsSection}" tabindex="${id === settingsSection ? 0 : -1}" class="setting-category ${id === settingsSection ? 'active' : ''}"><span class="setting-icon">${icon(glyph)}</span><span><strong>${label}</strong><small>${description}</small></span></button>`).join('')}</div><div class="privacy-card">${icon('shield')}<strong>Tu espacio es privado</strong><p>Tus metas, tus registros y tus datos. Siempre bajo tu control.</p></div></div><div class="settings-content">${categories.map(([id]) => `<section id="setting-${id}" role="tabpanel" aria-labelledby="setting-tab-${id}" ${id === settingsSection ? '' : 'hidden'}>${content[id]}</section>`).join('')}</div></div>`;
 }
 
 function bindSettings() {
+  $('#settings-theme-toggle').onclick = toggleTheme;
+  $('#settings-logout').onclick = signOut;
   const selectSection = id => {
     settingsSection = id;
     document.querySelectorAll('[data-setting-tab]').forEach(button => {
