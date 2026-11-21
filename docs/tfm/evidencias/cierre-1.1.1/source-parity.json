@@ -1,0 +1,12 @@
+{
+  "android": {
+    "shared_files_verified": 90,
+    "source_match": true,
+    "backend_sha256": "0f6c9396d6a479a4e455fffb087c522a579cfc293aa83140548668a6f0a3a8db"
+  },
+  "ios": {
+    "shared_files_verified": 90,
+    "source_match": true,
+    "backend_sha256": "0f6c9396d6a479a4e455fffb087c522a579cfc293aa83140548668a6f0a3a8db"
+  }
+}

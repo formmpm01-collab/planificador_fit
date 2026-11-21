@@ -1,0 +1,10 @@
+{
+  "signed_update_from": "1.1.0",
+  "signed_update_to": "1.1.1",
+  "account_preserved": true,
+  "signed_release_launch": true,
+  "signed_release_ui_flow_tested": true,
+  "not_debuggable": true,
+  "physical_phone_tested": false,
+  "apk_sha256": "1f786f4d9f29ffc0169a3a4790e4458dd316433e76f2a5467a90cfa33362a30a"
+}

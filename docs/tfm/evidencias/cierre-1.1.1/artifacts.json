@@ -1,0 +1,38 @@
+{
+  "version": "1.1.1",
+  "artifacts": [
+    {
+      "file": "dist/FitLife-Android-1.1.1.apk",
+      "sha256": "1f786f4d9f29ffc0169a3a4790e4458dd316433e76f2a5467a90cfa33362a30a",
+      "bytes": 38212716
+    },
+    {
+      "file": "dist/FitLife-Android-1.1.1.aab",
+      "sha256": "6e724dab1f83126a2e6d7b0d0e15f3ae3a0fe5820a3f822ba6debd26fd17382c",
+      "bytes": 28485456
+    },
+    {
+      "file": "dist/FitLife.app/Contents/MacOS/FitLife",
+      "sha256": "724041cca8f3509a19c2a579b0008e110b6512b3cba2d1f456ae4ae0930b2a70",
+      "bytes": 19124672
+    },
+    {
+      "file": "dist/ios-simulator/FitLife-iOS-1.1.1-simulador.zip",
+      "sha256": "4a0912afa7b29168aba29ab91237a3496c474ab91caba2fbe4e81462a6a9e0eb",
+      "bytes": 39945570
+    },
+    {
+      "file": "dist/ios-source/FitLife-iOS-source.zip",
+      "sha256": "547b323d8006090df56498f66c8a0fba72f0e711bb5560d10ad1182f98f7982a",
+      "bytes": 627554
+    },
+    {
+      "file": "dist/FitLife-autonoma-experimental-debug.apk",
+      "sha256": "43565a28d26b812975707dd7a71c0061927c5372e7698cbe751e06d851e23edb",
+      "bytes": 39100660,
+      "purpose": "debug native integration QA, separate from signed release"
+    }
+  ],
+  "ios_iphone_signed": false,
+  "android_certificate_sha256": "6d6c5c42c6b08fde7aba5506a050f6beccd5cf98efe750513133af7963b0dd6d"
+}

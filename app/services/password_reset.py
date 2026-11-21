@@ -1,6 +1,9 @@
 """Password-reset link delivery kept outside HTTP and persistence layers."""
 
 import smtplib
+import ssl
+import json
+import logging
 from email.message import EmailMessage
 from urllib.parse import quote
 
@@ -26,10 +29,15 @@ def send(settings: Settings, recipient: str, link: str) -> bool:
     )
     try:
         with smtplib.SMTP(settings.smtp_host, settings.smtp_port, timeout=10) as server:
-            server.starttls()
+            server.starttls(context=ssl.create_default_context())
             if settings.smtp_username:
                 server.login(settings.smtp_username, settings.smtp_password)
             server.send_message(message)
-    except (OSError, smtplib.SMTPException):
+    except (OSError, smtplib.SMTPException) as error:
+        logging.getLogger("fitlife.mail").warning(
+            json.dumps(
+                {"event": "mail_delivery_failed", "provider": "smtp", "exception_type": type(error).__name__}
+            )
+        )
         return False
     return True

@@ -1,0 +1,16 @@
+{
+  "requests": 40,
+  "workers": 4,
+  "warmup_requests": 5,
+  "endpoint": "/api/summary/today",
+  "database": "temporary SQLite",
+  "dataset": "synthetic TFM demo, plus preceding quality test writes",
+  "p50_ms": 10.7,
+  "p95_ms": 12.15,
+  "max_ms": 13.13,
+  "elapsed_seconds": 0.111,
+  "throughput_rps": 361.72,
+  "budget_p95_ms": 1500,
+  "errors": 0,
+  "production_capacity_claim": false
+}

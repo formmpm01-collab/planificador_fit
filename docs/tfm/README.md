@@ -20,6 +20,7 @@ Estado: documentación y demo preparadas para revisión. **La entrega académica
 | Validación de esta preparación | [VALIDACION.md](VALIDACION.md) | 96 casos por motor y demo en navegador |
 | Mantenibilidad y observabilidad | [Informe y deuda](MANTENIBILIDAD_Y_OBSERVABILIDAD.md) | 160 casos, cobertura 88,21 %, complejidad 9 → 0 |
 | Soluciones de deuda 1.1.0 | [Implementación y pendientes](../DEUDA_TECNICA_1.1.0.md) | 190 casos, 85,47 %, seguridad y operación |
+| Validación 1.1.1 | [Cierre y paquetes](../VALIDACION_1.1.1.md) | 199 casos, 86,08 %, pruebas nativas con hashes |
 | Cierre y formulario | [ENTREGA.md](ENTREGA.md) | Lista de pendientes y datos de presentación |
 
 ## Interpretación del documento de la convocatoria

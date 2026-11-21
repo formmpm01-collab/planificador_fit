@@ -1,5 +1,7 @@
 # FitLife 1.1.0: soluciones de deuda técnica
 
+**Cierre de validación:** ver [versión 1.1.1, 21/11/2026](VALIDACION_1.1.1.md), con paquetes reconstruidos y 199 casos ejecutados. Las cifras inferiores conservan la revisión anterior.
+
 Revisión local del 15/11/2026. Este informe sustituye el estado pendiente de implementación de la revisión 1.0.6. Los informes y la presentación anteriores son líneas base históricas. No constituye certificación OWASP ni aprobación de distribución.
 
 ## Cambios implementados

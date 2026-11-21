@@ -177,7 +177,7 @@ La [revisión del 15/11/2026](docs/QA_2026-11-15.md) detalla arquitectura, contr
 
 ### Estrategia de pruebas del TFM
 
-La [revisión de deuda y calidad 1.1.0](docs/DEUDA_TECNICA_1.1.0.md) separa 46 unitarias, 46 de componentes, 88 de integración, 4 de sistema y 6 E2E: **190 casos pasan** con `--run-e2e`, sin omisiones. Los 88 de integración pasan también en PostgreSQL. Cobertura Python: 85,47 %, con mínimo del 80 % en CI. Seguridad, accesibilidad, rendimiento, concurrencia, contratos y observabilidad son aspectos transversales y no se suman dos veces. Las cifras previas se conservan como líneas base.
+La [validación 1.1.1](docs/VALIDACION_1.1.1.md) registra **199 casos que pasan** con `--run-e2e`: 48 unitarios, 48 de componentes, 92 de integración, 4 de sistema y 7 E2E. Los 92 de integración pasan también en PostgreSQL. Cobertura Python: **86,08 %**, mínimo del 80 % en CI. Seguridad, accesibilidad, observabilidad y otros aspectos transversales no se suman dos veces.
 
 La [revisión de mantenibilidad y observabilidad](docs/tfm/MANTENIBILIDAD_Y_OBSERVABILIDAD.md) documenta el refactor de nueve funciones complejas, las nuevas regresiones, las señales HTTP y el registro de deuda priorizada.
 
