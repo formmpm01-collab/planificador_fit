@@ -51,3 +51,11 @@
 **Decisión:** defensa principal con demo de escritorio y adaptación Android. iOS experimental y compatibilidad Windows/Linux pendientes de aceptación propia.
 
 **Motivo:** presentar un alcance demostrable y conservar las limitaciones. Esto no abandona las plataformas ni exime de propagar futuros cambios compartidos conforme a `agents.md`.
+
+## ADR-07: observabilidad local y límites de distribución
+
+**Decisión:** logs privados rotados con metadatos saneados, correlación HTTP y CLI de umbrales. No se integra Sentry ni se exportan datos por defecto.
+
+**Motivo:** la aplicación autónoma debe poder diagnosticarse sin enviar datos personales a un tercero. Los umbrales pueden ser consumidos por un supervisor local.
+
+**Coste:** no hay panel remoto, alertas externas automáticas ni toda la telemetría de Sentry. La selección se documenta como adaptación del concepto de observabilidad, no como cumplimiento de todas las herramientas del temario.

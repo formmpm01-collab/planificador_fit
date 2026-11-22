@@ -1,0 +1,18 @@
+{
+  "reviewed": "2026-11-22",
+  "sha256": "a1961575fd3bbf309ac7eb8ee95470971479edcb6f3a9d0e4e24b990b5c6fb82",
+  "slides": 16,
+  "style": "academic_uniform_static",
+  "background": "FFFFFF",
+  "typeface": "Arial",
+  "transitions": 0,
+  "animations": 0,
+  "timing_elements": 0,
+  "automatic_advance": false,
+  "native_tables": 10,
+  "editable_diagram_slides": [
+    4,
+    5
+  ],
+  "notes": "Compactada desde 22 diapositivas. Misma jerarquía y paleta en todo el documento. Información completa al abrir cada diapositiva."
+}

@@ -1,96 +1,77 @@
 # Estrategia de pruebas y resultados de la defensa
 
-**Actualización 1.1.0:** ver [implementación de deuda técnica](../DEUDA_TECNICA_1.1.0.md). Los resultados inferiores conservan la línea base anterior; esta revisión incorpora cifrado local, llaveros, recuperación y otras correcciones.
+Estado vigente de FitLife 1.1.1, revisado el **22/11/2026**. Las líneas base se conservan en [evidencias/calidad](evidencias/calidad/), [refactor](evidencias/refactor/) y los informes fechados; no son el resultado actual.
 
-**Actualización posterior:** la revisión de [mantenibilidad y observabilidad](MANTENIBILIDAD_Y_OBSERVABILIDAD.md) eleva el resultado a 160 casos, 80 de integración PostgreSQL y 88,21 % de cobertura. Resuelve los nueve avisos C901 con umbral 10 y reconstruye los anfitriones compartidos 1.0.6. Las cifras inferiores y la presentación inicial conservan la línea base anterior.
+## Correspondencia con el máster
 
-Revisión ampliada del 15/11/2026. Esta versión sustituye la explicación anterior basada solo en un recuento global. El alcance de cada prueba determina su nivel; una prueba de API con SQLite no es una prueba unitaria.
+El [temario público](https://thebigschool.com/master-desarrollo-con-ia/) incluye unitarias, integración, E2E, TDD, cobertura, complejidad, usabilidad, observabilidad y seguridad. El PDF específico exige recursos de entrega y no impone un listado exhaustivo de herramientas. Se usan PyTest y Playwright, con Ruff, Bandit y pip-audit. No se afirma haber cubierto todas las clases privadas. La observabilidad local se adapta al producto autónomo; Sentry y Core Web Vitals en producción no están implementados.
 
-## Correspondencia con el temario
+## Niveles exclusivos
 
-El [temario público de BigSchool](https://thebigschool.com/master-desarrollo-con-ia/) menciona expresamente unitarias, integración, E2E, TDD, cobertura mínima del 80 %, complejidad, usabilidad, accesibilidad, observabilidad y seguridad. La guía PDF de entrega no enumera tipos de tests. No se afirma haber verificado el contenido de todas las clases privadas.
+| Nivel | Casos | Límite y ejemplos |
+|---|---:|---|
+| Unitarias | 48 | Reglas puras sin HTTP ni BD: volumen, nutrientes, fechas e informe |
+| Componentes | 48 | Archivos, vault, llaveros simulados, SMTP simulado y empaquetado |
+| Integración | 92 | HTTP/autenticación, servicios y BD real: aislamiento, auditoría y transacciones |
+| Sistema | 4 | Procesos/runtime, demo aislada, carrera entre escrituras y latencia |
+| E2E | 7 | Navegador/SPA contra servidor migrado: entrenamiento, tareas, XSS, teclado y recuperación |
+| **Total** | **199** | **Pasan sin fallos ni omisiones con `--run-e2e`** |
 
-Se usan PyTest y Playwright, coherentes con el backend Python y la SPA nativa. No es necesario introducir un framework JavaScript de servidor ni sustituir el stack para demostrar esos conceptos. La observabilidad local se comprueba con logs estructurados; no se incorpora Sentry ni telemetría externa a una aplicación privada sin una necesidad y configuración aprobadas.
+Repetición completa el 22/11 sobre el código base `6de4230369386d8e023b3cd515656cf2fd9fff75`. Cobertura de líneas Python **86,08 %**, 2.505 de 2.910; puerta CI **80 %**. No es cobertura JavaScript, Java ni de todo el código iOS. Los **92 de integración también pasan en PostgreSQL 17** en la revisión del 21/11; no se suman otra vez. SQLite y PostgreSQL de pruebas son desechables; la fixture borra tablas. Nunca apuntar `TEST_DATABASE_URL` a datos reales.
 
-## Niveles exclusivos: 152 casos ejecutados
+La clasificación se aplica en `tests/conftest.py`; cada ID tiene un nivel exclusivo. Un test HTTP con SQLite no se presenta como unitario. Omitir `--run-e2e` no acredita la suite completa.
 
-| Nivel | Casos | Límite observado | Ejemplos |
-|---|---:|---|---|
-| Unitaria | 40 | Reglas puras y generación del informe, sin operaciones HTTP/BD | Volumen, gramos, DST, límites Pydantic, recuentos sin duplicados |
-| Componente | 27 | Ficheros, configuración, empaquetado o componentes acotados | Copia SQLite, preparación móvil y contratos de build |
-| Integración | 76 | HTTP/autenticación, servicios y una base real | Aislamiento, auditoría, transacciones, contratos y JWT |
-| Sistema | 4 | Runtime o proceso real | Backend móvil embebido, demo, carrera entre escrituras y latencias HTTP |
-| E2E | 5 | Navegador, SPA y servidor con esquema migrado | Entrenar, tareas, XSS literal y teclado en ambos temas |
-| **Total** | **152** | **152 pasan, 0 fallan, 0 omitidos en la ejecución completa** | Parametrizaciones incluidas |
+## Aspectos que se solapan
 
-Los 76 de integración se repitieron en PostgreSQL: **76 pasan**. Esa repetición por motor se informa separadamente y no crea 76 casos distintos adicionales. La demo y el ensayo E2E usan SQLite temporal. La cobertura es **87,10 % de líneas Python** y `--cov-fail-under=80` bloquea una ejecución que no alcance el mínimo. No es cobertura JavaScript, Java o de todos los anfitriones nativos.
-
-Las etiquetas se asignan en `tests/conftest.py` según límites explícitos: carpeta de unitarias/E2E/sistema, uso de fixtures HTTP/BD o componentes restantes. Cada ID tiene un solo nivel. Los casos puros antiguos no movidos se clasifican conservadoramente como componentes; no se infla el número de unitarias por el nombre del fichero.
-
-## Aspectos transversales: no sumarlos al total
-
-| Aspecto | Evidencia | Qué no demuestra |
+| Aspecto | Evidencia | Límite |
 |---|---|---|
-| Seguridad | 43 casos etiquetados, JWT inválidos, cuenta ajena, CSRF, Excel malicioso y XSS | Conformidad completa ASVS/MASVS o ausencia de riesgos |
-| Contrato | 2 casos explícitos de OpenAPI y errores/versiones | Compatibilidad eterna de la API |
-| Regresión | 6 casos parametrizados en `test_qa_regressions.py` | Que todo el desarrollo siguiera TDD |
-| Accesibilidad | 2 recorridos, teclado/etiquetas/áreas táctiles, claro/oscuro | Auditoría WCAG integral o lector de pantalla físico |
-| Concurrencia | Dos PATCH reales simultáneos: 200 y 409, versión 2 y una auditoría | Todos los entrelazados posibles o alta concurrencia |
-| Rendimiento | 40 lecturas, 4 trabajadores, 5 de calentamiento, dataset ficticio pequeño | Carga de producción, resistencia prolongada o capacidad máxima |
-| Propiedades | Invariantes acotadas de volumen y macros | Prueba matemática universal o uso de Hypothesis |
-| Observabilidad | Logs con ruta/estado/tiempo/ID sin payload sensible, contraseña o token | Monitorización de producción ni instalación de Sentry |
-| Mutación | 5 variantes semánticas de `exercise_volume`, 5 detectadas por aserción | Score de mutación de toda la aplicación |
-| Recuperación/migración | Copia manipulada, contraseña errónea, relaciones, reintentos y esquema vacío/existente | Recuperación autónoma completa de cuenta sin SMTP |
-| Compatibilidad visual | Smoke amplio y revisión WebKit anterior, 320–1920 px y temas | Compatibilidad universal ni prueba de todos los móviles |
+| Seguridad | 81 casos etiquetados en el inventario 1.1.1: JWT, CSRF, XSS, Excel, aislamiento, recuperación, vault y borrado | No certificación ASVS/MASVS ni auditoría independiente |
+| Observabilidad | 16 casos etiquetados: saneamiento, rotación, transferencias y umbrales | Sin Sentry ni alarmas externas automáticas |
+| Contratos | OpenAPI, errores, versiones | No compatibilidad indefinida |
+| Accesibilidad | Teclado, etiquetas, áreas táctiles y ambos temas | Sin auditoría WCAG completa o aceptación física de lectores |
+| Concurrencia | Dos PATCH paralelos, una ganadora, un conflicto y una auditoría; bloqueo del vault | No todos los entrelazados ni carga masiva |
+| Propiedades | Invariantes acotadas de volumen y macros | Sin prueba universal ni Hypothesis |
+| Mutación | Cinco mutantes de `exercise_volume`, cinco detectados | No score global de mutación |
+| Migración/recuperación | WAL, reinicio, rollback/fallo de disco, códigos de un uso y copias cifradas | No recuperación si se pierden todas las credenciales y copias |
+| Compatibilidad | Navegador, smokes nativos y fuentes compartidas verificadas | No sustituye dispositivos físicos o ejecución Windows/Linux |
 
-Los números de etiquetas corresponden al inventario recolectado. Un caso de integración puede tener etiqueta de seguridad y contrato: se cuenta una vez en el total. Las aserciones internas, las 40 peticiones del ensayo y las cinco mutaciones tampoco se presentan como cinco o cuarenta E2E adicionales.
+Un caso puede tener varias etiquetas: no sumarlas para inflar el total. Las cinco mutaciones y las 40 peticiones del ensayo tampoco son casos E2E adicionales.
 
-## Evidencias reproducibles
+## TDD y refactorización
 
-En [evidencias/calidad](evidencias/calidad/) se conservan resumen, inventario de IDs, JUnit sin nombre del host, latencias, mutaciones y diagnóstico de complejidad. El resumen incluye la procedencia y los hashes de los ficheros originales locales. Los JUnit versionados eliminan únicamente atributos de host; sus hashes pueden diferir de los originales ignorados de `artifacts/quality`. No se publican trazas con sesiones o logs de cuentas reales. Las capturas/trazas del nuevo recorrido solo utilizan la demo ficticia y quedan en `artifacts/quality/e2e/`.
+Existen ciclos Red/Green documentados y regresiones reproducidas, sin afirmar TDD histórico completo. El caso Linux conserva una reproducción retrospectiva: dos fallos en la base frente a cuatro casos satisfactorios tras corregir. En el ajuste SMTP, dos pruebas fallaron antes de exigir un contexto TLS que valide certificado y nombre; después pasan. No se enviaron correos reales. La regresión del enlace de recuperación detectó un campo oculto obligatorio y conservó la corrección.
+
+Ruff C901 pasa al umbral 10: los **nueve avisos anteriores se redujeron a cero**, sin subir el umbral ni suprimirlos. B006/B012/B018/B904/C4 también pasan. Esto no elimina toda la deuda: algunos servicios siguen acoplados a SQLAlchemy. Las decisiones están en [DECISIONES.md](DECISIONES.md).
+
+## Rendimiento y observabilidad
+
+La medición de referencia del 21/11 usa `/api/summary/today`, SQLite temporal, dataset ficticio pequeño, 40 peticiones, cuatro trabajadores y cinco lecturas de calentamiento: P50 **10,70 ms**, P95 **12,15 ms**, máximo **13,13 ms**, cero errores. Son resultados locales variables, no capacidad de producción. El presupuesto elegido es P95 inferior a 1.500 ms; faltan carga sostenida y dataset representativo para hablar de capacidad.
+
+Las apps autónomas conservan logs privados rotados de metadatos, correlación y señales de transmisión completa/fallida/cancelada. `scripts/log_metrics.py` aplica umbrales y devuelve salida de error para un supervisor. No envía notificaciones por sí solo ni recoge datos de salud. Sentry se sustituye por esta solución local en el alcance declarado; no se afirma equivalencia con todas sus capacidades.
+
+## Reproducción
 
 ```sh
-# Toda la suite, incluyendo los casos de navegador y runtime optativos.
+uv sync --frozen
 uv run playwright install --with-deps chromium
+uv run ruff check app tests scripts
+uv run ruff check --select C901,B006,B012,B018,B904,C4 app
+uv run bandit -q -r app
+uv run pip-audit
 uv run pytest -q --run-e2e --cov=app --cov-fail-under=80 --cov-report=json:artifacts/quality/coverage.json --junitxml=artifacts/quality/all.xml --test-inventory=artifacts/quality/inventory.json
-
-# Seleccionar un nivel.
-uv run pytest -q -m unit
-uv run pytest -q -m integration
-uv run pytest -q -m e2e --run-e2e
-
-# Regla mutada e informe de evidencia.
 uv run python scripts/mutation_training.py
-uv run python scripts/quality_report.py --junit artifacts/quality/all.xml --postgres artifacts/quality/postgres.xml
-
-# Smoke amplio con errores de red, temporizadores y arrastre táctil.
 uv run python scripts/browser_smoke.py
+# Solo con TEST_DATABASE_URL apuntando a una BD desechable:
+uv run pytest -q -m integration --junitxml=artifacts/quality/postgres.xml
+uv run python scripts/quality_report.py --junit artifacts/quality/all.xml --postgres artifacts/quality/postgres.xml
 ```
 
-El comando sin `--run-e2e` omite intencionalmente 7 casos que necesitan navegador/runtime adicional. No afirmar que se probaron al ver únicamente `pytest -q`. Los 2 procesos históricos de runtime siguen en la suite normal. Para PostgreSQL establecer `TEST_DATABASE_URL` en una base **desechable** y ejecutar `-m integration`; la fixture borra/recrea tablas.
+El informe une resultados por ID y rechaza duplicados ejecutados. Un caso omitido o sin resultado impide afirmar cierre completo. Las salidas de Bandit/pip-audit auditan el entorno indicado, no toda la cadena de SDK y herramientas nativas.
 
-El informe une resultados por ID. Puede sustituir un caso omitido por su ejecución E2E posterior, pero rechaza duplicados de casos ejecutados para evitar inflar totales. Hay cuatro pruebas unitarias de estas reglas. Los casos sin resultados quedan como `not_run` y provocan salida de error; no se convierten en éxitos.
+## Evidencias y CI
 
-## Rendimiento: alcance y presupuesto
+- [Cierre 1.1.1](evidencias/cierre-1.1.1/): inventario, JUnit, cobertura, mutación, rendimiento, escáneres y SHA de binarios probados el 21/11.
+- [Revisión académica del 22/11](evidencias/entrega-20261122/): repetición local de 199 casos, versión de código revisada y presentación final.
+- [Validación por plataforma](../VALIDACION_1.1.1.md): distingue release/debug, navegador, emulador, simulador y físico.
 
-El fichero `performance.json` conserva P50, P95, máximo, tamaño y concurrencia. La ejecución utilizada en la defensa observó P50 **8,07 ms**, P95 **9,70 ms** y máximo **10,12 ms**, sin errores. Son datos de una ejecución local de `/api/summary/today` sobre la demo pequeña; varían al repetir y no son un compromiso comercial. El presupuesto QA elegido es P95 inferior a 1.500 ms y no una medida de capacidad de producción. Para una publicación real faltan dataset representativo, concurrencia creciente, agotamiento, larga duración y dispositivos de menor rendimiento.
-
-## TDD y mutación
-
-Las regresiones documentadas y el nuevo generador de informes muestran pruebas antes de implementar correcciones/herramientas. La reproducción aislada del empaquetador conserva dos fallos en la base y cuatro casos satisfactorios tras corregir. El estado final de la suite no prueba una cronología TDD completa. Las pruebas nuevas contra reglas ya implementadas pasaron directamente y se presentan como ampliación de cobertura, no como un ciclo Red/Green inexistente.
-
-Las cinco mutaciones controladas introducen suma en lugar de producto, doble volumen, cero constante, truncamiento de decimales y omisión de la última serie. Se ejecutan las aserciones de la prueba real contra cada variante en memoria. La fuente original conserva su hash. Es un ensayo acotado de sensibilidad de la regla, no una ejecución de una herramienta de mutación de todo el repositorio.
-
-## Deuda y límites encontrados
-
-El diagnóstico adicional Ruff C901 con umbral 10 señala **9 funciones**. Ejemplos: `restore_data` 23, `diet_preview` 19 y `preview` 16. No está habilitado como una puerta que se afirme superada. Debe priorizarse un refactor pequeño protegido por regresiones y validación nativa, sin cambiar reglas por conseguir una cifra.
-
-La primera ejecución de los E2E nuevos falló por selectores ambiguos y por preparar el tema solo en el DOM, sin sincronizar el estado de arranque. Se corrigió el test: selector de estado por etiqueta, nueva contraseña acotada al panel y tema inicial persistido antes de recargar. **No se atribuyen esos fallos del harness a defectos corregidos de la aplicación.**
-
-Los controles de seguridad pasan en su alcance; siguen pendientes protección nativa de claves/BD, recuperación autónoma, borrado completo y paridad iOS. Firefox quedó bloqueado por su perfil temporal en la revisión previa. No se repitió aceptación física ni se ha verificado CI remota. El código de aplicación y sus recursos no cambiaron en esta ampliación de pruebas, por lo que las evidencias nativas 1.0.5 permanecen históricas y no se anuncian como nuevas pruebas físicas.
-
-## Estado de integración continua
-
-El workflow principal ejecuta linter/análisis/auditoría, suite con cobertura, integración PostgreSQL y migraciones, Chromium, E2E/sistema, mutaciones, smoke e informe. Conserva artefactos al fallar. La matriz Windows/macOS/Linux conserva pruebas de fuentes/API y omite los optativos de navegador mientras no se instalen sus herramientas.
-
-La ejecución del commit final en GitHub sigue pendiente de acceso y publicación. La configuración de un workflow no acredita que haya pasado. No se añadió Node.js al servidor ni un proveedor de telemetría al producto.
+El workflow prepara SQLite/PostgreSQL, migraciones, cobertura, E2E, mutación, smoke y artefactos. Actions del commit final **no está verificado**: el conector devuelve 404. Se conserva como pendiente externo, no se transforma la suite local en éxito remoto.

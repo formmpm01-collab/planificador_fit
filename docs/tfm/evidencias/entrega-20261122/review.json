@@ -1,0 +1,114 @@
+{
+  "reviewed": "2026-11-22",
+  "application_version": "1.1.1",
+  "code_base_commit": "6de4230369386d8e023b3cd515656cf2fd9fff75",
+  "documentation_changes_uncommitted": true,
+  "tests": {
+    "passed": 199,
+    "failed": 0,
+    "skipped": 0,
+    "levels": {
+      "component": 48,
+      "integration": 92,
+      "e2e": 7,
+      "system": 4,
+      "unit": 48
+    },
+    "python_line_coverage_percent": 86.08247422680412,
+    "covered_lines": 2505,
+    "statements": 2910,
+    "junit_sha256": "62874a6153f4e58d375b79cc68339a89494640563b17145408815b06d8d8ca2b"
+  },
+  "postgres": {
+    "passed": 92,
+    "tested_on": "2026-11-21",
+    "rerun_in_this_documentation_review": false,
+    "included_in_total": false
+  },
+  "ruff_passed": true,
+  "extra_rules_passed": [
+    "C901",
+    "B006",
+    "B012",
+    "B018",
+    "B904",
+    "C4"
+  ],
+  "bandit_findings": 0,
+  "github": {
+    "query_commit": "6de4230369386d8e023b3cd515656cf2fd9fff75",
+    "connector_status": 404,
+    "access_verified": false,
+    "actions_verified": false,
+    "push_performed": false
+  },
+  "presentation": {
+    "file": "docs/tfm/presentacion/FitLife_TFM_Defensa_2026.pptx",
+    "slides": 16,
+    "sha256": "a1961575fd3bbf309ac7eb8ee95470971479edcb6f3a9d0e4e24b990b5c6fb82",
+    "previous_version_sha256": "881eecf53a667871aa2c86783df165bd2d9857f36303aa0e336aa5d72ce985d0",
+    "canvas_pixels": [
+      1920,
+      1080
+    ],
+    "typeface": "Arial",
+    "uniform_background": "FFFFFF",
+    "structural_validation_passed": true,
+    "layout_findings": 0,
+    "layout_warnings": 0,
+    "native_tables": 10,
+    "native_charts": 0,
+    "editable_diagram_slides": [
+      4,
+      5
+    ],
+    "slides_visually_reviewed": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16
+    ],
+    "powerpoint_opened": false,
+    "libreoffice_pdf_pages": 16,
+    "first_party_import_passed": true,
+    "native_animated_objects": 0,
+    "click_stages": 0,
+    "transition_families": [],
+    "transition_elements": 0,
+    "timing_elements": 0,
+    "morph_slides": 0,
+    "zoom_slides": 0,
+    "automatic_slide_advance": false,
+    "style": "academic_uniform_static",
+    "manifest": "presentation-manifest.json"
+  },
+  "product_code_changed": false,
+  "native_binaries_rebuilt": false,
+  "native_evidence": "../cierre-1.1.1/",
+  "student_reflection_received": true,
+  "personal_video_url": null,
+  "campus_submission_verified": false,
+  "academic_submission_complete": false,
+  "local_markdown_links": {
+    "checked": 30,
+    "missing": 0,
+    "scope": "Updated presentation documentation"
+  },
+  "application_platform_status": {
+    "desktop": "macOS native executable tested 2026-11-21; Windows/Linux native execution pending",
+    "android": "1.1.1 signed upgrade and separate debug native smoke tested in emulator 2026-11-21; physical pending",
+    "ios": "1.1.1 simulator backend tested and unsigned ARM64 built 2026-11-21; picker/notifications, signing and physical pending"
+  }
+}

@@ -4,7 +4,7 @@
 
 FitLife es una aplicación personal de planificación y registro de salud, entrenamiento, nutrición y organización, desarrollada con asistencia de IA. La [documentación del TFM](docs/tfm/README.md) incluye memoria, alcance, decisiones, proceso con IA y evidencias. La [presentación PowerPoint](docs/tfm/presentacion/FitLife_TFM_Defensa_2026.pptx) se adjunta al código.
 
-**Vídeo con explicación propia y captura de pantalla: pendiente de grabación/publicación.** No hay enlace disponible todavía. El [guion y la demo](docs/tfm/DEMO_Y_VIDEO.md) están preparados. No existe un despliegue cloud público; se ofrece ejecución local reproducible. El [checklist de entrega](docs/tfm/ENTREGA.md) conserva los campos pendientes y la justificación propuesta de acceso privado.
+**Vídeo con explicación propia y captura de pantalla: pendiente de grabación/publicación.** No hay enlace disponible todavía. El [guion y la demo](docs/tfm/DEMO_Y_VIDEO.md) están preparados. No existe un despliegue cloud público; se ofrece ejecución local reproducible. El [checklist de entrega](docs/tfm/ENTREGA.md) conserva los campos pendientes y la justificación propuesta de acceso privado. La revisión del 22/11/2026 unifica memoria, presentación y pruebas; [la validación académica](docs/tfm/VALIDACION.md) distingue los resultados actuales de las líneas base. La [reflexión personal](docs/tfm/REFLEXION_PERSONAL.md) debe completarse antes de grabar.
 
 ### Stack tecnológico
 

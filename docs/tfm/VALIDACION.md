@@ -1,29 +1,23 @@
 # Validación de la preparación del TFM
 
-**Actualización 1.1.0:** ver [implementación de deuda técnica](../DEUDA_TECNICA_1.1.0.md). Los resultados inferiores conservan la línea base anterior; esta revisión incorpora cifrado local, llaveros, recuperación y otras correcciones.
+Revisión del **22/11/2026**, FitLife 1.1.1. Este documento presenta el estado actual; los resultados históricos siguen en las carpetas fechadas de evidencias.
 
-**Actualización posterior:** la revisión de [mantenibilidad y observabilidad](MANTENIBILIDAD_Y_OBSERVABILIDAD.md) eleva el resultado a 160 casos, 80 de integración PostgreSQL y 88,21 % de cobertura. Resuelve los nueve avisos C901 con umbral 10 y reconstruye los anfitriones compartidos 1.0.6. Las cifras inferiores y la presentación inicial conservan la línea base anterior.
-
-Fecha: 15/11/2026.
-
-**Ampliación posterior:** 152 casos pasan con todos los niveles habilitados, 76 de integración también pasan en PostgreSQL y cobertura Python de 87,10 %. Ver [CALIDAD.md](CALIDAD.md). Las cifras 96 y las 14 diapositivas de la tabla inferior corresponden a la preparación anterior; la presentación vigente tiene 22 diapositivas. Estos resultados amplían la revisión histórica, sin sustituirla ni atribuir nuevas pruebas físicas a los binarios.
-
-| Comprobación ejecutada | Resultado |
+| Comprobación | Estado y procedencia |
 |---|---|
-| Regresión de demo antes de implementar el lanzador | Falla: lanzador inexistente |
-| Regresión después de implementar | Pasa: base efímera, cuenta y cálculos correctos, limpieza y base centinela intacta |
-| Suite completa con SQLite | 96 pasan |
-| Suite completa con PostgreSQL 17 desechable | 96 pasan |
-| Ruff sobre app/tests/scripts | Pasa |
-| Bandit sobre app | Pasa con avisos `nosec` existentes, sin hallazgos bloqueantes |
-| Demo en navegador Chromium | Login, rutina/dieta/compra visibles, lateral de escritorio y navegación inferior móvil, ambos temas y cierre normal |
-| Regresión Linux reproducida en copia aislada | Base: 2 fallan y 2 pasan. Corrección: 4 pasan; evidencia retrospectiva, no prueba de toda la historia TDD |
-| Presentación | 14 diapositivas, tablas y arquitectura editables, importación y geometría sin hallazgos ni avisos |
+| Suite completa en código base `6de4230369386d8e023b3cd515656cf2fd9fff75` | 199 pasan el 22/11, sin omisiones; 86,08 % de líneas Python |
+| PostgreSQL 17 desechable | 92 de integración pasan el 21/11; no se suman al total |
+| Ruff y C901/B006/B012/B018/B904/C4 | Pasan; cero avisos C901 al umbral 10 |
+| Bandit y dependencias | Ver resúmenes fechados de la revisión actual |
+| Migraciones | Base vacía/existente y WAL cubiertos por suite y revisión PostgreSQL |
+| Demo aislada | Prueba de proceso real incluida en suite; no abre perfil personal |
+| macOS | Ejecutable real, reinicio, vault, recuperación y borrado, probado el 21/11 |
+| Android | Actualización firmada 1.1.0 → 1.1.1; debug separado prueba Excel/SAF, descargas, copia y aviso, el 21/11 |
+| iOS | Backend real en simulador y ARM64 sin firma compilado el 21/11; documentos/avisos completos y físico pendientes |
+| Windows/Linux | Preparados, no aceptados nativamente |
+| Presentación | 16 diapositivas académicas, estilo uniforme, diagramas editables y ausencia de transiciones y animaciones; hash y alcance de validación en evidencias |
+| GitHub | Consulta devuelve 404; acceso y CI remota no verificados |
+| Vídeo y campus | Explicación personal, publicación y envío pendientes |
 
-Persiste una advertencia de deprecación de FastAPI/Starlette TestClient con HTTPX; no produce fallos. Las dependencias de aplicación no han cambiado respecto de la auditoría histórica de 84 paquetes. Esa auditoría no se presenta como un análisis de toda la cadena nativa.
+[Calidad](CALIDAD.md) contiene recuentos y límites. [Evidencias 1.1.1](evidencias/cierre-1.1.1/) vincula binarios a smokes. [Revisión actual](evidencias/entrega-20261122/) conserva la repetición local y la documentación de entrega. [La ficha](ENTREGA.md) enumera los pasos personales restantes.
 
-La ejecución PostgreSQL usa una base exclusiva desechable; la fixture recrea tablas. La demo utiliza SQLite propia incluso al ejecutar la suite con PostgreSQL. Por tanto, el resultado no afirma que el lanzador autónomo utilice PostgreSQL.
-
-Se prepararon documentación, herramientas de demo y evidencias, sin modificar código ni recursos de la aplicación compartida. No se reconstruyeron binarios Android/iOS para cambios exclusivos de documentación/herramientas externas. Se mantienen los límites de aceptación de cada plataforma descritos en la memoria y el informe QA.
-
-El estado de Actions en GitHub no pudo verificarse: el conector devuelve 404 para el repositorio. No se hizo push, publicación, cambio de visibilidad, invitación al revisor ni envío del formulario del campus. Las evidencias corresponden a un espacio de trabajo con cambios sin integrar; se debe registrar el commit final y ejecutar CI antes de entregar.
+Esta revisión modifica documentación y presentación, no código ni recursos de la aplicación. Se mantienen sin cambios los paquetes y hashes probados de escritorio, Android e iOS. Una compilación para simulador o sin firma Apple no es un instalador de iPhone. Una suite local no acredita Actions ni certificación OWASP.

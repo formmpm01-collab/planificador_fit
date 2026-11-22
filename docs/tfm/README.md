@@ -1,36 +1,38 @@
 # FitLife: entrega del Proyecto Final de Máster
 
-**Título propuesto:** FitLife: desarrollo asistido por IA de una aplicación personal multiplataforma con almacenamiento local y validación automatizada.
+**Título:** FitLife: desarrollo asistido por IA de una aplicación personal multiplataforma con almacenamiento local y validación automatizada.
 
-Estado: documentación y demo preparadas para revisión. **La entrega académica todavía no está completada:** faltan el vídeo personal, confirmar acceso al repositorio y completar el formulario del campus. El producto tampoco tiene aceptación final de producción.
+Revisión del **22/11/2026**, versión de producto 1.1.1. La preparación técnica y documental está disponible; **la entrega académica no está completada**: faltan explicación personal/vídeo, acceso del revisor y formulario del campus. No se presenta como producto certificado ni universalmente aceptado.
 
-## Material de la entrega
+## Material vigente
 
 | Material | Ubicación | Estado |
 |---|---|---|
-| Documentación principal exigida | [README del repositorio](../../README.md) | Preparada, incluye stack, estructura, ejecución y credenciales demo |
-| Memoria técnica complementaria | [MEMORIA.md](MEMORIA.md) | Primera versión redactada |
-| Requisitos y aceptación | [REQUISITOS.md](REQUISITOS.md) | Alcance académico y trazabilidad |
-| Proceso y aportación con IA | [DESARROLLO_CON_IA.md](DESARROLLO_CON_IA.md) | Casos y límites documentados, reflexión personal por revisar |
-| Arquitectura y alternativas | [DECISIONES.md](DECISIONES.md) | Decisiones y costes |
-| Demo y guion del vídeo | [DEMO_Y_VIDEO.md](DEMO_Y_VIDEO.md) | Listos para ensayar y grabar |
-| Presentación adjunta al código | [PowerPoint](presentacion/FitLife_TFM_Defensa_2026.pptx) | Documento local, publicar con el resto del código |
-| Informe de pruebas | [QA del 15/11/2026](../QA_2026-11-15.md) | Evidencias históricas con alcance explícito |
-| Estrategia ampliada de pruebas | [CALIDAD.md](CALIDAD.md) | Línea base de 152 casos; ampliación actual de 160 en el informe de refactor |
-| Validación de esta preparación | [VALIDACION.md](VALIDACION.md) | 96 casos por motor y demo en navegador |
-| Mantenibilidad y observabilidad | [Informe y deuda](MANTENIBILIDAD_Y_OBSERVABILIDAD.md) | 160 casos, cobertura 88,21 %, complejidad 9 → 0 |
-| Soluciones de deuda 1.1.0 | [Implementación y pendientes](../DEUDA_TECNICA_1.1.0.md) | 190 casos, 85,47 %, seguridad y operación |
-| Validación 1.1.1 | [Cierre y paquetes](../VALIDACION_1.1.1.md) | 199 casos, 86,08 %, pruebas nativas con hashes |
-| Cierre y formulario | [ENTREGA.md](ENTREGA.md) | Lista de pendientes y datos de presentación |
+| README exigido | [README principal](../../README.md) | Descripción, stack, ejecución, estructura, funciones y credenciales ficticias |
+| Memoria | [MEMORIA.md](MEMORIA.md) | Actualizada al alcance 1.1.1 |
+| Requisitos y aceptación | [REQUISITOS.md](REQUISITOS.md) | Trazabilidad de producto y convocatoria |
+| Arquitectura | [DECISIONES.md](DECISIONES.md) | Alternativas, costes y deuda residual |
+| Trabajo asistido por IA | [DESARROLLO_CON_IA.md](DESARROLLO_CON_IA.md) | Casos concretos y límites de TDD/autoría |
+| Reflexión personal | [REFLEXION_PERSONAL.md](REFLEXION_PERSONAL.md) | Aprendizaje aportado por el alumno y preguntas de ensayo |
+| Pruebas | [CALIDAD.md](CALIDAD.md) | 199 casos, 86,08 % Python; integración PostgreSQL separada |
+| Plataformas y seguridad | [VALIDACION_1.1.1.md](../VALIDACION_1.1.1.md) | Hashes y alcance nativo de macOS, Android e iOS |
+| Presentación | [PowerPoint de defensa](presentacion/FitLife_TFM_Defensa_2026.pptx) | 16 diapositivas académicas, estilo uniforme y sin transiciones ni animaciones; adjunto al código |
+| Demo y vídeo | [DEMO_Y_VIDEO.md](DEMO_Y_VIDEO.md) | Demo aislada y guion; grabación personal pendiente |
+| Verificación documental | [VALIDACION.md](VALIDACION.md) | Estado actual y evidencias fechadas |
+| Entrega | [ENTREGA.md](ENTREGA.md) | Ficha, pasos pendientes y acceso privado propuesto |
 
-## Interpretación del documento de la convocatoria
+## Interpretación de la convocatoria
 
-Se revisaron las dos páginas de `Documentacion-TFM.pdf`, facilitado por el alumno. Se exige README completo, código en GitHub, credenciales si hay login, slides y vídeo con explicación propia y captura de pantalla. La cámara del rostro es opcional. El despliegue se recomienda cuando resulte posible. El PDF no impone un stack ni exige integrar un LLM dentro de la aplicación, ni fija duración del vídeo o extensión de memoria. Las duraciones propuestas aquí son recomendaciones de preparación.
+Las dos páginas de `Documentacion-TFM.pdf`, aportadas por el alumno y contrastadas de nuevo el 22/11, exigen README, código en GitHub, cuenta de prueba si hay login, slides y vídeo con explicación propia y pantalla. La cámara del rostro es opcional. El despliegue se recomienda cuando sea posible. No fija duración del vídeo ni extensión de memoria, ni exige un LLM dentro del producto.
 
-El PDF admite repositorio privado únicamente con justificación y acceso al correo del revisor que indica. No se ha cambiado la visibilidad ni concedido acceso a terceros. El vídeo requiere una URL accesible según las instrucciones del campus. No se ha subido ni grabado nada en nombre del alumno.
+El repositorio privado requiere justificación y acceso del revisor indicado. El conector devuelve 404; acceso y Actions remotos no están verificados. No se han cambiado permisos ni publicado material. El PDF original no se redistribuye.
 
-## Alcance de la defensa
+## Alcance de defensa y evidencia
 
-Demostración principal en escritorio local con base temporal y cuenta ficticia. Android en emulador como adaptación nativa comprobada en el alcance documentado. iOS como prototipo con backend validado en simulador, sin prometer paridad nativa completa ni instalación en un iPhone. Windows/Linux son objetivos de compatibilidad pendientes de ejecución nativa.
+La demo principal es de escritorio/navegador local con datos ficticios. macOS tiene ejecutable probado; Android distingue actualización release firmada y recorridos debug en emulador; iOS tiene pruebas de backend real en simulador y build ARM64 sin firma. Faltan teléfono físico, aceptación completa de documentos/avisos iOS y ejecución nativa Windows/Linux. Un simulador no es una app instalable en iPhone.
 
-Esto limita lo que se afirma en la defensa; **no elimina plataformas ni funcionalidades de la aplicación**. Cualquier cambio futuro compartido sigue sujeto a `agents.md` para Android, iOS y escritorio.
+[Evidencias 1.1.1](evidencias/cierre-1.1.1/) conserva la validación de producto del 21/11 y los hashes. [Evidencias de entrega del 22/11](evidencias/entrega-20261122/) registra la repetición de tests y actualización de slides. Las líneas base [calidad](evidencias/calidad/) y [refactor](evidencias/refactor/) se conservan como historia y no sustituyen el estado actual.
+
+Estos límites no eliminan plataformas. Los futuros cambios de código compartido siguen la regla de Android, iOS y escritorio de `agents.md`. Esta actualización exclusiva de documentos no requiere nuevos binarios.
+
+Para ensayar la defensa, consultar [la guía de la presentación](presentacion/GUIA_PRESENTACION.md). Toda la información aparece directamente, sin efectos ni pasos de revelado.

@@ -1,11 +1,13 @@
 # Cierre y ficha de entrega
 
+Revisión del 22/11/2026. FitLife 1.1.1; documentación y slides actualizadas. La entrega académica permanece pendiente del vídeo, acceso del revisor y envío del formulario.
+
 ## Pendientes obligatorios del alumno
 
 - [ ] Revisar la memoria y explicar las decisiones con palabras propias. Completar la reflexión personal sin atribuirse tareas no realizadas.
 - [ ] Confirmar la fecha de la convocatoria en el campus. El PDF no proporciona una fecha concreta.
 - [ ] Subir los cambios del repositorio, incluida la presentación adjunta, y anotar el commit final.
-- [ ] Confirmar que el evaluador puede acceder al repositorio. El conector consultado el 15/11 devuelve 404, lo que no permite inferir su visibilidad.
+- [ ] Confirmar que el evaluador puede acceder al repositorio. El conector consultado el 22/11 devuelve 404, lo que no permite inferir su visibilidad.
 - [ ] Si se mantiene privado, justificarlo y conceder acceso al revisor indicado por el PDF (`mouredev@gmail.com`). No se ha enviado invitación ni mensaje.
 - [ ] Ejecutar Actions sobre el commit final y guardar enlaces de las ejecuciones, incluyendo los resultados fallidos y su resolución.
 - [ ] Grabar la explicación propia con captura de pantalla y publicar su URL accesible.
@@ -24,7 +26,8 @@
 | Vídeo | Pendiente de grabar y publicar; sustituir este estado por la URL real |
 | Usuario de prueba | `demo.tfm@example.com`, únicamente en el modo demo TFM |
 | Contraseña de prueba | `FitLife-TFM-2026!`, únicamente para los datos ficticios temporales |
-| Commit de entrega | Pendiente de confirmar después de publicar los cambios |
+| Código revisado | `6de4230369386d8e023b3cd515656cf2fd9fff75`; código validado el 22/11, no acredita publicación remota |
+| Commit de entrega | Añadir el commit que incluya esta revisión documental después de publicarlo |
 
 ## Justificación propuesta de repositorio privado
 
@@ -40,9 +43,19 @@ Es un borrador a revisar por el alumno, **no una exención concedida por BigScho
 | Antes de demostrar | Ensayar recorrido en la demo y comprobar audio | Lanzador comprobado, ensayo personal pendiente |
 | Antes de entregar | CI SQLite/PostgreSQL, migraciones, linter, análisis y navegador | Evidencia local disponible; ejecución remota final pendiente |
 | Antes de afirmar soporte | Windows/Linux y teléfonos físicos | Pendientes de ejecución nativa |
-| Antes de distribuir definitivamente | Cifrado/almacén seguro, borrado de cuenta, recuperación autónoma | Pendientes de producto |
-| Antes de afirmar paridad iOS | Documentos, exportaciones, avisos y flujos táctiles | Pendientes de implementación/validación |
+| Implementado y probado | Vault/llavero, recuperación autónoma y borrado de históricos internos | Cerrados en el alcance 1.1.1; aceptación física y Windows/Linux pendientes |
+| Antes de afirmar paridad iOS | Documentos, exportaciones, avisos y flujos táctiles | Adaptadores compilados; aceptación completa pendiente |
 | Antes de instalar iPhone | Firma y perfil Apple válidos | Pendientes |
+
+## Secuencia final del alumno
+
+1. Ensayar [la demo y el guion](DEMO_Y_VIDEO.md), revisar la [reflexión personal](REFLEXION_PERSONAL.md) y grabar voz propia con pantalla.
+2. Publicar el vídeo con acceso público según el PDF. Abrir su enlace sin sesión; sustituir el estado pendiente del README y de esta ficha por la URL real.
+3. Revisar el diff y los archivos de entrega, publicar el commit definitivo y comprobar acceso de lectura del evaluador. El 404 del conector no demuestra que el repositorio no exista ni sustituye comprobar permisos.
+4. Abrir Actions para ese commit, revisar los resultados y conservar sus enlaces reales. Confirmar revocación de la antigua credencial GitHub.
+5. Copiar los datos de esta ficha en el formulario del campus y enviar personalmente. El PDF no fija una duración del vídeo ni una fecha concreta: comprobar la de tu edición en el campus.
+
+No se ha grabado una defensa, invitado a terceros, cambiado la visibilidad, hecho push ni enviado el formulario en nombre del alumno.
 
 ## Presentación en GitHub
 

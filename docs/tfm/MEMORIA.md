@@ -1,13 +1,13 @@
 # FitLife
 ## Desarrollo asistido por IA de una aplicación personal multiplataforma con almacenamiento local y validación automatizada
 
-Primera versión de memoria técnica, preparada el 15 de noviembre de 2026. Autor, correo de matrícula, convocatoria y fecha de entrega se completan por el alumno en la ficha de entrega. No se publica el correo de matrícula en el repositorio.
+Memoria técnica revisada el 22 de noviembre de 2026 para FitLife 1.1.1. Autor, correo de matrícula, convocatoria y fecha de entrega se completan por el alumno en la ficha de entrega. No se publica el correo de matrícula en el repositorio.
 
 ## Resumen
 
 FitLife reúne planificación y registro de entrenamiento, alimentación y organización personal. El proyecto utiliza un núcleo Python compartido y una interfaz web servida localmente, con adaptadores de escritorio, Android e iOS. La contribución técnica combina importación de planes, registro guiado, persistencia, controles de cuenta y pruebas automatizadas. La IA participa como herramienta de desarrollo bajo restricciones explícitas y verificación.
 
-El alcance demostrado incluye una SPA funcional, un ejecutable macOS y recorridos específicos de Android emulado. iOS dispone de backend validado en simulador, con integraciones nativas pendientes. El trabajo distingue funcionamiento observado, código preparado y aceptación final. Las limitaciones de seguridad se documentan sin atribuir certificación OWASP.
+El alcance demostrado incluye una SPA funcional, un ejecutable macOS y recorridos específicos de Android emulado. iOS dispone de backend validado en simulador y adaptadores compilados; la aceptación completa del selector de documentos y los avisos sigue pendiente. El trabajo distingue funcionamiento observado, código preparado y aceptación final. Las limitaciones de seguridad se documentan sin atribuir certificación OWASP.
 
 ## 1. Contexto y problema
 
@@ -29,7 +29,7 @@ El planteamiento inicial incluía integración OpenAI, calendario Google y colab
 
 La navegación final agrupa Hoy, Plan, Organización y Ajustes. Las capturas y peticiones del promotor orientaron cambios de UX: barra inferior en móvil, lateral en escritorio, resumen compacto y entrenamiento guiado. Esta evolución muestra que gestionar alcance incluye quitar funciones para adecuar el producto a su uso.
 
-La defensa se apoya en escritorio local con datos ficticios y Android emulado como adaptación adicional. iOS, compatibilidad nativa Windows/Linux y dispositivos físicos quedan delimitados como trabajo pendiente. Esa delimitación no altera la regla de mantener coherente el código compartido para las tres plataformas.
+La defensa se apoya en escritorio local con datos ficticios y Android emulado como adaptación adicional. iOS acredita recorridos contra su backend real en simulador; la aceptación completa de documentos/avisos, la compatibilidad nativa Windows/Linux y los dispositivos físicos quedan delimitados como trabajo pendiente. Esa delimitación no altera la regla de mantener coherente el código compartido para las tres plataformas.
 
 ## 4. Análisis funcional
 
@@ -49,7 +49,7 @@ Las rutas se encuentran en `app/api`, los esquemas en `app/schemas`, los casos d
 
 En escritorio, pywebview abre el servidor loopback y PyInstaller puede empaquetar para el sistema anfitrión. Android combina WebView y Chaquopy con adaptadores Java para documentos y alarmas. iOS utiliza Toga/Briefcase y WKWebView. Todos ejecutan reglas Python, pero la disponibilidad de paquetes nativos y las API del sistema requieren compilación y pruebas separadas.
 
-La arquitectura local evita depender de un servidor externo para registrar datos. A cambio, no existe sincronización automática y las credenciales/SQLite dependen de la protección del dispositivo. Una copia portable no equivale a sincronización. El backend no utiliza Node.js; tampoco integra un LLM ni un scheduler APScheduler operativo en la versión actual.
+La arquitectura local evita depender de un servidor externo para registrar datos. A cambio, no existe sincronización automática. Las apps autónomas cifran su SQLite con AES-256-GCM y guardan las claves en el llavero del SO; el proceso desbloqueado sigue dependiendo de la seguridad del dispositivo. Una copia portable no equivale a sincronización. El backend no utiliza Node.js; tampoco integra un LLM ni un scheduler APScheduler operativo en la versión actual.
 
 ## 6. Metodología y uso de IA
 
@@ -63,7 +63,11 @@ Se aplicó prueba previa a corrección en regresiones documentadas. Los ejemplos
 
 La autenticación combina hashes Argon2, acceso JWT de corta duración y renovación revocable mediante cookie HttpOnly con CSRF. Los servicios comprueban propiedad de los registros, las entradas rechazan campos desconocidos y ciertas escrituras aplican versión o idempotencia. Se escapa texto de usuarios y las respuestas API no se cachean. Las copias utilizan cifrado autenticado.
 
-La revisión toma como referencia [OWASP ASVS](https://asvs.owasp.org/) y [MASVS](https://mas.owasp.org/MASVS/). Verificar una selección de controles no equivale a cumplir todos sus requisitos. Se identificaron pendientes de almacenamiento seguro, borrado completo, recuperación autónoma y paridad iOS. SQLite y settings locales no están cifrados por la aplicación y no se integran todavía con Keychain/Keystore.
+La revisión toma como referencia [OWASP ASVS](https://asvs.owasp.org/) y [MASVS](https://mas.owasp.org/MASVS/). Verificar controles seleccionados no equivale a certificación ni cumplimiento completo. En las apps autónomas el vault SQLite usa AES-256-GCM autenticado y páginas en memoria, con persistencia atómica, rollback ante fallo de disco y bloqueo entre procesos. Las claves se protegen mediante Keychain en Apple, Keystore en Android, DPAPI en Windows o Secret Service en Linux. macOS, Android emulado e iOS simulado tienen evidencia; los adaptadores Windows/Linux necesitan aceptación en sus SO. No hay fallback a claves o BD en texto plano. El límite del vault es 128 MiB y un proceso; la SQLite de desarrollo se reserva a datos ficticios.
+
+La recuperación local utiliza un código aleatorio de 384 bits mostrado una vez, hash persistido, caducidad de 365 días y consumo atómico. Cambiar contraseña o usar recuperación revoca las credenciales correspondientes. El reset por correo usa tokens de corta duración; SMTP valida certificado y nombre del servidor antes de autenticar. Las pruebas SMTP son simuladas, sin entregas reales. El borrado exige contraseña actual y confirmación; elimina registros operativos y una cola duradera limpia históricos internos cifrados por cuenta, conservando otras cuentas. No se promete borrar exportaciones, snapshots del SO ni otras instalaciones.
+
+La observabilidad conserva metadatos HTTP saneados con correlación y rotación privada. Un CLI calcula P95 y umbrales de errores/fallos de transmisión; superar el umbral devuelve un código de salida, no envía por sí solo una alarma. No se transmite telemetría a Sentry ni a otros proveedores.
 
 También se detectó una credencial incrustada en la URL local de Git. Se retiró sin mostrarla, pero debe revocarse en GitHub. Este hallazgo ilustra que revisar seguridad incluye herramientas y configuración del desarrollo, además de endpoints. Los detalles y límites constan en [SECURITY.md](../../SECURITY.md) y el informe QA.
 
@@ -71,15 +75,22 @@ La cuenta pública de evaluación se crea únicamente mediante un lanzador con b
 
 ## 8. Estrategia de validación y resultados
 
-La ampliación final clasifica y ejecuta **152 casos**: 40 unitarios, 27 de componentes, 76 de integración, 4 de sistema y 5 E2E. Los 76 de integración pasan también en PostgreSQL. Se mantiene 87,10 % de líneas Python y una puerta del 80 % en CI. Contratos, seguridad, accesibilidad, propiedades, observabilidad, concurrencia y rendimiento son aspectos transversales; no suman casos nuevos al total. Un ensayo de cinco mutaciones de la regla de volumen detecta las cinco. El diagnóstico C901 señala nueve funciones como deuda. [CALIDAD.md](CALIDAD.md) recoge los comandos, resultados y límites. Los párrafos siguientes conservan el contexto de la revisión inicial.
+La ejecución completa del **22/11/2026**, sobre el código del commit base `6de4230369386d8e023b3cd515656cf2fd9fff75`, confirma **199 casos que pasan sin omisiones**: 48 unitarios, 48 de componentes, 92 de integración, cuatro de sistema y siete E2E. La cobertura de líneas Python es **86,08 %** (2.505/2.910), con puerta del 80 %. No representa cobertura de JavaScript ni de todos los adaptadores nativos. Los 92 de integración también pasaron en PostgreSQL 17 desechable el 21/11; esa repetición no se suma al total.
 
-La revisión del 15/11/2026 ejecutó 95 casos con SQLite y 95 con PostgreSQL, junto con comprobaciones de migración vacía y actualización. La cobertura observada fue 1.925 de 2.210 líneas Python, un 87 % redondeado. Ruff y Bandit pasaron; pip-audit no encontró vulnerabilidades conocidas en los 84 paquetes del entorno Python consultado.
+Cada ID tiene un nivel exclusivo. Seguridad, observabilidad, contratos, accesibilidad, propiedades, regresión, concurrencia y rendimiento son aspectos que pueden solaparse. El ensayo acotado de mutación detecta cinco variantes de la regla de volumen, sin atribuir un score a toda la aplicación. Ruff pasa, incluidos C901 al umbral 10 y B006/B012/B018/B904/C4; no quedan los nueve avisos de complejidad de la línea base. Las auditorías de dependencias y Bandit se fechan en las evidencias, sin extender sus conclusiones a toda la cadena nativa. [CALIDAD.md](CALIDAD.md) describe reproducción y límites.
 
-Chromium cubrió los recorridos de la SPA, temas, teclado, importaciones y casos de red/concurrencia. WebKit pasó un alcance adicional de rutas, formularios, XSS y zonas horarias. Firefox se bloqueó antes de cargar la app por su perfil temporal de pruebas. La ausencia de ejecución no se registró como éxito.
+El smoke amplio de la revisión 1.1.1 cubre la SPA en móvil/escritorio, ambos temas y teclado. La revisión adicional de WebKit es histórica; Firefox quedó bloqueado antes de cargar la aplicación y no se considera aceptado. No hay auditoría WCAG integral ni aceptación de VoiceOver/TalkBack en dispositivos físicos.
 
-El ejecutable macOS arrancó y conservó datos tras reiniciar. Android debug 1.0.5 pasó recorridos de documentos SAF, importación de rutinas/dietas, descarga, uso sin red, copia cifrada y aviso nativo en segundo plano. iOS 1.0.5 pasó pruebas contra el backend del proceso real del simulador, incluido reinicio. Eso no demuestra todos los gestos ni los selectores y avisos de WKWebView.
+| Plataforma | Evidencia de FitLife 1.1.1 | Pendiente |
+|---|---|---|
+| macOS ARM64 | Ejecutable real: registro, reinicio, vault, recuperación y borrado de históricos internos | Notarización y más versiones del SO |
+| Android ARM64 | Actualización firmada 1.1.0 → 1.1.1 conserva cuenta; recorrido debug separado: UI, Excel/SAF, descargas, copia, modo avión y aviso en segundo plano | Teléfono físico y restricciones del fabricante |
+| iOS | Backend en proceso real del simulador: 14 recursos, cálculos, Excel, copia, reinicio, recuperación y borrado; ARM64 de dispositivo compila sin firma | Selector/avisos completos, Team/certificado/perfil Apple e iPhone |
+| Windows/Linux | Adaptadores y workflow preparados, contratos automatizados | Build y ejecución nativa con llavero real |
 
-El informe [QA_2026-11-15.md](../QA_2026-11-15.md) vincula evidencia a hashes y limita cada conclusión. La prueba de demo se añadió después de esa revisión: su resultado y el recuento actualizado se anotan separadamente al preparar la entrega. El pipeline de GitHub existe, pero su ejecución remota para el commit final debe adjuntarse, sin sustituirla por resultados locales.
+[La revisión 1.1.1](../VALIDACION_1.1.1.md) y [sus evidencias](evidencias/cierre-1.1.1/) vinculan los recorridos a los SHA-256 de los binarios. [La revisión académica del 22/11](evidencias/entrega-20261122/) registra la repetición de la suite y la presentación actualizada. Las revisiones anteriores se conservan como historia, no como resultados actuales. No se reconstruyen paquetes por esta actualización exclusiva de documentación.
+
+El pipeline GitHub existe, pero consultar Actions sigue devolviendo 404. No puede deducirse de ello si el repositorio es privado o si el evaluador tiene permisos. La ejecución local no sustituye el acceso del revisor ni una ejecución remota del commit final.
 
 ## 9. Entrega reproducible y demostración
 
@@ -91,19 +102,20 @@ La presentación se adjunta al código. El repositorio debe ser accesible al eva
 
 ## 10. Limitaciones y evolución
 
-Los pendientes prioritarios son protección nativa de secretos/datos, recuperación sin SMTP, borrado integral de cuenta y aceptación en dispositivos físicos. iOS necesita completar documentos y avisos. Windows/Linux necesitan compilación y ejecución nativas; un test que simula sus argumentos no acredita su funcionamiento. Debe revisarse la persistencia de preferencias web al cambiar el puerto loopback.
+Los pendientes de producto son la aceptación de dispositivos físicos, documentos y avisos iOS, firma de distribución Apple y ejecución nativa Windows/Linux. Persisten algunos servicios transaccionales acoplados a SQLAlchemy; la separación de repositorio y cálculos reduce esa deuda sin afirmar Clean Architecture estricta. El limitador HTTP comparte estado entre workers del mismo host, no entre máquinas con almacenes temporales independientes. Una instalación distribuida requiere un limitador compartido o ingress.
 
+La recuperación autónoma, el vault/llaveros y la limpieza de históricos internos ya están implementados y probados en el alcance indicado; no se mantienen como tareas inexistentes. La revocación de la credencial GitHub anteriormente expuesta sigue pendiente de confirmación del titular.
 No se ha realizado auditoría independiente, evaluación con usuarios representativos, prueba de carga exhaustiva ni medición de productividad de IA. Tampoco se promete compatibilidad universal o seguridad permanente. La siguiente iteración debería cerrar esos límites antes de ampliar funciones.
 
 ## 11. Conclusión técnica
 
 FitLife demuestra cómo un núcleo compartido puede conectar planes con registros reales y conservarlos en una aplicación personal. El resultado incluye funcionalidades persistentes, importación de datos, pruebas y adaptaciones nativas con grados distintos de aceptación. El trabajo con IA aporta generación y exploración, pero exige especificaciones, revisión y evidencias para sostener conclusiones.
 
-La conclusión académica debe completarse con una reflexión auténtica del alumno: decisiones comprendidas, errores detectados, aprendizajes y prioridades futuras. La existencia del software y las métricas de pruebas no sustituyen esa defensa personal.
+El alumno expresa su aprendizaje así: «Con FitLife he aprendido a montar una aplicación por dentro haciendo uso de la IA y guiándola para que cumpla los principios de diseño que hemos estudiado en el máster». La frase fue aportada el 22/11/2026 y se ha corregido ortográficamente sin añadir experiencias. [La reflexión personal](REFLEXION_PERSONAL.md) prepara ejemplos para explicar esa idea y distingue lo expresado por el alumno de las cuestiones aún por desarrollar. La existencia del software y las métricas no sustituyen su defensa personal.
 
 ## Referencias y anexos
 
-- Documentación de convocatoria: `Documentacion-TFM.pdf`, dos páginas facilitadas por el alumno, revisadas el 15/11/2026. El original no se redistribuye en el repositorio.
+- Documentación de convocatoria: `Documentacion-TFM.pdf`, dos páginas facilitadas por el alumno, contrastadas de nuevo el 22/11/2026. El original no se redistribuye en el repositorio.
 - [Programa público BigSchool](https://thebigschool.com/master-desarrollo-con-ia/), utilizado como contexto; prevalecen las instrucciones específicas de la convocatoria.
 - [OWASP ASVS](https://asvs.owasp.org/) y [OWASP MASVS](https://mas.owasp.org/MASVS/).
 - [PyInstaller: empaquetado por plataforma](https://pyinstaller.org/en/stable/operating-mode.html).

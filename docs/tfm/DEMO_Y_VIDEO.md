@@ -39,7 +39,8 @@ Verifica migraciones, login, rutina/dieta y cálculos, y cierra limpiando la car
 6. Mostrar la descarga de plantilla y el importador Excel. Usar los ejemplos del repositorio, revisar y guardar con otro nombre. No utilizar un archivo personal de salud durante el vídeo.
 7. Cambiar una tarea de columna o mediante selector y enseñar su prioridad. Mostrar la compra agrupada por tienda y registrar un artículo comprado.
 8. En Ajustes → Mis datos, exportar una copia con una contraseña de prueba independiente. Si se restaura en la misma cuenta, debe fusionar sin duplicar. No grabar contraseñas reales ni abrir la base personal.
-9. Terminar mostrando un test concreto y el informe de validación, no una terminal con secretos o `.env`.
+9. En Ajustes → Mi cuenta, mostrar que existen cambio de contraseña, código de recuperación y borrado, explicando su confirmación y alcance. No grabar un código de recuperación real.
+10. Terminar mostrando un test concreto y el informe actual: 199 casos y 86,08 % Python; no una terminal con secretos o `.env`. Las pruebas nativas y PostgreSQL se explican con su fecha y alcance.
 
 Si un flujo falla durante el ensayo, registrarlo y corregirlo antes de grabar. El vídeo debe mostrar una ejecución real. No sustituir un resultado fallido por una afirmación oral de éxito.
 
@@ -74,3 +75,9 @@ Antes de publicar: reproducir el vídeo completo, comprobar que se leen textos y
 - ¿Qué significan los tests y la cobertura? ¿Qué no se ha probado?
 - ¿Por qué almacenamiento local no significa automáticamente datos cifrados?
 - ¿Qué entregarías primero y qué resolverías antes de una publicación final?
+
+## Publicación y cierre
+
+No hay una URL de vídeo disponible. Después de grabar tu explicación: comprueba voz y legibilidad, abre la URL sin sesión y añádela al README y a [ENTREGA.md](ENTREGA.md). Elige el acceso público que pide el PDF. Mostrar el rostro sigue siendo opcional. Completa [la reflexión personal](REFLEXION_PERSONAL.md) antes de grabar; no leas una experiencia inventada. La presentación actualizada compacta el contenido en 16 diapositivas y los resultados 1.1.1.
+
+Durante el ensayo de las slides, abrir el PowerPoint en modo Presentación y avanzar una diapositiva por clic. [La guía de la presentación](presentacion/GUIA_PRESENTACION.md) explica la estructura académica. No hay transiciones ni animaciones. Grabar desde el equipo de defensa tras comprobar legibilidad y ritmo.

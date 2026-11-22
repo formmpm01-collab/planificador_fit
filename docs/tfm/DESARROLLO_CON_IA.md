@@ -64,4 +64,10 @@ La prueba `tests/test_tfm_demo.py` se ejecutó antes de crear el lanzador y fall
 
 Antes de grabar, responde con tus palabras: por qué elegiste Python, qué parte genera IA, cómo detectas una respuesta incorrecta, qué fallos se reprodujeron, qué valida una prueba y qué no, y qué cambiarías en una siguiente iteración.
 
-No memorices métricas sin comprenderlas: 87 % es cobertura histórica de líneas Python en la ejecución referenciada, no probabilidad de que la app funcione ni cobertura de todos los motores móviles.
+No memorices métricas sin comprenderlas: 86,08 % es cobertura de líneas Python en la revisión actual, no probabilidad de que la app funcione ni cobertura de todos los motores móviles. Completa [la reflexión personal](REFLEXION_PERSONAL.md) con hechos que puedas defender.
+
+## Caso actual: TLS del correo y recuperación
+
+La revisión detectó que el contexto predeterminado de SMTP no garantizaba la validación exigida. Dos pruebas simuladas fallaron antes del cambio; se añadió `ssl.create_default_context()` antes de autenticar y logs que solo conservan el tipo de fallo. Se comprobó certificado inválido sin enviar credenciales ni correos reales. `tests/components/test_smtp_security.py` conserva la regresión.
+
+La revisión de navegador detectó además un campo de correo oculto pero obligatorio en el enlace de reset. Se corrigió la obligación según el modo del formulario y se comprobó el envío y rechazo de un token inválido. Estos ejemplos acreditan revisión de resultados de IA y validación concreta; no convierten toda la historia del repositorio en TDD.
