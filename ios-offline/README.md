@@ -1,21 +1,22 @@
-# FitLife para iOS — fuentes preparadas, compilación pendiente
+# FitLife para iOS: compilación experimental 1.1.1
 
-La aplicación reutiliza la SPA, FastAPI, SQLite y las migraciones Python 3.14 dentro del dispositivo. No usa un servidor remoto ni requiere Node.js. El contenedor Toga abre el servidor privado en loopback. Versión preparada: 1.0.5; identificador de proyecto `com.fitlife.offline.fitlife-mobile`.
+La aplicación reutiliza la SPA, FastAPI, SQLite y las migraciones Python 3.14 dentro del dispositivo. No usa un servidor remoto ni requiere Node.js. El contenedor Toga abre el servidor privado en loopback. Versión preparada: 1.1.1; identificador de proyecto `com.fitlife.offline.fitlife-mobile`.
 
-## Estado verificado el 14 de noviembre de 2026
+## Estado vigente: validación 1.1.1 del 21/11/2026
 
-Xcode 27.2, SDK iOS 27.2 y runtime del simulador ya están instalados. **FitLife 1.0.3 ha compilado y arrancado en un simulador iPhone ARM64**. Se han probado el registro, creación/consulta de los 14 tipos de registros, cálculos nutricionales y de volumen, exportación/restauración cifrada, previsualización de plantillas Excel y persistencia tras reiniciar el proceso. Son pruebas de API contra el Python embebido y comprobación visual del acceso en WKWebView; no certifican todos los recorridos táctiles ni los puentes nativos.
+Xcode y los SDK de dispositivo y simulador están instalados en el equipo de validación. FitLife 1.1.1 compila y ejecuta su backend real en el simulador ARM64: 14 recursos, cálculos, Excel, copias, reinicio, recuperación y borrado. El vault SQLite está cifrado con AES-256-GCM y sus claves se conservan en Keychain. [Informe y límites](../docs/VALIDACION_1.1.1.md); [hashes de paquetes probados](../docs/tfm/evidencias/cierre-1.1.1/artifacts.json).
 
-También compila la variante ARM64 para iPhone, con firmas ad hoc internas solo para comprobar el enlace. **No hay IPA firmado ni instalable en un iPhone físico**: faltan el equipo/certificados/perfil de Apple y completar la validación nativa. Los datos de las pruebas quedan en el contenedor privado del simulador, fuera de los paquetes de aplicación.
+También se ha compilado ARM64 de dispositivo **sin firma Apple válida para instalación**. No hay IPA instalable en un iPhone. Faltan Team/certificado/perfil, aceptación completa de Document Picker y notificaciones y pruebas en dispositivo físico. Las pruebas API del backend no acreditan por sí solas todos los recorridos táctiles ni los puentes nativos.
 
-Las diez wheels nativas de iPhone/simulador están en `.cache/ios-native/wheels`; receta y versiones en `mobile-release/ios-native/README.md`. La suite automatizada completa pasa 91 casos. La prueba Toga Dummy sigue siendo un contrato adicional, no un sustituto del simulador.
+Entregas generadas localmente, excluidas de Git:
 
-Entregas locales:
-
-- `dist/ios-simulator/FitLife-iOS-1.0.5-simulador.zip`: aplicación para simulador ARM64; no sirve para instalar en iPhone.
-- `dist/ios-device/FitLife-iOS-1.0.5-SIN-FIRMA-NO-INSTALABLE.ipa`: compilación de dispositivo para revisión técnica; no es un instalador.
+- `dist/ios-simulator/FitLife-iOS-1.1.1-simulador.zip`: app para simulador ARM64, no iPhone.
+- `dist/ios-source/FitLife-iOS-source.zip`: fuentes preparadas, no instalador.
 - Proyecto Xcode: `ios-offline/build/fitlife_mobile/ios/xcode/FitLife.xcodeproj`.
-- Evidencia: `artifacts/ios-simulator-smoke.json` y `artifacts/ios-first-launch.png`.
+
+La suite compartida registra 199 casos y 86,08 % de líneas Python, repetida el 22/11; no es cobertura de todo el código iOS ni aceptación física. La evidencia nativa mantiene la fecha del 21/11. Las wheels de dispositivo/simulador se preparan según `mobile-release/ios-native/README.md`; Toga Dummy es un contrato adicional, nunca un sustituto del simulador. La revisión de documentación no reconstruye estos paquetes.
+
+El ZIP local `dist/ios-source/FitLife-iOS-source.zip` no coincide con el hash de fuentes registrado el 21/11. Su contenido y procedencia requieren nueva verificación antes de entregarlo. La evidencia anterior no se modifica ni se atribuye a ese archivo. El ZIP del simulador sí coincide con su hash registrado.
 
 ## Continuar en Xcode
 
@@ -68,8 +69,8 @@ Una vez compile y se valide en simulador, abrir el proyecto en Xcode, selecciona
 
 - Las wheels ARM64 de dispositivo y simulador ya están compiladas; falta aceptación en iPhone físico. No bajar versiones ni suprimir controles al reconstruir.
 - Completar y comprobar selección/importación y descarga de documentos (Excel, lista de compra y copias cifradas). No se afirma que el selector y las descargas de WKWebView funcionen con el contenedor inicial.
-- Integrar notificaciones locales nativas y cancelación/reprogramación al editar, cerrar sesión o cambiar de zona. Los recordatorios web requieren la vista abierta.
-- Revisar protección de archivos y exclusión de backups del sistema, cookies, ciclo de vida, loopback y borrado de datos.
+- Completar la aceptación de los adaptadores de documentos y notificaciones locales ya implementados: permisos, cancelación/reprogramación, zona y ciclo de vida. Los avisos web requieren la vista abierta.
+- Ampliar la aceptación nativa de protección de archivos, backups del sistema, cookies, ciclo de vida y loopback. Vault, recuperación y borrado ya tienen evidencia de backend/simulador, con los límites del informe 1.1.1.
 - Inventariar las API realmente usadas antes de preparar `PrivacyInfo.xcprivacy`, motivos de API y declaraciones de cifrado/privacidad. No se han inventado declaraciones de tienda.
 - Probar modo avión, migraciones, interrupciones, audio, teclado, rotación, VoiceOver, tamaños de texto, documentos y actualización conservando datos en simulador y iPhone físico.
 

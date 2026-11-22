@@ -2,6 +2,14 @@
 
 Estado: Android ya dispone de compilación autónoma privada firmada; su evidencia se conserva por binario. iOS ya compila y arranca en simulador; no hay IPA firmado para iPhone. La entrega pública en tiendas no está aprobada. El escritorio conserva su configuración, dependencias y base. Cada móvil conserva datos propios: no hay sincronización automática entre dispositivos.
 
+## Versión vigente y alcance
+
+**FitLife 1.1.1**: Android código 9, APK firmado `dist/FitLife-Android-1.1.1.apk`; iOS simulador `dist/ios-simulator/FitLife-iOS-1.1.1-simulador.zip` y fuentes `dist/ios-source/FitLife-iOS-source.zip`. Son archivos generados localmente, excluidos de Git. [Validación actual](../docs/VALIDACION_1.1.1.md) y [hashes por binario](../docs/tfm/evidencias/cierre-1.1.1/artifacts.json). Teléfonos físicos, aceptación completa de documentos/avisos iOS y firma Apple siguen pendientes. No hay IPA instalable ni publicación en tiendas.
+
+Las apps autónomas ya usan vault SQLite AES-256-GCM y llavero del SO; recuperación por código de un uso y borrado por cuenta están implementados. Las secciones antiguas conservan su fecha y no describen el estado vigente.
+
+El ZIP local `dist/ios-source/FitLife-iOS-source.zip` no coincide con el hash de fuentes registrado el 21/11. Su contenido y procedencia requieren nueva verificación antes de entregarlo. La evidencia anterior no se modifica ni se atribuye a ese archivo. El ZIP del simulador sí coincide con su hash registrado.
+
 ## Rutas de compilación
 
 - Android: `python scripts/build_android_offline.py` para debug y `--release` para APK/AAB firmados. Requiere Python 3.14, JDK 17, Gradle 8.9 y SDK Android 35. Antes de publicar revisar el target requerido por el canal en ese momento.
@@ -11,11 +19,11 @@ Estado: Android ya dispone de compilación autónoma privada firmada; su evidenc
 
 ## Requisitos pendientes para aceptación final
 
-1. Resolver dependencias nativas de Python 3.14 para cada ABI/plataforma; compilar sin sustituir algoritmos de seguridad. Registrar versiones exactas de herramientas, SDK, Python y wheels.
-2. Completar documentos nativos: importar Excel mediante selector del sistema y exportar lista/copias sin permisos generales de almacenamiento. Validar archivos maliciosos y restauración con contraseña errónea.
-3. Completar notificaciones locales nativas; permisos, zona horaria, cambio de hora, compra completada, cancelación y app cerrada. No depender del proceso Python en segundo plano.
-4. Proteger almacenamiento/secretos según plataforma, revisar acceso de otras apps al loopback, evitar backups del sistema no autorizados y añadir copia previa a migraciones. No afirmar que SQLite está cifrada: la copia portable sí lo está.
-5. Completar eliminación de datos/cuenta local y verificar recuperación/cambio de contraseña sin correo configurado. Verificar que el borrado elimina tokens, archivos y notificaciones.
+1. Conservar y verificar las wheels nativas ya compiladas de Python 3.14 para los destinos ARM64 aceptados. Otras ABI necesitan su propia compilación y validación. Registrar herramientas, SDK, Python y hashes sin sustituir algoritmos de seguridad.
+2. Ampliar la aceptación de documentos nativos: Android SAF ya está probado en emulador; iOS aún requiere el recorrido completo con Document Picker. Repetir importación/exportación y restauración en dispositivos físicos.
+3. Validar los avisos nativos en dispositivos físicos y completar la aceptación iOS. Android tiene evidencia en emulador con actividad en segundo plano; no garantiza entrega puntual ni después de una detención forzada.
+4. Mantener vault AES-256-GCM y llavero del SO, sin fallback plaintext. Repetir migración, recuperación y protección de backups/loopback en cada destino. Límite del vault: 128 MiB y un proceso; no cubre un host comprometido.
+5. Ampliar las pruebas físicas de recuperación/cambio de contraseña, borrado operativo y limpieza de históricos ya implementados. Verificar cancelación de avisos; no prometer eliminación de exportaciones, snapshots del SO u otras instalaciones.
 6. Revisar privacidad y metadatos de las tiendas a partir del binario real; no añadir tracking/analítica ni permisos innecesarios. No enviar datos a revisión pública mientras la distribución sea privada.
 7. Verificar recorridos completos en modo avión, reinicio, interrupciones, cambios de orientación, VoiceOver/TalkBack, aumento de fuente y ambos temas. Revisar todos los módulos, no solo el inicio.
 8. APK e IPA firmados, actualización sobre una versión anterior sin pérdida, escaneo de dependencias y evidencias del dispositivo. Un simulador no reemplaza el dispositivo físico.
@@ -37,7 +45,7 @@ Android Studio, SDK 35, JDK 17 y Gradle 8.9 están preparados. Las dependencias 
 
 Xcode completo y los SDK ya están instalados; el equipo/certificados/perfil Apple continúan pendientes para iPhone físico. Los controles de distribución final exigen evidencia física y revisiones adicionales: un APK privado probado en emulador no equivale a aprobar todos los puntos de publicación.
 
-## Actualización del 14 de noviembre de 2026
+## Historial: actualización del 14 de noviembre de 2026
 
 Android 1.0.3 (código 4) incorpora la revisión funcional actual y mantiene la firma anterior. APK y AAB están en `dist/`, junto con sus checksums. Evidencia nativa de debug y de firma/alineación se conserva por separado en `artifacts/`; no equivale a aceptación en dispositivo físico.
 
@@ -53,7 +61,7 @@ En Android e iOS se usa solo la barra inferior, también en horizontal táctil. 
 
 ## Revisión del 15/11/2026
 
-Estado vigente en [QA multiplataforma](../docs/QA_2026-11-15.md). Se repitió el smoke nativo de Android debug 1.0.5, incluida entrega de aviso en segundo plano, y el smoke de API/persistencia de iOS 1.0.5 en el simulador. Los apartados anteriores son históricos. Los recorridos físicos, la paridad nativa iOS y su firma de distribución siguen pendientes. No hay aprobación final de tiendas.
+Estado de aquella revisión en [QA multiplataforma](../docs/QA_2026-11-15.md). Se repitió el smoke nativo de Android debug 1.0.5, incluida entrega de aviso en segundo plano, y el smoke de API/persistencia de iOS 1.0.5 en el simulador. Los apartados anteriores son históricos. Los recorridos físicos, la paridad nativa iOS y su firma de distribución siguen pendientes. No hay aprobación final de tiendas.
 
 ## Refactor y observabilidad: versión 1.0.6
 

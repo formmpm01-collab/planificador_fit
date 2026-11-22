@@ -2,9 +2,11 @@
 
 El empaquetado incluye Python 3.14, FastAPI, SQLite y los recursos web dentro del APK. Arranca automáticamente un servidor interno en `127.0.0.1` del propio teléfono; no pide URL, no usa el servidor del ordenador y no requiere desplegar infraestructura.
 
+**Estado vigente:** [validación 1.1.1](../docs/VALIDACION_1.1.1.md), con hashes en [las evidencias por binario](../docs/tfm/evidencias/cierre-1.1.1/artifacts.json). Actualización release firmada y recorrido nativo debug probados por separado en emulador; teléfono físico pendiente. Las cifras y paquetes de los apartados históricos no sustituyen esta entrega.
+
 ## Instalación privada
 
-El archivo de entrega se prepara como `dist/FitLife-Android-1.0.5.apk`. Es para Android 8 o posterior con procesador ARM de 64 bits. Enviarlo al móvil por un medio privado, abrir el archivo y conceder a esa aplicación permiso para instalarlo cuando Android lo solicite. No confundir con `FitLife-privada-debug.apk`, el contenedor antiguo que requiere un servidor externo.
+La entrega vigente es **1.1.1, código 9**, en `dist/FitLife-Android-1.1.1.apk` (archivo generado localmente, excluido de Git). Es para Android 8 o posterior con procesador ARM de 64 bits. Enviarlo al móvil por un medio privado, abrir el archivo y conceder a esa aplicación permiso para instalarlo cuando Android lo solicite. No confundir con `FitLife-privada-debug.apk`, el contenedor antiguo que requiere un servidor externo.
 
 La cuenta se crea localmente dentro de la nueva aplicación. Los datos del PC no se copian automáticamente: se pueden trasladar con una copia portable cifrada. No se incluyen cuentas, contraseñas, bases de datos ni claves del desarrollador dentro del APK.
 
@@ -15,7 +17,7 @@ La cuenta se crea localmente dentro de la nueva aplicación. Los datos del PC no
 - Descargas Blob manejadas por FileReader; no se relaja la CSP para permitir `fetch(blob:)`.
 - Recordatorios locales programados mediante AlarmManager/NotificationManager y permiso de notificaciones. Se guardan y reprograman al reiniciar el dispositivo, sin necesitar abierto el servidor Python para entregar el aviso. Android puede retrasar avisos por ahorro de batería; no se solicita acceso de alarmas exactas.
 - Cancelación de recordatorios y notificaciones al borrar/desactivar o cerrar sesión; recurrencias con zona horaria local. Tras forzar la detención desde Ajustes, Android puede suspenderlos hasta volver a abrir la app.
-- SQLite/claves en almacenamiento privado, backup automático del sistema desactivado, servidor solo loopback, release no depurable. La copia portable está cifrada; SQLite no se anuncia como cifrada.
+- SQLite/claves en almacenamiento privado, backup automático del sistema desactivado, servidor solo loopback, release no depurable. En la versión vigente, el vault SQLite usa AES-256-GCM y las claves se protegen con Android Keystore. La copia portable también está cifrada. El vault admite 128 MiB y un proceso.
 
 ## Compilación
 
@@ -41,6 +43,10 @@ Prueba real del APK debug en emulador arm64:
 El último argumento borra únicamente la cuenta/datos sintéticos de FitLife en ese emulador. El script rechaza teléfonos reales. La evidencia queda en `artifacts/android-smoke.json`; la firma y el binario release deben comprobarse además por separado. Las pruebas de host no sustituyen las del emulador; las de emulador no certifican todos los modelos de teléfono ni la aceptación de una tienda.
 
 El proyecto antiguo `android/`, la aplicación de escritorio, las dependencias de `.venv` y la base personal del ordenador permanecen independientes.
+
+## Historial de versiones anteriores
+
+Los apartados siguientes conservan el estado de cada revisión. Para instalar o evaluar hoy, usar 1.1.1 y su validación enlazada al principio.
 
 ### Actualización 1.0.1: menú móvil
 

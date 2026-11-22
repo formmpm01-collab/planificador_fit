@@ -1,51 +1,65 @@
 # FitLife
 
-## Proyecto Final de Máster: acceso del evaluador
+Aplicación personal en español para planificar y registrar entrenamiento, alimentación y organización diaria. Comparte una SPA y un backend **Python 3.14** entre escritorio, Android e iOS; las instalaciones autónomas ejecutan el servidor en el propio dispositivo y conservan datos locales independientes. No hay entrenadores, administración, llamadas a OpenAI ni sincronización Google Calendar.
 
-FitLife es una aplicación personal de planificación y registro de salud, entrenamiento, nutrición y organización, desarrollada con asistencia de IA. La [documentación del TFM](docs/tfm/README.md) incluye memoria, alcance, decisiones, proceso con IA y evidencias. La [presentación PowerPoint](docs/tfm/presentacion/FitLife_TFM_Defensa_2026.pptx) se adjunta al código.
+**Estado revisado el 22/11/2026: producto 1.1.1.** macOS tiene ejecutable probado; Android tiene APK firmado probado en emulador. iOS tiene backend probado en simulador y build de dispositivo sin firma Apple. Windows/Linux, dispositivos físicos y aceptación completa de documentos/avisos iOS siguen pendientes. [Validación y límites por plataforma](docs/VALIDACION_1.1.1.md).
 
-**Vídeo con explicación propia y captura de pantalla: pendiente de grabación/publicación.** No hay enlace disponible todavía. El [guion y la demo](docs/tfm/DEMO_Y_VIDEO.md) están preparados. No existe un despliegue cloud público; se ofrece ejecución local reproducible. El [checklist de entrega](docs/tfm/ENTREGA.md) conserva los campos pendientes y la justificación propuesta de acceso privado. La revisión del 22/11/2026 unifica memoria, presentación y pruebas; [la validación académica](docs/tfm/VALIDACION.md) distingue los resultados actuales de las líneas base. La [reflexión personal](docs/tfm/REFLEXION_PERSONAL.md) debe completarse antes de grabar.
+## Proyecto Final de Máster
 
-### Stack tecnológico
+La [documentación del TFM](docs/tfm/README.md) incluye [memoria](docs/tfm/MEMORIA.md), [requisitos](docs/tfm/REQUISITOS.md), [decisiones de arquitectura](docs/tfm/DECISIONES.md), [desarrollo asistido por IA](docs/tfm/DESARROLLO_CON_IA.md) y [calidad](docs/tfm/CALIDAD.md).
 
-Backend Python 3.14, FastAPI, Uvicorn, Pydantic/Settings, SQLAlchemy 2 y Alembic. SQLite local y PostgreSQL opcional. Frontend HTML/CSS/JavaScript nativo y Bootstrap local. OpenPyXL para Excel, Argon2/JWT para autenticación y Cryptography para copias. PyTest/Playwright, Ruff, Bandit y pip-audit para calidad. pywebview/PyInstaller en escritorio, WebView/Chaquopy en Android y Toga/Briefcase/WKWebView en iOS. El servidor no usa Node.js y el producto actual no llama a OpenAI ni Google Calendar.
+La [presentación de defensa](docs/tfm/presentacion/FitLife_TFM_Defensa_2026.pptx) contiene **16 diapositivas académicas, con estilo uniforme y sin transiciones ni animaciones**. [Guía de la presentación](docs/tfm/presentacion/GUIA_PRESENTACION.md).
 
-### Demo con cuenta de prueba
+**La entrega académica sigue pendiente:** falta grabar/publicar el vídeo propio con explicación y pantalla, verificar el acceso del evaluador al repositorio y completar el formulario del campus. No hay URL de vídeo ni despliegue cloud público. El [guion y la demo](docs/tfm/DEMO_Y_VIDEO.md), la [reflexión aportada por el alumno](docs/tfm/REFLEXION_PERSONAL.md) y el [checklist de entrega](docs/tfm/ENTREGA.md) preparan esos pasos. [Estado académico y evidencias fechadas](docs/tfm/VALIDACION.md).
 
-Con Python 3.14 y `uv` instalados, desde la raíz del repositorio:
+## Stack y arquitectura
 
-```sh
-uv sync --frozen
-uv run python scripts/run_tfm_demo.py
-```
+| Capa | Tecnologías y responsabilidad |
+|---|---|
+| Backend | Python 3.14, FastAPI, Uvicorn, Pydantic 2 y Pydantic Settings |
+| Persistencia | SQLAlchemy 2, Alembic, SQLite local; PostgreSQL opcional en servidor |
+| Frontend | HTML, CSS, JavaScript ES6 nativo y Bootstrap servido localmente |
+| Datos y seguridad | OpenPyXL, Argon2, JWT y Cryptography para vault y copias |
+| Escritorio | pywebview y PyInstaller, compilados para el SO anfitrión |
+| Android | WebView, Chaquopy y adaptadores nativos de documentos/avisos |
+| iOS | Toga, Briefcase y WKWebView con adaptadores propios |
+| Verificación | PyTest, Playwright, Ruff, Bandit y pip-audit |
 
-Abrir la URL loopback que imprime el terminal en una **ventana privada**, para no mezclar cookies con una instalación personal. Usuario: **`demo.tfm@example.com`**. Contraseña ficticia: **`FitLife-TFM-2026!`**. El lanzador crea una base temporal independiente con rutina, dieta, histórico y organización; no abre la base personal. Ctrl+C cierra y elimina los datos en un cierre normal. Esta cuenta no existe en las instalaciones personales ni en los paquetes móviles. No introducir datos reales en la demo ni reutilizar su contraseña.
-
-Para usar la aplicación con datos persistentes, seguir «Ejecutar en local» o los lanzadores nativos; no utilizar la demo temporal. Escritorio macOS y Android tienen pruebas de alcance definido. iOS es experimental; Windows/Linux y aceptación física siguen pendientes.
-
-### Estructura del proyecto
+El backend no requiere Node.js. Las dependencias reproducibles están bloqueadas en `uv.lock`; Docker usa `requirements.txt` con hashes. El producto es un **monolito modular** con API, servicios, dominio y persistencia. Algunos servicios aún conocen SQLAlchemy, por lo que no se presenta como Clean Architecture estricta. No hay scheduler APScheduler operativo ni sincronización automática entre instalaciones. [Alternativas y costes](docs/tfm/DECISIONES.md).
 
 ```text
 app/
   api/          # HTTP y autenticación
   schemas/      # Validación de entradas
   services/     # Reglas y casos de uso
-  domain/       # Errores y utilidades del dominio
+  domain/       # Cálculos puros y errores de dominio
   repositories/ # Acceso a datos
-  database/     # Modelos SQLAlchemy y sesiones
-  core/         # Configuración y seguridad
+  database/     # Modelos, sesiones y vault
+  core/         # Configuración, seguridad y observabilidad
   static/       # SPA y recursos locales
   templates/    # HTML servido por FastAPI
+  desktop.py    # Lanzador autónomo de escritorio
 alembic/        # Migraciones de esquema
-android-offline/# Anfitrión Android autónomo
-ios-offline/    # Anfitrión iOS experimental
-scripts/        # Compilación, demo y comprobaciones
+android-offline/ # Android autónomo
+ios-offline/    # iOS experimental
+mobile-release/ # Compilación, firma y aceptación móvil
+scripts/        # Demo, empaquetado y comprobaciones
 tests/          # Pruebas automatizadas
-docs/tfm/       # Memoria, slides y entrega académica
+docs/tfm/       # Memoria, presentación y entrega académica
 ```
 
+## Demo aislada para evaluar el proyecto
 
-FitLife es una aplicación de salud personal para registrar entrenamiento, nutrición y organización diaria. El servidor es exclusivamente Python y el frontend es una SPA estática servida por FastAPI.
+Requiere Python 3.14 y `uv`. Desde la raíz del repositorio:
+
+```sh
+uv sync --frozen
+uv run python scripts/run_tfm_demo.py
+```
+
+Abrir la URL loopback que imprime el terminal en una **ventana privada**, para no mezclar cookies con una instalación personal. Cuenta ficticia: **`demo.tfm@example.com`**, contraseña **`FitLife-TFM-2026!`**. El lanzador crea una base temporal independiente con rutina, dieta, histórico y organización. Ctrl+C elimina sus datos en un cierre normal. No abre la base personal ni incorpora esta cuenta a los paquetes móviles. No introducir datos reales ni reutilizar esa contraseña. Para conservar datos, usar los modos siguientes.
+
+## Funcionalidades y navegación
 
 La navegación reúne la aplicación en cuatro espacios: **Hoy**, **Plan**, **Organización** y **Ajustes**. Plan integra entrenamiento, nutrición y agenda; las limitaciones, alimentos y preferencias se encuentran en «Más opciones». Las rutas antiguas siguen abriendo su sección correspondiente.
 
@@ -88,60 +102,6 @@ Si conoces una fecha, escríbela junto a **Fecha**, por ejemplo en E de la fila 
 
 En **Historial → Añadir/Editar**, activa **Registrar peso y repeticiones por serie**. Puedes añadir y quitar series y dejar pendientes los valores desconocidos. El volumen usa la suma de `kg × repeticiones` de cada serie completa; los registros antiguos con series iguales siguen funcionando. Las series se incluyen en las copias cifradas y la auditoría de cambios.
 
-## Ejecutar en local
-
-Requiere Python 3.14 y el gestor `uv` disponible en el equipo.
-
-```bash
-cp .env.example .env
-uv sync --all-groups
-.venv/bin/python scripts/configure_local.py
-.venv/bin/alembic upgrade head
-.venv/bin/uvicorn app.main:app --reload
-```
-
-Abre `http://127.0.0.1:8000`. La documentación de la API está en `/docs`.
-
-## Instalar en Android para pruebas
-
-La app autónoma privada Android 1.0.5 se entrega como APK firmado ARM64 (Android 8 o posterior) en `dist/FitLife-Android-1.0.5.apk`. Incluye Python, FastAPI, la SPA y SQLite local: su uso no necesita una URL ni un ordenador. Cada dispositivo guarda sus propios datos y no los sincroniza. La firma se conserva entre actualizaciones. Las pruebas actuales se realizaron en emulador; la aceptación física sigue pendiente. Consulta `android-offline/README.md`.
-
-iOS 1.0.5 compila y funciona en simulador. El IPA sin firma/perfil Apple no puede instalarse en un iPhone. Consulta `ios-offline/README.md` para sus límites y herramientas. La alternativa PWA usa un servidor propio y HTTPS y no equivale a las apps autónomas.
-
-## Datos y despliegue
-
-Desde **Ajustes → Mis datos** puedes descargar una copia `.fitlife` cifrada con una contraseña de al menos 12 caracteres. Usa scrypt para derivar la clave y Fernet para cifrado autenticado. El límite portable es 2 MB y 5.000 registros. Incluye registros personales, objetivos, planes, favoritos, recordatorios y compras; excluye credenciales, sesiones y tokens. Conserva la contraseña fuera de FitLife: no hay recuperación de una copia cifrada.
-
-Para restaurar, inicia sesión, selecciona el archivo y escribe su contraseña. La operación valida el conjunto y combina los registros sin sobrescribir los existentes. Reimportar la misma copia no duplica registros; las relaciones entre sesiones y rutinas se conservan y los datos se asignan a la cuenta que restaura. La configuración existente de esa cuenta se mantiene. Para recuperar una instalación completa también puedes usar la copia consistente de SQLite o `pg_dump`.
-
-El **resumen sin conexión** es una instantánea opcional, cifrada en el navegador con AES-GCM y PBKDF2, protegida por una contraseña independiente. Incluye Hoy y el progreso semanal, es de solo lectura y muestra cuándo se guardó. Debes actualizarla desde Ajustes cuando quieras renovar su contenido. Los registros completos y las escrituras requieren que el servidor local esté en ejecución; no requieren Internet. Las respuestas de la API nunca se almacenan en la caché del service worker. Puedes borrar la instantánea desde Ajustes.
-
-Los **recordatorios** se guardan en Organización, con fecha y repetición diaria o semanal. La aplicación comprueba avisos cada minuto mientras está abierta y conectada al servidor local. Si el navegador admite notificaciones, puedes conceder permiso desde Ajustes; de lo contrario muestra un aviso dentro de FitLife. El navegador puede pausar pestañas y los avisos no se garantizan con la aplicación cerrada. No se usa un proveedor de push externo.
-
-SQLite es la opción local predeterminada. En producción configura `DATABASE_URL` con PostgreSQL, `APP_ENV=production`, una `SECRET_KEY` aleatoria, `ENCRYPTION_KEY` válida, `PUBLIC_URL` HTTPS y `COOKIE_SECURE=true`.
-
-La recuperación de contraseña genera enlaces de un solo uso que caducan en 30 minutos y revoca todas las sesiones al completar el cambio. En local se completa desde el navegador; en producción configura `SMTP_HOST`, `SMTP_PORT`, `SMTP_USERNAME`, `SMTP_PASSWORD` y `SMTP_FROM` para entregar el enlace por correo.
-
-El contenedor se construye con `docker compose up --build`; el servicio `migrate` aplica Alembic antes de iniciar la API. Haz copia de seguridad de SQLite con una copia consistente del archivo cuando la aplicación esté detenida, o usa `pg_dump` para PostgreSQL.
-
-## Seguridad y pruebas
-
-Las contraseñas se almacenan con Argon2. La sesión usa JWT de corta duración y renovación en cookie HttpOnly con CSRF; las operaciones mutables aplican comprobación de origen, tamaño máximo, validación Pydantic, control de versiones y autorización por propietario.
-
-```bash
-.venv/bin/pytest
-.venv/bin/ruff check app tests scripts
-.venv/bin/bandit -q -r app
-.venv/bin/pip-audit
-.venv/bin/python scripts/browser_smoke.py
-```
-
-Cada cuenta es personal y privada. Las contraseñas se almacenan como hashes Argon2 y se pueden cambiar desde **Ajustes → Mi cuenta** tras confirmar la contraseña actual; el cambio cierra todas las sesiones activas.
-
-Consulta [prompt.md](prompt.md) para una especificación completa y reproducible.
-
-La suite verifica SQLite y puede ejecutarse con un PostgreSQL desechable mediante `TEST_DATABASE_URL`; **borra y recrea las tablas de esa base**. Incluye migración desde cero y desde una instalación existente, aislamiento, reintentos, cambios de hora, integridad de copias y cálculos nutricionales. GitHub Actions ejecuta ambos motores, migraciones, herramientas de seguridad y navegador. Los recorridos de navegador usan una base temporal separada y prueban modo claro, oscuro, móvil, teclado y apertura de la instantánea sin red.
-
 ### Entrenar y comer desde tus planes
 
 - **Hábitos:** desde Hoy, «Añadir o editar hábitos» abre Ajustes → Metas y hábitos. Son acciones repetidas (caminar, estirar, etc.); elige sus días, guarda y marca su cumplimiento en Hoy.
@@ -157,30 +117,161 @@ El descanso abre un temporizador que ocupa toda la pantalla, con controles para 
 
 ### Compra por supermercados
 
-Cada artículo permite escribir un supermercado opcional. Los pendientes se agrupan por ese nombre y el historial conserva dónde se compró cada artículo, incluso tras editar la lista. Usa un nombre consistente para agruparlos juntos. «Descargar lista» genera un `.txt` legible con todos los pendientes por supermercado (incluye los que aún no se han cargado en pantalla, sin aplicar los filtros de la vista). «Recordarme la compra» abre un recordatorio editable con fecha/hora y repetición semanal inicial; los avisos requieren FitLife abierto. Las listas favoritas y copias cifradas conservan el supermercado. Aplica la migración `d9f51c7e03a4` al actualizar.
+Cada artículo permite escribir un supermercado opcional. Los pendientes se agrupan por ese nombre y el historial conserva dónde se compró cada artículo, incluso tras editar la lista. Usa un nombre consistente para agruparlos juntos. «Descargar lista» genera un `.txt` legible con todos los pendientes por supermercado (incluye los que aún no se han cargado en pantalla, sin aplicar los filtros de la vista). «Recordarme la compra» abre un recordatorio editable con fecha/hora y repetición semanal inicial; los avisos web requieren FitLife abierto; el alcance de los avisos nativos se detalla en «Recordatorios y temporizadores». Las listas favoritas y copias cifradas conservan el supermercado. Aplica la migración `d9f51c7e03a4` al actualizar.
 
-### Experimento Android autónomo, independiente del escritorio
+## Ejecutar en local para desarrollo
 
-Se prepara en [`android-offline/`](android-offline/README.md). Reutiliza el backend Python 3.14 mediante un lanzador interno y SQLite privada en el móvil, con identificador de aplicación separado. El proyecto `android/` anterior y el escritorio permanecen independientes. Ya se ha generado una compilación autónoma Android privada firmada; consulta la guía del paquete para sus pruebas, compatibilidad y firma. La validación final en el teléfono del usuario sigue siendo necesaria. Consulta el documento para el estado real, comandos y limitaciones antes de probar.
+Python compatible: **3.14.x** (`>=3.14,<3.15`). Instalar `uv` y ejecutar desde la raíz:
 
-La preparación conjunta de Android/iOS y sus bloqueos de distribución final están documentados en [`mobile-release/README.md`](mobile-release/README.md). iOS tiene un shell independiente en `ios-offline/`; Android admite configuración externa de firma release. Android dispone de APK autónomo firmado para pruebas privadas; iOS dispone de un IPA técnico sin firma de distribución, no instalable en iPhone, y la publicación final en tiendas sigue pendiente. Los comandos y datos de escritorio se mantienen separados.
+```sh
+uv sync --frozen
+uv run python scripts/configure_local.py
+uv run alembic upgrade head
+uv run uvicorn app.main:app --host 127.0.0.1 --reload --no-access-log
+```
 
-La revisión funcional local del 14 de noviembre de 2026, sus regresiones y sus límites están documentados en [el informe de pruebas](docs/QA_REPORT.md).
+`configure_local.py` crea `.env` desde `.env.example` si no existe, genera los secretos ausentes o de ejemplo y conserva los existentes sin mostrarlos. No sobrescribir un `.env` personal al actualizar.
 
-Actualización móvil del 14 de noviembre: APK Android 1.0.5 en `dist/FitLife-Android-1.0.5.apk`; fuentes iOS preparadas en `dist/ios-source/FitLife-iOS-source.zip`. El ZIP de fuentes iOS no es un instalador. Xcode ya está instalado y la app compila y arranca en el simulador; falta la firma Apple y la validación en iPhone físico. Consulta las instrucciones específicas de cada plataforma.
+Abrir `http://127.0.0.1:8000`; API documentada en `/docs`, disponibilidad en `/health/ready`. Este modo usa SQLite de desarrollo **sin vault**: reservarlo para datos ficticios. Para uso personal cifrado, utilizar el lanzador autónomo. Las migraciones se aplican con Alembic; no se sustituye el esquema por `create_all`.
 
-La app iOS para simulador ARM64 está en `dist/ios-simulator/FitLife-iOS-1.0.5-simulador.zip`; no se instala en un iPhone. Proyecto Xcode y pruebas actuales documentados en `ios-offline/README.md`.
+## Escritorio autónomo
 
-## Revisión multiplataforma
+Instalar las dependencias de escritorio y empaquetado:
 
-La [revisión del 15/11/2026](docs/QA_2026-11-15.md) detalla arquitectura, controles OWASP seleccionados, pruebas ejecutadas y pendientes. Pasan 95 casos en SQLite y PostgreSQL, Chromium, WebKit y recorridos nativos de alcance definido. Windows/Linux y teléfonos físicos requieren aceptación propia; no se afirma compatibilidad universal ni certificación OWASP.
+```sh
+uv sync --frozen --extra desktop --group desktop-build
+uv run python -m app.desktop
+```
 
-### Estrategia de pruebas del TFM
+El lanzador abre una ventana, reserva un puerto loopback, migra el esquema y utiliza el vault cifrado y el llavero del SO. No necesita alojamiento ni una URL introducida por el usuario. Los datos quedan fuera del ejecutable:
 
-La [validación 1.1.1](docs/VALIDACION_1.1.1.md) registra **199 casos que pasan** con `--run-e2e`: 48 unitarios, 48 de componentes, 92 de integración, 4 de sistema y 7 E2E. Los 92 de integración pasan también en PostgreSQL. Cobertura Python: **86,08 %**, mínimo del 80 % en CI. Seguridad, accesibilidad, observabilidad y otros aspectos transversales no se suman dos veces.
+| SO | Carpeta de datos predeterminada | Claves |
+|---|---|---|
+| macOS | `~/Library/Application Support/FitLife` | Keychain |
+| Windows | `%APPDATA%/FitLife` | DPAPI del usuario |
+| Linux | `$XDG_DATA_HOME/FitLife` o `~/.local/share/FitLife` | Secret Service |
 
-La [revisión de mantenibilidad y observabilidad](docs/tfm/MANTENIBILIDAD_Y_OBSERVABILIDAD.md) documenta el refactor de nueve funciones complejas, las nuevas regresiones, las señales HTTP y el registro de deuda priorizada.
+Linux requiere llavero activo, `secret-tool` y las dependencias de interfaz de pywebview correspondientes a la distribución. No existe fallback a claves en texto plano. Windows/Linux están preparados, pero su ejecución nativa aún no está aceptada. Para pruebas aisladas puede indicarse `--data-dir` con una carpeta nueva; no usar la carpeta personal.
 
-## Seguridad y recuperación: actualización 1.1.0
+Para generar el ejecutable en el SO de destino:
 
-Las apps autónomas guardan SQLite cifrada y las claves en el almacén del sistema. En Ajustes → Mi cuenta puedes generar un código de recuperación sin correo y eliminar tus datos operativos. Guarda el código y una copia cifrada fuera del dispositivo. El [informe de implementación y límites](docs/DEUDA_TECNICA_1.1.0.md) explica migración, recuperación, instalación, observabilidad y aceptación pendiente. Para empaquetar escritorio: `uv sync --frozen --extra desktop --group desktop-build`.
+```sh
+uv run python scripts/build_desktop.py
+```
+
+Se genera `dist/FitLife.app` en macOS y el paquete `dist/FitLife/` en Windows/Linux. No es un único ejecutable universal: cada SO necesita su propia compilación y validación. [Evidencias nativas y límites](docs/VALIDACION_1.1.1.md).
+
+## Android e iOS: paquetes y estado actual
+
+La numeración 1.1.1 corresponde a la entrega de producto y sus paquetes móviles; los metadatos de `pyproject.toml` y de la API OpenAPI aún declaran 1.0.0. No utilizarlos para identificar el binario probado: consultar versión móvil y SHA-256.
+
+Los archivos `dist/` se generan localmente y están excluidos de Git: clonar el repositorio no descarga los instaladores. Los SHA-256 y el alcance del binario probado constan en [las evidencias 1.1.1](docs/tfm/evidencias/cierre-1.1.1/artifacts.json). En la revisión documental del 22/11 coinciden APK, AAB, ejecutable macOS y ZIP de simulador iOS con ese registro. El ZIP local de fuentes iOS tiene otro hash: su contenido y procedencia necesitan verificarse de nuevo antes de entregarlo; no hereda la validación del ZIP anterior.
+
+| Plataforma | Archivo local de referencia | Validación y pendiente |
+|---|---|---|
+| Android 1.1.1, código 9 | `dist/FitLife-Android-1.1.1.apk` | ARM64, Android 8 o posterior. Actualización release firmada en emulador; recorrido debug separado de SAF/avisos. Falta teléfono físico |
+| Android publicación | `dist/FitLife-Android-1.1.1.aab` | Paquete de publicación, no instalable directamente. Sin publicación en tienda |
+| iOS 1.1.1, simulador ARM64 | `dist/ios-simulator/FitLife-iOS-1.1.1-simulador.zip` | Backend real y persistencia probados en simulador. No se instala en iPhone |
+| Fuentes iOS | `dist/ios-source/FitLife-iOS-source.zip` | Fuentes preparadas, no instalador. Build ARM64 de dispositivo sin firma Apple; no hay IPA instalable |
+
+El APK incluye Python, FastAPI, la SPA y el almacenamiento local; no requiere servidor en el ordenador ni despliegue. Actualizar sobre la instalación anterior **sin desinstalar ni borrar datos**, conservando identificador y firma. Las claves de firma están en `.private/`, fuera de Git y del APK; deben conservarse para próximas actualizaciones. Si Protección Avanzada impide instalar, usar un emulador sin desactivar la protección del teléfono.
+
+Compilación Android con sus herramientas nativas preparadas:
+
+```sh
+uv run python scripts/build_android_offline.py
+uv run python scripts/build_android_private_release.py
+```
+
+[Guía Android](android-offline/README.md): JDK, SDK, wheels, firma y pruebas. [Guía iOS](ios-offline/README.md): entorno aislado con Briefcase/Xcode y comandos de compilación. iOS necesita Team/certificado/perfil Apple válidos, aceptación completa de documentos/avisos y un iPhone físico antes de declarar una entrega instalable. [Preparación y aceptación móvil](mobile-release/README.md).
+
+Las instalaciones no sincronizan datos. Para trasladarlos, usar una copia portable cifrada; copiar solo el archivo del vault no traslada el llavero.
+
+## Cuenta, recuperación y privacidad
+
+Las contraseñas solo se conservan como hashes Argon2. Cada cuenta tiene sus propios registros y carece de roles de administración. En **Ajustes → Mi cuenta** se puede cambiar la contraseña confirmando la actual; el cambio revoca las sesiones.
+
+- **Recuperación autónoma sin correo:** generar previamente un código en Ajustes → Mi cuenta. Se muestra una sola vez, solo se almacena su hash y caduca en 365 días. Es de un solo uso; regenerarlo o cambiar la contraseña invalida el anterior. En el acceso, elegir «Usar mi código de recuperación». Tras usarlo, generar uno nuevo y guardarlo fuera del dispositivo. Disponible en entornos locales, no en producción.
+- **Recuperación por enlace:** un solo uso, caducidad de 30 minutos y revocación de sesiones. En desarrollo se completa en la sesión local del navegador; en producción requiere SMTP configurado y validación TLS de certificado y nombre. No se revela si un correo existe.
+- **Eliminar cuenta:** requiere contraseña actual y confirmación `ELIMINAR`. Borra los registros operativos de esa cuenta y encola la limpieza de históricos internos cifrados; los fallos se reintentan sin borrar otras cuentas. No elimina copias exportadas, snapshots del SO ni otras instalaciones.
+
+Las apps autónomas usan **AES-256-GCM** para el archivo SQLite, páginas descifradas en memoria y claves protegidas por el SO. El vault admite hasta **128 MiB y un proceso**. Persistencia atómica y rollback protegen frente a fallos; perder el llavero no se resuelve generando una clave nueva. Conservar código y copia cifrada fuera del dispositivo. Esto no protege frente a un sistema comprometido con acceso al proceso desbloqueado. [Seguridad](SECURITY.md) y [detalles y límites de almacenamiento/cuenta](docs/DEUDA_TECNICA_1.1.0.md).
+
+## Copias, restauración y resumen sin conexión
+
+En **Ajustes → Mis datos**, descargar una copia `.fitlife` cifrada con contraseña independiente de al menos 12 caracteres. Usa scrypt y Fernet; límite de 2 MB y 5.000 registros. Incluye registros personales, objetivos, planes, favoritos, recordatorios y compras. Excluye credenciales, sesiones y códigos de recuperación. Las sesiones de entrenamiento finalizadas se incluyen; los borradores en curso no.
+
+La restauración valida antes de escribir, combina sin sobrescribir registros existentes y conserva relaciones. Reimportar la misma copia no duplica registros. Se asignan los datos a la cuenta que restaura y se mantiene su configuración existente. Sin la contraseña no se recupera el archivo.
+
+El **resumen sin conexión** es una instantánea opcional de solo lectura, cifrada en el navegador con AES-GCM y PBKDF2 y protegida por una contraseña independiente. Incluye Hoy y el progreso semanal y muestra su fecha. Se actualiza o borra desde Ajustes. No cachea respuestas API ni sustituye al servidor local para escribir o consultar todos los registros.
+
+Para la SQLite de desarrollo puede usarse `uv run python scripts/backup_sqlite.py origen.db copia.db`, que emplea la API de backup y rechaza sobrescribir el destino. **No usar este script SQLite sobre el vault cifrado autónomo**; usar la copia portable para trasladar datos. Para PostgreSQL, utilizar `pg_dump` y un procedimiento de restauración probado. El borrado de una cuenta no borra las copias externas.
+
+## Recordatorios y temporizadores
+
+En navegador, los recordatorios se comprueban cada minuto con FitLife abierto y conectado a su servidor local. El permiso de notificación se solicita desde Ajustes; sin soporte, aparece un aviso dentro de la app. El navegador puede suspender pestañas: no se garantiza aviso con la aplicación cerrada o la pantalla bloqueada.
+
+Android tiene un adaptador nativo AlarmManager/NotificationManager, probado en emulador con actividad en segundo plano, con cancelación y reprogramación. Requiere los permisos aplicables y puede sufrir retrasos por batería o una detención forzada. iOS tiene adaptadores preparados, pero la entrega completa de avisos nativos sigue pendiente de aceptación. Estos avisos nativos no equivalen al temporizador web de descanso, que necesita la vista activa. No se usa push de terceros.
+
+## Docker y servidor opcional
+
+Para un servidor PostgreSQL local, preparar primero `.env` con `configure_local.py` y ejecutar:
+
+```sh
+docker compose up --build
+```
+
+`compose.yaml` levanta PostgreSQL 17, aplica Alembic mediante `migrate` y arranca la API solo en `127.0.0.1:8000` del anfitrión. Los datos residen en el volumen `postgres_data`. No usar `docker compose down -v` si se quieren conservar.
+
+`compose.local.yaml` es una configuración heredada y referencia `app.scheduler.main`, un módulo que ya no existe: no es la ruta de arranque soportada. Usar `compose.yaml` o el lanzador autónomo. No se requiere scheduler para los recordatorios locales.
+
+Para publicar un servidor, configurar `APP_ENV=production`, `DATABASE_URL` PostgreSQL, `SECRET_KEY` aleatoria, `ENCRYPTION_KEY` válida, `PUBLIC_URL` HTTPS y `COOKIE_SECURE=true`, además del proxy/TLS y protección de almacenamiento y secretos. `SMTP_HOST`, `SMTP_PORT`, `SMTP_USERNAME`, `SMTP_PASSWORD` y `SMTP_FROM` habilitan recuperación por correo. No exponer la demo ni el modo de desarrollo. No hay infraestructura desplegada ni control de acceso externo configurado por este repositorio.
+
+## Observabilidad
+
+Las apps autónomas configuran logs privados rotados. En un servidor, definir `LOG_DIRECTORY` con una carpeta privada. Los registros incluyen correlación, estado, duración y resultado de transmisión, sin contraseñas ni datos de salud.
+
+```sh
+uv run python scripts/log_metrics.py ruta/requests.log --max-server-errors 0 --max-transfer-failures 0 --max-p95-ms 1000
+```
+
+Superar un umbral devuelve código de salida 1 para un supervisor; no envía una alerta por sí solo. Sin Sentry ni telemetría externa. [Mantenibilidad y observabilidad](docs/tfm/MANTENIBILIDAD_Y_OBSERVABILIDAD.md).
+
+## Pruebas y validación
+
+La ejecución completa del **22/11/2026** registra **199 casos sin fallos ni omisiones**: 48 unitarios, 48 de componentes, 92 de integración, 4 de sistema y 7 E2E. Cobertura de líneas Python **86,08 %** (2.505 / 2.910), mínimo de CI del 80 %. Los 92 casos de integración se repitieron también en PostgreSQL el 21/11 y no se suman de nuevo. Las etiquetas de seguridad, accesibilidad u observabilidad pueden solaparse. [Evidencias actuales](docs/tfm/evidencias/entrega-20261122/) y [estrategia y límites](docs/tfm/CALIDAD.md).
+
+Desde la raíz, con dependencias instaladas:
+
+```sh
+uv run playwright install --with-deps chromium
+uv run ruff check app tests scripts
+uv run ruff check --select C901,B006,B012,B018,B904,C4 app
+uv run bandit -q -r app
+uv run pip-audit
+uv run pytest -q --run-e2e --cov=app --cov-fail-under=80 --cov-report=json:artifacts/quality/coverage.json --junitxml=artifacts/quality/all.xml --test-inventory=artifacts/quality/inventory.json
+uv run python scripts/mutation_training.py
+uv run python scripts/browser_smoke.py
+```
+
+Sin `--run-e2e`, PyTest omite los E2E: no acredita los 199 casos completos. Chromium debe instalarse antes. El smoke usa base temporal separada y comprueba escritorio/móvil, ambos temas y teclado. La mutación está acotada a cinco variantes de una regla de volumen; no es un score de toda la app. Ruff C901 pasa con umbral 10, sin los nueve avisos anteriores. No se acredita TDD histórico completo, WCAG integral ni certificación OWASP.
+
+Para integración PostgreSQL, configurar `TEST_DATABASE_URL` **solo contra una base desechable**: las fixtures borran y recrean sus tablas. No usar la base personal ni de producción. Después:
+
+```sh
+uv run pytest -q -m integration --junitxml=artifacts/quality/postgres.xml
+```
+
+El [workflow de validación](.github/workflows/test.yml) prepara SQLite/PostgreSQL, migraciones, cobertura, E2E, mutación, smoke y artefactos. Los workflows de [compatibilidad](.github/workflows/desktop-compatibility.yml) y [empaquetado nativo](.github/workflows/desktop-native-build.yml) preparan las familias de escritorio. **Actions remoto y acceso del evaluador no están verificados**: la consulta del conector devuelve 404; la suite local no demuestra una ejecución remota correcta.
+
+Los resultados y hashes enlazados mantienen la fecha y el alcance de sus ejecuciones; una edición exclusiva de documentación no implica una nueva validación de los binarios.
+
+## Documentación para continuar
+
+- [agents.md](agents.md): reglas de seguridad, pruebas y entrega coherente en escritorio, Android e iOS.
+- [prompt.md](prompt.md): especificación reproducible del producto.
+- [SECURITY.md](SECURITY.md): políticas, controles y límites.
+- [Validación 1.1.1](docs/VALIDACION_1.1.1.md): estado técnico vigente por plataforma.
+- [Documentación TFM](docs/tfm/README.md): materiales y cierre académico pendiente.
+
+Los informes anteriores, como [QA inicial](docs/QA_REPORT.md), [revisión del 15/11](docs/QA_2026-11-15.md) y [deuda 1.1.0](docs/DEUDA_TECNICA_1.1.0.md), se conservan como historia. Sus versiones, cifras y pendientes no sustituyen a la validación 1.1.1 y a la revisión académica del 22/11.
