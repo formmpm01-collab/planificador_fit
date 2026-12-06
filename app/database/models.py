@@ -1,6 +1,6 @@
 from uuid import uuid4
 from datetime import date as Date, datetime
-from sqlalchemy import String, Text, ForeignKey, JSON, UniqueConstraint, Index
+from sqlalchemy import String, Text, ForeignKey, JSON, UniqueConstraint, Index, CheckConstraint
 from sqlalchemy.orm import Mapped, mapped_column
 from app.database.session import Base
 from app.domain.time import now
@@ -255,4 +255,22 @@ class ErasureJob(Base):
     __tablename__ = 'erasure_jobs'
     id: Mapped[str] = mapped_column(String(36), primary_key=True, default=uid)
     subject_id: Mapped[str] = mapped_column(String(36), unique=True)
+    created_at: Mapped[datetime] = mapped_column(default=now)
+
+
+class AssistantAccount(Base):
+    __tablename__ = 'assistant_accounts'
+    __table_args__ = (CheckConstraint('used >= 0 AND used <= 5', name='ck_assistant_quota'),)
+    owner_id: Mapped[str] = mapped_column(ForeignKey('users.id'), primary_key=True)
+    key_cipher: Mapped[str | None] = mapped_column(Text, nullable=True)
+    used: Mapped[int] = mapped_column(default=0)
+
+
+class AssistantQuestion(Base):
+    __tablename__ = 'assistant_questions'
+    owner_id: Mapped[str] = mapped_column(ForeignKey('users.id'), primary_key=True)
+    request_id: Mapped[str] = mapped_column(String(36), primary_key=True)
+    fingerprint: Mapped[str] = mapped_column(String(64))
+    status: Mapped[str] = mapped_column(String(16), default='pending')
+    answer_cipher: Mapped[str | None] = mapped_column(Text, nullable=True)
     created_at: Mapped[datetime] = mapped_column(default=now)

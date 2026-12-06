@@ -11,7 +11,7 @@ from app.core.config import get_settings
 
 log = logging.getLogger('fitlife')
 _attempts = RateLimitStore()
-AUTH_PATHS = frozenset(('/api/auth/login', '/api/auth/token', '/api/auth/register',
+AUTH_PATHS = frozenset(('/api/assistant/key', '/api/auth/login', '/api/auth/token', '/api/auth/register',
                         '/api/auth/password-reset/request', '/api/auth/password-reset/confirm',
                         '/api/auth/recovery-code/confirm', '/api/auth/recovery-code', '/api/auth/password/change'))
 SLOW_REQUEST_MS = 1000

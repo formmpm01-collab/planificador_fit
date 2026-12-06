@@ -59,3 +59,11 @@
 **Motivo:** la aplicación autónoma debe poder diagnosticarse sin enviar datos personales a un tercero. Los umbrales pueden ser consumidos por un supervisor local.
 
 **Coste:** no hay panel remoto, alertas externas automáticas ni toda la telemetría de Sentry. La selección se documenta como adaptación del concepto de observabilidad, no como cumplimiento de todas las herramientas del temario.
+
+## ADR-08: APIs voluntarias y coste controlado (06/12/2026)
+
+**Decisión:** Open-Meteo para previsión manual de ciudad y Groq gratuito para cinco respuestas generales por cuenta e instalación. El usuario descartó Google al conocer la exigencia de servicios de pago para clientes del EEE. El backend usa HTTPS de la biblioteca estándar, sin SDK adicional, con destinos fijos, límites de tiempo/tamaño y transacciones cerradas antes de llamar.
+
+**Motivo:** demostrar integración HTTP externa manteniendo la gestión manual sin conexión. No se envían automáticamente registros de salud, no se usan herramientas del modelo y las respuestas se representan como texto.
+
+**Coste y límites:** proveedor externo y consentimiento, condiciones gratuitas cambiantes, cuota compartida del proyecto, clave cifrada y cuotas locales no globales. La app no puede comprobar la facturación de Groq. Una reserva interrumpida puede permanecer pendiente. Las pruebas reales de IA requieren una clave gratuita. [Contratos y tratamiento de datos](../INTEGRACIONES_EXTERNAS.md).

@@ -2,13 +2,13 @@
 
 Aplicación personal en español para planificar y registrar entrenamiento, alimentación y organización diaria. Comparte una SPA y un backend **Python 3.14** entre escritorio, Android e iOS; las instalaciones autónomas ejecutan el servidor en el propio dispositivo y conservan datos locales independientes. No hay entrenadores, administración, llamadas a OpenAI ni sincronización Google Calendar.
 
-**Estado revisado el 22/11/2026: producto 1.1.1.** macOS tiene ejecutable probado; Android tiene APK firmado probado en emulador. iOS tiene backend probado en simulador y build de dispositivo sin firma Apple. Windows/Linux, dispositivos físicos y aceptación completa de documentos/avisos iOS siguen pendientes. [Validación y límites por plataforma](docs/VALIDACION_1.1.1.md).
+**Estado revisado el 06/12/2026: producto 1.2.0.** Añade previsión meteorológica opcional de Open-Meteo y cinco respuestas de IA por cuenta mediante Groq gratuito. macOS, Android e iOS simulador se han reconstruido desde las mismas fuentes. Las pruebas físicas, Windows/Linux y la firma Apple siguen pendientes. [Validación y límites por plataforma](docs/VALIDACION_1.2.0.md).
 
 ## Proyecto Final de Máster
 
 La [documentación del TFM](docs/tfm/README.md) incluye [memoria](docs/tfm/MEMORIA.md), [requisitos](docs/tfm/REQUISITOS.md), [decisiones de arquitectura](docs/tfm/DECISIONES.md), [desarrollo asistido por IA](docs/tfm/DESARROLLO_CON_IA.md) y [calidad](docs/tfm/CALIDAD.md).
 
-La [presentación de defensa](docs/tfm/presentacion/FitLife_TFM_Defensa_2026.pptx) contiene **16 diapositivas académicas, con estilo uniforme y sin transiciones ni animaciones**. [Guía de la presentación](docs/tfm/presentacion/GUIA_PRESENTACION.md).
+La [presentación de defensa](docs/tfm/presentacion/FitLife_TFM_Defensa_2026.pptx) contiene **21 diapositivas académicas, con estilo uniforme y sin transiciones ni animaciones**. [Guía de la presentación](docs/tfm/presentacion/GUIA_PRESENTACION.md).
 
 **La entrega académica sigue pendiente:** falta grabar/publicar el vídeo propio con explicación y pantalla, verificar el acceso del evaluador al repositorio y completar el formulario del campus. No hay URL de vídeo ni despliegue cloud público. El [guion y la demo](docs/tfm/DEMO_Y_VIDEO.md), la [reflexión aportada por el alumno](docs/tfm/REFLEXION_PERSONAL.md) y el [checklist de entrega](docs/tfm/ENTREGA.md) preparan esos pasos. [Estado académico y evidencias fechadas](docs/tfm/VALIDACION.md).
 
@@ -23,6 +23,7 @@ La [presentación de defensa](docs/tfm/presentacion/FitLife_TFM_Defensa_2026.ppt
 | Escritorio | pywebview y PyInstaller, compilados para el SO anfitrión |
 | Android | WebView, Chaquopy y adaptadores nativos de documentos/avisos |
 | iOS | Toga, Briefcase y WKWebView con adaptadores propios |
+| APIs externas opcionales | Open-Meteo y Groq mediante HTTPS desde Python; sin SDK adicional |
 | Verificación | PyTest, Playwright, Ruff, Bandit y pip-audit |
 
 El backend no requiere Node.js. Las dependencias reproducibles están bloqueadas en `uv.lock`; Docker usa `requirements.txt` con hashes. El producto es un **monolito modular** con API, servicios, dominio y persistencia. Algunos servicios aún conocen SQLAlchemy, por lo que no se presenta como Clean Architecture estricta. No hay scheduler APScheduler operativo ni sincronización automática entre instalaciones. [Alternativas y costes](docs/tfm/DECISIONES.md).
@@ -59,6 +60,16 @@ uv run python scripts/run_tfm_demo.py
 
 Abrir la URL loopback que imprime el terminal en una **ventana privada**, para no mezclar cookies con una instalación personal. Cuenta ficticia: **`demo.tfm@example.com`**, contraseña **`FitLife-TFM-2026!`**. El lanzador crea una base temporal independiente con rutina, dieta, histórico y organización. Ctrl+C elimina sus datos en un cierre normal. No abre la base personal ni incorpora esta cuenta a los paquetes móviles. No introducir datos reales ni reutilizar esa contraseña. Para conservar datos, usar los modos siguientes.
 
+## Datos de prueba para cinco usuarios
+
+El [paquete de escenarios del 25/11/2026](outputs/pruebas-fitlife-20261125/LEEME.md) contiene cinco carpetas con perfiles ficticios, 20 Excel, cinco copias portables cifradas, guiones y resultados esperados. [Descargar el ZIP completo](outputs/FitLife-Pruebas-5-Usuarios-20261125.zip). No crea cuentas en tu instalación: cada guía indica cómo registrarlas y elegir entre restaurar el escenario completo o probar los importadores. El Excel de organización es una referencia manual, no un formato importable. Las fechas del escenario son fijas y los valores nutricionales se identifican como estimados.
+
+## Aceptación de escritorio con los cinco escenarios
+
+Se han probado los 20 Excel y cinco copias existentes contra el ejecutable macOS con datos temporales, reinicio e identidad de las cinco cuentas, 20 accesos cruzados rechazados y recorridos de 15 secciones por perfil en ambos temas. La SPA se automatiza en Chromium conectado al backend del ejecutable; no equivale a automatizar su ventana pywebview ni a probar todos los SO. Pasan **235 pruebas**, con **87,07 % de cobertura Python**, y **107 pruebas de integración repetidas en PostgreSQL**. [Informe y comandos](docs/PRUEBAS_ESCRITORIO_20261206.md). Android e iOS no se repiten en esta revisión: se validarán después. Sus binarios conservan los hashes de la entrega 1.2.0 previa.
+
+La [guía funcional completa](docs/FUNCIONALIDADES.md) reúne el uso de cada sección y sus límites.
+
 ## Funcionalidades y navegación
 
 La navegación reúne la aplicación en cuatro espacios: **Hoy**, **Plan**, **Organización** y **Ajustes**. Plan integra entrenamiento, nutrición y agenda; las limitaciones, alimentos y preferencias se encuentran en «Más opciones». Las rutas antiguas siguen abriendo su sección correspondiente.
@@ -72,6 +83,22 @@ La configuración inicial permite definir zona horaria, sesiones y días preferi
 No utiliza OpenAI ni sincroniza con Google Calendar. El calendario es local y privado para cada cuenta.
 
 La portada incluye **Hoy y próximos 2 días**, con tareas pendientes/en curso que vencen en esos tres días y recordatorios activos, agrupados según la zona horaria del perfil. Expande las repeticiones diarias y semanales, conserva la hora local al cambiar el horario y no muestra tareas completadas ni recordatorios desactivados. Permite completar tareas y editar recordatorios desde el resumen. Las tareas sin vencimiento o de otras fechas se consultan en Organización. Si se superan 500 tareas o recordatorios en la ventana, se indica el límite y se enlazan los listados completos.
+
+## Tiempo e IA gratuitos y opcionales
+
+En **Hoy**, despliega «Tiempo para tu actividad al aire libre», elige una de las seis ciudades disponibles y pulsa **Consultar previsión**. Muestra temperatura y viento actuales y tres días de máximas, mínimas y probabilidad de lluvia. No solicita GPS ni envía registros de FitLife. Necesita Internet; utiliza caché de diez minutos y atribución Open-Meteo/CC BY 4.0. El uso gratuito del proveedor es para proyectos no comerciales y tiene límites.
+
+En **Hoy → Asistente opcional → Configurar o retirar mi clave de Groq**:
+
+1. Crea una clave en un proyecto del [plan gratuito de Groq](https://console.groq.com/keys), sin activar pagos.
+2. Introduce la clave y tu contraseña actual de FitLife, confirma el plan gratuito y guarda. No compartas la clave en Git, capturas ni conversaciones.
+3. Escribe una pregunta general, acepta su envío y pulsa **Enviar pregunta**. Verás la respuesta y las preguntas restantes.
+
+Son **cinco respuestas totales por cuenta en esa instalación**, sin renovación diaria. Cambiar o retirar la clave no reinicia la cuota. La cuota gratuita del proveedor es adicional y compartida entre quienes utilicen una misma clave; FitLife no puede comprobar la facturación de la cuenta externa. No activa pagos ni cambia de plan. Sin clave o sin Internet, el resto de la aplicación funciona localmente.
+
+La alternativa elegida es Groq porque Google exige servicios de pago para clientes de su API en el EEE. Modelo actual: `qwen/qwen3.8-27b`; su disponibilidad y las condiciones gratuitas pueden cambiar. Solo se envían la pregunta y una instrucción general, sin consultar tus datos. Evita información personal o sanitaria. Las respuestas pueden contener errores y no ejecutan acciones. Claves y respuestas se cifran en el backend y se excluyen de copias portables. No equivale a una IA local o totalmente privada.
+
+Un servidor compartido puede configurar `GROQ_API_KEY` y `GROQ_FREE_PLAN_CONFIRMED=true` en su entorno privado, en lugar de claves personales. Nunca incorporar estas variables a un APK ni al ZIP iOS. `EXTERNAL_WEATHER_ENABLED=false` desactiva el tiempo. [Contratos, privacidad y límites](docs/INTEGRACIONES_EXTERNAS.md).
 
 ## Tablero de tareas
 
@@ -121,7 +148,7 @@ Cada artículo permite escribir un supermercado opcional. Los pendientes se agru
 
 ## Ejecutar en local para desarrollo
 
-Python compatible: **3.14.x** (`>=3.14,<3.15`). Instalar `uv` y ejecutar desde la raíz:
+Python compatible: **3.14.x** (`>=3.14,<3.15`). Instalar [uv](https://docs.astral.sh/uv/getting-started/installation/) y comprobar `uv --version`. Después, ejecutar desde la raíz:
 
 ```sh
 uv sync --frozen
@@ -159,20 +186,19 @@ Para generar el ejecutable en el SO de destino:
 uv run python scripts/build_desktop.py
 ```
 
-Se genera `dist/FitLife.app` en macOS y el paquete `dist/FitLife/` en Windows/Linux. No es un único ejecutable universal: cada SO necesita su propia compilación y validación. [Evidencias nativas y límites](docs/VALIDACION_1.1.1.md).
+Se genera `dist/FitLife.app` en macOS y el paquete `dist/FitLife/` en Windows/Linux. No es un único ejecutable universal: cada SO necesita su propia compilación y validación. [Evidencias nativas y límites](docs/VALIDACION_1.2.0.md).
 
 ## Android e iOS: paquetes y estado actual
 
-La numeración 1.1.1 corresponde a la entrega de producto y sus paquetes móviles; los metadatos de `pyproject.toml` y de la API OpenAPI aún declaran 1.0.0. No utilizarlos para identificar el binario probado: consultar versión móvil y SHA-256.
-
-Los archivos `dist/` se generan localmente y están excluidos de Git: clonar el repositorio no descarga los instaladores. Los SHA-256 y el alcance del binario probado constan en [las evidencias 1.1.1](docs/tfm/evidencias/cierre-1.1.1/artifacts.json). En la revisión documental del 22/11 coinciden APK, AAB, ejecutable macOS y ZIP de simulador iOS con ese registro. El ZIP local de fuentes iOS tiene otro hash: su contenido y procedencia necesitan verificarse de nuevo antes de entregarlo; no hereda la validación del ZIP anterior.
+La API, el proyecto Python y los paquetes móviles declaran **1.2.0**; Android utiliza código **10**. Los archivos `dist/` se generan localmente y están excluidos de Git. Los hashes y el alcance de cada prueba constan en [las evidencias 1.2.0](docs/tfm/evidencias/release-1.2.0/manifest.json).
 
 | Plataforma | Archivo local de referencia | Validación y pendiente |
 |---|---|---|
-| Android 1.1.1, código 9 | `dist/FitLife-Android-1.1.1.apk` | ARM64, Android 8 o posterior. Actualización release firmada en emulador; recorrido debug separado de SAF/avisos. Falta teléfono físico |
-| Android publicación | `dist/FitLife-Android-1.1.1.aab` | Paquete de publicación, no instalable directamente. Sin publicación en tienda |
-| iOS 1.1.1, simulador ARM64 | `dist/ios-simulator/FitLife-iOS-1.1.1-simulador.zip` | Backend real y persistencia probados en simulador. No se instala en iPhone |
-| Fuentes iOS | `dist/ios-source/FitLife-iOS-source.zip` | Fuentes preparadas, no instalador. Build ARM64 de dispositivo sin firma Apple; no hay IPA instalable |
+| Android 1.2.0, código 10 | `dist/FitLife-Android-1.2.0.apk` | APK ARM64 firmado. WebView debug probado en emulador; aceptación física pendiente |
+| Android publicación | `dist/FitLife-Android-1.2.0.aab` | Paquete de publicación, no instalable directamente. Sin publicación en tienda |
+| iOS 1.2.0, simulador ARM64 | `dist/ios-simulator/FitLife-iOS-1.2.0-simulador.zip` | Backend y consulta meteorológica real probados. No se instala en iPhone |
+| Fuentes iOS | `dist/ios-source/FitLife-iOS-source.zip` | Fuentes preparadas; requieren compilación y firma Apple válida para iPhone |
+| macOS | `dist/FitLife.app` | Ejecutable reconstruido y smoke nativo pasado. No acredita Windows/Linux |
 
 El APK incluye Python, FastAPI, la SPA y el almacenamiento local; no requiere servidor en el ordenador ni despliegue. Actualizar sobre la instalación anterior **sin desinstalar ni borrar datos**, conservando identificador y firma. Las claves de firma están en `.private/`, fuera de Git y del APK; deben conservarse para próximas actualizaciones. Si Protección Avanzada impide instalar, usar un emulador sin desactivar la protección del teléfono.
 
@@ -223,7 +249,7 @@ docker compose up --build
 
 `compose.yaml` levanta PostgreSQL 17, aplica Alembic mediante `migrate` y arranca la API solo en `127.0.0.1:8000` del anfitrión. Los datos residen en el volumen `postgres_data`. No usar `docker compose down -v` si se quieren conservar.
 
-`compose.local.yaml` es una configuración heredada y referencia `app.scheduler.main`, un módulo que ya no existe: no es la ruta de arranque soportada. Usar `compose.yaml` o el lanzador autónomo. No se requiere scheduler para los recordatorios locales.
+`docker compose -f compose.local.yaml up --build` ofrece SQLite de desarrollo en un volumen, sin scheduler. Reservar esta variante sin vault para datos ficticios. Docker no está instalado en el equipo de esta revisión; la ejecución y validación Compose de esta versión quedan pendientes. No se requiere scheduler para los recordatorios locales.
 
 Para publicar un servidor, configurar `APP_ENV=production`, `DATABASE_URL` PostgreSQL, `SECRET_KEY` aleatoria, `ENCRYPTION_KEY` válida, `PUBLIC_URL` HTTPS y `COOKIE_SECURE=true`, además del proxy/TLS y protección de almacenamiento y secretos. `SMTP_HOST`, `SMTP_PORT`, `SMTP_USERNAME`, `SMTP_PASSWORD` y `SMTP_FROM` habilitan recuperación por correo. No exponer la demo ni el modo de desarrollo. No hay infraestructura desplegada ni control de acceso externo configurado por este repositorio.
 
@@ -239,7 +265,7 @@ Superar un umbral devuelve código de salida 1 para un supervisor; no envía una
 
 ## Pruebas y validación
 
-La ejecución completa del **22/11/2026** registra **199 casos sin fallos ni omisiones**: 48 unitarios, 48 de componentes, 92 de integración, 4 de sistema y 7 E2E. Cobertura de líneas Python **86,08 %** (2.505 / 2.910), mínimo de CI del 80 %. Los 92 casos de integración se repitieron también en PostgreSQL el 21/11 y no se suman de nuevo. Las etiquetas de seguridad, accesibilidad u observabilidad pueden solaparse. [Evidencias actuales](docs/tfm/evidencias/entrega-20261122/) y [estrategia y límites](docs/tfm/CALIDAD.md).
+La ejecución completa del **06/12/2026** registra **235 casos sin fallos ni omisiones**, incluidos los E2E: cobertura de líneas Python **87,07 %**, mínimo de CI del 80 %. Se añaden pruebas de proveedores simulados, cuotas, concurrencia, idempotencia, cifrado, errores y pantallas de los servicios externos. La consulta meteorológica real pasó en iOS simulador; las llamadas reales a Groq están pendientes de una clave gratuita. [Evidencias actuales de escritorio](docs/tfm/evidencias/escritorio-20261206/) y [estrategia y límites](docs/tfm/CALIDAD.md).
 
 Desde la raíz, con dependencias instaladas:
 
@@ -254,7 +280,7 @@ uv run python scripts/mutation_training.py
 uv run python scripts/browser_smoke.py
 ```
 
-Sin `--run-e2e`, PyTest omite los E2E: no acredita los 199 casos completos. Chromium debe instalarse antes. El smoke usa base temporal separada y comprueba escritorio/móvil, ambos temas y teclado. La mutación está acotada a cinco variantes de una regla de volumen; no es un score de toda la app. Ruff C901 pasa con umbral 10, sin los nueve avisos anteriores. No se acredita TDD histórico completo, WCAG integral ni certificación OWASP.
+Sin `--run-e2e`, PyTest omite los E2E: no acredita los 235 casos completos. Chromium debe instalarse antes. El smoke usa base temporal separada y comprueba escritorio/móvil, ambos temas y teclado. La mutación está acotada a cinco variantes de una regla de volumen; no es un score de toda la app. Ruff C901 pasa con umbral 10, sin los nueve avisos anteriores. No se acredita TDD histórico completo, WCAG integral ni certificación OWASP.
 
 Para integración PostgreSQL, configurar `TEST_DATABASE_URL` **solo contra una base desechable**: las fixtures borran y recrean sus tablas. No usar la base personal ni de producción. Después:
 
@@ -271,7 +297,7 @@ Los resultados y hashes enlazados mantienen la fecha y el alcance de sus ejecuci
 - [agents.md](agents.md): reglas de seguridad, pruebas y entrega coherente en escritorio, Android e iOS.
 - [prompt.md](prompt.md): especificación reproducible del producto.
 - [SECURITY.md](SECURITY.md): políticas, controles y límites.
-- [Validación 1.1.1](docs/VALIDACION_1.1.1.md): estado técnico vigente por plataforma.
+- [Validación 1.2.0](docs/VALIDACION_1.2.0.md): estado técnico vigente por plataforma.
 - [Documentación TFM](docs/tfm/README.md): materiales y cierre académico pendiente.
 
-Los informes anteriores, como [QA inicial](docs/QA_REPORT.md), [revisión del 15/11](docs/QA_2026-11-15.md) y [deuda 1.1.0](docs/DEUDA_TECNICA_1.1.0.md), se conservan como historia. Sus versiones, cifras y pendientes no sustituyen a la validación 1.1.1 y a la revisión académica del 22/11.
+Los informes anteriores, como [QA inicial](docs/QA_REPORT.md), [revisión del 15/11](docs/QA_2026-11-15.md) y [deuda 1.1.0](docs/DEUDA_TECNICA_1.1.0.md), se conservan como historia. Sus versiones, cifras y pendientes no sustituyen a la validación 1.2.0. La presentación académica mantiene su alcance anterior; consultar esta ampliación al preparar la defensa.

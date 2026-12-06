@@ -1,7 +1,7 @@
 from functools import lru_cache
 from urllib.parse import urlparse
 from cryptography.fernet import Fernet
-from pydantic import model_validator
+from pydantic import model_validator, SecretStr
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -19,6 +19,9 @@ class Settings(BaseSettings):
     smtp_username: str = ""
     smtp_password: str = ""
     smtp_from: str = ""
+    external_weather_enabled: bool = True
+    groq_api_key: SecretStr = SecretStr('')
+    groq_free_plan_confirmed: bool = False
 
     @model_validator(mode="after")
     def production(self):

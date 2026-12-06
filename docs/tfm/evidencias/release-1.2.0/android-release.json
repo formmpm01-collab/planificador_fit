@@ -1,0 +1,13 @@
+{
+  "from_version": "1.1.1",
+  "to_version": "1.2.0",
+  "version_code": 10,
+  "signed_release_launch": true,
+  "account_preserved": true,
+  "task_preserved": true,
+  "new_assistant_status": true,
+  "not_debuggable": true,
+  "emulator": "emulator-5556",
+  "physical_device": false,
+  "apk_sha256": "190cff361abf91b8fd608a702b2c7f244e12b9f48e425dce3755dbcf85d31fe4"
+}

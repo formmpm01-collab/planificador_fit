@@ -71,3 +71,9 @@ No memorices métricas sin comprenderlas: 86,08 % es cobertura de líneas Python
 La revisión detectó que el contexto predeterminado de SMTP no garantizaba la validación exigida. Dos pruebas simuladas fallaron antes del cambio; se añadió `ssl.create_default_context()` antes de autenticar y logs que solo conservan el tipo de fallo. Se comprobó certificado inválido sin enviar credenciales ni correos reales. `tests/components/test_smtp_security.py` conserva la regresión.
 
 La revisión de navegador detectó además un campo de correo oculto pero obligatorio en el enlace de reset. Se corrigió la obligación según el modo del formulario y se comprobó el envío y rechazo de un token inválido. Estos ejemplos acreditan revisión de resultados de IA y validación concreta; no convierten toda la historia del repositorio en TDD.
+
+## Ampliación solicitada por el promotor: APIs y escenarios (06/12/2026)
+
+El promotor pidió integrar meteorología y cinco preguntas gratuitas a la IA de Google. Al revisar las condiciones del EEE, eligió otra alternativa para conservar coste cero. Se implementaron Open-Meteo y Groq opcionales, con privacidad, validación, cuota e idempotencia; las pruebas primero reprodujeron la ausencia de los módulos. Esto es IA como función de producto y se distingue de la IA usada para desarrollar.
+
+Después pidió repetir la aplicación con los cinco perfiles publicados, empezando por escritorio. Se añadieron pruebas reproducibles contra archivos reales y el ejecutable macOS, con datos temporales e informes diferenciados de la UI en navegador. No se atribuye esta dirección técnica a experiencias personales no aportadas por el alumno. [Resultados y límites](../PRUEBAS_ESCRITORIO_20261206.md).

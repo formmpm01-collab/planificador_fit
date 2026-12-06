@@ -14,7 +14,7 @@ Revisión del **22/11/2026**, FitLife 1.1.1. Este documento presenta el estado a
 | Android | Actualización firmada 1.1.0 → 1.1.1; debug separado prueba Excel/SAF, descargas, copia y aviso, el 21/11 |
 | iOS | Backend real en simulador y ARM64 sin firma compilado el 21/11; documentos/avisos completos y físico pendientes |
 | Windows/Linux | Preparados, no aceptados nativamente |
-| Presentación | 16 diapositivas académicas, estilo uniforme, diagramas editables y ausencia de transiciones y animaciones; hash y alcance de validación en evidencias |
+| Presentación | 20 diapositivas académicas, estilo uniforme, diagramas editables y ausencia de transiciones y animaciones; hash y alcance de validación en evidencias |
 | GitHub | Consulta devuelve 404; acceso y CI remota no verificados |
 | Vídeo y campus | Explicación personal, publicación y envío pendientes |
 

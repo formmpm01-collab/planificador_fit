@@ -1,0 +1,9 @@
+{
+  "platform": "macOS native executable",
+  "assistant_status": 200,
+  "remaining": 5,
+  "weather_http": 200,
+  "live_weather": true,
+  "isolated_data_directory": true,
+  "executable_sha256": "23aaa68dcd922c6b2ad2709a8db20531debb01a58d189486fc40230bdeca67e0"
+}

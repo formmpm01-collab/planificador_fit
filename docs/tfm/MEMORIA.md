@@ -1,4 +1,6 @@
 # FitLife
+
+> Revisión vigente del 06/12/2026: FitLife 1.2.0. [Catálogo funcional](../FUNCIONALIDADES.md), [APIs opcionales](../INTEGRACIONES_EXTERNAS.md) y [aceptación de escritorio con cinco perfiles](../PRUEBAS_ESCRITORIO_20261206.md). Las evidencias de noviembre conservan su fecha histórica.
 ## Desarrollo asistido por IA de una aplicación personal multiplataforma con almacenamiento local y validación automatizada
 
 Memoria técnica revisada el 22 de noviembre de 2026 para FitLife 1.1.1. Autor, correo de matrícula, convocatoria y fecha de entrega se completan por el alumno en la ficha de entrega. No se publica el correo de matrícula en el repositorio.
@@ -25,7 +27,7 @@ El objetivo formativo consiste en dirigir asistencia de IA con contexto y criter
 
 ## 3. Alcance y evolución del producto
 
-El planteamiento inicial incluía integración OpenAI, calendario Google y colaboración profesional. El promotor pidió simplificar hacia uso personal y autónomo. Esas capacidades se retiraron y no forman parte de la solución actual.
+El planteamiento inicial incluía integración OpenAI, calendario Google y colaboración profesional. El promotor pidió simplificar hacia uso personal y autónomo. Esas capacidades se retiraron. En 1.2.0 se añaden consultas voluntarias de tiempo y un asistente general Groq con cuota; no se recupera OpenAI, Google Calendar ni colaboración profesional.
 
 La navegación final agrupa Hoy, Plan, Organización y Ajustes. Las capturas y peticiones del promotor orientaron cambios de UX: barra inferior en móvil, lateral en escritorio, resumen compacto y entrenamiento guiado. Esta evolución muestra que gestionar alcance incluye quitar funciones para adecuar el producto a su uso.
 
@@ -75,20 +77,20 @@ La cuenta pública de evaluación se crea únicamente mediante un lanzador con b
 
 ## 8. Estrategia de validación y resultados
 
-La ejecución completa del **22/11/2026**, sobre el código del commit base `6de4230369386d8e023b3cd515656cf2fd9fff75`, confirma **199 casos que pasan sin omisiones**: 48 unitarios, 48 de componentes, 92 de integración, cuatro de sistema y siete E2E. La cobertura de líneas Python es **86,08 %** (2.505/2.910), con puerta del 80 %. No representa cobertura de JavaScript ni de todos los adaptadores nativos. Los 92 de integración también pasaron en PostgreSQL 17 desechable el 21/11; esa repetición no se suma al total.
+La ejecución completa del **06/12/2026** sobre el árbol de trabajo 1.2.0 confirma **235 casos que pasan sin omisiones**: 48 unitarios, 60 de componentes, 107 de integración, cuatro de sistema y 16 E2E. Cobertura de líneas Python **87,07 %** (2.780/3.193), con puerta del 80 %. No representa JavaScript ni todos los adaptadores nativos. Los 107 casos de integración pasan también en PostgreSQL 17 desechable y no se suman de nuevo. No se atribuye esta revisión a un commit publicado. Las evidencias de noviembre se conservan como históricas.
 
 Cada ID tiene un nivel exclusivo. Seguridad, observabilidad, contratos, accesibilidad, propiedades, regresión, concurrencia y rendimiento son aspectos que pueden solaparse. El ensayo acotado de mutación detecta cinco variantes de la regla de volumen, sin atribuir un score a toda la aplicación. Ruff pasa, incluidos C901 al umbral 10 y B006/B012/B018/B904/C4; no quedan los nueve avisos de complejidad de la línea base. Las auditorías de dependencias y Bandit se fechan en las evidencias, sin extender sus conclusiones a toda la cadena nativa. [CALIDAD.md](CALIDAD.md) describe reproducción y límites.
 
-El smoke amplio de la revisión 1.1.1 cubre la SPA en móvil/escritorio, ambos temas y teclado. La revisión adicional de WebKit es histórica; Firefox quedó bloqueado antes de cargar la aplicación y no se considera aceptado. No hay auditoría WCAG integral ni aceptación de VoiceOver/TalkBack en dispositivos físicos.
+El smoke amplio repetido el 06/12 cubre la SPA en móvil/escritorio, ambos temas y teclado. La revisión adicional de WebKit es histórica; Firefox quedó bloqueado antes de cargar la aplicación y no se considera aceptado. No hay auditoría WCAG integral ni aceptación de VoiceOver/TalkBack en dispositivos físicos.
 
-| Plataforma | Evidencia de FitLife 1.1.1 | Pendiente |
+| Plataforma | Evidencia de FitLife 1.2.0 | Pendiente |
 |---|---|---|
-| macOS ARM64 | Ejecutable real: registro, reinicio, vault, recuperación y borrado de históricos internos | Notarización y más versiones del SO |
-| Android ARM64 | Actualización firmada 1.1.0 → 1.1.1 conserva cuenta; recorrido debug separado: UI, Excel/SAF, descargas, copia, modo avión y aviso en segundo plano | Teléfono físico y restricciones del fabricante |
-| iOS | Backend en proceso real del simulador: 14 recursos, cálculos, Excel, copia, reinicio, recuperación y borrado; ARM64 de dispositivo compila sin firma | Selector/avisos completos, Team/certificado/perfil Apple e iPhone |
+| macOS ARM64 | Ejecutable real y cinco escenarios con Excel/copias, 20 lecturas cruzadas rechazadas, reinicio y SPA en Chromium; smoke nativo de cuenta/vault previo de la misma versión | Notarización y más versiones del SO |
+| Android ARM64 | Evidencia previa del 06/12: actualización firmada 1.1.1 → 1.2.0 conserva cuenta; recorrido debug separado: UI, Excel/SAF, descargas, copia, modo avión y aviso en segundo plano | Teléfono físico y restricciones del fabricante |
+| iOS | Backend en proceso real del simulador: 14 recursos, cálculos, Excel, copia, reinicio, recuperación y borrado; build 1.2.0 de dispositivo pendiente | Selector/avisos completos, Team/certificado/perfil Apple e iPhone |
 | Windows/Linux | Adaptadores y workflow preparados, contratos automatizados | Build y ejecución nativa con llavero real |
 
-[La revisión 1.1.1](../VALIDACION_1.1.1.md) y [sus evidencias](evidencias/cierre-1.1.1/) vinculan los recorridos a los SHA-256 de los binarios. [La revisión académica del 22/11](evidencias/entrega-20261122/) registra la repetición de la suite y la presentación actualizada. Las revisiones anteriores se conservan como historia, no como resultados actuales. No se reconstruyen paquetes por esta actualización exclusiva de documentación.
+[La revisión 1.2.0](../VALIDACION_1.2.0.md) y [la aceptación de escritorio](../PRUEBAS_ESCRITORIO_20261206.md) vinculan los recorridos a los SHA-256 de los binarios. Android e iOS se validarán después por petición expresa del usuario. [La revisión académica del 22/11](evidencias/entrega-20261122/) registra la repetición de la suite y la presentación actualizada. Las revisiones anteriores se conservan como historia, no como resultados actuales. Esta revisión añade pruebas y documentos; no cambia el código/recursos de la aplicación ni necesita reconstruir los paquetes existentes.
 
 El pipeline GitHub existe, pero consultar Actions sigue devolviendo 404. No puede deducirse de ello si el repositorio es privado o si el evaluador tiene permisos. La ejecución local no sustituye el acceso del revisor ni una ejecución remota del commit final.
 
@@ -121,3 +123,9 @@ El alumno expresa su aprendizaje así: «Con FitLife he aprendido a montar una a
 - [PyInstaller: empaquetado por plataforma](https://pyinstaller.org/en/stable/operating-mode.html).
 - [Requisitos de pywebview](https://pywebview.flowrl.com/guide/installation.html).
 - Código, tests, `agents.md`, `prompt.md`, `SECURITY.md`, informes QA y anexos de esta carpeta.
+
+## 12. Integraciones externas y escenarios completos
+
+Hoy incorpora una consulta Open-Meteo de tres días para seis ciudades, sin GPS, con caché de diez minutos y atribución. El asistente Groq recibe únicamente una pregunta voluntaria y una instrucción general; dispone de cinco respuestas por cuenta e instalación. La clave personal se cifra, exige reautenticación y confirmación de plan gratuito. Una instalación de servidor puede usar secretos de entorno. La IA no recibe contexto del perfil ni modifica registros. Las condiciones del proveedor y una reserva pendiente tras cierre del proceso son límites explícitos. [Detalle y diagrama de peticiones](../INTEGRACIONES_EXTERNAS.md).
+
+Los cinco perfiles ficticios, sus 20 Excel y cinco copias cifradas se han reproducido con el ejecutable macOS. Los 43 entrenamientos originales, nutrientes y contadores coinciden con la referencia; después cada perfil registra actividad nueva. La prueba reinicia el proceso, verifica las cinco identidades y rechaza las 20 lecturas cruzadas. Quince secciones por perfil en ambos temas pasan con Chromium contra el backend empaquetado. No es un estudio con usuarios reales ni una aceptación de todos los SO o de los móviles.

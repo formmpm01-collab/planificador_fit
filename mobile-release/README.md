@@ -1,14 +1,16 @@
 # Preparación de entrega Android e iOS
 
+**Actualización 06/12/2026 — versión vigente 1.2.0 (Android código 10).** Se han regenerado y compilado los recursos compartidos de tiempo y asistente Groq opcionales. [Validación actual](../docs/VALIDACION_1.2.0.md) y [configuración de proveedores](../docs/INTEGRACIONES_EXTERNAS.md). Los apartados 1.1.1 siguientes son históricos; sus cifras y hashes no identifican los paquetes nuevos. No hay IPA firmado instalable ni aceptación física.
+
 Estado: Android ya dispone de compilación autónoma privada firmada; su evidencia se conserva por binario. iOS ya compila y arranca en simulador; no hay IPA firmado para iPhone. La entrega pública en tiendas no está aprobada. El escritorio conserva su configuración, dependencias y base. Cada móvil conserva datos propios: no hay sincronización automática entre dispositivos.
 
 ## Versión vigente y alcance
 
-**FitLife 1.1.1**: Android código 9, APK firmado `dist/FitLife-Android-1.1.1.apk`; iOS simulador `dist/ios-simulator/FitLife-iOS-1.1.1-simulador.zip` y fuentes `dist/ios-source/FitLife-iOS-source.zip`. Son archivos generados localmente, excluidos de Git. [Validación actual](../docs/VALIDACION_1.1.1.md) y [hashes por binario](../docs/tfm/evidencias/cierre-1.1.1/artifacts.json). Teléfonos físicos, aceptación completa de documentos/avisos iOS y firma Apple siguen pendientes. No hay IPA instalable ni publicación en tiendas.
+**FitLife 1.2.0**: Android código 10, APK firmado `dist/FitLife-Android-1.2.0.apk`; iOS simulador `dist/ios-simulator/FitLife-iOS-1.2.0-simulador.zip` y fuentes `dist/ios-source/FitLife-iOS-source.zip`. Son archivos generados localmente, excluidos de Git. [Validación actual](../docs/VALIDACION_1.2.0.md) y [hashes por binario](../docs/tfm/evidencias/release-1.2.0/manifest.json). Teléfonos físicos, aceptación completa de documentos/avisos iOS y firma Apple siguen pendientes. No hay IPA instalable ni publicación en tiendas.
 
 Las apps autónomas ya usan vault SQLite AES-256-GCM y llavero del SO; recuperación por código de un uso y borrado por cuenta están implementados. Las secciones antiguas conservan su fecha y no describen el estado vigente.
 
-El ZIP local `dist/ios-source/FitLife-iOS-source.zip` no coincide con el hash de fuentes registrado el 21/11. Su contenido y procedencia requieren nueva verificación antes de entregarlo. La evidencia anterior no se modifica ni se atribuye a ese archivo. El ZIP del simulador sí coincide con su hash registrado.
+El ZIP de fuentes y el ZIP del simulador se han regenerado para 1.2.0 y tienen hashes nuevos en el manifest de esta versión. Los hashes de noviembre se conservan únicamente como históricos.
 
 ## Rutas de compilación
 

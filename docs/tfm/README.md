@@ -1,22 +1,24 @@
 # FitLife: entrega del Proyecto Final de Máster
 
+> Revisión vigente del 06/12/2026: FitLife 1.2.0. [Catálogo funcional](../FUNCIONALIDADES.md), [APIs opcionales](../INTEGRACIONES_EXTERNAS.md) y [aceptación de escritorio con cinco perfiles](../PRUEBAS_ESCRITORIO_20261206.md). Las evidencias de noviembre conservan su fecha histórica.
+
 **Título:** FitLife: desarrollo asistido por IA de una aplicación personal multiplataforma con almacenamiento local y validación automatizada.
 
-Revisión del **22/11/2026**, versión de producto 1.1.1. La preparación técnica y documental está disponible; **la entrega académica no está completada**: faltan explicación personal/vídeo, acceso del revisor y formulario del campus. No se presenta como producto certificado ni universalmente aceptado.
+Revisión del **06/12/2026**, versión de producto 1.2.0. La preparación técnica y documental está disponible; **la entrega académica no está completada**: faltan explicación personal/vídeo, acceso del revisor y formulario del campus. No se presenta como producto certificado ni universalmente aceptado.
 
 ## Material vigente
 
 | Material | Ubicación | Estado |
 |---|---|---|
 | README exigido | [README principal](../../README.md) | Descripción, stack, ejecución, estructura, funciones y credenciales ficticias |
-| Memoria | [MEMORIA.md](MEMORIA.md) | Actualizada al alcance 1.1.1 |
+| Memoria | [MEMORIA.md](MEMORIA.md) | Actualizada al alcance 1.2.0 |
 | Requisitos y aceptación | [REQUISITOS.md](REQUISITOS.md) | Trazabilidad de producto y convocatoria |
 | Arquitectura | [DECISIONES.md](DECISIONES.md) | Alternativas, costes y deuda residual |
 | Trabajo asistido por IA | [DESARROLLO_CON_IA.md](DESARROLLO_CON_IA.md) | Casos concretos y límites de TDD/autoría |
 | Reflexión personal | [REFLEXION_PERSONAL.md](REFLEXION_PERSONAL.md) | Aprendizaje aportado por el alumno y preguntas de ensayo |
-| Pruebas | [CALIDAD.md](CALIDAD.md) | 199 casos, 86,08 % Python; integración PostgreSQL separada |
-| Plataformas y seguridad | [VALIDACION_1.1.1.md](../VALIDACION_1.1.1.md) | Hashes y alcance nativo de macOS, Android e iOS |
-| Presentación | [PowerPoint de defensa](presentacion/FitLife_TFM_Defensa_2026.pptx) | 16 diapositivas académicas, estilo uniforme y sin transiciones ni animaciones; adjunto al código |
+| Pruebas | [CALIDAD.md](CALIDAD.md) | 235 casos, 87,07 % Python; integración PostgreSQL separada |
+| Plataformas y seguridad | [Aceptación escritorio](../PRUEBAS_ESCRITORIO_20261206.md) | Hashes y alcance nativo de macOS, Android e iOS |
+| Presentación | [PowerPoint de defensa](presentacion/FitLife_TFM_Defensa_2026.pptx) | 21 diapositivas académicas, estilo uniforme y sin transiciones ni animaciones; adjunto al código |
 | Demo y vídeo | [DEMO_Y_VIDEO.md](DEMO_Y_VIDEO.md) | Demo aislada y guion; grabación personal pendiente |
 | Verificación documental | [VALIDACION.md](VALIDACION.md) | Estado actual y evidencias fechadas |
 | Entrega | [ENTREGA.md](ENTREGA.md) | Ficha, pasos pendientes y acceso privado propuesto |

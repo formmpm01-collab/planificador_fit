@@ -1,5 +1,6 @@
-const CACHE = "fitlife-shell-v20-release-110";
+const CACHE = "fitlife-shell-v21-release-120";
 const SHELL = [
+  "/static/js/external-services.js",
   "/static/js/authentication.js",
   "/static/js/settings.js",
   "/static/js/account.js",

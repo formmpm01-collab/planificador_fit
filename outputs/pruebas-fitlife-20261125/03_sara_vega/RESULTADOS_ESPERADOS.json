@@ -1,0 +1,158 @@
+{
+  "profile": "Sara Vega",
+  "reference_date": "2026-11-25",
+  "timezone": "Europe/Madrid",
+  "week_start": "2026-11-23",
+  "counts": {
+    "favorites": 2,
+    "reminders": 4,
+    "workouts": 9,
+    "progress": 4,
+    "nutrition": 12,
+    "foods": 1,
+    "nutrition/goals": 2,
+    "tasks": 8,
+    "shopping": 10,
+    "routine": 1,
+    "diet": 1,
+    "limitations": 1,
+    "food-preferences": 1,
+    "calendar": 3
+  },
+  "training_sessions_created": 9,
+  "training_warnings": [
+    {
+      "sheet": "Día 6 - Fuerza",
+      "row": 18,
+      "message": "Serie 3 incompleta: se conserva y no suma volumen hasta completarla"
+    }
+  ],
+  "undated_workouts": 0,
+  "workout_volumes": [
+    {
+      "title": "P03 Rutina con histórico · Día 6 - Fuerza · Sesión 3",
+      "occurred_at": "2026-11-20T23:00:00+00:00",
+      "volume_kg": 3930.0
+    },
+    {
+      "title": "P03 Rutina con histórico · Día 6 - Fuerza · Sesión 2",
+      "occurred_at": "2026-11-13T23:00:00+00:00",
+      "volume_kg": 3671.25
+    },
+    {
+      "title": "P03 Rutina con histórico · Día 6 - Fuerza · Sesión 1",
+      "occurred_at": "2026-11-06T23:00:00+00:00",
+      "volume_kg": 3517.5
+    },
+    {
+      "title": "P03 Rutina con histórico · Día 4 - Fuerza · Sesión 3",
+      "occurred_at": "2026-11-18T23:00:00+00:00",
+      "volume_kg": 1782.5
+    },
+    {
+      "title": "P03 Rutina con histórico · Día 4 - Fuerza · Sesión 2",
+      "occurred_at": "2026-11-11T23:00:00+00:00",
+      "volume_kg": 1591.25
+    },
+    {
+      "title": "P03 Rutina con histórico · Día 4 - Fuerza · Sesión 1",
+      "occurred_at": "2026-11-04T23:00:00+00:00",
+      "volume_kg": 1517.5
+    },
+    {
+      "title": "P03 Rutina con histórico · Día 2 - Fuerza · Sesión 3",
+      "occurred_at": "2026-11-16T23:00:00+00:00",
+      "volume_kg": 2077.5
+    },
+    {
+      "title": "P03 Rutina con histórico · Día 2 - Fuerza · Sesión 2",
+      "occurred_at": "2026-11-09T23:00:00+00:00",
+      "volume_kg": 1821.25
+    },
+    {
+      "title": "P03 Rutina con histórico · Día 2 - Fuerza · Sesión 1",
+      "occurred_at": "2026-11-02T23:00:00+00:00",
+      "volume_kg": 1741.25
+    }
+  ],
+  "daily_plan_totals": [
+    {
+      "day": 1,
+      "calories": 1897.31,
+      "protein": 80.56,
+      "carbs": 261.55,
+      "fat": 64.16
+    },
+    {
+      "day": 2,
+      "calories": 2028.22,
+      "protein": 86.22,
+      "carbs": 279.79,
+      "fat": 70.02
+    },
+    {
+      "day": 3,
+      "calories": 1897.31,
+      "protein": 80.56,
+      "carbs": 261.55,
+      "fat": 64.16
+    },
+    {
+      "day": 4,
+      "calories": 2028.22,
+      "protein": 86.22,
+      "carbs": 279.79,
+      "fat": 70.02
+    },
+    {
+      "day": 5,
+      "calories": 1897.31,
+      "protein": 80.56,
+      "carbs": 261.55,
+      "fat": 64.16
+    },
+    {
+      "day": 6,
+      "calories": 2028.22,
+      "protein": 86.22,
+      "carbs": 279.79,
+      "fat": 70.02
+    },
+    {
+      "day": 7,
+      "calories": 1897.31,
+      "protein": 80.56,
+      "carbs": 261.55,
+      "fat": 64.16
+    }
+  ],
+  "nutrition_2026_11_25": {
+    "calories": 1897.31,
+    "protein": 80.56,
+    "carbs": 261.55,
+    "fat": 64.16
+  },
+  "shopping_pending": 8,
+  "shopping_history": 2,
+  "tasks_by_status": {
+    "pending": 5,
+    "in_progress": 1,
+    "done": 2
+  },
+  "three_day_tasks": 3,
+  "three_day_reminder_occurrences": 5,
+  "habit_checkins": 4,
+  "restore_first_created": 65,
+  "restore_repeat_created": 0,
+  "verified": [
+    "Excel preview and confirmation",
+    "atomic series import and retry",
+    "meal retry",
+    "per-ingredient nutrient calculations",
+    "volumes from complete sets",
+    "all-resource backup round trip",
+    "repeat restore",
+    "wrong backup password rejected",
+    "cross-account read forbidden"
+  ]
+}

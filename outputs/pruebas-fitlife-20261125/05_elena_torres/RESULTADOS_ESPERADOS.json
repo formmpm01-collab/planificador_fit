@@ -1,0 +1,148 @@
+{
+  "profile": "Elena Torres",
+  "reference_date": "2026-11-25",
+  "timezone": "Atlantic/Canary",
+  "week_start": "2026-11-23",
+  "counts": {
+    "favorites": 2,
+    "reminders": 4,
+    "workouts": 7,
+    "progress": 4,
+    "nutrition": 12,
+    "foods": 1,
+    "nutrition/goals": 2,
+    "tasks": 8,
+    "shopping": 10,
+    "routine": 1,
+    "diet": 1,
+    "limitations": 1,
+    "food-preferences": 1,
+    "calendar": 3
+  },
+  "training_sessions_created": 7,
+  "training_warnings": [
+    {
+      "sheet": "Día 4 - Fuerza",
+      "row": 18,
+      "message": "Serie 3 incompleta: se conserva y no suma volumen hasta completarla"
+    }
+  ],
+  "undated_workouts": 1,
+  "workout_volumes": [
+    {
+      "title": "P05 Rutina con histórico · Día 4 - Fuerza · Sesión 3",
+      "occurred_at": "2026-11-19T00:00:00+00:00",
+      "volume_kg": 2900.0
+    },
+    {
+      "title": "P05 Rutina con histórico · Día 4 - Fuerza · Sesión 2",
+      "occurred_at": "2026-11-12T00:00:00+00:00",
+      "volume_kg": 3200.0
+    },
+    {
+      "title": "P05 Rutina con histórico · Día 4 - Fuerza · Sesión 1",
+      "occurred_at": "2026-11-05T00:00:00+00:00",
+      "volume_kg": 2988.75
+    },
+    {
+      "title": "P05 Rutina con histórico · Día 1 - Fuerza · Sesión 4",
+      "occurred_at": null,
+      "volume_kg": 330.0
+    },
+    {
+      "title": "P05 Rutina con histórico · Día 1 - Fuerza · Sesión 3",
+      "occurred_at": "2026-11-16T00:00:00+00:00",
+      "volume_kg": 1180.0
+    },
+    {
+      "title": "P05 Rutina con histórico · Día 1 - Fuerza · Sesión 2",
+      "occurred_at": "2026-11-09T00:00:00+00:00",
+      "volume_kg": 1038.75
+    },
+    {
+      "title": "P05 Rutina con histórico · Día 1 - Fuerza · Sesión 1",
+      "occurred_at": "2026-11-02T00:00:00+00:00",
+      "volume_kg": 958.75
+    }
+  ],
+  "daily_plan_totals": [
+    {
+      "day": 1,
+      "calories": 2102.4,
+      "protein": 92.28,
+      "carbs": 276.2,
+      "fat": 73.22
+    },
+    {
+      "day": 2,
+      "calories": 2240.2,
+      "protein": 98.24,
+      "carbs": 295.4,
+      "fat": 79.38
+    },
+    {
+      "day": 3,
+      "calories": 2102.4,
+      "protein": 92.28,
+      "carbs": 276.2,
+      "fat": 73.22
+    },
+    {
+      "day": 4,
+      "calories": 2240.2,
+      "protein": 98.24,
+      "carbs": 295.4,
+      "fat": 79.38
+    },
+    {
+      "day": 5,
+      "calories": 2102.4,
+      "protein": 92.28,
+      "carbs": 276.2,
+      "fat": 73.22
+    },
+    {
+      "day": 6,
+      "calories": 2240.2,
+      "protein": 98.24,
+      "carbs": 295.4,
+      "fat": 79.38
+    },
+    {
+      "day": 7,
+      "calories": 2102.4,
+      "protein": 92.28,
+      "carbs": 276.2,
+      "fat": 73.22
+    }
+  ],
+  "nutrition_2026_11_25": {
+    "calories": 2102.4,
+    "protein": 92.28,
+    "carbs": 276.2,
+    "fat": 73.22
+  },
+  "shopping_pending": 8,
+  "shopping_history": 2,
+  "tasks_by_status": {
+    "pending": 5,
+    "in_progress": 1,
+    "done": 2
+  },
+  "three_day_tasks": 3,
+  "three_day_reminder_occurrences": 5,
+  "habit_checkins": 4,
+  "restore_first_created": 63,
+  "restore_repeat_created": 0,
+  "verified": [
+    "Excel preview and confirmation",
+    "atomic series import and retry",
+    "meal retry",
+    "per-ingredient nutrient calculations",
+    "volumes from complete sets",
+    "all-resource backup round trip",
+    "repeat restore",
+    "wrong backup password rejected",
+    "cross-account read forbidden"
+  ]
+}

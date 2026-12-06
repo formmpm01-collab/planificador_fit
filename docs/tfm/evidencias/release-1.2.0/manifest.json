@@ -1,0 +1,86 @@
+{
+  "version": "1.2.0",
+  "android_version_code": 10,
+  "tested_at": "2026-12-06",
+  "source_state": "working tree, not committed or pushed",
+  "tests": {
+    "passed": 224,
+    "failed": 0,
+    "skipped": 0,
+    "levels": {
+      "component": 59,
+      "integration": 102,
+      "e2e": 11,
+      "system": 4,
+      "unit": 48
+    },
+    "coverage_lines": {
+      "covered_lines": 2765,
+      "num_statements": 3193,
+      "percent_covered": 86.59567804572502,
+      "percent_covered_display": "87",
+      "missing_lines": 428,
+      "excluded_lines": 0,
+      "percent_statements_covered": 86.59567804572502,
+      "percent_statements_covered_display": "87"
+    },
+    "postgres_integration_passed": 102,
+    "ruff": true,
+    "complexity": true,
+    "bandit": true,
+    "pip_audit_known_vulnerabilities": 0,
+    "browser_smoke": true,
+    "controlled_mutants_killed": 5,
+    "controlled_mutants_total": 5
+  },
+  "artifacts": {
+    "dist/FitLife-Android-1.2.0.apk": {
+      "sha256": "190cff361abf91b8fd608a702b2c7f244e12b9f48e425dce3755dbcf85d31fe4",
+      "bytes": 38229104
+    },
+    "dist/FitLife-Android-1.2.0.aab": {
+      "sha256": "fdb799a7bb134c6a7272a259372a3ebed21d38b2ab1164b2d92b581aab6e97a6",
+      "bytes": 28496151
+    },
+    "dist/FitLife-autonoma-experimental-debug.apk": {
+      "sha256": "7440305c65c5afb0974a91d45c2ea49e28cc62b8624091203ac6e78794fb35a4",
+      "bytes": 38501168
+    },
+    "dist/ios-source/FitLife-iOS-source.zip": {
+      "sha256": "ecf3066c007bb8343e1f34241612e003d27dea05d6cd8770549921a12d325f2f",
+      "bytes": 638322
+    },
+    "dist/ios-simulator/FitLife-iOS-1.2.0-simulador.zip": {
+      "sha256": "8daded33b82020a8c195924095e2af161217d90b1793fdce383cb73588015b63",
+      "bytes": 40013827
+    },
+    "dist/FitLife.app/Contents/MacOS/FitLife": {
+      "sha256": "23aaa68dcd922c6b2ad2709a8db20531debb01a58d189486fc40230bdeca67e0",
+      "bytes": 19142128
+    },
+    "ios-offline/build/fitlife_mobile/ios/xcode/build/Debug-iphonesimulator/FitLife.app/FitLife": {
+      "sha256": "76142087235a55052fa7507b5dfbdff19ad2ac6f3deb7746467fd67e5b111778",
+      "bytes": 55744
+    }
+  },
+  "reports": [
+    "android-smoke",
+    "android-release",
+    "ios-smoke",
+    "ios-external",
+    "desktop-smoke",
+    "desktop-external",
+    "source-parity",
+    "migrations"
+  ],
+  "signature_certificate_sha256": "6d6c5c42c6b08fde7aba5506a050f6beccd5cf98efe750513133af7963b0dd6d",
+  "pending": [
+    "Real Groq response requires a configured free-tier key",
+    "Physical Android and iPhone acceptance",
+    "Complete new UI acceptance in native macOS and iOS",
+    "Windows/Linux native acceptance",
+    "iOS device compilation and valid Apple signing",
+    "Docker/Compose execution (Docker absent)",
+    "GitHub Actions remote run"
+  ]
+}

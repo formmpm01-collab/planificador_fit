@@ -72,6 +72,16 @@ def main():
         )
         page.get_by_role("button", name="Crear mi cuenta").click()
         expect(page.locator("#shell")).to_be_visible()
+        # Exercise the new feature inside the actual Android WebView, not browser emulation.
+        page.locator('#weather-panel > summary').click()
+        with page.expect_response(lambda response: '/api/weather?' in response.url) as weather_response:
+            page.get_by_role('button', name='Consultar previsión', exact=True).click()
+        assert weather_response.value.status in (200, 503)
+        expect(page.locator('#weather-result')).not_to_be_empty()
+        page.locator('#assistant-panel > summary').click()
+        expect(page.locator('#assistant-status')).to_contain_text('5 de 5')
+        expect(page.locator('#assistant-status')).to_contain_text('Configura una clave')
+        expect(page.get_by_role('button', name='Enviar pregunta', exact=True)).to_be_disabled()
         page.evaluate("""async () => {
             const {api} = await import('/static/js/api.js');
             const routine = await api('/routine',{method:'POST',body:{title:'Rutina Android',week_start:'2026-11-09',days:[{day:1,exercises:[{name:'Sentadilla Android',sets:1,reps:8,weight_kg:20,rest_seconds:1}]}]}});

@@ -95,7 +95,7 @@ def pytest_collection_modifyitems(config, items):
         destination.write_text(json.dumps({'tests': inventory}, indent=2) + '\n')
 
 
-@pytest.fixture(scope='session')
+@pytest.fixture
 def live_app(tmp_path_factory):
     """A migrated, seeded process whose data is separate from every personal installation."""
     import re

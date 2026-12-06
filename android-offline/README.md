@@ -1,12 +1,14 @@
 # FitLife Android autónomo
 
+**Actualización 06/12/2026 — versión vigente 1.2.0 (Android código 10).** Se han regenerado y compilado los recursos compartidos de tiempo y asistente Groq opcionales. [Validación actual](../docs/VALIDACION_1.2.0.md) y [configuración de proveedores](../docs/INTEGRACIONES_EXTERNAS.md). Los apartados 1.1.1 siguientes son históricos; sus cifras y hashes no identifican los paquetes nuevos. No hay IPA firmado instalable ni aceptación física.
+
 El empaquetado incluye Python 3.14, FastAPI, SQLite y los recursos web dentro del APK. Arranca automáticamente un servidor interno en `127.0.0.1` del propio teléfono; no pide URL, no usa el servidor del ordenador y no requiere desplegar infraestructura.
 
-**Estado vigente:** [validación 1.1.1](../docs/VALIDACION_1.1.1.md), con hashes en [las evidencias por binario](../docs/tfm/evidencias/cierre-1.1.1/artifacts.json). Actualización release firmada y recorrido nativo debug probados por separado en emulador; teléfono físico pendiente. Las cifras y paquetes de los apartados históricos no sustituyen esta entrega.
+**Estado vigente:** [validación 1.2.0](../docs/VALIDACION_1.2.0.md), con hashes en [las evidencias por binario](../docs/tfm/evidencias/release-1.2.0/manifest.json). Actualización release firmada y recorrido nativo debug probados por separado en emulador; teléfono físico pendiente. Las cifras y paquetes de los apartados históricos no sustituyen esta entrega.
 
 ## Instalación privada
 
-La entrega vigente es **1.1.1, código 9**, en `dist/FitLife-Android-1.1.1.apk` (archivo generado localmente, excluido de Git). Es para Android 8 o posterior con procesador ARM de 64 bits. Enviarlo al móvil por un medio privado, abrir el archivo y conceder a esa aplicación permiso para instalarlo cuando Android lo solicite. No confundir con `FitLife-privada-debug.apk`, el contenedor antiguo que requiere un servidor externo.
+La entrega vigente es **1.2.0, código 10**, en `dist/FitLife-Android-1.2.0.apk` (archivo generado localmente, excluido de Git). Es para Android 8 o posterior con procesador ARM de 64 bits. Enviarlo al móvil por un medio privado, abrir el archivo y conceder a esa aplicación permiso para instalarlo cuando Android lo solicite. No confundir con `FitLife-privada-debug.apk`, el contenedor antiguo que requiere un servidor externo.
 
 La cuenta se crea localmente dentro de la nueva aplicación. Los datos del PC no se copian automáticamente: se pueden trasladar con una copia portable cifrada. No se incluyen cuentas, contraseñas, bases de datos ni claves del desarrollador dentro del APK.
 
@@ -46,7 +48,7 @@ El proyecto antiguo `android/`, la aplicación de escritorio, las dependencias d
 
 ## Historial de versiones anteriores
 
-Los apartados siguientes conservan el estado de cada revisión. Para instalar o evaluar hoy, usar 1.1.1 y su validación enlazada al principio.
+Los apartados siguientes conservan el estado de cada revisión. Para instalar o evaluar hoy, usar 1.2.0 y su validación enlazada al principio.
 
 ### Actualización 1.0.1: menú móvil
 

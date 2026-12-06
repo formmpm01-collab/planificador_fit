@@ -62,3 +62,9 @@ No se ha grabado una defensa, invitado a terceros, cambiado la visibilidad, hech
 Revisar `git status` y el diff, añadir exclusivamente los archivos previstos, crear el commit de entrega y hacer push con la autenticación normal de GitHub. No introducir el token en la URL del remoto. No subir `.env`, bases, credenciales de firma, directorios `.private/`, caches ni datos personales.
 
 Los documentos adjuntos al código se pueden versionar. No redistribuir el PDF del curso sin autorización. Los paquetes de `dist/` y los logs de `artifacts/` están ignorados: las slides y evidencias seleccionadas se conservan en `docs/tfm/` para que la entrega no dependa de esos directorios locales.
+
+## Actualización de materiales 06/12/2026
+
+Entregar la versión actual del README, memoria, requisitos, decisiones y calidad, junto a la presentación de 21 diapositivas y las evidencias de escritorio. Incluir `docs/FUNCIONALIDADES.md`, `docs/INTEGRACIONES_EXTERNAS.md`, `docs/PRUEBAS_ESCRITORIO_20261206.md`, pruebas nuevas, los cinco escenarios y su manifest. Los binarios están fuera de Git; conservar su hash y facilitar por un medio privado el que deba evaluar el tutor. No incluir secretos ni perfiles reales.
+
+Cifras actuales: 235 casos, 87,07 % Python y 107 casos repetidos en PostgreSQL. Las pruebas de móvil son las previas de 1.2.0 y se validarán después. Siguen pendientes vídeo, acceso del revisor, Actions remotas y envío del formulario; esta revisión técnica no equivale a entrega académica.

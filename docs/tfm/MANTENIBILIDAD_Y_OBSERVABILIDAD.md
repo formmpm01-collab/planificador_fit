@@ -49,7 +49,7 @@ El resultado contiene número de solicitudes, errores 4xx/5xx, lentas y P95 glob
 
 **Límites:** duración hasta obtener la respuesta, sin medir toda la transferencia de un stream; cancelaciones y fallos posteriores al envío no están cubiertos. No hay trazas distribuidas, Sentry, alertas, retención automática ni panel de producción. Los logs de acceso de Uvicorn/proxy son una capa independiente: deben desactivarse o sanearse si incluyen consultas sensibles. La herramienta local lee el fichero completo: no sustituye un colector para grandes volúmenes.
 
-## Registro de deuda
+## Registro histórico de deuda (revisión inicial)
 
 | ID | Prioridad / estado | Deuda y criterio de cierre |
 |---|---|---|
@@ -79,3 +79,9 @@ No se declara deuda cero, certificación OWASP ni equivalencia entre un análisi
 ```
 
 Los cambios de esquema no fueron necesarios. Se reconstruyeron los anfitriones compartidos como versión móvil 1.0.6. macOS e iOS simulador validaron persistencia tras reiniciar y la suite de integración también se ejecutó en PostgreSQL. Android debug supera importación SAF, descargas, copia cifrada, aviso nativo en segundo plano, modo avión y persistencia. La release firmada se instala como actualización 1.0.5 → 1.0.6, conserva la cuenta sintética y arranca sin ser depurable. Se mantiene el certificado existente y la alineación ZIP de 16 KB pasa. Ninguna prueba de emulador constituye aceptación en teléfono físico. El paquete iOS de simulador y el build de dispositivo sin firma no son instalables en un iPhone.
+
+## Estado vigente 1.2.0, 06/12/2026
+
+La tabla anterior es histórica. DT-04/05 tienen implementación y pruebas de vault/llaveros, recuperación y borrado en los alcances de [la revisión 1.1.0](../DEUDA_TECNICA_1.1.0.md), sin acreditar Windows/Linux o físico. DT-07 dispone de límite de cuerpo en lectura y almacén compartido por workers del mismo host; no es un limitador distribuido entre máquinas. DT-08 incorpora rotación privada y señales de transmisión; los umbrales CLI no envían notificaciones externas. DT-10 se resolvió con la combinación actual de TestClient. DT-06 y DT-09 mantienen el acoplamiento y la aceptación nativa pendientes.
+
+La ampliación externa usa servicios pequeños con tiempo/tamaño limitados y logs sanitizados. No adjunta prompts ni respuestas a los logs. Las pruebas de cuota y concurrencia no demuestran todos los entrelazados. La nueva revisión de escritorio pasa Ruff/C901 y reglas adicionales, Bandit y auditoría de dependencias, más 235 casos y 107 repetidos en PostgreSQL. No declara deuda cero ni certificación OWASP. [Evidencias actuales](evidencias/escritorio-20261206/).

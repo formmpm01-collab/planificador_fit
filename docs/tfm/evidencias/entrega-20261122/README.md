@@ -12,6 +12,6 @@ El conector GitHub devuelve 404. No se acredita visibilidad, permisos del evalua
 
 ## Revisión académica de la presentación
 
-El archivo vigente reúne el contenido en 16 diapositivas, con fondo blanco, Arial, títulos azul oscuro y jerarquía uniforme. Contiene diez tablas y diagramas editables. Se eliminan todas las transiciones, animaciones y avances automáticos. La información aparece completa en cada diapositiva.
+El archivo vigente reúne el contenido en 20 diapositivas, con fondo blanco, Arial, títulos azul oscuro y jerarquía uniforme. Contiene diez tablas y diagramas editables. Se eliminan todas las transiciones, animaciones y avances automáticos. La información aparece completa en cada diapositiva.
 
-`presentation-manifest.json` registra el formato estático y el hash. `review.json` conserva el SHA-256 del archivo vigente y el de la versión anterior. Se valida estructura, geometría e importación, se revisan las 16 diapositivas renderizadas y una exportación PDF de LibreOffice. No se ha abierto en PowerPoint. No se vuelve a ejecutar la suite de la aplicación por este cambio exclusivamente documental.
+`presentation-manifest.json` registra el formato estático y el hash. `review.json` conserva el SHA-256 del archivo vigente y el de la versión anterior. Se valida estructura, geometría e importación, se revisan las 20 diapositivas renderizadas y una exportación PDF de LibreOffice. No se ha abierto en PowerPoint. No se vuelve a ejecutar la suite de la aplicación por este cambio exclusivamente documental.
