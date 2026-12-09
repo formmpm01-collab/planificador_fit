@@ -1,10 +1,14 @@
 # Preparación de entrega Android e iOS
 
-**Actualización 06/12/2026 — versión vigente 1.2.0 (Android código 10).** Se han regenerado y compilado los recursos compartidos de tiempo y asistente Groq opcionales. [Validación actual](../docs/VALIDACION_1.2.0.md) y [configuración de proveedores](../docs/INTEGRACIONES_EXTERNAS.md). Los apartados 1.1.1 siguientes son históricos; sus cifras y hashes no identifican los paquetes nuevos. No hay IPA firmado instalable ni aceptación física.
+**Versión vigente 1.7.4, Android código 23 (09/12/2026).** Uso diario simplificado desde la SPA/Python compartidos: Hoy más breve, comidas de Hoy e historial, Lista/Tablero de tareas, Agenda en Organización y herramientas avanzadas plegadas. Firma e identificadores conservados. [Validación y archivos 1.7.4](../docs/VALIDACION_1.7.4.md). iOS simulador no es un IPA para iPhone; la firma y aceptación física siguen pendientes. Los apartados anteriores son históricos.
+
+**Histórico 1.2.1 (Android código 11):** recursos rediseñados de Tiempo y Asistente FitLife, reconstruidos desde una fuente común. [Validación actual](../docs/VALIDACION_1.2.1.md). Los apartados 1.2.0 siguientes son históricos; no identifican los nuevos binarios.
+
+**Actualización 06/12/2026 — versión histórica 1.2.0 (Android código 10).** Se han regenerado y compilado los recursos compartidos de tiempo y asistente Groq opcionales. [Validación actual](../docs/VALIDACION_1.2.0.md) y [configuración de proveedores](../docs/INTEGRACIONES_EXTERNAS.md). Los apartados 1.1.1 siguientes son históricos; sus cifras y hashes no identifican los paquetes nuevos. No hay IPA firmado instalable ni aceptación física.
 
 Estado: Android ya dispone de compilación autónoma privada firmada; su evidencia se conserva por binario. iOS ya compila y arranca en simulador; no hay IPA firmado para iPhone. La entrega pública en tiendas no está aprobada. El escritorio conserva su configuración, dependencias y base. Cada móvil conserva datos propios: no hay sincronización automática entre dispositivos.
 
-## Versión vigente y alcance
+## Histórico 1.2.0 y alcance
 
 **FitLife 1.2.0**: Android código 10, APK firmado `dist/FitLife-Android-1.2.0.apk`; iOS simulador `dist/ios-simulator/FitLife-iOS-1.2.0-simulador.zip` y fuentes `dist/ios-source/FitLife-iOS-source.zip`. Son archivos generados localmente, excluidos de Git. [Validación actual](../docs/VALIDACION_1.2.0.md) y [hashes por binario](../docs/tfm/evidencias/release-1.2.0/manifest.json). Teléfonos físicos, aceptación completa de documentos/avisos iOS y firma Apple siguen pendientes. No hay IPA instalable ni publicación en tiendas.
 
@@ -76,3 +80,26 @@ Vault SQLite autenticado, llavero del sistema, recuperación sin correo y borrad
 ## Validación 1.1.1 (21/11/2026)
 
 Entrega reconstruida desde las fuentes actuales. Se conservan identificadores y firma Android; el código Android sube a 9. [Resultados, artefactos y pendientes](../docs/VALIDACION_1.1.1.md). iOS sigue requiriendo firma Apple para instalar en un iPhone.
+
+## Revisión de escritorio del 06/12/2026
+
+La [aceptación ampliada](../docs/PRUEBAS_ESCRITORIO_20261206.md) registra 236 casos y 87,07 % Python en la suite compartida, más los cinco escenarios del ejecutable macOS. Se añaden pruebas, documentos y atributos Git para preservar copias cifradas al clonar en Windows. No cambia el código de la app ni los hashes de los binarios móviles. Por decisión del usuario, Android e iOS se validarán después; esta revisión no amplía su aceptación nativa.
+
+
+En 1.4.1 Hoy avisa si hay compras pendientes, permite abrir la lista y cerrar el aviso. El cierre dura esa apertura, solo en memoria; no añade permisos ni avisos en segundo plano.
+
+En 1.5.0 Hoy incorpora selección de rutina/día y continuación de borradores, tareas separadas por día y asistente flotante en móvil. Escritorio conserva el lateral y una columna derecha para IA. Validación nativa y límites en `docs/VALIDACION_1.5.0.md`.
+
+1.6.0 actualiza Hoy al diseño bento: nutrición con anillo y macros, atajos editables de comidas, vista de ejercicios y barra semanal real. Móvil conserva su navegación inferior y bot flotante; escritorio mantiene el lateral. Véase `docs/VALIDACION_1.6.0.md` para los binarios y límites de aceptación.
+
+1.6.1 recupera azul noche/violeta, aprovecha el tamaño de pantalla y muestra ejercicios e indicadores semanales sin abrir acordeones. Los gráficos detallados siguen disponibles. Código compartido en las tres plataformas; evidencias y límites en `docs/VALIDACION_1.6.1.md`.
+
+1.7.0 lleva el tiempo a la cabecera, abre el chat bajo demanda y resume la semana en tres indicadores. Los gráficos se abren en una ventana aparte. SPA/Python compartidos; ver `docs/VALIDACION_1.7.0.md` para alcance nativo y hashes.
+
+1.7.1 alinea el resumen semanal con el saludo en escritorio y lo apila en móvil; redistribuye los ejercicios dentro de su tarjeta y alinea nutrición. Mismas fuentes SPA/Python en las tres plataformas; ver `docs/VALIDACION_1.7.1.md`.
+
+1.7.2 integra la cabecera y destaca la compra pendiente con contador y botón. Mantiene cierre en memoria y aislamiento por cuenta. Mismas fuentes SPA/Python en las tres plataformas; ver `docs/VALIDACION_1.7.2.md`.
+
+1.7.3 limita el ancho del resumen semanal y alinea cada cifra bajo su etiqueta, con iconos y estilos propios. Mantiene el aviso de compra, las funciones y la adaptación móvil. Fuentes comunes SPA/Python; ver `docs/VALIDACION_1.7.3.md`.
+
+1.7.4 implementa los estados con aviso de compra y sin aviso: saludo/acciones ampliados al cerrarlo o sin pendientes, con tarjetas semanales estables en escritorio y adaptación móvil. Fuentes comunes SPA/Python; ver `docs/VALIDACION_1.7.4.md`.

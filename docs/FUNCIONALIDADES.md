@@ -1,6 +1,6 @@
-# Guía funcional de FitLife 1.2.0
+# Guía funcional de FitLife 1.7.4
 
-Revisión: 06/12/2026. Aplicación personal, sin entrenadores, administración ni datos compartidos. Cada instalación conserva sus propios datos. El [README](../README.md) explica instalación y arranque; [la aceptación de escritorio](PRUEBAS_ESCRITORIO_20261206.md) distingue lo probado de lo pendiente.
+Revisión: 09/12/2026. Aplicación personal, sin entrenadores, administración ni datos compartidos. Cada instalación conserva sus propios datos. El [README](../README.md) explica instalación y arranque; [la aceptación de escritorio](PRUEBAS_ESCRITORIO_20261206.md) distingue lo probado de lo pendiente.
 
 ## Hoy
 
@@ -8,7 +8,7 @@ Revisión: 06/12/2026. Aplicación personal, sin entrenadores, administración n
 - Consumos nutricionales registrados y objetivos diarios. Un plan previsto no suma consumo.
 - Tareas pendientes/en curso y recordatorios activos de hoy y dos días más, según la zona del perfil. Completadas y avisos desactivados no aparecen como pendientes.
 - Acceso a editar hábitos, registrar medidas y continuar con los planes.
-- Consulta meteorológica voluntaria de Open-Meteo: seis ciudades, temperatura/viento actuales y tres días de previsión. No solicita GPS. Caché de diez minutos, atribución y error controlado si el proveedor no responde.
+- Tarjeta AEMET permanente arriba de Hoy: previsión horaria compacta y cinco días al desplegar, stickers SVG locales de tamaño acotado y estilo azul/índigo. Alta con ubicación opcional o búsqueda entre 8.124 municipios; se guarda solo el municipio. Cambio/borrado desde la tarjeta, selección privada por cuenta, caché de 30 minutos y fallo controlado. Sin clave AEMET; consulta automática tras elegir municipio.
 - Asistente general Groq: clave gratuita opcional, consentimiento por pregunta y cinco respuestas totales por cuenta en esa instalación. No accede a tus registros ni realiza acciones. No equivale a IA local. [Configuración y privacidad](INTEGRACIONES_EXTERNAS.md).
 
 ## Plan
@@ -51,3 +51,69 @@ Las copias portables excluyen credenciales, sesiones, códigos y configuración/
 Escritorio conserva navegación lateral. Android/iOS y navegador móvil utilizan barra inferior sin panel lateral ni hamburguesa. La lógica Python y la SPA se comparten; los selectores de archivo, llaveros y avisos precisan pruebas nativas independientes.
 
 No hay sincronización entre instalaciones, pagos, catálogo alimentario externo, generación automática de planes por IA, integración Google ni aplicación de entrenadores. No se garantiza compatibilidad universal, certificación OWASP o accesibilidad WCAG integral. La consulta real de Groq necesita una clave propia y sigue pendiente de aceptación. [Seguridad y límites](../SECURITY.md).
+
+Revisión visual 1.2.1: tarjetas compactas, previsión diaria visual y asistente con conexión plegada, sugerencias sin envío y compositor. Se conservan contratos, consentimiento, privacidad y cuota. [Validación actual](VALIDACION_1.2.1.md).
+
+
+## Navegación diaria simplificada (1.4.0)
+
+Hoy prioriza acciones y pendientes; los gráficos semanales se despliegan, con hábitos diarios visibles. Plan reúne entrenamiento y nutrición. Organización incorpora Agenda manteniendo `#calendar` compatible. Nutrición abre en el día local y permite ver el historial y repetir una comida como copia editable. Entrenamientos y comidas se ordenan por fecha de actividad, no de inserción; las sesiones sin fecha van al final y la paginación es estable. Las series y nutrientes se despliegan sin eliminar su contenido. Excel pasa a un panel plegable. Tareas admite Lista sencilla o Tablero con los mismos permisos, versiones y confirmación de escritura. Compra muestra filas por supermercado, Opciones por producto e historial plegado. No se eliminan registros, contratos ni funciones.
+
+
+### Aviso de compra pendiente
+
+En Hoy se muestra un aviso no modal con el número de artículos pendientes y enlace a Compra. Se puede cerrar sin tocar la cesta; no se repite al navegar durante la misma apertura. Sin pendientes no se muestra. Se reinicia al recargar o cerrar sesión y no se conserva información de compra en almacenamiento web.
+
+## Hoy: entrenamiento, tareas y asistente (1.5.0)
+
+El resumen permite elegir una rutina guardada y uno de sus días, consultar sus ejercicios e iniciar el diario guiado con sus series, cargas y descansos. Una sesión pendiente de esa rutina/día se continúa sin duplicarla. Las series empiezan sin resultados realizados; solo finalizar registra el entrenamiento. Sin rutinas se ofrece crearlas o importarlas.
+
+Mis tareas distingue Hoy, Mañana, Pasado mañana y Sin fecha, incluye vencidas y permite completar o abrir la gestión completa. El asistente ocupa la derecha en escritorio y se abre desde un botón flotante en móvil. Mantiene consentimiento, clave Groq y cinco respuestas totales por cuenta; no adjunta datos de FitLife.
+
+En escritorio desde 1180×650 px se distribuyen los bloques dentro de la ventana, con desplazamiento interno para los detalles largos. Verificado a 1280×720, 1366×768 y 1440×900. En pantallas menores o al ampliar el navegador se conserva el desplazamiento de página para mantener accesibles los controles. Android e iOS comparten la misma SPA; el lateral permanece en escritorio. [Alcance de validación](VALIDACION_1.5.0.md).
+
+## Portada bento (1.6.0)
+
+Hoy adopta superficies oscuras neutras, bordes finos y acentos índigo, cian, ámbar y violeta. Dos tarjetas de entrenamiento/nutrición encima de tareas, hábitos y agenda; asistente lateral en escritorio y flotante en móvil. El contenido tiene un ancho y altura máximos para evitar tarjetas vacías gigantes en monitores grandes. Se conserva el tema claro.
+
+La rutina muestra ejercicios previstos y una barra de siete días con las sesiones realmente registradas; los círculos de ejercicio indican planificación, no resultados realizados. Nutrición muestra un anillo de calorías y barras de macros con los objetivos reales; sin objetivo aparece «—». Los atajos Desayuno/Almuerzo/Cena abren una comida editable sin guardarla hasta confirmar. La compra pendiente se reduce a un aviso compacto cerrable.
+
+La referencia es visual: no se añaden Comunidad, planes Premium, dictado, adjuntos ni acciones automáticas de IA. La cuota permanece en cinco respuestas totales por cuenta e instalación, no cinco diarias, y Groq solo recibe la pregunta escrita con consentimiento. [Validación 1.6.0](VALIDACION_1.6.0.md).
+
+## Portada adaptable y paleta original (1.6.1)
+
+Se recupera la paleta azul noche/violeta y los acentos cian, coral y ámbar anteriores a 1.6.0. Hoy usa todo el ancho y alto disponibles en escritorio, sin el límite de 1800×850 px que dejaba grandes márgenes en pantallas amplias. Los ejercicios previstos se muestran directamente en filas compactas, sin acordeón, y los tres indicadores de progreso semanal permanecen visibles. Los gráficos históricos se conservan en «Ver gráficos semanales»; las metas se editan desde su enlace a Ajustes. Se mantienen los selectores de rutina/día y las opciones de configuración y privacidad.
+
+En móvil se conservan el desplazamiento natural, la barra inferior y el asistente flotante; el progreso sigue en dos tarjetas y una fila de peso. En escritorio los listados largos usan desplazamiento interno. [Validación 1.6.1](VALIDACION_1.6.1.md).
+
+## Tiempo en cabecera, asistente lateral y semana resumida (1.7.0)
+
+El municipio y la temperatura se muestran en la barra superior. Pulsarlos abre la previsión y permite cambiar de municipio; el tiempo no ocupa una tarjeta en Hoy. Sin ubicación aparece «Elegir municipio».
+
+El asistente empieza cerrado y se abre desde «Abrir asistente». En escritorio se acopla al borde derecho y ajusta el ancho del contenido; en móvil abre una ventana adaptada sin sustituir la navegación inferior. Cerrar o pulsar Escape devuelve el foco al botón. Conserva consentimiento, cifrado y cinco respuestas totales por cuenta, sin adjuntar datos del perfil.
+
+«Tu semana, de un vistazo» muestra solo sesiones, hábitos y peso/meta. «Ver evolución» abre los gráficos completos en un diálogo; ya no despliega gráficos dentro de la portada ni comprime las otras tarjetas. Los ejercicios previstos siguen visibles, y las listas largas mantienen desplazamiento interno. La paleta azul noche/violeta y la adaptación al ancho/alto se conservan. [Validación 1.7.0](VALIDACION_1.7.0.md).
+
+## Equilibrio de la portada (1.7.1)
+
+En escritorio, «Tu semana, de un vistazo» se sitúa junto al saludo y las acciones diarias, aprovechando la cabecera. En móvil se apila debajo del saludo. El tiempo permanece en la barra superior y el asistente sigue siendo un panel opcional.
+
+La lista de ejercicios distribuye sus filas dentro de la tarjeta y conserva un espacio corto hasta «Iniciar entrenamiento». Los listados que no caben siguen siendo desplazables. Nutrición centra sus indicadores en el espacio disponible y alinea sus acciones al pie. Se mantienen los datos, formularios, colores, sesiones pendientes y gráficos de evolución. [Validación 1.7.1](VALIDACION_1.7.1.md).
+
+## Cabecera integrada y compra destacada (1.7.2)
+
+El saludo y la semana comparten una superficie visual, con indicadores separados por líneas sutiles en lugar de cajas independientes. Se mantiene la paleta azul noche/violeta y la adaptación de escritorio/móvil.
+
+La compra pendiente destaca en ámbar con un contador grande, el texto de pendientes y un botón «Ver mi compra». Continúa siendo un aviso no modal, cerrable y basado solo en pendientes de la cuenta actual. No cambia la cesta al cerrarlo ni reaparece durante esa apertura, no guarda el cierre en almacenamiento web y no solicita permisos. Sin pendientes no aparece. [Validación 1.7.2](VALIDACION_1.7.2.md).
+
+## Resumen semanal minimalista (1.7.3)
+
+El bloque derecho de Hoy tiene un ancho acotado y se centra respecto al saludo. Cada indicador coloca su cifra debajo de la etiqueta, con iconos de línea, unidades próximas y barras cortas. Los estilos viven en `app/static/css/summary-week.css` para evitar que los gráficos detallados alteren su disposición. Se mantiene la compra destacada en ámbar.
+
+Los datos siguen procediendo de los registros reales: sesiones, hábitos y peso/meta. Sin objetivo se indica expresamente; no se muestran porcentajes inventados. «Ver evolución» conserva los gráficos completos y el engranaje permite editar metas. Móvil usa dos indicadores y una fila de peso. [Validación 1.7.3](VALIDACION_1.7.3.md).
+
+## Cabecera con y sin aviso de compra (1.7.4)
+
+Con compra pendiente, Hoy muestra el saludo compacto, las acciones y el aviso ámbar. Al cerrarlo o cuando no hay pendientes, el saludo crece y «Entrenar ahora» recibe más presencia. En escritorio la cabecera conserva su altura y las tres tarjetas semanales permanecen en la misma posición; no hay saltos al cerrar el aviso. En móvil se adapta el tamaño y se recupera el espacio del aviso.
+
+El cambio de presentación depende de si el aviso está presente en la página, también cuando se ha cerrado sin comprar los artículos. No modifica la cesta ni añade almacenamiento: el cierre sigue en memoria, por cuenta y apertura, y se limpia al salir. Los colores y los datos reales se conservan. [Validación 1.7.4](VALIDACION_1.7.4.md).

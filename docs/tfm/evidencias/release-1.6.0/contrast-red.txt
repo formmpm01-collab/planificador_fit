@@ -1,0 +1,22 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+________ test_light_summary_keeps_navigation_and_weather_text_readable _________
+
+browser_page = <Page url='http://127.0.0.1:64115/#summary'>
+live_app = 'http://127.0.0.1:64115'
+
+    def test_light_summary_keeps_navigation_and_weather_text_readable(browser_page, live_app):
+        page = browser_page
+        page.set_viewport_size({'width': 1440, 'height': 900})
+        page.evaluate("document.documentElement.dataset.bsTheme='light'")
+        page.goto(live_app + '/#summary')
+        expect(page.locator('#weather-result')).to_contain_text('Tu día empieza aquí')
+        colors = page.evaluate("""()=>['#sidebar .brand','#sidebar .wellness-note strong','#weather-panel'].map(s=>getComputedStyle(document.querySelector(s)).color)""")
+>       assert all(color != 'rgb(255, 255, 255)' for color in colors)
+E       assert False
+E        +  where False = all(<generator object test_light_summary_keeps_navigation_and_weather_text_readable.<locals>.<genexpr> at 0x10d113030>)
+
+tests/e2e/test_summary_design.py:52: AssertionError
+=========================== short test summary info ============================
+FAILED tests/e2e/test_summary_design.py::test_light_summary_keeps_navigation_and_weather_text_readable
+1 failed, 3 deselected in 10.55s

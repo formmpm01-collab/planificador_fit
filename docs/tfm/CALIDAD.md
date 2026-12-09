@@ -11,11 +11,11 @@ El [temario público](https://thebigschool.com/master-desarrollo-con-ia/) incluy
 | Nivel | Casos | Límite y ejemplos |
 |---|---:|---|
 | Unitarias | 48 | Reglas puras sin HTTP ni BD: volumen, nutrientes, fechas e informe |
-| Componentes | 60 | Archivos, vault, llaveros simulados, SMTP simulado y empaquetado |
+| Componentes | 61 | Archivos, vault, llaveros simulados, SMTP simulado y empaquetado |
 | Integración | 107 | HTTP/autenticación, servicios y BD real: aislamiento, auditoría y transacciones |
 | Sistema | 4 | Procesos/runtime, demo aislada, carrera entre escrituras y latencia |
 | E2E | 16 | Navegador/SPA contra servidor migrado: entrenamiento, tareas, XSS, teclado y recuperación |
-| **Total** | **235** | **Pasan sin fallos ni omisiones con `--run-e2e`** |
+| **Total** | **236** | **Pasan sin fallos ni omisiones con `--run-e2e`** |
 
 Ejecución completa el 06/12 sobre el árbol de trabajo 1.2.0, sin atribuirla a un commit publicado. Cobertura de líneas Python **87,07 %**, 2.780 de 3.193; puerta CI **80 %**. No es cobertura JavaScript ni de todos los adaptadores nativos. Los **107 casos de integración pasan también en PostgreSQL 17** desechable; no se suman otra vez. Nunca apuntar `TEST_DATABASE_URL` a datos reales: las fixtures borran tablas.
 

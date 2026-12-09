@@ -14,6 +14,7 @@ from app.core.security import hasher, digest, token, access_token
 from app.core.config import get_settings
 from app.domain.time import now, aware
 from app.domain.errors import DomainError
+from app.services.municipalities import municipality
 from app.services.password_reset import reset_link, send as send_reset
 
 router = APIRouter(prefix="/api", tags=["Identidad"])
@@ -24,6 +25,16 @@ class Register(Input):
     email: EmailStr
     password: str = Field(min_length=12, max_length=128)
     name: str = Field(min_length=1, max_length=100)
+
+
+    municipality: str | None = Field(default=None,pattern=r"^\d{5}$")
+
+    @field_validator('municipality')
+    @classmethod
+    def known_municipality(cls,value):
+        if value is not None:
+            municipality(value)
+        return value
 
 
 class Login(Input):
@@ -89,6 +100,8 @@ def register(body: Register, db: DB, response: Response):
         email=body.email.lower(),
         name=body.name,
         password_hash=hasher.hash(body.password),
+        weather_municipality=body.municipality,
+        weather_version=1 if body.municipality else 0,
     )
     db.add(user)
     try:

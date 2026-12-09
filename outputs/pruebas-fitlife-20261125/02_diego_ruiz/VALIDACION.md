@@ -14,3 +14,11 @@ Ejecutada el **25/11/2026** en una base SQLite temporal independiente, con migra
 - Excel sin fórmulas ni macros y por debajo de 2 MB. Las hojas se renderizan para revisar su presentación.
 
 Esta validación usa API/TestClient y SQLite. No vuelve a ejecutar toda la suite del producto ni acredita nuevos recorridos de navegador, APK, simulador o dispositivo físico. No cambia código de aplicación ni reconstruye binarios. Las pruebas nativas siguen teniendo el alcance documentado en el proyecto.
+
+## Repetición con FitLife 1.2.0 — 06/12/2026
+
+Este perfil pasa de nuevo con sus archivos originales: restauración e idempotencia, tres Excel importables, rechazo del Excel de referencia, cálculos, entrenamiento/comida, tareas y compra, hábitos, favoritos, copia semanal y ventana de hoy más dos días en su zona. El ejecutable macOS conserva identidad y actividad al reiniciar. La SPA se recorre en Chromium conectado a ese backend, en claro/oscuro. No es automatización de la ventana pywebview.
+
+La revisión conjunta prueba las 20 lecturas cruzadas entre los cinco perfiles, rechazadas. Se conserva el histórico de noviembre y se añaden datos temporales actuales solo durante la prueba. No se modifican los Excel ni la copia original, ni tus cuentas personales. Android/iOS se probarán después. El envío real Groq requiere clave gratuita y no está acreditado. Informe: `docs/PRUEBAS_ESCRITORIO_20261206.md`.
+
+El paquete incorpora `.gitattributes` en el repositorio para impedir conversión CRLF de las copias cifradas y estabilizar hashes de textos en Windows. Se ha probado un checkout temporal con `core.autocrlf=true`.

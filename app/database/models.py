@@ -17,6 +17,8 @@ class User(Base):
     password_hash: Mapped[str] = mapped_column(Text)
     name: Mapped[str] = mapped_column(String(100))
     timezone: Mapped[str] = mapped_column(String(80), default="Europe/Madrid")
+    weather_municipality: Mapped[str | None] = mapped_column(String(5), nullable=True)
+    weather_version: Mapped[int] = mapped_column(default=0, server_default="0")
     created_at: Mapped[datetime] = mapped_column(default=now)
 
 

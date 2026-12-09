@@ -1,0 +1,312 @@
+FFFFFF                                                                   [100%]
+=================================== FAILURES ===================================
+_ test_integrated_header_has_a_prominent_accessible_purchase_notice[320-light] _
+
+browser_page = <Page url='http://127.0.0.1:55033/#summary'>
+live_app = 'http://127.0.0.1:55033', width = 320, theme = 'light'
+
+    @pytest.mark.parametrize('width,theme',[(320,'light'),(390,'dark'),(1440,'light'),(1440,'dark'),(2560,'light'),(2560,'dark')])
+    def test_integrated_header_has_a_prominent_accessible_purchase_notice(browser_page,live_app,width,theme):
+        page=browser_page
+        page.set_viewport_size({'width':width,'height':1000})
+        page.evaluate('(theme)=>document.documentElement.dataset.bsTheme=theme',theme)
+        def summary(route):
+            response=route.fetch()
+            body=response.json()
+            body['shopping']={'pending_count':17,'pending':[]}
+            route.fulfill(response=response,json=body)
+        page.route('**/api/summary/today',summary)
+        page.goto(live_app+'/#summary')
+>       expect(page.locator('.summary-top')).to_have_css('border-top-style','solid')
+E       AssertionError: Locator expected to have CSS 'solid'
+E       Actual value: none 
+E       Call log:
+E         - Expect "to_have_css" locator(".summary-top") with timeout 5000ms
+E         - waiting for locator(".summary-top")
+E           13 × locator resolved to <div class="summary-top">…</div>
+E              - unexpected value "none"
+E       
+E       Aria snapshot:
+E       - text: TU BIENESTAR, DÍA A DÍA
+E       - heading "Hola, Alex ✨" [level=1]
+E       - paragraph: Tu día de un vistazo · mar, 8 de diciembre
+E       - navigation "Acciones del día":
+E         - button "↗ Entrenar ahora"
+E         - link "◉ Registrar comida":
+E           - /url: "#nutrition"
+E         - button "Crear tarea rápida": ＋ Tarea
+E         - link "🛒 Mi compra (17)":
+E           - /url: "#shopping"
+E       - status:
+E         - strong: Te queda compra pendiente
+E         - paragraph: Tienes 17 artículos por comprar.
+E         - link "Ver mi compra":
+E           - /url: "#shopping"
+E         - button "Cerrar aviso de compra": ×
+E       - region "Progreso semanal":
+E         - heading "Tu semana, de un vistazo" [level=2]
+E         - button "Ver evolución semanal": Ver evolución ↗
+E         - link "Metas":
+E           - /url: "#settings"
+E         - article
+E         - article
+E         - article
+
+tests/e2e/test_summary_header.py:17: AssertionError
+_ test_integrated_header_has_a_prominent_accessible_purchase_notice[390-dark] __
+
+browser_page = <Page url='http://127.0.0.1:55042/#summary'>
+live_app = 'http://127.0.0.1:55042', width = 390, theme = 'dark'
+
+    @pytest.mark.parametrize('width,theme',[(320,'light'),(390,'dark'),(1440,'light'),(1440,'dark'),(2560,'light'),(2560,'dark')])
+    def test_integrated_header_has_a_prominent_accessible_purchase_notice(browser_page,live_app,width,theme):
+        page=browser_page
+        page.set_viewport_size({'width':width,'height':1000})
+        page.evaluate('(theme)=>document.documentElement.dataset.bsTheme=theme',theme)
+        def summary(route):
+            response=route.fetch()
+            body=response.json()
+            body['shopping']={'pending_count':17,'pending':[]}
+            route.fulfill(response=response,json=body)
+        page.route('**/api/summary/today',summary)
+        page.goto(live_app+'/#summary')
+>       expect(page.locator('.summary-top')).to_have_css('border-top-style','solid')
+E       AssertionError: Locator expected to have CSS 'solid'
+E       Actual value: none 
+E       Call log:
+E         - Expect "to_have_css" locator(".summary-top") with timeout 5000ms
+E         - waiting for locator(".summary-top")
+E           13 × locator resolved to <div class="summary-top">…</div>
+E              - unexpected value "none"
+E       
+E       Aria snapshot:
+E       - text: TU BIENESTAR, DÍA A DÍA
+E       - heading "Hola, Alex ✨" [level=1]
+E       - paragraph: Tu día de un vistazo · mar, 8 de diciembre
+E       - navigation "Acciones del día":
+E         - button "↗ Entrenar ahora"
+E         - link "◉ Registrar comida":
+E           - /url: "#nutrition"
+E         - button "Crear tarea rápida": ＋ Tarea
+E         - link "🛒 Mi compra (17)":
+E           - /url: "#shopping"
+E       - status:
+E         - strong: Te queda compra pendiente
+E         - paragraph: Tienes 17 artículos por comprar.
+E         - link "Ver mi compra":
+E           - /url: "#shopping"
+E         - button "Cerrar aviso de compra": ×
+E       - region "Progreso semanal":
+E         - heading "Tu semana, de un vistazo" [level=2]
+E         - button "Ver evolución semanal": Ver evolución ↗
+E         - link "Metas":
+E           - /url: "#settings"
+E         - article
+E         - article
+E         - article
+
+tests/e2e/test_summary_header.py:17: AssertionError
+_ test_integrated_header_has_a_prominent_accessible_purchase_notice[1440-light] _
+
+browser_page = <Page url='http://127.0.0.1:55051/#summary'>
+live_app = 'http://127.0.0.1:55051', width = 1440, theme = 'light'
+
+    @pytest.mark.parametrize('width,theme',[(320,'light'),(390,'dark'),(1440,'light'),(1440,'dark'),(2560,'light'),(2560,'dark')])
+    def test_integrated_header_has_a_prominent_accessible_purchase_notice(browser_page,live_app,width,theme):
+        page=browser_page
+        page.set_viewport_size({'width':width,'height':1000})
+        page.evaluate('(theme)=>document.documentElement.dataset.bsTheme=theme',theme)
+        def summary(route):
+            response=route.fetch()
+            body=response.json()
+            body['shopping']={'pending_count':17,'pending':[]}
+            route.fulfill(response=response,json=body)
+        page.route('**/api/summary/today',summary)
+        page.goto(live_app+'/#summary')
+>       expect(page.locator('.summary-top')).to_have_css('border-top-style','solid')
+E       AssertionError: Locator expected to have CSS 'solid'
+E       Actual value: none 
+E       Call log:
+E         - Expect "to_have_css" locator(".summary-top") with timeout 5000ms
+E         - waiting for locator(".summary-top")
+E           13 × locator resolved to <div class="summary-top">…</div>
+E              - unexpected value "none"
+E       
+E       Aria snapshot:
+E       - heading "Hola, Alex ✨" [level=1]
+E       - paragraph: Tu día de un vistazo · mar, 8 de diciembre
+E       - navigation "Acciones del día":
+E         - button "↗ Entrenar ahora"
+E         - link "◉ Registrar comida":
+E           - /url: "#nutrition"
+E         - button "Crear tarea rápida": ＋ Tarea
+E       - status:
+E         - paragraph: Tienes 17 artículos por comprar.
+E         - link "Ver mi compra":
+E           - /url: "#shopping"
+E         - button "Cerrar aviso de compra": ×
+E       - region "Progreso semanal":
+E         - heading "Tu semana, de un vistazo" [level=2]
+E         - button "Ver evolución semanal": Ver evolución ↗
+E         - link "Metas":
+E           - /url: "#settings"
+E         - article
+E         - article
+E         - article
+
+tests/e2e/test_summary_header.py:17: AssertionError
+_ test_integrated_header_has_a_prominent_accessible_purchase_notice[1440-dark] _
+
+browser_page = <Page url='http://127.0.0.1:55060/#summary'>
+live_app = 'http://127.0.0.1:55060', width = 1440, theme = 'dark'
+
+    @pytest.mark.parametrize('width,theme',[(320,'light'),(390,'dark'),(1440,'light'),(1440,'dark'),(2560,'light'),(2560,'dark')])
+    def test_integrated_header_has_a_prominent_accessible_purchase_notice(browser_page,live_app,width,theme):
+        page=browser_page
+        page.set_viewport_size({'width':width,'height':1000})
+        page.evaluate('(theme)=>document.documentElement.dataset.bsTheme=theme',theme)
+        def summary(route):
+            response=route.fetch()
+            body=response.json()
+            body['shopping']={'pending_count':17,'pending':[]}
+            route.fulfill(response=response,json=body)
+        page.route('**/api/summary/today',summary)
+        page.goto(live_app+'/#summary')
+>       expect(page.locator('.summary-top')).to_have_css('border-top-style','solid')
+E       AssertionError: Locator expected to have CSS 'solid'
+E       Actual value: none 
+E       Call log:
+E         - Expect "to_have_css" locator(".summary-top") with timeout 5000ms
+E         - waiting for locator(".summary-top")
+E           13 × locator resolved to <div class="summary-top">…</div>
+E              - unexpected value "none"
+E       
+E       Aria snapshot:
+E       - heading "Hola, Alex ✨" [level=1]
+E       - paragraph: Tu día de un vistazo · mar, 8 de diciembre
+E       - navigation "Acciones del día":
+E         - button "↗ Entrenar ahora"
+E         - link "◉ Registrar comida":
+E           - /url: "#nutrition"
+E         - button "Crear tarea rápida": ＋ Tarea
+E       - status:
+E         - paragraph: Tienes 17 artículos por comprar.
+E         - link "Ver mi compra":
+E           - /url: "#shopping"
+E         - button "Cerrar aviso de compra": ×
+E       - region "Progreso semanal":
+E         - heading "Tu semana, de un vistazo" [level=2]
+E         - button "Ver evolución semanal": Ver evolución ↗
+E         - link "Metas":
+E           - /url: "#settings"
+E         - article
+E         - article
+E         - article
+
+tests/e2e/test_summary_header.py:17: AssertionError
+_ test_integrated_header_has_a_prominent_accessible_purchase_notice[2560-light] _
+
+browser_page = <Page url='http://127.0.0.1:55069/#summary'>
+live_app = 'http://127.0.0.1:55069', width = 2560, theme = 'light'
+
+    @pytest.mark.parametrize('width,theme',[(320,'light'),(390,'dark'),(1440,'light'),(1440,'dark'),(2560,'light'),(2560,'dark')])
+    def test_integrated_header_has_a_prominent_accessible_purchase_notice(browser_page,live_app,width,theme):
+        page=browser_page
+        page.set_viewport_size({'width':width,'height':1000})
+        page.evaluate('(theme)=>document.documentElement.dataset.bsTheme=theme',theme)
+        def summary(route):
+            response=route.fetch()
+            body=response.json()
+            body['shopping']={'pending_count':17,'pending':[]}
+            route.fulfill(response=response,json=body)
+        page.route('**/api/summary/today',summary)
+        page.goto(live_app+'/#summary')
+>       expect(page.locator('.summary-top')).to_have_css('border-top-style','solid')
+E       AssertionError: Locator expected to have CSS 'solid'
+E       Actual value: none 
+E       Call log:
+E         - Expect "to_have_css" locator(".summary-top") with timeout 5000ms
+E         - waiting for locator(".summary-top")
+E           13 × locator resolved to <div class="summary-top">…</div>
+E              - unexpected value "none"
+E       
+E       Aria snapshot:
+E       - heading "Hola, Alex ✨" [level=1]
+E       - paragraph: Tu día de un vistazo · mar, 8 de diciembre
+E       - navigation "Acciones del día":
+E         - button "↗ Entrenar ahora"
+E         - link "◉ Registrar comida":
+E           - /url: "#nutrition"
+E         - button "Crear tarea rápida": ＋ Tarea
+E       - status:
+E         - paragraph: Tienes 17 artículos por comprar.
+E         - link "Ver mi compra":
+E           - /url: "#shopping"
+E         - button "Cerrar aviso de compra": ×
+E       - region "Progreso semanal":
+E         - heading "Tu semana, de un vistazo" [level=2]
+E         - button "Ver evolución semanal": Ver evolución ↗
+E         - link "Metas":
+E           - /url: "#settings"
+E         - article
+E         - article
+E         - article
+
+tests/e2e/test_summary_header.py:17: AssertionError
+_ test_integrated_header_has_a_prominent_accessible_purchase_notice[2560-dark] _
+
+browser_page = <Page url='http://127.0.0.1:55079/#summary'>
+live_app = 'http://127.0.0.1:55079', width = 2560, theme = 'dark'
+
+    @pytest.mark.parametrize('width,theme',[(320,'light'),(390,'dark'),(1440,'light'),(1440,'dark'),(2560,'light'),(2560,'dark')])
+    def test_integrated_header_has_a_prominent_accessible_purchase_notice(browser_page,live_app,width,theme):
+        page=browser_page
+        page.set_viewport_size({'width':width,'height':1000})
+        page.evaluate('(theme)=>document.documentElement.dataset.bsTheme=theme',theme)
+        def summary(route):
+            response=route.fetch()
+            body=response.json()
+            body['shopping']={'pending_count':17,'pending':[]}
+            route.fulfill(response=response,json=body)
+        page.route('**/api/summary/today',summary)
+        page.goto(live_app+'/#summary')
+>       expect(page.locator('.summary-top')).to_have_css('border-top-style','solid')
+E       AssertionError: Locator expected to have CSS 'solid'
+E       Actual value: none 
+E       Call log:
+E         - Expect "to_have_css" locator(".summary-top") with timeout 5000ms
+E         - waiting for locator(".summary-top")
+E           13 × locator resolved to <div class="summary-top">…</div>
+E              - unexpected value "none"
+E       
+E       Aria snapshot:
+E       - heading "Hola, Alex ✨" [level=1]
+E       - paragraph: Tu día de un vistazo · mar, 8 de diciembre
+E       - navigation "Acciones del día":
+E         - button "↗ Entrenar ahora"
+E         - link "◉ Registrar comida":
+E           - /url: "#nutrition"
+E         - button "Crear tarea rápida": ＋ Tarea
+E       - status:
+E         - paragraph: Tienes 17 artículos por comprar.
+E         - link "Ver mi compra":
+E           - /url: "#shopping"
+E         - button "Cerrar aviso de compra": ×
+E       - region "Progreso semanal":
+E         - heading "Tu semana, de un vistazo" [level=2]
+E         - button "Ver evolución semanal": Ver evolución ↗
+E         - link "Metas":
+E           - /url: "#settings"
+E         - article
+E         - article
+E         - article
+
+tests/e2e/test_summary_header.py:17: AssertionError
+=========================== short test summary info ============================
+FAILED tests/e2e/test_summary_header.py::test_integrated_header_has_a_prominent_accessible_purchase_notice[320-light]
+FAILED tests/e2e/test_summary_header.py::test_integrated_header_has_a_prominent_accessible_purchase_notice[390-dark]
+FAILED tests/e2e/test_summary_header.py::test_integrated_header_has_a_prominent_accessible_purchase_notice[1440-light]
+FAILED tests/e2e/test_summary_header.py::test_integrated_header_has_a_prominent_accessible_purchase_notice[1440-dark]
+FAILED tests/e2e/test_summary_header.py::test_integrated_header_has_a_prominent_accessible_purchase_notice[2560-light]
+FAILED tests/e2e/test_summary_header.py::test_integrated_header_has_a_prominent_accessible_purchase_notice[2560-dark]
+6 failed in 38.49s

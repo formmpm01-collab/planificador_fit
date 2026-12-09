@@ -1,0 +1,1 @@
+Browser smoke passed: goals, habits, favorites, copy week, filters, reminders, encrypted backups, offline unlock, password changes and recovery, Excel, shopping, CRUD, calendar, themes/mobile/keyboard.

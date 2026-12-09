@@ -1,0 +1,33 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_ test_integrated_header_has_a_prominent_accessible_purchase_notice[320-light] _
+
+browser_page = <Page url='http://127.0.0.1:56006/#summary'>
+live_app = 'http://127.0.0.1:56006', width = 320, theme = 'light'
+
+    @pytest.mark.parametrize('width,theme',[(320,'light'),(390,'dark'),(1440,'light'),(1440,'dark'),(2560,'light'),(2560,'dark')])
+    def test_integrated_header_has_a_prominent_accessible_purchase_notice(browser_page,live_app,width,theme):
+        page=browser_page
+        page.set_viewport_size({'width':width,'height':1000})
+        page.evaluate('(theme)=>document.documentElement.dataset.bsTheme=theme',theme)
+        def summary(route):
+            response=route.fetch()
+            body=response.json()
+            body['shopping']={'pending_count':17,'pending':[]}
+            route.fulfill(response=response,json=body)
+        page.route('**/api/summary/today',summary)
+        page.goto(live_app+'/#summary')
+        expect(page.locator('.summary-top')).to_have_css('border-top-style','solid')
+        expect(page.locator('.summary-top .goal-card').first).to_have_css('background-color','rgba(0, 0, 0, 0)')
+        notice=page.locator('#shopping-notice')
+        expect(notice.locator('.shopping-notice-count')).to_have_text('17')
+        assert notice.locator('.shopping-notice-count').evaluate('(element)=>parseFloat(getComputedStyle(element).fontSize)')>=22
+        expect(notice.locator('strong')).to_be_visible()
+        if width<=390:
+>           assert notice.locator('strong').bounding_box()['height']<=30
+E           assert 46.5 <= 30
+
+tests/e2e/test_summary_header.py:24: AssertionError
+=========================== short test summary info ============================
+FAILED tests/e2e/test_summary_header.py::test_integrated_header_has_a_prominent_accessible_purchase_notice[320-light]
+1 failed, 5 deselected in 6.24s

@@ -1,0 +1,8 @@
+{
+  "platform": "Android debug WebView emulator-5556",
+  "native_permission_dialog": true,
+  "denied_location_manual_fallback": true,
+  "registered_municipality_persisted": true,
+  "weather_panel_visible": true,
+  "no_horizontal_overflow": true
+}

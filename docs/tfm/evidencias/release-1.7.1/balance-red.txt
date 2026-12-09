@@ -1,0 +1,136 @@
+FFFF                                                                     [100%]
+=================================== FAILURES ===================================
+__ test_week_sits_beside_greeting_and_training_uses_its_space[light-1440-900] __
+
+browser_page = <Page url='http://127.0.0.1:53624/#summary'>
+live_app = 'http://127.0.0.1:53624'
+live_api = <httpx.Client object at 0x10d602510>, width = 1440, height = 900
+theme = 'light'
+
+    @pytest.mark.parametrize('width,height',[(1440,900),(2560,1440)])
+    @pytest.mark.parametrize('theme',['light','dark'])
+    def test_week_sits_beside_greeting_and_training_uses_its_space(browser_page,live_app,live_api,width,height,theme):
+        page=browser_page
+        routine=live_api.post('/api/routine',json={'title':'Fuerza equilibrada','week_start':'2026-12-07','active':True,'days':[{'day':2,'exercises':[{'name':f'Ejercicio de equilibrio {i}','sets':3,'reps':10,'weight_kg':20,'rest_seconds':60} for i in range(5)]}]})
+        routine.raise_for_status()
+        page.set_viewport_size({'width':width,'height':height})
+        page.evaluate('(theme)=>document.documentElement.dataset.bsTheme=theme',theme)
+        page.goto(live_app+'/#summary')
+        page.get_by_label('Rutina para entrenar',exact=True).select_option(routine.json()['id'])
+        page.get_by_label('Día de la rutina',exact=True).select_option('2')
+        greeting=page.locator('.summary-greeting').bounding_box()
+        week=page.locator('#weekly-progress').bounding_box()
+>       assert week['x']>=greeting['x']+greeting['width']
+E       assert 210 >= (210 + 1210)
+
+tests/e2e/test_summary_balance.py:18: AssertionError
+---------------------------- Captured stderr setup -----------------------------
+HTTP Request: POST http://127.0.0.1:53624/api/auth/login "HTTP/1.1 200 OK"
+------------------------------ Captured log setup ------------------------------
+INFO     httpx:_client.py:1025 HTTP Request: POST http://127.0.0.1:53624/api/auth/login "HTTP/1.1 200 OK"
+----------------------------- Captured stderr call -----------------------------
+HTTP Request: POST http://127.0.0.1:53624/api/routine "HTTP/1.1 201 Created"
+------------------------------ Captured log call -------------------------------
+INFO     httpx:_client.py:1025 HTTP Request: POST http://127.0.0.1:53624/api/routine "HTTP/1.1 201 Created"
+_ test_week_sits_beside_greeting_and_training_uses_its_space[light-2560-1440] __
+
+browser_page = <Page url='http://127.0.0.1:53633/#summary'>
+live_app = 'http://127.0.0.1:53633'
+live_api = <httpx.Client object at 0x10d6d7390>, width = 2560, height = 1440
+theme = 'light'
+
+    @pytest.mark.parametrize('width,height',[(1440,900),(2560,1440)])
+    @pytest.mark.parametrize('theme',['light','dark'])
+    def test_week_sits_beside_greeting_and_training_uses_its_space(browser_page,live_app,live_api,width,height,theme):
+        page=browser_page
+        routine=live_api.post('/api/routine',json={'title':'Fuerza equilibrada','week_start':'2026-12-07','active':True,'days':[{'day':2,'exercises':[{'name':f'Ejercicio de equilibrio {i}','sets':3,'reps':10,'weight_kg':20,'rest_seconds':60} for i in range(5)]}]})
+        routine.raise_for_status()
+        page.set_viewport_size({'width':width,'height':height})
+        page.evaluate('(theme)=>document.documentElement.dataset.bsTheme=theme',theme)
+        page.goto(live_app+'/#summary')
+        page.get_by_label('Rutina para entrenar',exact=True).select_option(routine.json()['id'])
+        page.get_by_label('Día de la rutina',exact=True).select_option('2')
+        greeting=page.locator('.summary-greeting').bounding_box()
+        week=page.locator('#weekly-progress').bounding_box()
+>       assert week['x']>=greeting['x']+greeting['width']
+E       assert 210 >= (210 + 2330)
+
+tests/e2e/test_summary_balance.py:18: AssertionError
+---------------------------- Captured stderr setup -----------------------------
+HTTP Request: POST http://127.0.0.1:53633/api/auth/login "HTTP/1.1 200 OK"
+------------------------------ Captured log setup ------------------------------
+INFO     httpx:_client.py:1025 HTTP Request: POST http://127.0.0.1:53633/api/auth/login "HTTP/1.1 200 OK"
+----------------------------- Captured stderr call -----------------------------
+HTTP Request: POST http://127.0.0.1:53633/api/routine "HTTP/1.1 201 Created"
+------------------------------ Captured log call -------------------------------
+INFO     httpx:_client.py:1025 HTTP Request: POST http://127.0.0.1:53633/api/routine "HTTP/1.1 201 Created"
+__ test_week_sits_beside_greeting_and_training_uses_its_space[dark-1440-900] ___
+
+browser_page = <Page url='http://127.0.0.1:53642/#summary'>
+live_app = 'http://127.0.0.1:53642'
+live_api = <httpx.Client object at 0x10d6d74d0>, width = 1440, height = 900
+theme = 'dark'
+
+    @pytest.mark.parametrize('width,height',[(1440,900),(2560,1440)])
+    @pytest.mark.parametrize('theme',['light','dark'])
+    def test_week_sits_beside_greeting_and_training_uses_its_space(browser_page,live_app,live_api,width,height,theme):
+        page=browser_page
+        routine=live_api.post('/api/routine',json={'title':'Fuerza equilibrada','week_start':'2026-12-07','active':True,'days':[{'day':2,'exercises':[{'name':f'Ejercicio de equilibrio {i}','sets':3,'reps':10,'weight_kg':20,'rest_seconds':60} for i in range(5)]}]})
+        routine.raise_for_status()
+        page.set_viewport_size({'width':width,'height':height})
+        page.evaluate('(theme)=>document.documentElement.dataset.bsTheme=theme',theme)
+        page.goto(live_app+'/#summary')
+        page.get_by_label('Rutina para entrenar',exact=True).select_option(routine.json()['id'])
+        page.get_by_label('Día de la rutina',exact=True).select_option('2')
+        greeting=page.locator('.summary-greeting').bounding_box()
+        week=page.locator('#weekly-progress').bounding_box()
+>       assert week['x']>=greeting['x']+greeting['width']
+E       assert 210 >= (210 + 1210)
+
+tests/e2e/test_summary_balance.py:18: AssertionError
+---------------------------- Captured stderr setup -----------------------------
+HTTP Request: POST http://127.0.0.1:53642/api/auth/login "HTTP/1.1 200 OK"
+------------------------------ Captured log setup ------------------------------
+INFO     httpx:_client.py:1025 HTTP Request: POST http://127.0.0.1:53642/api/auth/login "HTTP/1.1 200 OK"
+----------------------------- Captured stderr call -----------------------------
+HTTP Request: POST http://127.0.0.1:53642/api/routine "HTTP/1.1 201 Created"
+------------------------------ Captured log call -------------------------------
+INFO     httpx:_client.py:1025 HTTP Request: POST http://127.0.0.1:53642/api/routine "HTTP/1.1 201 Created"
+__ test_week_sits_beside_greeting_and_training_uses_its_space[dark-2560-1440] __
+
+browser_page = <Page url='http://127.0.0.1:53651/#summary'>
+live_app = 'http://127.0.0.1:53651'
+live_api = <httpx.Client object at 0x10d81a9e0>, width = 2560, height = 1440
+theme = 'dark'
+
+    @pytest.mark.parametrize('width,height',[(1440,900),(2560,1440)])
+    @pytest.mark.parametrize('theme',['light','dark'])
+    def test_week_sits_beside_greeting_and_training_uses_its_space(browser_page,live_app,live_api,width,height,theme):
+        page=browser_page
+        routine=live_api.post('/api/routine',json={'title':'Fuerza equilibrada','week_start':'2026-12-07','active':True,'days':[{'day':2,'exercises':[{'name':f'Ejercicio de equilibrio {i}','sets':3,'reps':10,'weight_kg':20,'rest_seconds':60} for i in range(5)]}]})
+        routine.raise_for_status()
+        page.set_viewport_size({'width':width,'height':height})
+        page.evaluate('(theme)=>document.documentElement.dataset.bsTheme=theme',theme)
+        page.goto(live_app+'/#summary')
+        page.get_by_label('Rutina para entrenar',exact=True).select_option(routine.json()['id'])
+        page.get_by_label('Día de la rutina',exact=True).select_option('2')
+        greeting=page.locator('.summary-greeting').bounding_box()
+        week=page.locator('#weekly-progress').bounding_box()
+>       assert week['x']>=greeting['x']+greeting['width']
+E       assert 210 >= (210 + 2330)
+
+tests/e2e/test_summary_balance.py:18: AssertionError
+---------------------------- Captured stderr setup -----------------------------
+HTTP Request: POST http://127.0.0.1:53651/api/auth/login "HTTP/1.1 200 OK"
+------------------------------ Captured log setup ------------------------------
+INFO     httpx:_client.py:1025 HTTP Request: POST http://127.0.0.1:53651/api/auth/login "HTTP/1.1 200 OK"
+----------------------------- Captured stderr call -----------------------------
+HTTP Request: POST http://127.0.0.1:53651/api/routine "HTTP/1.1 201 Created"
+------------------------------ Captured log call -------------------------------
+INFO     httpx:_client.py:1025 HTTP Request: POST http://127.0.0.1:53651/api/routine "HTTP/1.1 201 Created"
+=========================== short test summary info ============================
+FAILED tests/e2e/test_summary_balance.py::test_week_sits_beside_greeting_and_training_uses_its_space[light-1440-900]
+FAILED tests/e2e/test_summary_balance.py::test_week_sits_beside_greeting_and_training_uses_its_space[light-2560-1440]
+FAILED tests/e2e/test_summary_balance.py::test_week_sits_beside_greeting_and_training_uses_its_space[dark-1440-900]
+FAILED tests/e2e/test_summary_balance.py::test_week_sits_beside_greeting_and_training_uses_its_space[dark-2560-1440]
+4 failed in 6.08s

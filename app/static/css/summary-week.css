@@ -1,0 +1,107 @@
+/* Weekly snapshot: local component styles, independent of the detailed goal cards. */
+#weekly-progress .week-overview {margin:0;color:var(--ink);font-variant-numeric:tabular-nums;}
+#weekly-progress .week-heading {display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 16px;}
+#weekly-progress .week-heading h2 {margin:0;font-size:13px;font-weight:600;letter-spacing:-.15px;}
+#weekly-progress .week-tools {display:flex;align-items:center;gap:8px;flex-shrink:0;}
+#weekly-progress .week-tools button,#weekly-progress .week-tools>a {display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:28px;padding:4px 6px;font-size:11px;font-weight:500;color:var(--muted);border-radius:6px;}
+#weekly-progress .week-tools button:hover,#weekly-progress .week-tools>a:hover {background:var(--primary-soft);color:var(--primary);}
+#weekly-progress .week-tools .ui-icon {width:14px;height:14px;}
+#weekly-progress .goal-grid {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;margin:0;background:transparent;}
+#weekly-progress .week-stat {--week-accent:var(--blue);display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto 24px;gap:8px;min-width:0;min-height:0;padding:0;border:0!important;border-radius:0;background:transparent!important;box-shadow:none;overflow:visible;color:var(--ink);}
+#weekly-progress .week-habits {--week-accent:var(--violet);}
+#weekly-progress .week-weight {--week-accent:var(--coral);}
+#weekly-progress .week-stat::before,#weekly-progress .week-stat::after {display:none;}
+#weekly-progress .week-label {display:flex;align-items:center;gap:7px;min-width:0;color:var(--muted);font-size:11px;font-weight:500;line-height:1.4;}
+#weekly-progress .week-symbol {display:inline-flex;align-items:center;color:var(--week-accent);}
+#weekly-progress .week-symbol .ui-icon {width:15px;height:15px;flex-shrink:0;}
+#weekly-progress .week-stat .goal-value {display:flex;align-items:baseline;gap:7px;grid-column:auto;grid-row:auto;margin:0;font-size:29px;font-weight:600;letter-spacing:-.8px;line-height:1.2;white-space:nowrap;}
+#weekly-progress .week-stat .goal-value strong {font:inherit;}
+#weekly-progress .week-stat .goal-value small {font-size:11px;letter-spacing:0;font-weight:400;color:var(--muted);white-space:normal;}
+#weekly-progress .week-stat-foot {display:flex;align-items:center;justify-content:space-between;gap:8px;min-width:0;height:24px;color:var(--muted);font-size:10px;}
+#weekly-progress .week-track {width:100%;max-width:180px;height:4px;border-radius:4px;background:var(--line);overflow:hidden;}
+#weekly-progress .week-track span {display:block;height:100%;border-radius:inherit;background:var(--week-accent);}
+#weekly-progress .week-stat-foot a {display:inline-flex;align-items:center;gap:3px;min-height:24px;font-size:10px;color:var(--primary);white-space:nowrap;}
+#weekly-progress .week-stat-foot a .ui-icon {width:12px;height:12px;}
+#weekly-progress .week-weight-target {white-space:nowrap;font-size:10px;}
+@media (min-width:1180px) and (min-height:650px) {
+ .summary-top {grid-template-columns:minmax(260px,1fr) minmax(0,1fr);gap:36px;}
+ .summary-top>#weekly-progress {align-self:center;justify-self:end;width:100%;max-width:800px;padding-left:28px;border-left:1px solid var(--line);}
+ .summary-greeting .shopping-notice {max-width:680px;}
+}
+@media (min-width:1180px) and (max-width:1550px) and (min-height:650px) {
+ .summary-top {grid-template-columns:minmax(260px,.9fr) minmax(0,1.1fr);gap:24px;}
+ .summary-top>#weekly-progress {padding-left:18px;}
+ #weekly-progress .goal-grid {gap:16px;}
+ #weekly-progress .week-label {font-size:10px;gap:5px;}
+ #weekly-progress .week-stat .goal-value {font-size:26px;gap:5px;}
+ #weekly-progress .week-stat .goal-value small {font-size:10px;}
+ #weekly-progress .week-stat-foot {gap:4px;flex-wrap:wrap;height:auto;min-height:24px;}
+ #weekly-progress .week-weight-target,#weekly-progress .week-stat-foot a {font-size:9px;}
+}
+@media (max-width:1179px),(max-height:649px) {
+ #weekly-progress .week-heading {margin-bottom:14px;gap:8px;}
+ #weekly-progress .week-heading h2 {font-size:13px;}
+ #weekly-progress .week-tools {gap:0;}
+ #weekly-progress .week-tools button,#weekly-progress .week-tools>a {min-height:44px;padding:6px;font-size:10px;}
+ #weekly-progress .week-tools>a {min-width:36px;}
+ #weekly-progress .goal-grid {gap:18px;}
+ #weekly-progress .week-label {font-size:11px;}
+ #weekly-progress .week-stat .goal-value {font-size:26px;}
+}
+@media (max-width:700px) {
+ #weekly-progress .goal-grid {grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:16px;}
+ #weekly-progress .goal-card-weight {grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto auto;gap:5px 12px;padding-top:14px;border-top:1px solid var(--line)!important;}
+ #weekly-progress .goal-card-weight .week-label {grid-column:1;grid-row:1;}
+ #weekly-progress .goal-card-weight .goal-value {grid-column:2;grid-row:1;}
+ #weekly-progress .goal-card-weight .week-stat-foot {grid-column:1/-1;grid-row:2;height:auto;min-height:36px;}
+ #weekly-progress .week-stat-foot a {min-height:36px;}
+ #weekly-progress .week-stat .goal-value {font-size:25px;gap:5px;}
+ #weekly-progress .week-stat .goal-value small {font-size:10px;}
+ #weekly-progress .week-stat .week-label {font-size:10px;}
+}
+/* Reference states: compact greeting with notice; expanded greeting without it. */
+#weekly-progress .week-stat {padding:14px;border:1px solid var(--line)!important;border-radius:12px;background:var(--surface-alt)!important;grid-template-rows:auto auto minmax(24px,auto);overflow:hidden;}
+#weekly-progress .goal-grid {gap:12px;align-items:stretch;}
+#weekly-progress .week-stat .goal-value {font-size:32px;}
+#weekly-progress .week-stat-foot {height:auto;min-height:24px;flex-wrap:wrap;row-gap:4px;align-self:end;}
+#weekly-progress .week-track {max-width:none;}
+#weekly-progress .week-training .week-track span {box-shadow:0 0 8px color-mix(in srgb,var(--week-accent) 24%,transparent);}
+#weekly-progress .week-weight-target {padding:3px 6px;border-radius:5px;background:var(--line);}
+@media (min-width:1180px) and (min-height:650px) {
+ #summary-dashboard .summary-top {height:clamp(208px,23dvh,240px);align-items:center;grid-template-columns:minmax(260px,1fr) minmax(0,1fr);gap:28px;}
+ #summary-dashboard .summary-top>#weekly-progress {align-self:center;max-width:none;padding-left:28px;}
+ #summary-dashboard .summary-greeting .page-heading h1 {white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.12;}
+ #summary-dashboard .summary-greeting .shopping-notice {max-width:none;margin-top:8px;}
+ #summary-dashboard .summary-top:has(#shopping-notice) .page-heading {margin-bottom:8px;}
+ #summary-dashboard .summary-top:has(#shopping-notice) .page-heading h1 {font-size:clamp(24px,1.3vw,30px);}
+ #summary-dashboard .summary-top:has(#shopping-notice) .page-heading p {font-size:12px;margin:4px 0 0;}
+ #summary-dashboard .summary-top:has(#shopping-notice) .quick-actions>a,#summary-dashboard .summary-top:has(#shopping-notice) .quick-actions>button {min-height:32px;padding:6px 10px;font-size:11px;}
+ #summary-dashboard .summary-top:not(:has(#shopping-notice)) .page-heading {margin-bottom:20px;}
+ #summary-dashboard .summary-top:not(:has(#shopping-notice)) .page-heading h1 {font-size:clamp(35px,2.4vw,48px);letter-spacing:-1.3px;}
+ #summary-dashboard .summary-top:not(:has(#shopping-notice)) .page-heading p {font-size:clamp(12px,.8vw,14px);margin:8px 0 0;}
+ #summary-dashboard .summary-top:not(:has(#shopping-notice)) .quick-actions {gap:10px;}
+ #summary-dashboard .summary-top:not(:has(#shopping-notice)) .quick-actions>a,#summary-dashboard .summary-top:not(:has(#shopping-notice)) .quick-actions>button {min-height:46px;padding:10px 14px;font-size:clamp(12px,.8vw,15px);border-radius:10px;}
+ #summary-dashboard .summary-top:not(:has(#shopping-notice)) #choose-summary-training {background:linear-gradient(125deg,#6756df,#7d62ea);border-color:#a89afc66;color:#fff;box-shadow:0 4px 16px #6756df25;}
+}
+@media (min-width:1180px) and (max-width:1550px) and (min-height:650px) {
+ #summary-dashboard .summary-top {gap:18px;padding:12px;}
+ #summary-dashboard .summary-top>#weekly-progress {padding-left:18px;}
+ #weekly-progress .week-stat {padding:10px;gap:6px;}
+ #weekly-progress .goal-grid {gap:10px;}
+ #weekly-progress .week-stat .goal-value {font-size:28px;}
+ #weekly-progress .week-heading {margin-bottom:10px;}
+}
+@media (max-width:1179px),(max-height:649px) {
+ #summary-dashboard .summary-top {height:auto;}
+ #weekly-progress .week-stat {padding:12px;}
+ #weekly-progress .week-stat .goal-value {font-size:26px;}
+ #weekly-progress .goal-card-weight {padding:12px;border-top:1px solid var(--line)!important;}
+}
+@media (min-width:1180px) and (min-height:650px) {
+ .summary-main {grid-template-rows:minmax(0,1.4fr) minmax(0,1fr);}
+}
+@media (max-width:1179px),(max-height:649px) {
+ #summary-dashboard .summary-top:has(#shopping-notice) .page-heading h1 {font-size:clamp(26px,7vw,32px);}
+ #summary-dashboard .summary-top:not(:has(#shopping-notice)) .page-heading h1 {font-size:clamp(32px,8vw,40px);}
+ #summary-dashboard .summary-top:not(:has(#shopping-notice)) #choose-summary-training {background:linear-gradient(125deg,#6756df,#7d62ea);border-color:#a89afc66;color:#fff;}
+}

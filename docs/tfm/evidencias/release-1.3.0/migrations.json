@@ -1,0 +1,15 @@
+{
+  "sqlite": {
+    "empty_to_head": true,
+    "previous_to_head": true,
+    "existing_user_preserved": true,
+    "alembic_check": true
+  },
+  "postgresql": {
+    "empty_to_head": true,
+    "previous_to_head": true,
+    "existing_user_preserved": true,
+    "alembic_check": true
+  },
+  "head": "b130f6e8d502"
+}

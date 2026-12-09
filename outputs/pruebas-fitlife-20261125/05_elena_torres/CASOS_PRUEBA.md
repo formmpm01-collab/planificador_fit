@@ -30,3 +30,15 @@ Completa una fila por caso y plataforma. No marques un caso como probado en iOS/
 | | | | | | |
 
 Para un estado inicial limpio, crea otra cuenta de prueba. Repetir la copia no deshace modificaciones ni sobrescribe datos existentes. El borrado de cuenta es opcional al terminar y requiere contraseña actual y confirmación.
+
+## Casos añadidos para 1.2.0
+
+| Caso | Acción | Resultado esperado y límite |
+|---|---|---|
+| 17 | Abrir Hoy → Tiempo y consultar ciudad | No consulta hasta pulsar; previsión de tres días o error controlado |
+| 18 | Abrir el asistente sin clave | Cinco respuestas restantes y envío desactivado; no solicita datos de tu perfil |
+| 19 | Configurar clave Groq gratuita con contraseña y consentimiento | Clave cifrada; respuesta real pendiente de credenciales para la aceptación |
+| 20 | Repetir favorito, copia semanal y marca de hábito | Sin duplicados de la misma operación |
+| 21 | Crear tareas/avisos para hoy y los tres próximos días | Hoy y dos días más aparecen; el cuarto queda fuera según la zona |
+
+La suite simula proveedores, fallos y agotamiento de cuota. No confundir esos resultados con una llamada real de IA o con aceptación nativa de móviles.

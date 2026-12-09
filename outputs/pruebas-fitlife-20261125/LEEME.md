@@ -40,3 +40,9 @@ No se modifican la app ni sus paquetes. Esta entrega prueba datos/importación m
 ## Integridad
 
 MANIFIESTO_SHA256.json contiene los hashes de los archivos del paquete, excepto el propio manifiesto. El ZIP incluye las cinco carpetas y esta guía, sin bases de datos, logs privados, tokens ni material de firma.
+
+## Revisión 1.2.0 del 06/12/2026
+
+Los cinco escenarios se han repetido con el ejecutable macOS y la suite ampliada. Ver `docs/PRUEBAS_ESCRITORIO_20261206.md` en el repositorio. Los datos de los 20 Excel y cinco copias cifradas permanecen idénticos; se actualizan documentación y manifest, conservando las fechas de referencia. Se añaden instrucciones de tiempo/IA, sin incluir claves ni prometer respuestas reales sin configurarlas. iOS y Android se validarán después.
+
+El repositorio define las copias cifradas como binarias y los textos como LF en `.gitattributes`. Usar un checkout limpio actualizado si Windows alteró previamente las muestras mediante `core.autocrlf`. No modificar ni normalizar manualmente los bytes de una copia cifrada.

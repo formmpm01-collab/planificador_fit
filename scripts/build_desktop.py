@@ -3,6 +3,7 @@
 import subprocess
 import importlib.util
 import sys
+import plistlib
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -28,6 +29,15 @@ def main():
         "scripts/desktop_entry.py",
     ]
     subprocess.run(args, cwd=ROOT, check=True)
+    if sys.platform == 'darwin':
+        bundle = ROOT / 'dist/FitLife.app'
+        info = bundle / 'Contents/Info.plist'
+        values = plistlib.loads(info.read_bytes())
+        usage = 'FitLife solicita ubicación solo cuando eliges usarla para sugerir el municipio del tiempo. Puedes buscarlo manualmente.'
+        values['NSLocationUsageDescription'] = usage
+        values['NSLocationWhenInUseUsageDescription'] = usage
+        info.write_bytes(plistlib.dumps(values))
+        subprocess.run(['/usr/bin/codesign', '--force', '--deep', '--sign', '-', str(bundle)], check=True)
 
 
 if __name__ == "__main__":

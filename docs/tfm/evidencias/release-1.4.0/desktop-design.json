@@ -1,0 +1,28 @@
+{
+  "native_backend": true,
+  "browser": "Chromium",
+  "themes": [
+    "light",
+    "dark"
+  ],
+  "widths": [
+    320,
+    390,
+    430,
+    768,
+    1440,
+    1920
+  ],
+  "routes": [
+    "summary",
+    "routine",
+    "nutrition",
+    "tasks",
+    "shopping",
+    "calendar"
+  ],
+  "checks": 72,
+  "no_horizontal_overflow": true,
+  "temporary_encrypted_vault": true,
+  "physical_device": false
+}

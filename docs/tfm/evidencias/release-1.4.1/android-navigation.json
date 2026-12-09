@@ -1,0 +1,14 @@
+{
+  "version": "1.4.1",
+  "emulator": "emulator-5556",
+  "physical_device": false,
+  "task_list_and_board": true,
+  "task_state_survives_reload": true,
+  "agenda_in_organization": true,
+  "nutrition_today_history_repeat": true,
+  "shopping_notice_dismissal": true,
+  "compact_home": true,
+  "no_horizontal_overflow": true,
+  "synthetic_account_removed": true,
+  "apk_sha256": "287baf4c29b29cfdc5da27bfd64b703cd4419d5ae19227bd3dc8040737882622"
+}

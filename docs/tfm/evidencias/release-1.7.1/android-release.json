@@ -1,0 +1,13 @@
+{
+  "from_version": "1.7.0",
+  "to_version": "1.7.1",
+  "version_code": 20,
+  "signed_release_launch": true,
+  "account_preserved": true,
+  "task_preserved": true,
+  "new_assistant_status": true,
+  "not_debuggable": true,
+  "emulator": "emulator-5556",
+  "physical_device": false,
+  "apk_sha256": "b1b3db74563c1230ee29699392a185f7d7fea6d0ea9c2ebcaaf82992dff5fa87"
+}

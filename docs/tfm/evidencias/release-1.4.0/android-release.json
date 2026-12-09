@@ -1,0 +1,13 @@
+{
+  "from_version": "1.3.1",
+  "to_version": "1.4.0",
+  "version_code": 14,
+  "signed_release_launch": true,
+  "account_preserved": true,
+  "task_preserved": true,
+  "new_assistant_status": true,
+  "not_debuggable": true,
+  "emulator": "emulator-5556",
+  "physical_device": false,
+  "apk_sha256": "7bfb187cde4328a93b3dc39ea4ebe1d8724e27979df304f19acc8ab9c941512e"
+}

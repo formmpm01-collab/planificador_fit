@@ -64,6 +64,8 @@ def main():
         # Synthetic account exists only in this emulator, never in the packaged APK.
         page.get_by_role("button", name="Crear una cuenta").click()
         page.get_by_label("Tu nombre", exact=True).fill("Prueba Android")
+        page.locator('#register-location-query').fill('Madrid')
+        page.locator('#register-location [data-municipality="28079"]').click()
         page.locator("#auth-email").fill("apk-test@example.com")
         page.get_by_label("Contraseña", exact=True).fill("strong-android-test-password")
         close_keyboard(page)
@@ -73,15 +75,20 @@ def main():
         page.get_by_role("button", name="Crear mi cuenta").click()
         expect(page.locator("#shell")).to_be_visible()
         # Exercise the new feature inside the actual Android WebView, not browser emulation.
-        page.locator('#weather-panel > summary').click()
-        with page.expect_response(lambda response: '/api/weather?' in response.url) as weather_response:
-            page.get_by_role('button', name='Consultar previsión', exact=True).click()
+        page.locator('#weather-menu > summary').click()
+        expect(page.locator('#weather-panel')).to_be_visible()
+        with page.expect_response(lambda response: response.url.endswith('/api/weather')) as weather_response:
+            page.get_by_role('button', name='Actualizar', exact=True).click()
         assert weather_response.value.status in (200, 503)
         expect(page.locator('#weather-result')).not_to_be_empty()
-        page.locator('#assistant-panel > summary').click()
+        assert page.locator('#weather-panel').bounding_box()['height'] <= 190
+        page.locator('#weather-panel').screenshot(path=str(ROOT / 'artifacts/android-weather-compact.png'))
+        page.locator('#weather-menu > summary').click()
+        page.get_by_role('button',name='Abrir asistente',exact=True).click()
         expect(page.locator('#assistant-status')).to_contain_text('5 de 5')
         expect(page.locator('#assistant-status')).to_contain_text('Configura una clave')
         expect(page.get_by_role('button', name='Enviar pregunta', exact=True)).to_be_disabled()
+        page.get_by_role('button',name='Cerrar asistente',exact=True).click()
         page.evaluate("""async () => {
             const {api} = await import('/static/js/api.js');
             const routine = await api('/routine',{method:'POST',body:{title:'Rutina Android',week_start:'2026-11-09',days:[{day:1,exercises:[{name:'Sentadilla Android',sets:1,reps:8,weight_kg:20,rest_seconds:1}]}]}});
@@ -177,6 +184,7 @@ def main():
             "emulator": args.serial,
             "airplane_mode": True,
             "registration": True,
+            "compact_weather_max_height_190": True,
             "workout_sets_and_volume": True,
             "shopping_and_task_creation": True,
             "restart_persistence": True,

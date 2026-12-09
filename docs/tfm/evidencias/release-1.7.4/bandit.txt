@@ -1,0 +1,12 @@
+[tester]	WARNING	nosec encountered (B105), but no failed test on file app/api/auth.py:80
+[tester]	WARNING	nosec encountered (B105), but no failed test on file app/api/auth.py:80
+[tester]	WARNING	nosec encountered (B105), but no failed test on file app/api/auth.py:80
+[tester]	WARNING	nosec encountered (B105), but no failed test on file app/api/auth.py:251
+[tester]	WARNING	nosec encountered (B105), but no failed test on file app/api/auth.py:251
+[tester]	WARNING	nosec encountered (B105), but no failed test on file app/api/auth.py:251
+[tester]	WARNING	nosec encountered (B603), but no failed test on file app/core/secret_store.py:134
+[manager]	WARNING	Test in comment: fixed is not a test name or id, ignoring
+[manager]	WARNING	Test in comment: HTTPS is not a test name or id, ignoring
+[manager]	WARNING	Test in comment: origin is not a test name or id, ignoring
+[manager]	WARNING	Test in comment: redirects is not a test name or id, ignoring
+[manager]	WARNING	Test in comment: disabled is not a test name or id, ignoring

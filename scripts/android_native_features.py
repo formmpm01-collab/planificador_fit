@@ -60,6 +60,7 @@ def exercise(page, run):
         document_template(kind, filename)
         origin = page.url.split("/#")[0].rstrip("/")
         page.goto(origin + "/#" + kind)
+        page.locator(".excel-tools > summary").click()
         page.get_by_role("button", name="Subir Excel", exact=True).click()
         page.locator("#excel-file").click()
         tap(description="Show roots")

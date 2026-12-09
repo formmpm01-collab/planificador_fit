@@ -1,0 +1,19 @@
+{
+  "native_download": true,
+  "native_excel_routine_import": true,
+  "native_excel_diet_import": true,
+  "encrypted_backup_roundtrip": true,
+  "native_background_notification": true,
+  "apk_sha256": "c90210d5f52b1e94fdcb625c8dd811cc7584af236e7b342ba87dea1c78a15ed5",
+  "simplified_plan": true,
+  "emulator": "emulator-5556",
+  "airplane_mode": true,
+  "registration": true,
+  "workout_sets_and_volume": true,
+  "shopping_and_task_creation": true,
+  "restart_persistence": true,
+  "offline_recovery_code": true,
+  "account_erasure": true,
+  "managed_history_rewritten": true,
+  "key_metadata_verified": true
+}

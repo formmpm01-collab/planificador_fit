@@ -1,55 +1,38 @@
+import {bindWeather} from './weather-widget.js';
 import {api, session} from './api.js';
 import {esc} from './forms.js';
 
-export function externalServices() {
-  return `<details class="panel" id="weather-panel"><summary>Tiempo para tu actividad al aire libre</summary>
-    <p>Consulta voluntaria a Open-Meteo. Se envían las coordenadas de la ciudad elegida, sin tus registros ni ubicación GPS.</p>
-    <form id="weather-form"><label for="weather-city">Ciudad</label><div class="field-grid">
-    <select id="weather-city" class="form-select"><option value="madrid">Madrid</option><option value="barcelona">Barcelona</option><option value="valencia">Valencia</option><option value="sevilla">Sevilla</option><option value="bilbao">Bilbao</option><option value="las-palmas">Las Palmas de Gran Canaria</option></select>
-    <button class="btn btn-light" type="submit">Consultar previsión</button></div></form>
-    <div id="weather-result" role="status" aria-live="polite"></div>
-    <p class="field-help">Datos de <a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">Open-Meteo</a>, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a>. Sin garantía de exactitud. La consulta requiere Internet.</p></details>
-    <details class="panel" id="assistant-panel"><summary>Asistente opcional · 5 preguntas por cuenta</summary>
-    <p>Preguntas generales mediante Groq. Solo se envía el texto que escribas, sin adjuntar planes, comidas ni datos de tu perfil. No incluyas información personal o de salud. La respuesta puede ser incorrecta.</p>
-    <p id="assistant-status" role="status">Abre este panel para consultar la disponibilidad.</p>
-    <details><summary>Configurar o retirar mi clave de Groq</summary><p>Utiliza un proyecto del plan gratuito. FitLife no activa facturación ni cambia de plan. La clave se cifra en el backend, no se guarda en el navegador ni en copias portables.</p>
-    <form id="assistant-key-form"><label for="assistant-key">Clave API de Groq</label><input id="assistant-key" type="password" class="form-control" autocomplete="off" minlength="20" maxlength="256">
-    <label for="assistant-password">Contraseña actual de FitLife</label><input id="assistant-password" type="password" class="form-control" autocomplete="current-password" required>
-    <label class="mt-3"><input type="checkbox" id="assistant-free"> Confirmo que mi proyecto está en el plan gratuito y no he activado pagos.</label>
-    <div class="heading-actions mt-3"><button class="btn btn-light" type="submit">Guardar clave</button><button class="text-button" type="button" id="assistant-remove-key">Retirar mi clave</button></div></form></details>
-    <form id="assistant-question-form"><label for="assistant-question">Tu pregunta general</label><textarea id="assistant-question" class="form-control" minlength="3" maxlength="1000" rows="3" required></textarea>
-    <label class="mt-3"><input id="assistant-consent" type="checkbox" required> Acepto enviar esta pregunta a Groq según sus <a href="https://console.groq.com/docs/your-data" target="_blank" rel="noopener noreferrer">condiciones de tratamiento de datos</a>.</label>
-    <button class="btn btn-primary mt-3" type="submit">Enviar pregunta</button></form>
-    <div id="assistant-result" role="status" aria-live="polite"></div><div id="assistant-answers"></div>
-    <p class="field-help">Cinco respuestas por cuenta en esta instalación, sin renovación diaria. La cuota gratuita del proveedor se comparte entre sus usuarios y puede agotarse. No hay acciones automáticas ni diagnóstico médico.</p></details>`;
+import {icon} from './icons.js';
+
+export function externalServices({bot=false}={}) {
+  return `<section class="external-services-grid ${bot?'bot-assistant':''}" aria-label="Tiempo y asistente">${bot?'<button type="button" id="assistant-launcher" aria-label="Abrir asistente" aria-controls="assistant-panel" aria-expanded="false">✦ <span>Abrir asistente</span></button>':''}${assistantPanel(bot)}</section>`;
 }
 
-function value(number, unit) {
-  return number == null ? 'No disponible' : `${esc(number)} ${unit}`;
+function panelHeading(glyph, title, subtitle, badge) {
+  return `<summary class="service-heading"><span class="service-symbol">${icon(glyph)}</span><span class="service-heading-copy"><strong>${title}</strong><small>${subtitle}</small></span><span class="service-badge">${badge}</span><span class="service-chevron">${icon('chevron')}</span></summary>`;
 }
 
-function forecastView(data) {
-  return `<h3>${esc(data.city)}</h3><p>${value(data.temperature_c, '°C')} · Viento ${value(data.wind_kmh, 'km/h')}</p>
-    <ul class="detail-list">${data.days.map(day => `<li><strong>${esc(day.date)}</strong>: ${value(day.temperature_min_c, '°C')} / ${value(day.temperature_max_c, '°C')} · Probabilidad de lluvia ${value(day.rain_probability_percent, '%')}</li>`).join('')}</ul>
-    <p class="field-help">Observación: ${esc(new Date(data.observed_at).toLocaleString('es-ES', {timeZone:data.timezone}))}. Consulta: ${esc(new Date(data.retrieved_at).toLocaleString('es-ES'))}${data.cached ? ' · Previsión reutilizada durante un máximo de 10 minutos.' : ''}</p>`;
+function assistantPanel(bot) {
+  return `<details class="external-service assistant-service panel" id="assistant-panel" >
+    ${panelHeading('spark','Asistente FitLife','Un espacio para tus preguntas','IA')}
+    <div class="service-body">${bot?'<button type="button" class="text-button" id="assistant-close" aria-label="Cerrar asistente">×</button>':''}<div class="assistant-availability"><p id="assistant-status" role="status">Abre este panel para consultar la disponibilidad.</p></div>
+    <details class="assistant-connection" id="assistant-config"><summary>${icon('settings')}<span>Conectar o gestionar Groq</span>${icon('chevron')}</summary>
+    <div class="connection-body"><h3>Conecta tu asistente</h3><p>Usa una clave de tu proyecto gratuito de <a href="https://console.groq.com/keys" target="_blank" rel="noopener noreferrer">Groq</a>. La guardamos cifrada en tu instalación.</p>
+    <form id="assistant-key-form"><div class="connection-fields"><div><label class="form-label" for="assistant-key">Clave API de Groq</label><input id="assistant-key" type="password" class="form-control" autocomplete="off" placeholder="gsk_…" minlength="20" maxlength="256"></div>
+    <div><label class="form-label" for="assistant-password">Contraseña actual de FitLife</label><input id="assistant-password" type="password" class="form-control" autocomplete="current-password" required></div></div>
+    <label class="service-check"><input type="checkbox" id="assistant-free"><span>Mi proyecto está en el plan gratuito y no he activado pagos.</span></label>
+    <div class="connection-actions"><button class="btn btn-primary" type="submit">Guardar clave</button><button class="text-button" type="button" id="assistant-remove-key">Retirar mi clave</button></div></form></div></details>
+    <div id="assistant-answers"><div class="service-empty assistant-empty"><span>${icon('spark')}</span><strong>Una idea para avanzar</strong><p>Pregunta sobre organización o bienestar general.</p></div></div>
+    <div class="assistant-suggestions" aria-label="Ideas para preguntar"><button type="button" data-question="¿Cómo puedo organizar mejor mi semana?">Organizar mi semana</button><button type="button" data-question="¿Cómo puedo crear un hábito que se mantenga?">Crear un hábito</button></div>
+    <form id="assistant-question-form"><div class="assistant-composer"><label for="assistant-question">Tu pregunta general</label><textarea id="assistant-question" class="form-control" minlength="3" maxlength="1000" rows="2" placeholder="¿Qué te gustaría aclarar hoy?" required></textarea><div class="composer-actions"><small id="assistant-count">0 / 1000</small><button class="btn btn-primary" type="submit" disabled><span>Enviar pregunta</span>${icon('arrow')}</button></div></div>
+    <label class="service-check assistant-consent"><input id="assistant-consent" type="checkbox" required><span>Acepto enviar esta pregunta a Groq. <a href="https://console.groq.com/docs/your-data" target="_blank" rel="noopener noreferrer">Privacidad</a></span></label></form>
+    <div id="assistant-result" class="service-feedback" role="status" aria-live="polite"></div>
+    <footer class="service-footer"><span>${icon('shield')} Solo se envía lo que escribas</span><details class="service-privacy"><summary>Privacidad y límites</summary><p>No incluyas información personal o de salud. No adjuntamos tu perfil, comidas ni planes. Las respuestas pueden contener errores y no son un diagnóstico ni realizan acciones.</p><p>Cinco respuestas totales por cuenta en esta instalación, sin renovación diaria. La cuota gratuita del proveedor se comparte y puede agotarse. FitLife no activa facturación ni cambia de plan. La clave y las respuestas se cifran y no se incluyen en copias portables.</p></details></footer></div></details>`;
 }
 
 export function bindExternalServices() {
-  const weather = document.querySelector('#weather-form');
-  const owner = session()?.id;
-  if (!weather) return;
-  weather.onsubmit = async event => {
-    event.preventDefault();
-    const result = document.querySelector('#weather-result'), button = event.submitter;
-    button.disabled = true; result.textContent = 'Consultando el tiempo…';
-    try {
-      const data = await api('/weather?city=' + encodeURIComponent(document.querySelector('#weather-city').value));
-      if (result.isConnected && session()?.id === owner) result.innerHTML = forecastView(data);
-    } catch (error) {
-      if (result.isConnected && session()?.id === owner) result.textContent = error.message;
-    } finally {button.disabled = false;}
-  };
-  bindAssistant(owner);
+  bindWeather();
+  if (document.querySelector('#assistant-panel')) bindAssistant(session()?.id);
 }
 
 function bindAssistant(owner) {
@@ -58,15 +41,26 @@ function bindAssistant(owner) {
   const form = panel.querySelector('#assistant-question-form'), keyForm = panel.querySelector('#assistant-key-form');
   const question = panel.querySelector('#assistant-question');
   let operation = null, loading = false;
+  const count = () => {panel.querySelector('#assistant-count').textContent = `${question.value.length} / 1000`;};
+  question.oninput = count;
+  panel.querySelectorAll('[data-question]').forEach(button => {button.onclick = () => {
+    if (loading) return;
+    question.value = button.dataset.question; count(); question.focus();
+  };});
   const valid = () => panel.isConnected && session()?.id === owner;
   const load = async () => {
     const data = await api('/assistant/status');
     if (!valid()) return;
-    status.textContent = `${data.remaining} de ${data.limit} preguntas disponibles. ${data.configured ? 'Groq configurado.' : 'Configura una clave del plan gratuito para empezar.'}`;
+    status.innerHTML = `<span class="assistant-quota">${esc(data.remaining)} de ${esc(data.limit)}<small> preguntas disponibles</small></span><span class="assistant-state">${data.configured ? 'Listo para ayudarte' : 'Configura una clave para empezar'}</span>`;
     form.querySelector('button').disabled = !data.configured || data.remaining === 0;
-    panel.querySelector('#assistant-answers').innerHTML = data.answers.map((entry, i) => `<section class="mt-3"><h3>Consulta ${i + 1}</h3><p style="white-space:pre-wrap">${esc(entry.answer || 'Consulta reservada o en curso. Reintenta el mismo envío si aún tienes el formulario abierto; no se enviará dos veces una consulta ya completada.')}</p></section>`).join('');
+    if (data.answers.length) panel.querySelector('#assistant-answers').innerHTML = [...data.answers].reverse().map((entry, i) => `<details class="assistant-answer" ${i === 0 ? 'open' : ''}><summary>${icon('spark')} Respuesta ${data.answers.length - i}</summary><p>${esc(entry.answer || 'Consulta en curso o reservada. Conserva el formulario para repetir el mismo envío sin duplicar una respuesta completada.')}</p></details>`).join('');
   };
-  panel.ontoggle = () => {if (panel.open) load().catch(error => {if (valid()) status.textContent = error.message;});};
+  const update=()=>{const launcher=document.querySelector('#assistant-launcher');if(launcher)launcher.setAttribute('aria-expanded',String(panel.open));if(panel.open)load().catch(error=>{if(valid())status.textContent=error.message;});};
+  panel.ontoggle=update;
+  const launcher=document.querySelector('#assistant-launcher');if(launcher)launcher.onclick=()=>{panel.open=!panel.open;if(panel.open)question.focus();};
+  const close=panel.querySelector('#assistant-close');if(close)close.onclick=()=>{panel.open=false;launcher?.focus();};
+  panel.addEventListener('keydown',event=>{if(event.key==='Escape'){panel.open=false;launcher?.focus();}});
+  if(panel.open)update();
   keyForm.onsubmit = async event => {
     event.preventDefault();
     const key = panel.querySelector('#assistant-key'), password = panel.querySelector('#assistant-password');
@@ -98,7 +92,7 @@ function bindAssistant(owner) {
     result.textContent = 'Esperando respuesta…';
     try {
       await api('/assistant/questions', {method:'POST',headers:{'Idempotency-Key':operation.id},body:{question:text,consent:panel.querySelector('#assistant-consent').checked}});
-      if (valid()) {result.textContent = 'Respuesta recibida.'; operation = null; question.value = ''; await load();}
+      if (valid()) {result.textContent = 'Respuesta recibida.'; operation = null; question.value = ''; count(); await load();}
     } catch(error) {if (valid()) {result.textContent = error.message; await load().catch(() => {});}}
     finally {loading = false; question.readOnly = false; if (valid()) await load().catch(() => {});}
   };

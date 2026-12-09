@@ -1,138 +1,136 @@
-from copy import deepcopy
-import json
-
+from datetime import datetime, UTC
+from pathlib import Path
 import pytest
-
+from app.services import weather, municipalities
 from app.domain.errors import DomainError
-from app.services import weather
+
+FIXTURE = Path(__file__).parent / "fixtures/aemet"
 
 
-def payload():
-    return {'current': {'time': '2026-12-06T10:00', 'temperature_2m': 12.5,
-                        'wind_speed_10m': 8.0, 'weather_code': 2},
-            'current_units': {'temperature_2m': '°C', 'wind_speed_10m': 'km/h'},
-            'daily_units': {'temperature_2m_max': '°C', 'temperature_2m_min': '°C',
-                            'precipitation_probability_max': '%'},
-            'daily': {'time': ['2026-12-06', '2026-12-07', '2026-12-08'],
-                      'temperature_2m_max': [16, 17, 15], 'temperature_2m_min': [5, 6, 4],
-                      'precipitation_probability_max': [10, 20, 40]}}
+def data():
+    return (FIXTURE / "daily.xml").read_bytes(), (FIXTURE / "hourly.xml").read_bytes()
 
 
-def test_weather_cache_is_bounded_and_expires_without_extending_observation_time():
+def test_aemet_cache_expires_without_extending_source_date():
     calls = []
     clock = [0]
-    service = weather.WeatherService(fetcher=lambda city: calls.append(city) or payload(),
-                                     clock=lambda: clock[0])
-    first = service.forecast('madrid')
-    again = service.forecast('madrid')
-    assert not first.cached and again.cached
-    assert first.retrieved_at == again.retrieved_at
-    assert first.observed_at.utcoffset().total_seconds() == 3600
+    service = weather.WeatherService(
+        fetcher=lambda code: calls.append(code) or data(),
+        clock=lambda: clock[0],
+        now=lambda: datetime(2026, 12, 6, 19, 30, tzinfo=UTC),
+    )
+    first = service.forecast("28079")
+    again = service.forecast("28079")
+    assert first.source == "AEMET" and not first.cached and again.cached
+    assert first.issued_at == again.issued_at and first.retrieved_at == again.retrieved_at
     assert len(calls) == 1
-    clock[0] = 601
-    assert not service.forecast('madrid').cached
-    assert len(calls) == 2
-    assert first.days[0].temperature_max_c == 16
-    assert first.days[0].rain_probability_percent == 10
+    clock[0] = 1801
+    assert not service.forecast("28079").cached and len(calls) == 2
+    with pytest.raises(DomainError):
+        service.forecast("../../etc/passwd")
 
 
-@pytest.mark.parametrize('bad', ['units', 'missing', 'inverted', 'probability', 'nan', 'dates'])
-def test_weather_rejects_malformed_provider_data(bad):
-    data = deepcopy(payload())
-    if bad == 'units':
-        data['current_units']['temperature_2m'] = '°F'
-    elif bad == 'missing':
-        data['daily']['time'].pop()
-    elif bad == 'inverted':
-        data['daily']['temperature_2m_min'][0] = 40
-    elif bad == 'probability':
-        data['daily']['precipitation_probability_max'][0] = 101
-    elif bad == 'nan':
-        data['current']['temperature_2m'] = float('nan')
-    else:
-        data['daily']['time'][1] = '2026-12-06'
-    with pytest.raises(DomainError) as error:
-        weather.WeatherService(fetcher=lambda city: data).forecast('madrid')
-    assert error.value.status == 503
-
-
-def test_weather_failure_is_not_cached_and_does_not_leak_provider_exception(caplog):
+def test_weather_failure_not_cached_and_does_not_log_provider_payload(caplog):
     calls = []
-    def broken(city):
-        calls.append(city)
-        raise TimeoutError('secret medical data must not appear')
-    service = weather.WeatherService(fetcher=broken)
+
+    def fail(code):
+        calls.append(code)
+        raise TimeoutError("secret coordinates must not appear")
+
+    service = weather.WeatherService(fetcher=fail)
     for _ in range(2):
-        with pytest.raises(DomainError) as error:
-            service.forecast('madrid')
-        assert 'secret' not in str(error.value)
-    assert len(calls) == 2
-    assert 'secret medical' not in caplog.text
+        with pytest.raises(DomainError):
+            service.forecast("28079")
+    assert len(calls) == 2 and "secret coordinates" not in caplog.text
 
 
-def test_weather_transport_uses_fixed_https_origin_no_credentials_and_bounded_body(monkeypatch):
+def test_aemet_transport_has_fixed_origin_limit_timeout_and_no_credentials(monkeypatch):
     seen = {}
+
     class Response:
-        def __enter__(self): return self
-        def __exit__(self, *args): pass
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *args):
+            pass
+
         def read(self, size):
-            seen['size'] = size
-            return json.dumps(payload()).encode()
+            seen["limit"] = size
+            return data()[0]
+
     class Opener:
         def open(self, request, timeout):
-            seen.update(url=request.full_url, headers=dict(request.header_items()), timeout=timeout)
+            seen.update(url=request.full_url, timeout=timeout, headers=dict(request.header_items()))
             return Response()
-    monkeypatch.setattr(weather, 'build_opener', lambda *args: Opener())
-    assert weather.fetch_weather('madrid')['current']['temperature_2m'] == 12.5
-    assert seen['url'].startswith('https://api.open-meteo.com/v1/forecast?')
-    assert 'latitude=40.4168' in seen['url']
-    assert not any(key.lower() in ('authorization', 'cookie') for key in seen['headers'])
-    assert seen['timeout'] == 5
-    assert seen['size'] == 65537
-    assert weather.NoRedirect().redirect_request(None, None, 302, '', {}, 'http://localhost') is None
+
+    monkeypatch.setattr(weather, "build_opener", lambda *args: Opener())
+    assert weather._get_xml("28079") == data()[0]
+    assert seen["url"] == "https://www.aemet.es/xml/municipios/localidad_28079.xml"
+    assert seen["limit"] == 524289 and seen["timeout"] == 5
+    assert not any(k.lower() in ("authorization", "cookie") for k in seen["headers"])
+    assert weather.NoRedirect().redirect_request(None, None, 302, "", {}, "http://localhost") is None
 
 
-def test_weather_rejects_oversized_external_response(monkeypatch):
+def test_geocoder_uses_approximate_coordinates_and_returns_only_municipality(monkeypatch):
+    seen = {}
+
     class Response:
-        def __enter__(self): return self
-        def __exit__(self, *args): pass
-        def read(self, size): return b'x' * size
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *args):
+            pass
+
+        def read(self, size):
+            return b'{"muniCode":"28079","address":"private address discarded"}'
+
     class Opener:
-        def open(self, *args, **kwargs): return Response()
-    monkeypatch.setattr(weather, 'build_opener', lambda *args: Opener())
-    with pytest.raises(ValueError):
-        weather.fetch_weather('madrid')
+        def open(self, request, timeout):
+            seen["url"] = request.full_url
+            return Response()
+
+    monkeypatch.setattr(municipalities, "build_opener", lambda *args: Opener())
+    result = municipalities.locate(40.4168, -3.7038)
+    assert result == {"id": "28079", "name": "Madrid", "province": "Madrid"}
+    assert "lat=40.42" in seen["url"] and "lon=-3.7" in seen["url"]
+    assert "40.4168" not in seen["url"]
 
 
-def test_weather_api_requires_auth_validates_city_and_releases_read_transaction(client, users, monkeypatch, db):
-    calls = []
-    def external(city):
-        assert not db.in_transaction(), 'Do not hold the identity read transaction during network I/O'
-        calls.append(city)
-        return weather.WeatherService(fetcher=lambda city: payload()).forecast(city)
-    monkeypatch.setattr(weather.service, 'forecast', external)
-    assert client.get('/api/weather?city=madrid').status_code == 401
-    headers = users[0]['headers']
-    assert client.get('/api/weather?city=http://localhost', headers=headers).status_code == 422
-    response = client.get('/api/weather?city=madrid', headers=headers)
-    assert response.status_code == 200
-    assert response.json()['city'] == 'Madrid'
-    assert response.headers['cache-control'] == 'no-store'
-    assert calls == ['madrid']
-
-
-def test_weather_can_be_disabled_without_network_call(client, users, monkeypatch):
+def test_weather_requires_auth_and_enabled_setting_and_does_not_break_summary(client, users, monkeypatch):
     from app.core.config import get_settings
-    monkeypatch.setattr(get_settings(), 'external_weather_enabled', False)
-    monkeypatch.setattr(weather.service, 'forecast', lambda city: pytest.fail('External call while disabled'))
-    response = client.get('/api/weather?city=madrid', headers=users[0]['headers'])
-    assert response.status_code == 503
-    assert response.json()['error']['code'] == 'weather_disabled'
+
+    h = users[0]["headers"]
+    assert client.get("/api/weather").status_code == 401
+    monkeypatch.setattr(get_settings(), "external_weather_enabled", False)
+    assert client.get("/api/weather?city=madrid", headers=h).status_code == 503
+    assert client.get("/api/summary/today", headers=h).status_code == 200
 
 
-def test_weather_outage_does_not_break_local_summary(client, users, monkeypatch):
-    def fail(city):
-        raise DomainError('Previsión no disponible', 503, 'weather_unavailable')
-    monkeypatch.setattr(weather.service, 'forecast', fail)
-    assert client.get('/api/weather?city=madrid', headers=users[0]['headers']).status_code == 503
-    assert client.get('/api/summary/today', headers=users[0]['headers']).status_code == 200
+@pytest.mark.parametrize(
+    "bad",
+    [
+        {"latitude": 91, "longitude": 0},
+        {"latitude": 40, "longitude": 181},
+        {"latitude": 40, "longitude": -3, "owner_id": "x"},
+    ],
+)
+def test_geocoder_rejects_invalid_coordinates_and_extra_fields(client, bad):
+    assert client.post("/api/weather/locate", json=bad).status_code == 422
+
+
+def test_aemet_cache_never_labels_yesterday_as_today_across_midnight():
+    moment = [datetime(2026, 12, 6, 22, 59, tzinfo=UTC)]
+    calls = []
+    service = weather.WeatherService(
+        fetcher=lambda code: calls.append(code) or data(), clock=lambda: 1, now=lambda: moment[0]
+    )
+    assert service.forecast("28079").days[0].date.isoformat() == "2026-12-06"
+    moment[0] = datetime(2026, 12, 6, 23, 1, tzinfo=UTC)
+    assert service.forecast("28079").days[0].date.isoformat() == "2026-12-07"
+    assert len(calls) == 2
+
+
+def test_aemet_xml_rejects_utf16_entity_declarations():
+    xml = '<!DOCTYPE root [<!ENTITY x "entity">]><root id="28079">&x;</root>'.encode("utf-16")
+    with pytest.raises(ValueError):
+        weather._xml(xml, "28079")

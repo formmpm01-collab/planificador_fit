@@ -1,0 +1,232 @@
+FFFFFF                                                                   [100%]
+=================================== FAILURES ===================================
+__ test_purchase_and_no_purchase_headers_follow_reference_states[1440-light] ___
+
+browser_page = <Page url='http://127.0.0.1:58912/#summary'>
+live_app = 'http://127.0.0.1:58912', width = 1440, theme = 'light'
+
+    @pytest.mark.parametrize('width,theme',[(1440,'light'),(1440,'dark'),(2560,'light'),(2560,'dark'),(320,'light'),(390,'dark')])
+    def test_purchase_and_no_purchase_headers_follow_reference_states(browser_page,live_app,width,theme):
+        page=browser_page
+        page.set_viewport_size({'width':width,'height':1000})
+        page.evaluate('(theme)=>document.documentElement.dataset.bsTheme=theme',theme)
+        count={'value':17}
+        def summary(route):
+            response=route.fetch()
+            body=response.json()
+            body['shopping']={'pending_count':count['value'],'pending':[]}
+            route.fulfill(response=response,json=body)
+        page.route('**/api/summary/today',summary)
+        page.goto(live_app+'/#summary')
+        header=page.locator('.summary-top')
+        heading=page.locator('.summary-greeting h1')
+        expect(page.locator('#shopping-notice')).to_be_visible()
+>       expect(page.locator('#weekly-progress .week-stat').first).to_have_css('border-top-style','solid')
+E       AssertionError: Locator expected to have CSS 'solid'
+E       Actual value: none 
+E       Call log:
+E         - Expect "to_have_css" locator("#weekly-progress .week-stat").first with timeout 5000ms
+E         - waiting for locator("#weekly-progress .week-stat").first
+E           14 × locator resolved to <article class="goal-card week-stat week-training">…</article>
+E              - unexpected value "none"
+E       
+E       Aria snapshot:
+E       - article:
+E         - text: Entrenamientos
+E         - paragraph
+E         - progressbar "Entrenamientos"
+
+tests/e2e/test_summary_header_states.py:21: AssertionError
+___ test_purchase_and_no_purchase_headers_follow_reference_states[1440-dark] ___
+
+browser_page = <Page url='http://127.0.0.1:58921/#summary'>
+live_app = 'http://127.0.0.1:58921', width = 1440, theme = 'dark'
+
+    @pytest.mark.parametrize('width,theme',[(1440,'light'),(1440,'dark'),(2560,'light'),(2560,'dark'),(320,'light'),(390,'dark')])
+    def test_purchase_and_no_purchase_headers_follow_reference_states(browser_page,live_app,width,theme):
+        page=browser_page
+        page.set_viewport_size({'width':width,'height':1000})
+        page.evaluate('(theme)=>document.documentElement.dataset.bsTheme=theme',theme)
+        count={'value':17}
+        def summary(route):
+            response=route.fetch()
+            body=response.json()
+            body['shopping']={'pending_count':count['value'],'pending':[]}
+            route.fulfill(response=response,json=body)
+        page.route('**/api/summary/today',summary)
+        page.goto(live_app+'/#summary')
+        header=page.locator('.summary-top')
+        heading=page.locator('.summary-greeting h1')
+        expect(page.locator('#shopping-notice')).to_be_visible()
+>       expect(page.locator('#weekly-progress .week-stat').first).to_have_css('border-top-style','solid')
+E       AssertionError: Locator expected to have CSS 'solid'
+E       Actual value: none 
+E       Call log:
+E         - Expect "to_have_css" locator("#weekly-progress .week-stat").first with timeout 5000ms
+E         - waiting for locator("#weekly-progress .week-stat").first
+E           14 × locator resolved to <article class="goal-card week-stat week-training">…</article>
+E              - unexpected value "none"
+E       
+E       Aria snapshot:
+E       - article:
+E         - text: Entrenamientos
+E         - paragraph
+E         - progressbar "Entrenamientos"
+
+tests/e2e/test_summary_header_states.py:21: AssertionError
+__ test_purchase_and_no_purchase_headers_follow_reference_states[2560-light] ___
+
+browser_page = <Page url='http://127.0.0.1:58930/#summary'>
+live_app = 'http://127.0.0.1:58930', width = 2560, theme = 'light'
+
+    @pytest.mark.parametrize('width,theme',[(1440,'light'),(1440,'dark'),(2560,'light'),(2560,'dark'),(320,'light'),(390,'dark')])
+    def test_purchase_and_no_purchase_headers_follow_reference_states(browser_page,live_app,width,theme):
+        page=browser_page
+        page.set_viewport_size({'width':width,'height':1000})
+        page.evaluate('(theme)=>document.documentElement.dataset.bsTheme=theme',theme)
+        count={'value':17}
+        def summary(route):
+            response=route.fetch()
+            body=response.json()
+            body['shopping']={'pending_count':count['value'],'pending':[]}
+            route.fulfill(response=response,json=body)
+        page.route('**/api/summary/today',summary)
+        page.goto(live_app+'/#summary')
+        header=page.locator('.summary-top')
+        heading=page.locator('.summary-greeting h1')
+        expect(page.locator('#shopping-notice')).to_be_visible()
+>       expect(page.locator('#weekly-progress .week-stat').first).to_have_css('border-top-style','solid')
+E       AssertionError: Locator expected to have CSS 'solid'
+E       Actual value: none 
+E       Call log:
+E         - Expect "to_have_css" locator("#weekly-progress .week-stat").first with timeout 5000ms
+E         - waiting for locator("#weekly-progress .week-stat").first
+E           14 × locator resolved to <article class="goal-card week-stat week-training">…</article>
+E              - unexpected value "none"
+E       
+E       Aria snapshot:
+E       - article:
+E         - text: Entrenamientos
+E         - paragraph
+E         - progressbar "Entrenamientos"
+
+tests/e2e/test_summary_header_states.py:21: AssertionError
+___ test_purchase_and_no_purchase_headers_follow_reference_states[2560-dark] ___
+
+browser_page = <Page url='http://127.0.0.1:58939/#summary'>
+live_app = 'http://127.0.0.1:58939', width = 2560, theme = 'dark'
+
+    @pytest.mark.parametrize('width,theme',[(1440,'light'),(1440,'dark'),(2560,'light'),(2560,'dark'),(320,'light'),(390,'dark')])
+    def test_purchase_and_no_purchase_headers_follow_reference_states(browser_page,live_app,width,theme):
+        page=browser_page
+        page.set_viewport_size({'width':width,'height':1000})
+        page.evaluate('(theme)=>document.documentElement.dataset.bsTheme=theme',theme)
+        count={'value':17}
+        def summary(route):
+            response=route.fetch()
+            body=response.json()
+            body['shopping']={'pending_count':count['value'],'pending':[]}
+            route.fulfill(response=response,json=body)
+        page.route('**/api/summary/today',summary)
+        page.goto(live_app+'/#summary')
+        header=page.locator('.summary-top')
+        heading=page.locator('.summary-greeting h1')
+        expect(page.locator('#shopping-notice')).to_be_visible()
+>       expect(page.locator('#weekly-progress .week-stat').first).to_have_css('border-top-style','solid')
+E       AssertionError: Locator expected to have CSS 'solid'
+E       Actual value: none 
+E       Call log:
+E         - Expect "to_have_css" locator("#weekly-progress .week-stat").first with timeout 5000ms
+E         - waiting for locator("#weekly-progress .week-stat").first
+E           14 × locator resolved to <article class="goal-card week-stat week-training">…</article>
+E              - unexpected value "none"
+E       
+E       Aria snapshot:
+E       - article:
+E         - text: Entrenamientos
+E         - paragraph
+E         - progressbar "Entrenamientos"
+
+tests/e2e/test_summary_header_states.py:21: AssertionError
+___ test_purchase_and_no_purchase_headers_follow_reference_states[320-light] ___
+
+browser_page = <Page url='http://127.0.0.1:58949/#summary'>
+live_app = 'http://127.0.0.1:58949', width = 320, theme = 'light'
+
+    @pytest.mark.parametrize('width,theme',[(1440,'light'),(1440,'dark'),(2560,'light'),(2560,'dark'),(320,'light'),(390,'dark')])
+    def test_purchase_and_no_purchase_headers_follow_reference_states(browser_page,live_app,width,theme):
+        page=browser_page
+        page.set_viewport_size({'width':width,'height':1000})
+        page.evaluate('(theme)=>document.documentElement.dataset.bsTheme=theme',theme)
+        count={'value':17}
+        def summary(route):
+            response=route.fetch()
+            body=response.json()
+            body['shopping']={'pending_count':count['value'],'pending':[]}
+            route.fulfill(response=response,json=body)
+        page.route('**/api/summary/today',summary)
+        page.goto(live_app+'/#summary')
+        header=page.locator('.summary-top')
+        heading=page.locator('.summary-greeting h1')
+        expect(page.locator('#shopping-notice')).to_be_visible()
+>       expect(page.locator('#weekly-progress .week-stat').first).to_have_css('border-top-style','solid')
+E       AssertionError: Locator expected to have CSS 'solid'
+E       Actual value: none 
+E       Call log:
+E         - Expect "to_have_css" locator("#weekly-progress .week-stat").first with timeout 5000ms
+E         - waiting for locator("#weekly-progress .week-stat").first
+E           14 × locator resolved to <article class="goal-card week-stat week-training">…</article>
+E              - unexpected value "none"
+E       
+E       Aria snapshot:
+E       - article:
+E         - text: Entrenamientos
+E         - paragraph
+E         - progressbar "Entrenamientos"
+
+tests/e2e/test_summary_header_states.py:21: AssertionError
+___ test_purchase_and_no_purchase_headers_follow_reference_states[390-dark] ____
+
+browser_page = <Page url='http://127.0.0.1:58958/#summary'>
+live_app = 'http://127.0.0.1:58958', width = 390, theme = 'dark'
+
+    @pytest.mark.parametrize('width,theme',[(1440,'light'),(1440,'dark'),(2560,'light'),(2560,'dark'),(320,'light'),(390,'dark')])
+    def test_purchase_and_no_purchase_headers_follow_reference_states(browser_page,live_app,width,theme):
+        page=browser_page
+        page.set_viewport_size({'width':width,'height':1000})
+        page.evaluate('(theme)=>document.documentElement.dataset.bsTheme=theme',theme)
+        count={'value':17}
+        def summary(route):
+            response=route.fetch()
+            body=response.json()
+            body['shopping']={'pending_count':count['value'],'pending':[]}
+            route.fulfill(response=response,json=body)
+        page.route('**/api/summary/today',summary)
+        page.goto(live_app+'/#summary')
+        header=page.locator('.summary-top')
+        heading=page.locator('.summary-greeting h1')
+        expect(page.locator('#shopping-notice')).to_be_visible()
+>       expect(page.locator('#weekly-progress .week-stat').first).to_have_css('border-top-style','solid')
+E       AssertionError: Locator expected to have CSS 'solid'
+E       Actual value: none 
+E       Call log:
+E         - Expect "to_have_css" locator("#weekly-progress .week-stat").first with timeout 5000ms
+E         - waiting for locator("#weekly-progress .week-stat").first
+E           14 × locator resolved to <article class="goal-card week-stat week-training">…</article>
+E              - unexpected value "none"
+E       
+E       Aria snapshot:
+E       - article:
+E         - text: Entrenamientos
+E         - paragraph
+E         - progressbar "Entrenamientos"
+
+tests/e2e/test_summary_header_states.py:21: AssertionError
+=========================== short test summary info ============================
+FAILED tests/e2e/test_summary_header_states.py::test_purchase_and_no_purchase_headers_follow_reference_states[1440-light]
+FAILED tests/e2e/test_summary_header_states.py::test_purchase_and_no_purchase_headers_follow_reference_states[1440-dark]
+FAILED tests/e2e/test_summary_header_states.py::test_purchase_and_no_purchase_headers_follow_reference_states[2560-light]
+FAILED tests/e2e/test_summary_header_states.py::test_purchase_and_no_purchase_headers_follow_reference_states[2560-dark]
+FAILED tests/e2e/test_summary_header_states.py::test_purchase_and_no_purchase_headers_follow_reference_states[320-light]
+FAILED tests/e2e/test_summary_header_states.py::test_purchase_and_no_purchase_headers_follow_reference_states[390-dark]
+6 failed in 38.65s

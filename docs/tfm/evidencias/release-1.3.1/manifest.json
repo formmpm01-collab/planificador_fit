@@ -1,0 +1,102 @@
+{
+  "version": "1.3.1",
+  "android_version_code": 13,
+  "date": "2026-12-07",
+  "source_state": "working tree, not published",
+  "tests_passed": 254,
+  "postgres_integration_passed": 114,
+  "python_coverage": {
+    "covered_lines": 2934,
+    "num_statements": 3367,
+    "percent_covered": 87.13988713988714,
+    "percent_covered_display": "87",
+    "missing_lines": 433,
+    "excluded_lines": 0,
+    "percent_statements_covered": 87.13988713988714,
+    "percent_statements_covered_display": "87"
+  },
+  "ruff_pass": true,
+  "complexity_pass": true,
+  "bandit_pass": true,
+  "pip_audit_known_vulnerabilities": 0,
+  "browser_smoke_pass": true,
+  "artifacts": {
+    "dist/FitLife-Android-1.3.1.apk": {
+      "sha256": "f60031b1d6a3b5e4c4df52e9b8d1b5537ac89cfbc3f3d61256016719f0e971ac",
+      "bytes": 38482948
+    },
+    "dist/FitLife-Android-1.3.1.aab": {
+      "sha256": "d6ba62a6673bd3416e0e4468f4a2eaac2cab18924733e07823075c7f6640f0fc",
+      "bytes": 28757649
+    },
+    "dist/FitLife-autonoma-experimental-debug.apk": {
+      "sha256": "e30f71cdf508b9976b345269168e46168fb3e4b1e107e24001a3cfce1889f285",
+      "bytes": 38755888
+    },
+    "dist/ios-simulator/FitLife-iOS-1.3.1-simulador.zip": {
+      "sha256": "a354aa06db56876b80ac8c4472822fbf2ac54c3ff2004cdfe48b5b754c8a20a3",
+      "bytes": 40287362
+    },
+    "dist/ios-source/FitLife-iOS-source.zip": {
+      "sha256": "b418ca5cf85560d6a7ba525d3f1cecf0066d7587ece0eafe808c0d94f3289672",
+      "bytes": 731712
+    },
+    "dist/FitLife.app/Contents/MacOS/FitLife": {
+      "sha256": "6420632e918f8fafe86a2e8384021030f34638e8a4d9f64b1b721f0b72f16d18",
+      "bytes": 19151920
+    }
+  },
+  "source_parity": {
+    "android_ios_backend_identical": true,
+    "backend_sha256": "67bdf4871ec7462963c18bfb7ffbbf0f654e2036d317cee7bbffc0f03ccd1ef3",
+    "source_entries_checked": 103,
+    "all_entries_match_current_sources": true,
+    "desktop_static_and_migration_match": true,
+    "no_env_database_or_keystore_in_backend_bundle": true
+  },
+  "android_update": "1.3.0 to 1.3.1 preserves synthetic account/task; municipality survives restart",
+  "ios_executable_sha256": "cb8a8457785afe39506cb36bb31463c4ce886160ba60694d0bce13e37760b289",
+  "pending": [
+    "iOS complete native UI flow and document/notification acceptance",
+    "Physical devices, OS GPS acceptance and valid Apple signing",
+    "Windows/Linux native acceptance",
+    "Real Groq response with free-tier credentials",
+    "Remote GitHub Actions run"
+  ],
+  "android_webview_smoke": {
+    "native_download": true,
+    "native_excel_routine_import": true,
+    "native_excel_diet_import": true,
+    "encrypted_backup_roundtrip": true,
+    "native_background_notification": true,
+    "apk_sha256": "e30f71cdf508b9976b345269168e46168fb3e4b1e107e24001a3cfce1889f285",
+    "simplified_plan": true,
+    "emulator": "emulator-5556",
+    "airplane_mode": true,
+    "registration": true,
+    "compact_weather_max_height_190": true,
+    "workout_sets_and_volume": true,
+    "shopping_and_task_creation": true,
+    "restart_persistence": true,
+    "offline_recovery_code": true,
+    "account_erasure": true,
+    "managed_history_rewritten": true,
+    "key_metadata_verified": true
+  },
+  "weather_closed_max_height_px": 190,
+  "evidence_files": {
+    "source-parity.json": "fdd65d94bb87d789fddf0a11683ed78116d8f606b832be37d35504b800da45b9",
+    "android-release.json": "463659114ee57c59bca24b25913b07e11b902d8b8343c89bf2b7fc057fc866a5",
+    "audit.txt": "79d30422388543b2563e1dde76bb7e7857d7ef0c6fdf05c8c71598633ca07e1e",
+    "coverage-summary.json": "7eb0f267a681ce2cc03e69d7db9822eb6ef3cc5e421c8b931b49de784b1fe534",
+    "services-390-dark.png": "b991b8ee0fc939ed15473be14bdc2604a7bb07ee8fd7316ededf5c3887125b23",
+    "android-smoke.json": "328c51085b92852a5e5cf5b6cd79845cb9e319685e4baedcf217b6d94c398108",
+    "all.xml": "a262e3a32924e35baab9a060f03ee06e3ab63276a88eafbde0fed94e0d1835b8",
+    "postgres.xml": "ceb682e48c3dfca1f61a633f56215265df56c35b52d70e9ffeb36ee39fad89b7",
+    "ios-simulator.json": "f4a1795b2d529430a810abbe4a91cecf793c7e60b4a08a819a4b9cbde7ba7d4c",
+    "services-1440-light.png": "d30979d8e76cea018613eeab6af2ccef20b3066e2ad496f763571b15af1a7037",
+    "bandit.json": "aed8110b03da5f1a532ed1c567653605e1b1a04a6bfa87dbb00828b1dc2b172d",
+    "android-weather.png": "39f4f306491fda8422b0c7c9b8a665b7d6b760c0662f818a50c6c59fb3e54e1c",
+    "desktop-design.json": "0f757ad57e2f0dc71a1ad7ef404b8460f5835e04f883bdf77f96bea258407ad5"
+  }
+}

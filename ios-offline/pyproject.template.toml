@@ -1,7 +1,7 @@
 [tool.briefcase]
 project_name = "FitLife"
 bundle = "com.fitlife.offline"
-version = "1.2.0"
+version = "1.7.4"
 author = "FitLife"
 license = "LicenseRef-Proprietary"
 license-files = ["LICENSE"]
@@ -18,3 +18,5 @@ requires = [
 ]
 # Loopback only; no general ATS exception for Internet traffic.
 info."NSAppTransportSecurity" = {NSAllowsLocalNetworking = true}
+
+info."NSLocationWhenInUseUsageDescription" = "FitLife usa tu ubicación solo si lo pides para sugerir un municipio para el tiempo. Puedes elegirlo manualmente."

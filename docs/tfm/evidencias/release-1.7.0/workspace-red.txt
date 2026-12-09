@@ -1,0 +1,542 @@
+FFF                                                                      [100%]
+=================================== FAILURES ===================================
+___________ test_header_weather_drawer_and_brief_progress[1440-900] ____________
+
+browser_page = <Page url='http://127.0.0.1:51300/#summary'>
+live_app = 'http://127.0.0.1:51300', width = 1440, height = 900
+
+    @pytest.mark.parametrize('width,height',[(1440,900),(2560,1440),(390,844)])
+    def test_header_weather_drawer_and_brief_progress(browser_page,live_app,width,height):
+        page=browser_page
+        page.set_viewport_size({'width':width,'height':height})
+        page.goto(live_app+'/#summary')
+>       expect(page.locator('.topbar #weather-menu')).to_be_visible()
+E       AssertionError: Locator expected to be visible
+E       Actual value: None
+E       Error: element(s) not found 
+E       Call log:
+E         - Expect "to_be_visible" locator(".topbar #weather-menu") with timeout 5000ms
+E         - waiting for locator(".topbar #weather-menu")
+E       
+E       Aria snapshot:
+E       - link "Saltar al contenido":
+E         - /url: "#main"
+E       - complementary:
+E         - link "f. FitLife":
+E           - /url: "#summary"
+E         - paragraph: MI ESPACIO
+E         - navigation "Navegación principal":
+E           - link "Hoy":
+E             - /url: "#summary"
+E           - link "Plan":
+E             - /url: "#plan"
+E           - link "Organización":
+E             - /url: "#planning"
+E           - link "Ajustes":
+E             - /url: "#settings"
+E         - text: ✦
+E         - strong: El progreso empieza hoy
+E         - paragraph: Un pequeño paso también cuenta.
+E         - button "Cambiar apariencia"
+E         - button "Cerrar sesión"
+E         - text: AD
+E         - strong: Alex Demo
+E         - text: Mi espacio personal
+E       - banner:
+E         - text: Mi espacio /
+E         - strong: Hoy
+E         - text: mar, 8 de diciembre AD
+E       - main:
+E         - heading "Hola, Alex ✨" [level=1]
+E         - paragraph: Tu día de un vistazo · mar, 8 de diciembre
+E         - navigation "Acciones del día":
+E           - button "↗ Entrenar ahora"
+E           - link "◉ Registrar comida":
+E             - /url: "#nutrition"
+E           - button "Crear tarea rápida": ＋ Tarea
+E         - status:
+E           - paragraph: Tienes 2 artículos por comprar.
+E           - link "Ver mi compra":
+E             - /url: "#shopping"
+E           - button "Cerrar aviso de compra": ×
+E         - region "El tiempo en tu municipio":
+E           - status:
+E             - heading "Tu día empieza aquí" [level=2]
+E             - paragraph: Elige tu municipio para ver su previsión cada vez que abras Hoy.
+E           - button "Elegir municipio"
+E           - 'link "Fuente: AEMET"':
+E             - /url: https://www.aemet.es/es/nota_legal
+E           - group
+E         - heading "Tu entrenamiento" [level=2]
+E         - link "Mis rutinas":
+E           - /url: "#routine"
+E         - text: Rutina para entrenar
+E         - combobox "Rutina para entrenar":
+E           - option "Rutina TFM · Activa" [selected]
+E         - text: Día de la rutina
+E         - combobox "Día de la rutina":
+E           - option "Martes · 2 ejercicios" [selected]
+E         - 'img "Lunes: 1 sesiones, Martes: 1 sesiones, Miércoles: 0 sesiones, Jueves: 0 sesiones, Viernes: 0 sesiones, Sábado: 0 sesiones, Domingo: 0 sesiones"'
+E         - region "2 ejercicios previstos":
+E           - paragraph: 2 ejercicios previstos
+E           - list:
+E             - listitem:
+E               - strong: Sentadilla demo
+E               - text: 3 series · 8 rep · 20 kg · 10 s descanso
+E             - listitem:
+E               - strong: Remo demo
+E               - text: 2 series · 10 rep · 12 kg · 10 s descanso
+E         - button "Iniciar entrenamiento"
+E         - heading "Tu alimentación de hoy" [level=3]
+E         - link "Ver todo ↗":
+E           - /url: "#nutrition"
+E         - img "14% del objetivo calórico":
+E           - strong: "300"
+E           - text: / 2200 kcal 14% del objetivo
+E         - text: Proteína
+E         - strong: 15 / 120 g
+E         - progressbar "Proteína"
+E         - text: Carbohidratos
+E         - strong: 38 / 250 g
+E         - progressbar "Carbohidratos"
+E         - text: Grasas
+E         - strong: 9 / 70 g
+E         - progressbar "Grasas"
+E         - button "Registrar desayuno": ＋ Desayuno
+E         - button "Registrar almuerzo": ＋ Almuerzo
+E         - button "Registrar cena": ＋ Cena
+E         - text: 1 comidas registradas hoy
+E         - link "Ver mis comidas →":
+E           - /url: "#nutrition"
+E         - region "Mis tareas y recordatorios":
+E           - heading "Mis tareas" [level=2]
+E           - button "Crear tarea"
+E           - group "Día de tareas":
+E             - button "Hoy" [pressed]
+E             - button "Mañana"
+E             - button "Pasado mañana"
+E             - button "Sin fecha (0)"
+E           - region "Hoy y próximos 2 días":
+E             - article:
+E               - checkbox "Completar Preparar la semana"
+E               - strong: Preparar la semana
+E               - text: Tarea · Pendiente Prioridad alta
+E               - checkbox "Completar Revisar mi progreso"
+E               - strong: Revisar mi progreso
+E               - text: Tarea · En curso Prioridad media
+E               - strong: Preparar la compra demo
+E               - text: Recordatorio · 19:49 · Una vez
+E               - button "Editar recordatorio Preparar la compra demo": Editar
+E           - link "Ver todas las tareas →":
+E             - /url: "#tasks"
+E         - region "Hábitos de hoy":
+E           - heading "Hábitos de hoy" [level=2]
+E           - link "Añadir o editar hábitos":
+E             - /url: "#habits"
+E           - paragraph: Elige una acción sencilla que quieras repetir cada día.
+E           - link "Crear mi primer hábito →":
+E             - /url: "#habits"
+E         - heading "Tu agenda de hoy" [level=2]
+E         - link "Ver todo ↗":
+E           - /url: "#calendar"
+E         - text: 19:49
+E         - strong: Sesión de prueba TFM
+E         - text: 19:49 – 20:19
+E         - complementary "Asistente de FitLife":
+E           - region "Tiempo y asistente":
+E             - group:
+E               - strong: Asistente FitLife
+E               - button "Cerrar asistente": ×
+E               - status: 5 de 5 preguntas disponibles Configura una clave para empezar
+E               - group: Conectar o gestionar Groq
+E               - button "Organizar mi semana"
+E               - button "Crear un hábito"
+E               - text: Tu pregunta general
+E               - textbox "Tu pregunta general":
+E                 - /placeholder: ¿Qué te gustaría aclarar hoy?
+E               - text: 0 / 1000
+E               - button "Enviar pregunta" [disabled]
+E               - checkbox "Acepto enviar esta pregunta a Groq. Privacidad"
+E               - text: Acepto enviar esta pregunta a Groq.
+E               - link "Privacidad":
+E                 - /url: https://console.groq.com/docs/your-data
+E               - status
+E               - text: Solo se envía lo que escribas
+E               - group: Privacidad y límites
+E         - region "Progreso semanal":
+E           - heading "Tu progreso de la semana" [level=2]
+E           - link "Personalizar metas ↗":
+E             - /url: "#settings"
+E           - article:
+E             - text: Entrenamientos En curso
+E             - paragraph: 2 / 3 sesiones
+E             - progressbar "Entrenamientos"
+E             - text: 67% de tu objetivo
+E           - article:
+E             - text: Hábitos de la semana Define tu meta
+E             - paragraph: 0 / —
+E             - progressbar "Hábitos de la semana"
+E             - text: Sin meta definida
+E           - article:
+E             - text: Tu evolución corporal
+E             - paragraph: 77,5 kg
+E             - link "Registrar medidas ↗":
+E               - /url: "#progress"
+E             - text: Define una meta opcional en Ajustes.
+E           - group: Ver gráficos semanales
+
+tests/e2e/test_summary_workspace.py:10: AssertionError
+___________ test_header_weather_drawer_and_brief_progress[2560-1440] ___________
+
+browser_page = <Page url='http://127.0.0.1:51310/#summary'>
+live_app = 'http://127.0.0.1:51310', width = 2560, height = 1440
+
+    @pytest.mark.parametrize('width,height',[(1440,900),(2560,1440),(390,844)])
+    def test_header_weather_drawer_and_brief_progress(browser_page,live_app,width,height):
+        page=browser_page
+        page.set_viewport_size({'width':width,'height':height})
+        page.goto(live_app+'/#summary')
+>       expect(page.locator('.topbar #weather-menu')).to_be_visible()
+E       AssertionError: Locator expected to be visible
+E       Actual value: None
+E       Error: element(s) not found 
+E       Call log:
+E         - Expect "to_be_visible" locator(".topbar #weather-menu") with timeout 5000ms
+E         - waiting for locator(".topbar #weather-menu")
+E       
+E       Aria snapshot:
+E       - link "Saltar al contenido":
+E         - /url: "#main"
+E       - complementary:
+E         - link "f. FitLife":
+E           - /url: "#summary"
+E         - paragraph: MI ESPACIO
+E         - navigation "Navegación principal":
+E           - link "Hoy":
+E             - /url: "#summary"
+E           - link "Plan":
+E             - /url: "#plan"
+E           - link "Organización":
+E             - /url: "#planning"
+E           - link "Ajustes":
+E             - /url: "#settings"
+E         - text: ✦
+E         - strong: El progreso empieza hoy
+E         - paragraph: Un pequeño paso también cuenta.
+E         - button "Cambiar apariencia"
+E         - button "Cerrar sesión"
+E         - text: AD
+E         - strong: Alex Demo
+E         - text: Mi espacio personal
+E       - banner:
+E         - text: Mi espacio /
+E         - strong: Hoy
+E         - text: mar, 8 de diciembre AD
+E       - main:
+E         - heading "Hola, Alex ✨" [level=1]
+E         - paragraph: Tu día de un vistazo · mar, 8 de diciembre
+E         - navigation "Acciones del día":
+E           - button "↗ Entrenar ahora"
+E           - link "◉ Registrar comida":
+E             - /url: "#nutrition"
+E           - button "Crear tarea rápida": ＋ Tarea
+E         - status:
+E           - paragraph: Tienes 2 artículos por comprar.
+E           - link "Ver mi compra":
+E             - /url: "#shopping"
+E           - button "Cerrar aviso de compra": ×
+E         - region "El tiempo en tu municipio":
+E           - status:
+E             - heading "Tu día empieza aquí" [level=2]
+E             - paragraph: Elige tu municipio para ver su previsión cada vez que abras Hoy.
+E           - button "Elegir municipio"
+E           - 'link "Fuente: AEMET"':
+E             - /url: https://www.aemet.es/es/nota_legal
+E           - group
+E         - heading "Tu entrenamiento" [level=2]
+E         - link "Mis rutinas":
+E           - /url: "#routine"
+E         - text: Rutina para entrenar
+E         - combobox "Rutina para entrenar":
+E           - option "Rutina TFM · Activa" [selected]
+E         - text: Día de la rutina
+E         - combobox "Día de la rutina":
+E           - option "Martes · 2 ejercicios" [selected]
+E         - 'img "Lunes: 1 sesiones, Martes: 1 sesiones, Miércoles: 0 sesiones, Jueves: 0 sesiones, Viernes: 0 sesiones, Sábado: 0 sesiones, Domingo: 0 sesiones"'
+E         - region "2 ejercicios previstos":
+E           - paragraph: 2 ejercicios previstos
+E           - list:
+E             - listitem:
+E               - strong: Sentadilla demo
+E               - text: 3 series · 8 rep · 20 kg · 10 s descanso
+E             - listitem:
+E               - strong: Remo demo
+E               - text: 2 series · 10 rep · 12 kg · 10 s descanso
+E         - button "Iniciar entrenamiento"
+E         - heading "Tu alimentación de hoy" [level=3]
+E         - link "Ver todo ↗":
+E           - /url: "#nutrition"
+E         - img "14% del objetivo calórico":
+E           - strong: "300"
+E           - text: / 2200 kcal 14% del objetivo
+E         - text: Proteína
+E         - strong: 15 / 120 g
+E         - progressbar "Proteína"
+E         - text: Carbohidratos
+E         - strong: 38 / 250 g
+E         - progressbar "Carbohidratos"
+E         - text: Grasas
+E         - strong: 9 / 70 g
+E         - progressbar "Grasas"
+E         - button "Registrar desayuno": ＋ Desayuno
+E         - button "Registrar almuerzo": ＋ Almuerzo
+E         - button "Registrar cena": ＋ Cena
+E         - text: 1 comidas registradas hoy
+E         - link "Ver mis comidas →":
+E           - /url: "#nutrition"
+E         - region "Mis tareas y recordatorios":
+E           - heading "Mis tareas" [level=2]
+E           - button "Crear tarea"
+E           - group "Día de tareas":
+E             - button "Hoy" [pressed]
+E             - button "Mañana"
+E             - button "Pasado mañana"
+E             - button "Sin fecha (0)"
+E           - region "Hoy y próximos 2 días":
+E             - article:
+E               - checkbox "Completar Preparar la semana"
+E               - strong: Preparar la semana
+E               - text: Tarea · Pendiente Prioridad alta
+E               - checkbox "Completar Revisar mi progreso"
+E               - strong: Revisar mi progreso
+E               - text: Tarea · En curso Prioridad media
+E               - strong: Preparar la compra demo
+E               - text: Recordatorio · 19:49 · Una vez
+E               - button "Editar recordatorio Preparar la compra demo": Editar
+E           - link "Ver todas las tareas →":
+E             - /url: "#tasks"
+E         - region "Hábitos de hoy":
+E           - heading "Hábitos de hoy" [level=2]
+E           - link "Añadir o editar hábitos":
+E             - /url: "#habits"
+E           - paragraph: Elige una acción sencilla que quieras repetir cada día.
+E           - link "Crear mi primer hábito →":
+E             - /url: "#habits"
+E         - heading "Tu agenda de hoy" [level=2]
+E         - link "Ver todo ↗":
+E           - /url: "#calendar"
+E         - text: 19:49
+E         - strong: Sesión de prueba TFM
+E         - text: 19:49 – 20:19
+E         - complementary "Asistente de FitLife":
+E           - region "Tiempo y asistente":
+E             - group:
+E               - strong: Asistente FitLife
+E               - button "Cerrar asistente": ×
+E               - status: 5 de 5 preguntas disponibles Configura una clave para empezar
+E               - group: Conectar o gestionar Groq
+E               - button "Organizar mi semana"
+E               - button "Crear un hábito"
+E               - text: Tu pregunta general
+E               - textbox "Tu pregunta general":
+E                 - /placeholder: ¿Qué te gustaría aclarar hoy?
+E               - text: 0 / 1000
+E               - button "Enviar pregunta" [disabled]
+E               - checkbox "Acepto enviar esta pregunta a Groq. Privacidad"
+E               - text: Acepto enviar esta pregunta a Groq.
+E               - link "Privacidad":
+E                 - /url: https://console.groq.com/docs/your-data
+E               - status
+E               - text: Solo se envía lo que escribas
+E               - group: Privacidad y límites
+E         - region "Progreso semanal":
+E           - heading "Tu progreso de la semana" [level=2]
+E           - link "Personalizar metas ↗":
+E             - /url: "#settings"
+E           - article:
+E             - text: Entrenamientos En curso
+E             - paragraph: 2 / 3 sesiones
+E             - progressbar "Entrenamientos"
+E             - text: 67% de tu objetivo
+E           - article:
+E             - text: Hábitos de la semana Define tu meta
+E             - paragraph: 0 / —
+E             - progressbar "Hábitos de la semana"
+E             - text: Sin meta definida
+E           - article:
+E             - text: Tu evolución corporal
+E             - paragraph: 77,5 kg
+E             - link "Registrar medidas ↗":
+E               - /url: "#progress"
+E             - text: Define una meta opcional en Ajustes.
+E           - group: Ver gráficos semanales
+
+tests/e2e/test_summary_workspace.py:10: AssertionError
+____________ test_header_weather_drawer_and_brief_progress[390-844] ____________
+
+browser_page = <Page url='http://127.0.0.1:51320/#summary'>
+live_app = 'http://127.0.0.1:51320', width = 390, height = 844
+
+    @pytest.mark.parametrize('width,height',[(1440,900),(2560,1440),(390,844)])
+    def test_header_weather_drawer_and_brief_progress(browser_page,live_app,width,height):
+        page=browser_page
+        page.set_viewport_size({'width':width,'height':height})
+        page.goto(live_app+'/#summary')
+>       expect(page.locator('.topbar #weather-menu')).to_be_visible()
+E       AssertionError: Locator expected to be visible
+E       Actual value: None
+E       Error: element(s) not found 
+E       Call log:
+E         - Expect "to_be_visible" locator(".topbar #weather-menu") with timeout 5000ms
+E         - waiting for locator(".topbar #weather-menu")
+E       
+E       Aria snapshot:
+E       - link "Saltar al contenido":
+E         - /url: "#main"
+E       - navigation "Navegación móvil":
+E         - link "Hoy":
+E           - /url: "#summary"
+E         - link "Plan":
+E           - /url: "#plan"
+E         - link "Organización":
+E           - /url: "#planning"
+E         - link "Ajustes":
+E           - /url: "#settings"
+E       - banner:
+E         - text: Mi espacio /
+E         - strong: Hoy
+E         - text: AD
+E       - main:
+E         - text: TU BIENESTAR, DÍA A DÍA
+E         - heading "Hola, Alex ✨" [level=1]
+E         - paragraph: Tu día de un vistazo · mar, 8 de diciembre
+E         - navigation "Acciones del día":
+E           - button "↗ Entrenar ahora"
+E           - link "◉ Registrar comida":
+E             - /url: "#nutrition"
+E           - button "Crear tarea rápida": ＋ Tarea
+E           - link "🛒 Mi compra (2)":
+E             - /url: "#shopping"
+E         - status:
+E           - strong: Te queda compra pendiente
+E           - paragraph: Tienes 2 artículos por comprar.
+E           - link "Ver mi compra":
+E             - /url: "#shopping"
+E           - button "Cerrar aviso de compra": ×
+E         - region "El tiempo en tu municipio":
+E           - status:
+E             - text: EL TIEMPO CONTIGO
+E             - heading "Tu día empieza aquí" [level=2]
+E             - paragraph: Elige tu municipio para ver su previsión cada vez que abras Hoy.
+E           - button "Elegir municipio"
+E           - 'link "Fuente: AEMET"':
+E             - /url: https://www.aemet.es/es/nota_legal
+E           - group
+E         - heading "Tu entrenamiento" [level=2]
+E         - link "Mis rutinas":
+E           - /url: "#routine"
+E         - text: Rutina para entrenar
+E         - combobox "Rutina para entrenar":
+E           - option "Rutina TFM · Activa" [selected]
+E         - text: Día de la rutina
+E         - combobox "Día de la rutina":
+E           - option "Martes · 2 ejercicios" [selected]
+E         - 'img "Lunes: 1 sesiones, Martes: 1 sesiones, Miércoles: 0 sesiones, Jueves: 0 sesiones, Viernes: 0 sesiones, Sábado: 0 sesiones, Domingo: 0 sesiones"'
+E         - paragraph: Sesión de hoy según tu rutina.
+E         - region "2 ejercicios previstos":
+E           - paragraph: 2 ejercicios previstos
+E           - list:
+E             - listitem:
+E               - strong: Sentadilla demo
+E               - text: 3 series · 8 rep · 20 kg · 10 s descanso
+E             - listitem:
+E               - strong: Remo demo
+E               - text: 2 series · 10 rep · 12 kg · 10 s descanso
+E         - button "Iniciar entrenamiento"
+E         - heading "Tu alimentación de hoy" [level=3]
+E         - link "Ver todo ↗":
+E           - /url: "#nutrition"
+E         - img "14% del objetivo calórico":
+E           - strong: "300"
+E           - text: / 2200 kcal 14% del objetivo
+E         - text: Proteína
+E         - strong: 15 / 120 g
+E         - progressbar "Proteína"
+E         - text: Carbohidratos
+E         - strong: 38 / 250 g
+E         - progressbar "Carbohidratos"
+E         - text: Grasas
+E         - strong: 9 / 70 g
+E         - progressbar "Grasas"
+E         - button "Registrar desayuno": ＋ Desayuno
+E         - button "Registrar almuerzo": ＋ Almuerzo
+E         - button "Registrar cena": ＋ Cena
+E         - text: 1 comidas registradas hoy
+E         - link "Ver mis comidas →":
+E           - /url: "#nutrition"
+E         - region "Mis tareas y recordatorios":
+E           - heading "Mis tareas" [level=2]
+E           - button "Crear tarea"
+E           - group "Día de tareas":
+E             - button "Hoy" [pressed]
+E             - button "Mañana"
+E             - button "Pasado mañana"
+E             - button "Sin fecha (0)"
+E           - region "Hoy y próximos 2 días":
+E             - article:
+E               - checkbox "Completar Preparar la semana"
+E               - strong: Preparar la semana
+E               - text: Tarea · Pendiente Prioridad alta
+E               - checkbox "Completar Revisar mi progreso"
+E               - strong: Revisar mi progreso
+E               - text: Tarea · En curso Prioridad media
+E               - strong: Preparar la compra demo
+E               - text: Recordatorio · 19:50 · Una vez
+E               - button "Editar recordatorio Preparar la compra demo": Editar
+E           - link "Ver todas las tareas →":
+E             - /url: "#tasks"
+E         - region "Hábitos de hoy":
+E           - heading "Hábitos de hoy" [level=2]
+E           - link "Añadir o editar hábitos":
+E             - /url: "#habits"
+E           - paragraph: Elige una acción sencilla que quieras repetir cada día.
+E           - link "Crear mi primer hábito →":
+E             - /url: "#habits"
+E         - heading "Tu agenda de hoy" [level=2]
+E         - link "Ver todo ↗":
+E           - /url: "#calendar"
+E         - text: 19:50
+E         - strong: Sesión de prueba TFM
+E         - text: 19:50 – 20:20
+E         - complementary "Asistente de FitLife":
+E           - region "Tiempo y asistente":
+E             - button "Abrir asistente": ✦ Abrir asistente
+E         - region "Progreso semanal":
+E           - heading "Tu progreso de la semana" [level=2]
+E           - link "Personalizar metas ↗":
+E             - /url: "#settings"
+E           - article:
+E             - text: Entrenamientos
+E             - paragraph: 2 / 3 sesiones
+E             - progressbar "Entrenamientos"
+E             - text: 67% de tu objetivo
+E           - article:
+E             - text: Hábitos de la semana
+E             - paragraph: 0 / —
+E             - progressbar "Hábitos de la semana"
+E             - text: Sin meta definida
+E           - article:
+E             - text: Tu evolución corporal
+E             - paragraph: 77,5 kg
+E             - link "Registrar medidas ↗":
+E               - /url: "#progress"
+E             - text: Define una meta opcional en Ajustes.
+E           - group: Ver gráficos semanales
+E       - contentinfo: FitLife · Cuida de ti, a tu manera.
+
+tests/e2e/test_summary_workspace.py:10: AssertionError
+=========================== short test summary info ============================
+FAILED tests/e2e/test_summary_workspace.py::test_header_weather_drawer_and_brief_progress[1440-900]
+FAILED tests/e2e/test_summary_workspace.py::test_header_weather_drawer_and_brief_progress[2560-1440]
+FAILED tests/e2e/test_summary_workspace.py::test_header_weather_drawer_and_brief_progress[390-844]
+3 failed in 20.17s

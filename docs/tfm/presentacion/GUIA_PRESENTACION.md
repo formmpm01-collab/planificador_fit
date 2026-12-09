@@ -1,47 +1,48 @@
-# Presentación académica de FitLife
+# Presentación académica de FitLife 1.2.0
 
-La versión vigente es [FitLife_TFM_Defensa_2026.pptx](FitLife_TFM_Defensa_2026.pptx): **20 diapositivas estáticas**: conserva las 16 académicas y añade cuatro diagramas de secuencia de los flujos reales. Todo el documento utiliza fondo blanco, títulos azul oscuro, Arial, márgenes y jerarquía uniformes. No contiene transiciones, animaciones, audio ni avance automático. Cada diapositiva muestra toda su información desde el principio.
+La versión vigente es [FitLife_TFM_Defensa_2026.pptx](FitLife_TFM_Defensa_2026.pptx): **21 diapositivas estáticas**. Conserva fondo blanco, títulos azul oscuro, Arial y jerarquía uniforme. No contiene transiciones, animaciones, audio ni avance automático. Incluye diagramas y tablas editables, con notas de procedencia.
 
-## Estructura de la defensa
+## Estructura
 
 1. Portada y definición del trabajo.
-2. Problema, objetivos y alcance.
-3. Metodología y uso de IA, con alcance del TDD documentado.
+2. Problema, objetivos y alcance actualizado.
+3. Metodología y uso de IA, con límites del TDD documentado.
 4. Arquitectura y decisiones tecnológicas.
-5. Modelo funcional y consistencia de datos.
-6. Secuencia de creación de una tarea.
-7. Secuencia de creación de dieta y registro de comida.
-8. Secuencia de inicio y guardado de entrenamiento.
-9. Secuencia de finalización y consulta del histórico.
-10. Importación y portabilidad.
-11. Seguridad y privacidad.
-12. Estrategia de pruebas y cobertura.
-13. Ejemplos de reglas unitarias y concurrencia de API.
-14. E2E, usabilidad y accesibilidad.
-15. Calidad, refactorización y deuda.
-16. Observabilidad y rendimiento.
-17. Validación por plataforma.
-18. Resultados, límites y aprendizaje personal.
-19. Reproducción y materiales de entrega.
-20. Referencias y documentación de apoyo.
+5. Modelo funcional y consistencia.
+6. Servicios externos opcionales: tiempo y cinco respuestas Groq.
+7. Secuencia de creación de una tarea.
+8. Secuencia de dieta y registro de comida.
+9. Secuencia de inicio y guardado de entrenamiento.
+10. Secuencia de finalización y consulta del histórico.
+11. Importación Excel y copias portables.
+12. Seguridad y privacidad.
+13. Estrategia: 236 pruebas y 87,07 % Python.
+14. Reglas unitarias y concurrencia de API.
+15. E2E, cinco perfiles y accesibilidad seleccionada.
+16. Calidad, refactorización y deuda.
+17. Observabilidad y medición local histórica.
+18. Validación por plataforma y pendientes.
+19. Resultados, limitaciones y reflexión del alumno.
+20. Reproducción y materiales de entrega.
+21. Referencias y documentación de apoyo.
 
-Los diagramas y diez tablas son editables. Las notas conservan el detalle y la procedencia de los datos. Las cifras de 199 pruebas y 86,08 % de cobertura Python mantienen sus fechas y límites. Los resultados locales no se presentan como éxito de GitHub Actions ni certificación OWASP.
+## Peticiones y diagramas
 
-## Diagramas de secuencia
+Las diapositivas 7–10 separan SPA/WebView, FastAPI/servicios y base de datos/auditoría. Muestran rutas, datos, commits y respuestas:
 
-Las diapositivas 6–9 separan SPA/WebView, FastAPI y servicios, y base de datos/auditoría. Las flechas indican orden, dirección, rutas, datos principales, commits y respuestas. El contrato se contrasta con `app/api/resources.py`, `app/api/guided.py`, `app/services/resources.py`, `app/services/guided.py`, `app/static/js/app.js`, `api.js` y `guided.js`.
+- Alta de tarea: `POST /api/tasks`, 201 y posterior refresco del tablero. El alta no exige If-Match.
+- Dieta: `POST /api/diet`, 201 con totales previstos. Consumo: `POST /api/diary/meals`, 200 e Idempotency-Key. El plan no suma consumo automáticamente.
+- Entrenamiento: `POST /api/training-sessions/{uuid}`, después PUT con If-Match. El borrador conserva pendientes sin sumar actividad.
+- Finalización: POST a `.../{uuid}/finish`, misma transacción de cierre, entrenamiento y auditoría; repetir devuelve el resultado. La evolución consulta `/api/workouts?limit=200`.
 
-- Crear una tarea usa `POST /api/tasks` y devuelve 201. Guardar refresca las columnas mediante GET. El alta no exige If-Match ni clave de idempotencia.
-- Crear el plan alimentario usa `POST /api/diet` y devuelve 201 con totales previstos. Registrar una comida usa `POST /api/diary/meals`, devuelve 200 y emplea Idempotency-Key. El plan no suma consumo automáticamente.
-- Iniciar entrenamiento usa un UUID en `POST /api/training-sessions/{uuid}` y devuelve 200. Guardar avance usa PUT e If-Match, conserva pendientes e incrementa la versión.
-- Finalizar usa POST a `.../{uuid}/finish` e If-Match. Persiste sesión cerrada, entrenamiento y auditoría en una transacción; un reintento devuelve el resultado. La evolución lee `/api/workouts?limit=200` y compara ejercicios en la SPA.
+La diapositiva 6 añade la consulta manual `GET /api/weather` y `POST /api/assistant/questions`: ciudad/caché, consentimiento, reserva de cuota y llamada HTTPS sin una transacción abierta. Groq recibe la pregunta, sin adjuntar los datos del perfil. Sin clave, el asistente queda desactivado; la respuesta real está pendiente de credenciales.
 
-Son diagramas explicativos del código, no capturas de tráfico: las consultas auxiliares de autenticación y control se resumen. Las notas detallan errores, reintentos y rutas de importación Excel. Todas las operaciones requieren una sesión válida y se restringen a la cuenta.
+Son diagramas explicativos del código, no capturas de tráfico completas. Las notas y [los contratos](../../INTEGRACIONES_EXTERNAS.md) detallan errores, reintentos y límites.
 
-## Ensayo
+## Alcance de las cifras y ensayo
 
-Abrir el archivo en PowerPoint o un lector compatible y revisar en modo Presentación. Avanzar con clic, Espacio o flecha derecha. No requiere soporte Morph ni efectos especiales. Comprobar legibilidad y ritmo en el equipo de defensa. La apertura interactiva en PowerPoint no se ha probado aquí.
+Las 236 pruebas incluyen 48 unitarias, 61 de componentes, 107 de integración, cuatro de sistema y 16 E2E. Los 107 casos repetidos en PostgreSQL no se suman de nuevo. Los cinco escenarios son sintéticos; no representan una investigación con usuarios reales. La UI de escritorio se automatiza en Chromium conectado al backend del ejecutable macOS, no en los controles de su ventana pywebview.
 
-Se ha validado la estructura, geometría, fuentes declaradas e importación del archivo, renderizado sus 20 diapositivas y comprobado una exportación estática de LibreOffice. Se verifica directamente que no existan elementos de transición, temporización ni avance automático. El [manifiesto](../evidencias/entrega-20261122/presentation-manifest.json) y [la revisión](../evidencias/entrega-20261122/review.json) identifican el archivo mediante SHA-256.
+La medición de rendimiento mantiene su fecha de noviembre; no es una nueva prueba de carga. Las evidencias móviles son anteriores a esta aceptación de escritorio y se validarán después. No se acredita CI remota, certificación OWASP o compatibilidad universal.
 
-Esta edición solo cambia documentación y presentación: no modifica código ni recursos de escritorio, Android o iOS, por lo que no reconstruye sus binarios.
+Abrir en PowerPoint o lector compatible, revisar en modo Presentación y avanzar manualmente. La revisión local renderiza las 21 diapositivas, valida estructura, geometría, notas, fuentes y ausencia de transiciones/animaciones y comprueba una exportación PDF mediante LibreOffice. No se afirma una apertura interactiva en PowerPoint. [Manifest actual y SHA-256](../evidencias/escritorio-20261206/manifest.json).

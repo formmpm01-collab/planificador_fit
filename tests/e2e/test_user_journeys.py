@@ -36,10 +36,10 @@ def test_guided_workout_saved_from_browser_and_visible_after_reload(browser_page
 def test_task_creation_and_state_survive_a_browser_reload(browser_page, live_app):
     page = browser_page
     page.goto(live_app + '/#tasks')
-    page.get_by_role('button', name='＋ Añadir', exact=True).click()
+    page.locator('#new-record').click()
     page.get_by_label('Título', exact=True).fill('Entrega TFM E2E')
     page.get_by_label('Prioridad', exact=True).select_option('high')
-    page.get_by_role('button', name='Guardar cambios', exact=True).click()
+    page.locator('#editor-form [type=submit]').click()
     card = page.locator('[data-board-task]').filter(has=page.get_by_role('heading', name='Entrega TFM E2E', exact=True))
     expect(card).to_be_visible()
     card.get_by_label('Estado de Entrega TFM E2E', exact=True).select_option('in_progress')
@@ -53,9 +53,9 @@ def test_html_in_a_task_stays_literal_in_the_browser(browser_page, live_app):
     page = browser_page
     title = '<img src=x onerror="window.e2eInjected=1">'
     page.goto(live_app + '/#tasks')
-    page.get_by_role('button', name='＋ Añadir', exact=True).click()
+    page.locator('#new-record').click()
     page.get_by_label('Título', exact=True).fill(title)
-    page.get_by_role('button', name='Guardar cambios', exact=True).click()
+    page.locator('#editor-form [type=submit]').click()
     card = page.locator('[data-board-task]').filter(has=page.get_by_role('heading', name=title, exact=True))
     expect(card).to_be_visible()
     expect(card.locator('img')).to_have_count(0)

@@ -1,6 +1,6 @@
 # Cierre y ficha de entrega
 
-Revisión del 22/11/2026. FitLife 1.1.1; documentación y slides actualizadas. La entrega académica permanece pendiente del vídeo, acceso del revisor y envío del formulario.
+Revisión del 06/12/2026. FitLife 1.2.0; documentación y slides actualizadas. La entrega académica permanece pendiente del vídeo, acceso del revisor y envío del formulario.
 
 ## Pendientes obligatorios del alumno
 
@@ -26,7 +26,7 @@ Revisión del 22/11/2026. FitLife 1.1.1; documentación y slides actualizadas. L
 | Vídeo | Pendiente de grabar y publicar; sustituir este estado por la URL real |
 | Usuario de prueba | `demo.tfm@example.com`, únicamente en el modo demo TFM |
 | Contraseña de prueba | `FitLife-TFM-2026!`, únicamente para los datos ficticios temporales |
-| Código revisado | `6de4230369386d8e023b3cd515656cf2fd9fff75`; código validado el 22/11, no acredita publicación remota |
+| Código revisado | Base `2f43e38` más cambios locales de pruebas, atributos Git y documentos del 06/12; no acredita publicación ni CI remota |
 | Commit de entrega | Añadir el commit que incluya esta revisión documental después de publicarlo |
 
 ## Justificación propuesta de repositorio privado
@@ -67,4 +67,4 @@ Los documentos adjuntos al código se pueden versionar. No redistribuir el PDF d
 
 Entregar la versión actual del README, memoria, requisitos, decisiones y calidad, junto a la presentación de 21 diapositivas y las evidencias de escritorio. Incluir `docs/FUNCIONALIDADES.md`, `docs/INTEGRACIONES_EXTERNAS.md`, `docs/PRUEBAS_ESCRITORIO_20261206.md`, pruebas nuevas, los cinco escenarios y su manifest. Los binarios están fuera de Git; conservar su hash y facilitar por un medio privado el que deba evaluar el tutor. No incluir secretos ni perfiles reales.
 
-Cifras actuales: 235 casos, 87,07 % Python y 107 casos repetidos en PostgreSQL. Las pruebas de móvil son las previas de 1.2.0 y se validarán después. Siguen pendientes vídeo, acceso del revisor, Actions remotas y envío del formulario; esta revisión técnica no equivale a entrega académica.
+Cifras actuales: 236 casos, 87,07 % Python y 107 casos repetidos en PostgreSQL. Las pruebas de móvil son las previas de 1.2.0 y se validarán después. Siguen pendientes vídeo, acceso del revisor, Actions remotas y envío del formulario; esta revisión técnica no equivale a entrega académica.

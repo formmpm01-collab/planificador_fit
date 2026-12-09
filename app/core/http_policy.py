@@ -11,7 +11,7 @@ from app.core.config import get_settings
 
 log = logging.getLogger('fitlife')
 _attempts = RateLimitStore()
-AUTH_PATHS = frozenset(('/api/assistant/key', '/api/auth/login', '/api/auth/token', '/api/auth/register',
+AUTH_PATHS = frozenset(('/api/weather/locate', '/api/assistant/key', '/api/auth/login', '/api/auth/token', '/api/auth/register',
                         '/api/auth/password-reset/request', '/api/auth/password-reset/confirm',
                         '/api/auth/recovery-code/confirm', '/api/auth/recovery-code', '/api/auth/password/change'))
 SLOW_REQUEST_MS = 1000
@@ -55,6 +55,8 @@ def _protect(response, request, request_id):
     path = request.url.path
     if path.startswith('/api') or path == '/' or path.startswith('/static/js/'):
         response.headers['Cache-Control'] = 'no-store'
+    if path.startswith('/static/css/'):
+        response.headers['Cache-Control'] = 'no-cache'
     if get_settings().cookie_secure:
         response.headers['Strict-Transport-Security'] = 'max-age=31536000; includeSubDomains'
 

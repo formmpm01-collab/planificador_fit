@@ -1,0 +1,165 @@
+{
+  "version": "1.5.0",
+  "android_version_code": 16,
+  "date": "2026-12-08",
+  "source_state": "working tree, not published",
+  "tests_passed": 272,
+  "python_coverage": {
+    "covered_lines": 2938,
+    "num_statements": 3369,
+    "percent_covered": 87.20688631641437,
+    "percent_covered_display": "87",
+    "missing_lines": 431,
+    "excluded_lines": 0,
+    "percent_statements_covered": 87.20688631641437,
+    "percent_statements_covered_display": "87"
+  },
+  "ruff_pass": true,
+  "complexity_pass": true,
+  "bandit_pass": true,
+  "pip_audit_known_vulnerabilities": 0,
+  "browser_smoke_pass": true,
+  "artifacts": {
+    "dist/FitLife-Android-1.5.0.apk": {
+      "sha256": "e8a492269699285df4f05a3f88e02b7eaa97e4c4cbade6164443878b4db6084b",
+      "bytes": 38499332
+    },
+    "dist/FitLife-Android-1.5.0.aab": {
+      "sha256": "549151c573fda7a59f9252eff43addf597d32d0d28a0dbac8fa3f46f9356e801",
+      "bytes": 28765122
+    },
+    "dist/FitLife-autonoma-experimental-debug.apk": {
+      "sha256": "49731f9ad911c1ec99e7a7a259677f9b7430cd9eeb2eaa0a196035de1135c3ad",
+      "bytes": 38772272
+    },
+    "dist/ios-simulator/FitLife-iOS-1.5.0-simulador.zip": {
+      "sha256": "f4dffb3f6a57ebd589f2b25635a9dc4aa12bb994d29d14108b311872514db395",
+      "bytes": 40294836
+    },
+    "dist/ios-source/FitLife-iOS-source.zip": {
+      "sha256": "51f3d0e790ad6dfa5ca84c0cbfbbf3d6e647933fa3fb24b386dfbd22a83bb7bb",
+      "bytes": 739362
+    },
+    "dist/FitLife.app/Contents/MacOS/FitLife": {
+      "sha256": "511579a4af65343c9b59b67edd23849d46008dee404881e0278a0f85de603216",
+      "bytes": 19152016
+    }
+  },
+  "pending": [
+    "iOS complete native UI flow: CUA does not expose Simulator",
+    "Physical devices and valid Apple signing",
+    "Windows/Linux native acceptance",
+    "Remote GitHub Actions run"
+  ],
+  "desktop-design": {
+    "native_backend": true,
+    "browser": "Chromium",
+    "themes": [
+      "light",
+      "dark"
+    ],
+    "widths": [
+      320,
+      390,
+      1440
+    ],
+    "routes": [
+      "summary",
+      "shopping"
+    ],
+    "checks": 12,
+    "no_horizontal_overflow": true,
+    "temporary_encrypted_vault": true,
+    "physical_device": false
+  },
+  "android-release": {
+    "from_version": "1.4.1",
+    "to_version": "1.5.0",
+    "version_code": 16,
+    "signed_release_launch": true,
+    "account_preserved": true,
+    "task_preserved": true,
+    "new_assistant_status": true,
+    "not_debuggable": true,
+    "emulator": "emulator-5556",
+    "physical_device": false,
+    "apk_sha256": "e8a492269699285df4f05a3f88e02b7eaa97e4c4cbade6164443878b4db6084b"
+  },
+  "android-navigation": {
+    "version": "1.5.0",
+    "emulator": "emulator-5556",
+    "physical_device": false,
+    "task_list_and_board": true,
+    "task_state_survives_reload": true,
+    "agenda_in_organization": true,
+    "nutrition_today_history_repeat": true,
+    "routine_picker_and_resume": true,
+    "floating_bot_open_close": true,
+    "shopping_notice_dismissal": true,
+    "compact_home": true,
+    "no_horizontal_overflow": true,
+    "synthetic_account_removed": true,
+    "apk_sha256": "49731f9ad911c1ec99e7a7a259677f9b7430cd9eeb2eaa0a196035de1135c3ad"
+  },
+  "ios-simulator": {
+    "version": "1.5.0",
+    "simulator_udid": "5DABB5A8-46D0-4178-9698-098A31390212",
+    "tested_at": "2026-12-08T17:00:38Z",
+    "resource_create_read": [
+      "workouts",
+      "progress",
+      "nutrition",
+      "foods",
+      "nutrition/goals",
+      "tasks",
+      "shopping",
+      "routine",
+      "diet",
+      "limitations",
+      "food-preferences",
+      "calendar",
+      "reminders",
+      "favorites"
+    ],
+    "registration": true,
+    "nutrition_calculations": true,
+    "workout_volume": true,
+    "encrypted_backup_roundtrip": true,
+    "routine_and_diet_excel_preview": true,
+    "restart_persistence": true,
+    "offline_recovery_code": true,
+    "account_erasure": true,
+    "managed_history_rewritten": true,
+    "vault_and_key_metadata_verified": true,
+    "physical_iphone_tested": false,
+    "native_document_picker_tested": false,
+    "native_notifications_tested": false,
+    "app_executable_sha256": "2ed6292935147770650c97cf1f29613b28e6eb78c585132437b5d8836a2d8a84",
+    "backend_sha256": "ed693b4e719c9adaed9fef2ad40b3d330aae1dfdebf265fa787c9d0f9a4db4ce"
+  },
+  "source-parity": {
+    "android_ios_backend_identical": true,
+    "backend_sha256": "ed693b4e719c9adaed9fef2ad40b3d330aae1dfdebf265fa787c9d0f9a4db4ce",
+    "source_entries_checked": 107,
+    "all_entries_match_current_sources": true,
+    "desktop_static_and_migration_match": true,
+    "no_env_database_or_keystore_in_backend_bundle": true
+  },
+  "evidence_files": {
+    "source-parity.json": "24eaeacdfd4d280cf82380f8349c7e490f6447999e95ed2c3f10973c5196ff15",
+    "android-release.json": "f6b0537e8d08f3dd3650f21c7b8565f866435e6012d5b3635be035e3b9d107ed",
+    "audit.txt": "15950a68a7ed99c59779717acefdceb3f69cfd31bde67d2c954f2a3cea4d7955",
+    "summary-390-dark.png": "7ddb528ec133792e7eba76ee26e7b65ab47c82dd36d1521ea94c86d32d0abd6f",
+    "coverage-summary.json": "e6c543b4683dd52f2442551d5f9532fe5eaad94bb5c54b3d02961efd94191d2e",
+    "android-navigation.json": "711c987f154b49f177a5982bf5e6c92176115a482f7e8be389194f53f0c88f36",
+    "android-navigation.png": "46f272e1521a7bc1931cac09c1c3a9508ea51a3c5ec136a2b62a7ce46f356ab9",
+    "all.xml": "2d297b411fe9ad7b8c4df8f1c2fc35b2b40b176b7e723747d279f92a60451215",
+    "summary-1440-light.png": "07eca4c216799ed3bd5813719c180786cd6741a5e57fe3f68add3955269c05a2",
+    "ios-simulator.json": "0911e1d196618ef5d063b53f90f5823b82e5ece3f3e9aad8d41467468a2293e9",
+    "summary-1440-dark.png": "200175fe8d36884993ebe894c90654cb8008df3f82101f804419b44e25328deb",
+    "bandit.txt": "8a415220103bc1f74576213aac221283cd84a051649df13960b2b4991c2d571c",
+    "cockpit.txt": "09c9937e3aae00bd687f05533cbc9b25937e6025e076cb5630713ba8ffec2517",
+    "alembic.txt": "43d345b67ace77ab8c4cbf575a3baddf66e8623cf7d1e0b78e602b1d641ecf50",
+    "desktop-design.json": "e626db0346dc33a14a343176cc2722c2331172e192e2e13cdfcb19b8f0e62e88"
+  }
+}

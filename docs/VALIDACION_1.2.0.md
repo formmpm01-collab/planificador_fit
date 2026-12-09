@@ -2,6 +2,10 @@
 
 Se incorporan dos servicios externos opcionales en Hoy: previsión Open-Meteo y asistente general Groq con cinco respuestas por cuenta e instalación. [Uso, contratos y privacidad](INTEGRACIONES_EXTERNAS.md). Backend Python 3.14; no se añade Node.js ni un SDK de IA. La versión Python/API y las versiones móviles se unifican en 1.2.0; Android código 10.
 
+## Revisión posterior de escritorio con cinco perfiles
+
+La [aceptación del 06/12](PRUEBAS_ESCRITORIO_20261206.md) amplía las pruebas a 236 casos, 87,07 % Python y 107 casos repetidos en PostgreSQL, sin cambiar el código del producto. Se comprueba el ejecutable macOS con los cinco escenarios y su persistencia. Se corrige la distribución Git de copias cifradas para impedir CRLF en Windows, con regresión de checkout. Android e iOS se validarán después. Las cifras siguientes corresponden a la primera compilación 1.2.0 y sus evidencias originales.
+
 ## Pruebas compartidas
 
 - **224/224 casos pasan**, ninguno omitido: 48 unitarios, 59 de componentes, 102 de integración, cuatro de sistema y 11 E2E.

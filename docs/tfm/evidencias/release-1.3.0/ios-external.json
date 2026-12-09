@@ -1,0 +1,8 @@
+{
+  "platform": "iOS simulator 1.3.0",
+  "assistant_status": 200,
+  "remaining": 5,
+  "weather_http": 200,
+  "live_weather": true,
+  "new_account_removed": true
+}

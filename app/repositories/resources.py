@@ -56,6 +56,8 @@ class ResourceRepository:
                 query = query.where(getattr(cls, key) == value)
         query = self._date_filters(query, actor.timezone, start, end)
         ordering = [cls.created_at.desc(), cls.id]
+        if cls in (m.Workout, m.Meal):
+            ordering = [cls.occurred_at.desc().nulls_last(), *ordering]
         if cls is m.Task:
             ordering = [case((cls.priority == 'high', 0), (cls.priority == 'medium', 1), else_=2), *ordering]
         return self.db.scalars(query.order_by(*ordering).offset(offset).limit(limit)).all()

@@ -1,0 +1,1 @@
+{"native_backend": true, "browser": "Chromium", "real_weather_http": 200, "new_assistant": true, "themes": ["light", "dark"], "widths": [320, 390, 430, 768, 1440, 1920], "no_horizontal_overflow": true, "credentials_used": false}

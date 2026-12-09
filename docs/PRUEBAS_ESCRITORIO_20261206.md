@@ -42,9 +42,9 @@ El smoke general independiente pasa y añade CRUD, filtros, teclado, ambos temas
 
 ## Suite y calidad
 
-**235 casos pasan sin fallos ni omisiones**: 48 unitarios, 60 de componentes, 107 de integración, cuatro de sistema y 16 E2E. Cobertura de líneas Python **87,07 %**; no mide todos los lenguajes ni código nativo. Los 107 casos de integración se repiten con éxito en PostgreSQL 17 desechable y no se suman otra vez.
+**236 casos pasan sin fallos ni omisiones**: 48 unitarios, 61 de componentes, 107 de integración, cuatro de sistema y 16 E2E. Cobertura de líneas Python **87,07 %**; no mide todos los lenguajes ni código nativo. Los 107 casos de integración se repiten con éxito en PostgreSQL 17 desechable y no se suman otra vez.
 
-Ruff, C901 al umbral 10, reglas B006/B012/B018/B904/C4, Bandit y pip-audit pasan. No se han encontrado fallos funcionales de la app en estos recorridos. Al integrar las pruebas nuevas se corrigieron nombres duplicados de módulos PyTest y selectores/expectativas del propio runner; no se cambiaron controles de seguridad para hacer pasar las pruebas.
+Ruff, C901 al umbral 10, reglas B006/B012/B018/B904/C4, Bandit y pip-audit pasan. Los recorridos funcionales pasan. La ejecución Windows adjuntada por el usuario reveló un fallo de distribución: Git convertía las copias cifradas a CRLF. Se corrige con `.gitattributes`, sin relajar el formato ni el cifrado. Una regresión crea un repositorio temporal con `core.autocrlf=true`, fuerza el checkout y verifica los bytes, hashes y descifrado de los cinco perfiles. Al integrar las pruebas nuevas se corrigieron nombres duplicados de módulos PyTest y selectores/expectativas del propio runner; no se cambiaron controles de seguridad para hacer pasar las pruebas.
 
 ## Reproducción
 

@@ -21,11 +21,13 @@ def browse(page, origin, auth, output):
     output = Path(output)
     output.mkdir(parents=True, exist_ok=True)
     for theme in ['light','dark']:
-        page.evaluate('(theme)=>localStorage.setItem("fitlife-theme",theme)', theme)
+        page.evaluate('(theme)=>{localStorage.setItem("fitlife-theme",theme);document.documentElement.dataset.bsTheme=theme;}', theme)
         for route in ROUTES:
             page.goto(origin + '/#' + route)
             expect(page.locator('#main h1')).to_be_visible()
             expect(page.locator('#main')).not_to_contain_text('No se pudo completar')
+            expect(page.locator('#main h1')).not_to_have_text('No hemos podido cargar esta vista')
+            expect(page.locator('html')).to_have_attribute('data-bs-theme',theme)
             assert page.evaluate('document.documentElement.scrollWidth <= innerWidth+1'), route
         page.screenshot(path=str(output / (theme + '.png')), animations='disabled')
     page.goto(origin + '/#settings')
@@ -45,7 +47,8 @@ def browse(page, origin, auth, output):
     text = Path(downloaded.value.path()).read_text()
     assert text.strip()
     page.goto(origin + '/#summary')
-    page.locator('#assistant-panel > summary').click()
+    if page.locator('#assistant-panel').get_attribute('open') is None:
+        page.get_by_role('button',name='Abrir asistente',exact=True).click()
     expect(page.locator('#assistant-status')).to_contain_text('5 de 5')
     expect(page.get_by_role('button', name='Enviar pregunta', exact=True)).to_be_disabled()
     page.goto(origin + '/#settings')

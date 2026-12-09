@@ -1,0 +1,8 @@
+{
+  "android_ios_backend_identical": true,
+  "backend_sha256": "b7fb97755f98085bc92798252ee5a1fe69502849a0635a1edccc4130c9defe7b",
+  "source_entries_checked": 105,
+  "all_entries_match_current_sources": true,
+  "desktop_static_and_migration_match": true,
+  "no_env_database_or_keystore_in_backend_bundle": true
+}

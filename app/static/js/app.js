@@ -1,3 +1,10 @@
+import {summaryStatus} from './summary-status.js';
+import {summaryNutrition} from './summary-nutrition.js';
+import {trainingPicker, bindTrainingPicker} from './summary-training.js';
+import {summaryTasks, bindSummaryTasks} from './summary-tasks.js';
+import {shoppingNotice, bindShoppingNotice, resetShoppingNotice} from './shopping-notice.js';
+import {dailyHabits, taskViewControls, bindTaskView} from './simple-ui.js';
+import {weatherWidget} from './weather-widget.js';
 import {createSettings} from './settings.js';
 import {externalServices, bindExternalServices} from './external-services.js';
 import {createAuth} from './authentication.js';
@@ -73,7 +80,7 @@ const legacyRoutes = {
   'food-preferences': ['plan', 'food-preferences'],
   tasks: ['planning', 'tasks'],
   shopping: ['planning', 'shopping'],
-  calendar: ['plan', 'calendar'],
+  calendar: ['planning', 'calendar'],
   reminders: ['planning', 'reminders']
 };
 let current = 'summary',
@@ -118,7 +125,10 @@ const panel = (title, content, link = '', label = 'Ver todo') => `<section class
 const {showAuth, showPasswordReset} = createAuth({enter, beforeAuth: () => {
   ++renderCounter;
   $('#main').replaceChildren();
+  $('#summary-toolbar')?.replaceChildren();
   resetGuided();
+  resetShoppingNotice();
+  summaryTrainingState = null;
 }});
 
 function enter() {
@@ -181,7 +191,7 @@ async function route() {
   if (hash === 'habits') settingsUI.selectSection('goals');
   current = legacy ? legacy[0] : (availableModules().some(([id]) => id === hash) || hash === 'settings' ? hash : 'summary');
   subtab = legacy ? legacy[1] : null;
-  filters = {};
+  filters = initialFilters();
   document.querySelectorAll('[data-nav]').forEach(a => a.classList.toggle('active', a.dataset.nav === current));
   document.querySelectorAll('[data-mobile-nav]').forEach(a => {
     const selected = a.dataset.mobileNav === current;
@@ -241,23 +251,20 @@ function eventRows(items) {
   return items.slice(0, 5).map((e, i) => `<div class="mini-row"><span class="time-marker">${hour(e.start_at)}</span><div class="event-line ${i%2?'purple':''}"><strong>${esc(e.title)}</strong><small>${esc(e.location || (e.end_at?`${hour(e.start_at)} – ${hour(e.end_at)}`:'Todo el día'))}</small></div></div>`).join('');
 }
 async function dashboard() {
-  const [data, progress] = await Promise.all([api('/summary/today'), api('/wellness/progress')]);
-  records = data.upcoming?.days.flatMap(day => day.tasks) || data.tasks;
-  const n = data.nutrition,
-    goal = n.goals,
-    percent = goal?.calories ? Math.min(100, n.totals.calories / goal.calories * 100) : 0;
-  const bars = [
-    ['Proteínas', 'protein', 'var(--mint)'],
-    ['Carbohidratos', 'carbs', 'var(--coral)'],
-    ['Grasas', 'fat', 'var(--violet)']
-  ].map(([label, key, color]) => `<div class="macro-row"><div class="macro-row-head"><span>${label}</span><span>${number(n.totals[key])} / ${goal?number(goal[key]):'—'} g</span></div><div class="thin-track"><span style="width:${goal?.[key]?Math.min(100,n.totals[key]/goal[key]*100):0}%;background:${color}"></span></div></div>`).join('');
-  const nutrition = `<div class="macro-layout"><div class="calorie-ring"><svg viewBox="0 0 140 140" aria-label="${Math.round(percent)}% del objetivo calórico"><circle cx="70" cy="70" r="58" fill="none" stroke="var(--line)" stroke-width="9"/><circle cx="70" cy="70" r="58" fill="none" stroke="var(--mint)" stroke-width="9" stroke-linecap="round" stroke-dasharray="${percent*3.644} 365"/></svg><div class="ring-label"><strong>${number(n.totals.calories)}</strong><small>de ${goal?number(goal.calories):'—'} kcal</small></div></div><div class="macro-bars">${bars}</div></div><div class="meal-list">${n.meals.length?n.meals.slice(0,3).map(m=>`<div class="mini-row"><span class="row-badge">◉</span><div class="row-body"><strong>${esc(m.title)}</strong><small>${m.items.length} alimentos · ${hour(m.occurred_at)}</small></div><span class="row-meta">${number(m.totals.calories)} kcal</span></div>`).join(''):empty('Todavía no has registrado comidas.','#nutrition','Registrar mi primera comida')}</div>`;
-  const pendingShopping = data.shopping?.pending || [];
-  const shopping = pendingShopping.length ? pendingShopping.slice(0, 4).map(item => `<div class="mini-row"><span class="row-badge">🛒</span><div class="row-body"><strong>${esc(item.title)}</strong><small>${number(item.quantity)} ${esc(item.unit)} · ${esc(item.category)}</small></div></div>`).join('') : empty('Tu lista está vacía.', '#shopping', 'Crear lista');
-  return heading(`Hola, ${session().name.split(' ')[0]} ☀`, 'Cada pequeño paso cuenta. Así va tu día.', `<span class="date-pill">▦ &nbsp; ${new Intl.DateTimeFormat('es-ES',{weekday:'long',day:'numeric',month:'long',timeZone:session().timezone}).format(new Date())}</span>`) + onboarding(progress) + `<div class="quick-actions"><a href="#workouts">↗ Registrar entrenamiento</a><a href="#nutrition">◉ Registrar comida</a><a href="#tasks">✓ Añadir tarea</a><a href="#shopping">🛒 Mi compra</a></div>` + progressView(progress) + `<div class="metric-grid">${metric('Energía de hoy',number(n.totals.calories),'kcal',goal?`Objetivo: ${number(goal.calories)} kcal`:'Define tu objetivo diario','♧','orange')}${metric('Entrenamiento',number(data.workouts.reduce((s,w)=>s+w.duration_minutes,0)),'minutos',`${data.workouts.length} sesiones registradas`,'↗')}${metric('Tareas pendientes',number(data.tasks.length),'tareas','Un paso cada vez','☑','purple')}${metric('Lista de la compra',number(data.shopping.pending_count),'artículos','Pendientes por comprar','🛒','blue')}</div>${upcomingView(data.upcoming)}${externalServices()}<div class="dashboard-grid"><div class="stack">${panel('Tu nutrición de hoy',nutrition,'#nutrition')}${panel('Movimiento que suma',data.workouts.length?data.workouts.map(w=>`<div class="mini-row"><span class="row-badge">↗</span><div class="row-body"><strong>${esc(w.title)}</strong><small>${w.duration_minutes == null ? 'Sin duración' : w.duration_minutes + ' min'} · ${w.exercises.length} ejercicios</small></div><span class="tag">Completado</span></div>`).join(''):empty('Tu próxima sesión empieza con un pequeño paso.','#training','Registrar entrenamiento'),'#training')}</div><div class="stack">${panel('Lista de la compra',shopping,'#shopping')}${panel('Tu agenda de hoy',data.events.length?eventRows(data.events):empty('Un día con espacio para lo que importa.'),'#calendar')}</div></div>`;
+  const pageGeneration = renderCounter;
+  const [data, progress, plans, drafts] = await Promise.all([api('/summary/today'), api('/wellness/progress'), api('/routine?limit=200').catch(()=>({items:[],error:true})), api('/training-sessions').catch(()=>({items:[]}))]);
+  if (pageGeneration !== renderCounter) return '';
+  records = [...new Map([...data.tasks,...(data.upcoming?.days.flatMap(day=>day.tasks)||[])].map(task=>[task.id,task])).values()];
+  const today=dateToday(),rank=plan=>plan.active&&plan.week_start<=today?0:plan.active?2:1;
+  summaryTrainingState={routines:[...plans.items].sort((a,b)=>rank(a)-rank(b)||b.week_start.localeCompare(a.week_start)),drafts:drafts.items,error:plans.error,progress};
+  const nutrition = summaryNutrition(data.nutrition);
+  return `<div id="summary-dashboard"><div class="summary-top"><div class="summary-greeting">${heading(`Hola, ${session().name.split(' ')[0]} ✨`, 'Tu día de un vistazo · '+new Intl.DateTimeFormat('es-ES',{weekday:'short',day:'numeric',month:'long',timeZone:session().timezone}).format(new Date()))}<nav class="quick-actions" aria-label="Acciones del día"><button type="button" id="choose-summary-training">↗ Entrenar ahora</button><a href="#nutrition">◉ Registrar comida</a><button type="button" id="summary-quick-task" aria-label="Crear tarea rápida">＋ Tarea</button><a class="summary-cart-link" href="#shopping">🛒 Mi compra (${data.shopping.pending_count})</a></nav>${shoppingNotice(data.shopping.pending_count)}</div><section id="weekly-progress">${summaryStatus(progress)}</section></div><div class="summary-workspace"><div class="summary-main"><div class="summary-health">${trainingPicker(summaryTrainingState)}${panel('Tu alimentación de hoy',nutrition,'#nutrition')}</div><div class="summary-organization">${summaryTasks(data.upcoming,data.tasks)}<div class="summary-utilities">${dailyHabits(progress)}<section class="panel summary-agenda"><div class="panel-head"><h2>Tu agenda de hoy</h2><a href="#calendar">Ver todo ↗</a></div><div class="summary-agenda-events">${data.events.length?eventRows(data.events):empty('No tienes eventos para hoy.')}</div></section></div></div></div><aside id="summary-assistant" aria-label="Asistente de FitLife">${externalServices({bot:true})}</aside></div><dialog id="weekly-dialog"><div class="dialog-head"><h2>Tu evolución semanal</h2><button class="icon-button" type="button" id="weekly-close" aria-label="Cerrar evolución">×</button></div><div id="weekly-dialog-body"></div></dialog></div>`;
+
+
 }
 
 let shoppingHistory = [];
+let summaryTrainingState = null;
 
 function purchaseCard(item) {
   return `<article class="record-card"><div class="record-top"><span class="eyebrow">Comprado</span><small>${dateLabel(item.purchased_at)}</small></div><h3>${esc(item.title)}</h3><p>${number(item.quantity)} ${esc(item.unit)} <span class="tag">${esc(item.category)}</span> · ${esc(item.supermarket || 'Sin supermercado')}</p></article>`;
@@ -275,12 +282,14 @@ function shoppingGroups(items) {
 }
 
 async function shoppingPage() {
+  const pageGeneration = renderCounter;
   const [list, history] = await Promise.all([api('/shopping?' + filterParams() + '&status=pending'), api('/shopping/history?' + filterParams())]);
+  if (pageGeneration !== renderCounter) return '';
   records = list.items;
   shoppingHistory = history.items;
   const pending = `<div id="shopping-pending-grid" class="record-grid mt-3">${shoppingGroups(records)}</div>${records.length ? '' : empty('No tienes nada pendiente. Añade lo que necesites comprar.')}<button class="btn btn-light btn-sm mt-3" id="shopping-more" ${records.length < 50 ? 'hidden' : ''}>Cargar más artículos</button>`;
   const past = `<div id="shopping-history-grid" class="record-grid mt-3">${shoppingHistory.map(purchaseCard).join('')}</div>${shoppingHistory.length ? '' : empty('Todavía no hay compras registradas.')}<button class="btn btn-light btn-sm mt-3" id="history-more" ${shoppingHistory.length < 50 ? 'hidden' : ''}>Cargar más compras</button>`;
-  return heading('Lista de la compra', 'Prepara lo que necesitas y conserva el historial de tus compras.', '<button class="btn btn-light" id="download-shopping">Descargar lista</button><button class="btn btn-light" id="shopping-reminder">Recordarme la compra</button><button class="btn btn-light" id="use-favorite">☆ Favoritos</button><button class="btn btn-light" id="save-shopping-list">Guardar lista favorita</button><button class="btn btn-primary" id="new-record">＋ Añadir artículo</button>') + workspaceTabs('shopping') + filterBar('shopping') + '<p class="field-help">El intervalo de fechas filtra el historial de compras.</p>' + panel('Pendiente de comprar', pending) + panel('Historial de compras', past);
+  return heading('Lista de la compra', 'Prepara lo que necesitas y conserva el historial de tus compras.', '<button class="btn btn-light" id="download-shopping">Descargar lista</button><details class="shopping-tools secondary-section"><summary>Más opciones</summary><button class="btn btn-light" id="shopping-reminder">Recordarme la compra</button><button class="btn btn-light" id="use-favorite">☆ Favoritos</button><button class="btn btn-light" id="save-shopping-list">Guardar lista favorita</button></details><button class="btn btn-primary" id="new-record">＋ Añadir artículo</button>') + workspaceTabs('shopping') + filterBar('shopping') + '<p class="field-help">El intervalo de fechas filtra el historial de compras.</p>' + panel('Pendiente de comprar', pending) + `<details class="panel shopping-history secondary-section"><summary>Historial de compras</summary>${past}</details>`;
 }
 
 async function loadShopping(history) {
@@ -316,26 +325,28 @@ async function workspacePage() {
 }
 
 async function tasksPage() {
+  const pageGeneration = renderCounter;
   const board = await loadTaskBoard(filters);
+  if (pageGeneration !== renderCounter) return '';
   records = board.columns.flatMap(column => column.items);
-  return {board, html: heading('Organización', 'Da prioridad a lo importante y avanza a tu ritmo.', '<button class="btn btn-primary" id="new-record">＋ Añadir</button>')
-    + workspaceTabs('tasks') + filterBar('tasks') + board.html};
+  return {board, html: heading('Organización', 'Da prioridad a lo importante y avanza a tu ritmo.', '<button class="btn btn-primary" id="new-record">Crear tarea</button>')
+    + workspaceTabs('tasks') + taskViewControls() + filterBar('tasks') + board.html};
 }
 
 function planNavigation() {
   if (current !== 'plan') return '';
-  const areas = [['training', 'workouts', 'Entrenamiento'], ['nutrition', 'nutrition', 'Nutrición'], ['calendar', 'calendar', 'Agenda']];
+  const areas = [['training', 'workouts', 'Entrenamiento'], ['nutrition', 'nutrition', 'Nutrición']];
   return `<div class="plan-navigation" aria-label="Áreas del plan"><div class="plan-area-links">${areas.map(([area, route, label]) => `<a href="#${route}" class="${planArea() === area ? 'active' : ''}" ${planArea() === area ? 'aria-current="page"' : ''}>${label}</a>`).join('')}</div><div class="mobile-plan-picker"><label class="visually-hidden" for="plan-area">Sección del plan</label><select id="plan-area" class="form-select">${areas.map(([area, route, label]) => `<option value="${route}" ${planArea() === area ? 'selected' : ''}>${label}</option>`).join('')}</select></div></div>`;
 }
 
 function workspaceTabs(kind) {
-  return planNavigation() + (kind === 'calendar' ? '' : `<div class="tabs workspace-tabs">${tabsFor().map(([id,label]) => `<button data-tab="${id}" class="${id === kind ? 'active' : ''}" aria-pressed="${id === kind}">${label}</button>`).join('')}</div>`);
+  return planNavigation() + (current === 'plan' && kind === 'calendar' ? '' : `<div class="tabs workspace-tabs">${tabsFor().map(([id,label]) => `<button data-tab="${id}" class="${id === kind ? 'active' : ''}" aria-pressed="${id === kind}">${label}</button>`).join('')}</div>`);
 }
 
 function planTools(kind) {
   if (current !== 'plan') return '';
   const advanced = planArea() === 'nutrition' ? [['foods', 'Mis alimentos'], ['food-preferences', 'Preferencias']] : planArea() === 'training' ? [['limitations', 'Limitaciones']] : [];
-  return `<details class="advanced-tools" ${advanced.some(([id]) => id === kind) ? 'open' : ''}><summary>Más opciones</summary><div class="heading-actions"><button id="copy-week" class="btn btn-light btn-sm">Copiar semana</button>${['workouts','nutrition'].includes(kind) ? '<button class="btn btn-light btn-sm" id="use-favorite">☆ Favoritos</button>' : ''}</div>${advanced.length ? `<div class="tabs">${advanced.map(([id,label]) => `<button data-tab="${id}" class="${id === kind ? 'active' : ''}">${label}</button>`).join('')}</div>` : ''}</details>`;
+  return `<details class="advanced-tools" ${advanced.some(([id]) => id === kind) ? 'open' : ''}><summary>Más opciones</summary><div class="heading-actions"><button id="copy-week" class="btn btn-light btn-sm">Copiar semana</button>${['workouts'].includes(kind) ? '<button class="btn btn-light btn-sm" id="use-favorite">☆ Favoritos</button>' : ''}</div>${advanced.length ? `<div class="tabs">${advanced.map(([id,label]) => `<button data-tab="${id}" class="${id === kind ? 'active' : ''}">${label}</button>`).join('')}</div>` : ''}</details>`;
 }
 
 function tabsFor() {
@@ -352,6 +363,7 @@ function tabsFor() {
     planning: [
       ['tasks', 'Tareas'],
       ['shopping', 'Compra'],
+      ['calendar', 'Agenda'],
       ['reminders', 'Recordatorios']
     ]
   } [current];
@@ -360,6 +372,8 @@ function tabsFor() {
 function activeKind() {
   return subtab || tabsFor()?.[0]?.[0] || current;
 }
+
+function initialFilters() { return activeKind() === 'nutrition' ? {start:dateToday(),end:dateToday()} : {}; }
 
 function filterParams(offset = 0) {
   return new URLSearchParams({
@@ -371,20 +385,22 @@ function filterParams(offset = 0) {
 
 function filterBar(kind) {
   const dates = ['workouts', 'nutrition', 'progress', 'nutrition/goals', 'routine', 'diet', 'tasks', 'shopping', 'reminders'].includes(kind);
-  return `<details class="filter-panel" ${Object.values(filters).some(Boolean) ? 'open' : ''}><summary>Buscar y filtrar</summary><form id="filter-form" class="filter-fields">${field('Buscar por nombre', 'q', filters.q || '', 'text', {required: false})}${dates ? field('Desde', 'start', filters.start || '', 'date', {required: false}) + field('Hasta', 'end', filters.end || '', 'date', {required: false}) : ''}${kind === 'tasks' ? field('Filtrar por estado', 'status', filters.status || '', 'select', {required: false, items: [['', 'Todos'], ['pending', 'Pendiente'], ['in_progress', 'En curso'], ['done', 'Completada']]}) + field('Filtrar por prioridad', 'priority', filters.priority || '', 'select', {required: false, items: [['', 'Todas'], ['high', 'Alta'], ['medium', 'Media'], ['low', 'Baja']]}) : ''}${kind === 'shopping' ? field('Filtrar por categoría', 'category', filters.category || '', 'text', {required: false}) : ''}<div class="heading-actions"><button class="btn btn-primary btn-sm">Aplicar filtros</button><button type="button" class="btn btn-light btn-sm" id="clear-filters">Limpiar</button></div></form></details>`;
+  return `<details class="filter-panel" ${(filters.q || filters.status || filters.priority || filters.category) ? 'open' : ''}><summary>Buscar y filtrar</summary><form id="filter-form" class="filter-fields">${field('Buscar por nombre', 'q', filters.q || '', 'text', {required: false})}${dates ? field('Desde', 'start', filters.start || '', 'date', {required: false}) + field('Hasta', 'end', filters.end || '', 'date', {required: false}) : ''}${kind === 'tasks' ? field('Filtrar por estado', 'status', filters.status || '', 'select', {required: false, items: [['', 'Todos'], ['pending', 'Pendiente'], ['in_progress', 'En curso'], ['done', 'Completada']]}) + field('Filtrar por prioridad', 'priority', filters.priority || '', 'select', {required: false, items: [['', 'Todas'], ['high', 'Alta'], ['medium', 'Media'], ['low', 'Baja']]}) : ''}${kind === 'shopping' ? field('Filtrar por categoría', 'category', filters.category || '', 'text', {required: false}) : ''}<div class="heading-actions"><button class="btn btn-primary btn-sm">Aplicar filtros</button><button type="button" class="btn btn-light btn-sm" id="clear-filters">Limpiar</button></div></form></details>`;
 }
 
 async function resourcePage() {
+  const pageGeneration = renderCounter;
   const kind = activeKind();
   const data = await api('/' + kind + '?' + filterParams());
+  if (pageGeneration !== renderCounter) return '';
   records = data.items;
   let html = heading(current === 'plan' ? titles[planArea()] : titles[current], {
     plan: 'Organiza tu semana y consulta tu progreso.',
     training: 'Sesiones, rutinas y evolución en un mismo espacio.',
     nutrition: 'Alimenta tus objetivos, disfruta del proceso.',
     planning: 'Tareas, compras y recordatorios para organizar tu día.'
-  } [current], '<button class="btn btn-primary" id="new-record">＋ Añadir</button>' );
-  html = `<div class="resource-workspace ${current === 'plan' ? 'plan-workspace' : ''}">` + html + workspaceTabs(kind) + await guidedIntro(kind) + planTools(kind) + excelImportCard(kind) + filterBar(kind);
+  } [current], `<button class="btn btn-primary" id="new-record">${createLabel(kind)}</button>` );
+  html = `<div class="resource-workspace ${current === 'plan' ? 'plan-workspace' : ''}">` + html + workspaceTabs(kind) + await guidedIntro(kind) + planTools(kind) + (excelImportCard(kind) ? `<details class="excel-tools secondary-section"><summary>Importar o descargar Excel</summary>${excelImportCard(kind)}</details>` : '') + (kind === 'nutrition' ? `<div class="history-controls"><button type="button" class="btn btn-light" id="meals-today">Hoy</button><button type="button" class="btn btn-light" id="meals-history">Ver historial</button><button type="button" class="btn btn-light" id="use-favorite">☆ Favoritos</button><span>${filters.start === dateToday() && filters.end === dateToday() ? 'Comidas de hoy' : 'Historial de comidas'}</span></div>` : '') + filterBar(kind);
   if (kind === 'progress') {
     const stats = await api('/progress/stats');
     html += `<div class="metric-grid">${metric('Últimos 28 días',stats.sessions,'sesiones','Constancia que suma','↗')}${metric('Tiempo activo',number(stats.minutes),'minutos','Tiempo para cuidarte','◷')}${metric('Volumen',number(stats.volume_kg),'kg','Series × repeticiones × carga','◇')}${metric('Adherencia',stats.adherence_percent===null?'—':stats.adherence_percent+'%','','Sesiones de tus planes activos','☑')}</div>`;
@@ -397,11 +413,12 @@ async function resourcePage() {
     }
   }
   html += records.length ? `<div class="record-grid mt-3">${records.map(r=>recordCard(kind,r)).join('')}</div>` : panel(titles[kind], empty('Aquí empieza tu próximo hábito. Añade tu primer registro.'));
-  html += `<div class="heading-actions mt-4"><button class="btn btn-light btn-sm" id="load-more">Cargar más registros</button></div>`;
+  html += `<div class="heading-actions mt-4"><button class="btn btn-light btn-sm" id="load-more" ${records.length < 50 ? 'hidden' : ''}>Cargar más registros</button></div>`;
   return html + '</div>';
 }
 
 function recordCard(kind, r) {
+  if (kind === 'shopping') return `<article class="record-card shopping-item-row"><div><h3>${esc(r.title)}</h3><span>${number(r.quantity)} ${esc(r.unit)} · ${esc(r.category)}</span></div><button class="btn btn-primary btn-sm" data-purchase="${r.id}" aria-label="Marcar ${esc(r.title)} como comprado">✓ Comprado</button><details class="item-options"><summary>Opciones</summary><button class="text-button" data-edit="${r.id}">Editar</button><button class="text-button" data-favorite="${r.id}" aria-label="Guardar ${esc(r.title)} como favorito">☆ Favorito</button><button class="text-button" data-delete="${r.id}" aria-label="Eliminar ${esc(r.title)}">Eliminar</button></details></article>`;
   let details = '';
   if (kind === 'workouts') details = `<p class="muted">${r.duration_minutes == null ? 'Sin duración' : r.duration_minutes + ' min'} · Esfuerzo ${r.effort ?? '—'}/10 · ${number(r.volume_kg)} kg de volumen</p><ul class="detail-list">${r.exercises.map(e=>`<li><strong>${esc(e.name)}</strong> <button class="text-button" data-exercise-history="${esc(e.name)}">Ver evolución</button>${e.muscle ? ' · ' + esc(e.muscle) : ''}${e.target ? '<br>Objetivo: ' + esc(e.target) : ''}<br>${e.set_details?.length ? e.set_details.map((s,i)=>`<span class="set-badge">S${i+1}: ${s.weight_kg == null ? '—' : number(s.weight_kg)} kg × ${s.reps ?? '—'}${s.duration_seconds != null ? ' · ' + s.duration_seconds + ' s' : ''}${s.reps == null && s.duration_seconds == null ? ' · pendiente' : ''}</span>`).join(' ') : e.sets + ' × ' + e.reps + ' · ' + number(e.weight_kg) + ' kg'}</li>`).join('')}</ul>`;
   if (kind === 'nutrition') details = `<p>${number(r.totals.calories)} kcal <span class="tag">${r.estimated?'Estimación editable':'Registro manual'}</span></p><p class="muted">P ${number(r.totals.protein)} g · C ${number(r.totals.carbs)} g · G ${number(r.totals.fat)} g</p><ul class="detail-list">${r.items.map(i=>`<li>${esc(i.name)} · ${number(i.grams)} g</li>`).join('')}</ul>`;
@@ -413,11 +430,15 @@ function recordCard(kind, r) {
   if (['routine', 'diet'].includes(kind)) details = `<p><span class="tag ${r.active?'':'orange'}">${r.active?'Activo':'Borrador'}</span> <span class="muted">v${r.version}</span></p>` + r.days.map(d => `<details class="mt-2"><summary>${['','Lunes','Martes','Miércoles','Jueves','Viernes','Sábado','Domingo'][d.day]} · ${kind==='routine'?d.exercises.length+' ejercicios':d.meals.length+' comidas'}</summary><ul class="detail-list">${(kind==='routine'?d.exercises.map(e=>`${e.name} · ${e.sets} × ${e.reps}`):d.meals.map(m=>`${m.title}: ${m.items.map(i=>i.name+' ('+i.grams+' g)').join(', ')}`)).map(t=>`<li>${esc(t)}</li>`).join('')}</ul>${kind==='diet'?`<small>${number(r.daily_totals.find(t=>t.day===d.day)?.calories)} kcal en este día</small>`:''}</details><div class="record-actions">${dayActions(kind,r,d)}</div>`).join('');
   if (kind === 'limitations') details = `<span class="tag">${r.active?'Activa':'Archivada'}</span>`;
   if (kind === 'food-preferences') details = `<span class="tag">${{allergy:'Alergia',intolerance:'Intolerancia',preference:'Preferencia',avoid:'Evitar'}[r.kind]}</span>`;
-  return `<article class="record-card"><div class="record-top"><span class="eyebrow">${esc(titles[kind])}</span><small>${dateLabel(kind === 'workouts' ? r.occurred_at : r.occurred_at || r.date || r.due_date || r.week_start || r.created_at)}</small></div><h3>${esc(r.title || r.name || (kind==='progress'?'Registro corporal':'Objetivo nutricional'))}</h3>${details}${r.notes?`<p class="muted mt-3">${esc(r.notes)}</p>`:''}<div class="record-actions">${kind==='tasks'&&r.status!=='done'?`<button class="btn btn-light btn-sm" data-complete="${r.id}">✓ Completar</button>`:''}${kind==='shopping'?`<button class="btn btn-primary btn-sm" data-purchase="${r.id}">✓ Comprado</button>`:''}<button class="btn btn-light btn-sm" data-edit="${r.id}">Editar</button>${['workouts','nutrition','shopping'].includes(kind) ? `<button class="text-button" data-favorite="${r.id}" aria-label="Guardar ${esc(r.title)} como favorito">☆ Favorito</button>` : ''}<button class="text-button" data-delete="${r.id}" aria-label="Eliminar ${esc(r.title || r.name || 'registro')}">Eliminar</button></div></article>`;
+  return `<article class="record-card"><div class="record-top"><span class="eyebrow">${esc(titles[kind])}</span><small>${dateLabel(kind === 'workouts' ? r.occurred_at : r.occurred_at || r.date || r.due_date || r.week_start || r.created_at)}</small></div><h3>${esc(r.title || r.name || (kind==='progress'?'Registro corporal':'Objetivo nutricional'))}</h3>${['workouts','nutrition'].includes(kind)?`<details class="record-details"><summary>Ver ${kind==='workouts'?'ejercicios y series':'alimentos y nutrientes'}</summary>${details}</details>`:details}${r.notes?`<p class="muted mt-3">${esc(r.notes)}</p>`:''}<div class="record-actions">${kind==='tasks'&&r.status!=='done'?`<button class="btn btn-light btn-sm" data-complete="${r.id}">✓ Completar</button>`:''}${kind==='shopping'?`<button class="btn btn-primary btn-sm" data-purchase="${r.id}">✓ Comprado</button>`:''}<button class="btn btn-light btn-sm" data-edit="${r.id}">Editar</button>${kind==='nutrition'?`<button class="btn btn-light btn-sm" data-repeat-meal="${r.id}">Repetir comida</button>`:''}${['workouts','nutrition','shopping'].includes(kind) ? `<button class="text-button" data-favorite="${r.id}" aria-label="Guardar ${esc(r.title)} como favorito">☆ Favorito</button>` : ''}<button class="text-button" data-delete="${r.id}" aria-label="Eliminar ${esc(r.title || r.name || 'registro')}">Eliminar</button></div></article>`;
+}
+function createLabel(kind) {
+  return {workouts:'Registrar entrenamiento',routine:'Crear rutina',nutrition:'Registrar comida',diet:'Crear plan semanal',tasks:'Crear tarea',shopping:'Añadir artículo',reminders:'Crear recordatorio',progress:'Registrar medidas',foods:'Añadir alimento','nutrition/goals':'Definir objetivos','food-preferences':'Añadir preferencia',limitations:'Añadir limitación'}[kind] || 'Añadir registro';
 }
 async function openEditor(kind, record = {}) {
   const dialog = $('#editor');
-  $('#editor-title').textContent = (record.id ? 'Editar · ' : 'Añadir · ') + titles[kind];
+  $('#editor-title').textContent = record.id ? 'Editar · ' + titles[kind] : createLabel(kind);
+  $('#editor-form [type="submit"]').textContent = record.id ? 'Guardar cambios' : createLabel(kind);
   $('#editor-error').textContent = '';
   $('#editor-form').querySelector('[type="submit"]').disabled = false;
   $('#editor-fields').innerHTML = '<div class="loading-state">Cargando formulario…</div>';
@@ -508,7 +529,36 @@ async function purchaseShopping(id) {
 }
 
 function bindPage() {
+  const toolbar=$('#summary-toolbar');
+  if(toolbar) {
+    toolbar.replaceChildren();
+    if($('#summary-dashboard')) {
+      toolbar.innerHTML=weatherWidget({compact:true});
+      const launcher=$('#assistant-launcher');if(launcher)toolbar.append(launcher);
+    }
+  }
+  if($('#weekly-open')) {
+    const dialog=$('#weekly-dialog');
+    $('#weekly-open').onclick=()=>{$('#weekly-dialog-body').innerHTML=progressView(summaryTrainingState.progress,{showHabits:false});dialog.showModal();};
+    $('#weekly-close').onclick=()=>dialog.close();
+    dialog.onclose=()=>{$('#weekly-dialog-body').replaceChildren();$('#weekly-open')?.focus();};
+  }
+  if(summaryTrainingState)bindTrainingPicker(summaryTrainingState);
+  bindSummaryTasks();
+  if($('#summary-retry'))$('#summary-retry').onclick=render;
+  if($('#choose-summary-training'))$('#choose-summary-training').onclick=()=>{const select=$('#summary-routine');if(select){select.focus();select.scrollIntoView({block:'nearest'});}else location.hash='routine';};
+  bindShoppingNotice();
   bindExternalServices();
+  bindTaskView();
+  document.querySelectorAll('[data-summary-meal]').forEach(button=>button.onclick=()=>openEditor('nutrition',{title:button.dataset.summaryMeal}));
+  if ($('#summary-quick-task')) $('#summary-quick-task').onclick = () => openEditor('tasks');
+  if ($('#quick-task')) $('#quick-task').onclick = () => openEditor('tasks');
+  if ($('#meals-today')) $('#meals-today').onclick = () => { filters=initialFilters();render(); };
+  if ($('#meals-history')) $('#meals-history').onclick = () => { filters={};render(); };
+  document.querySelectorAll('[data-repeat-meal]').forEach(button => button.onclick = () => {
+    const meal=records.find(row=>row.id === button.dataset.repeatMeal);
+    if (meal) openEditor('nutrition',{title:meal.title,items:structuredClone(meal.items),estimated:meal.estimated,notes:meal.notes,occurred_at:new Date().toISOString()});
+  });
   if ($('#plan-area')) $('#plan-area').onchange = e => { location.hash = e.target.value; };
   if ($('#shopping-reminder')) $('#shopping-reminder').onclick = () => openEditor('reminders', {title:'Hacer la compra',repeat:'weekly'});
   if ($('#download-shopping')) $('#download-shopping').onclick = async () => {
@@ -536,9 +586,7 @@ function bindPage() {
     }
   });
   document.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => {
-    subtab = b.dataset.tab;
-    filters = {};
-    render();
+    location.hash = b.dataset.tab;
   });
   if ($('#new-record')) $('#new-record').onclick = () => openEditor(activeKind());
   document.querySelectorAll('[data-edit]').forEach(b => b.onclick = () => openEditor(activeKind(), records.find(r => r.id === b.dataset.edit)));
@@ -619,6 +667,7 @@ async function loadMore() {
   }
 }
 async function calendarPage() {
+  const pageGeneration = renderCounter;
   const y = calendarMonth.getFullYear(),
     m = calendarMonth.getMonth();
   const first = new Date(y, m, 1),
@@ -626,8 +675,9 @@ async function calendarPage() {
   const iso = d => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
   calendarDay = calendarDay || dateToday();
   const data = await api('/calendar/agenda?start=' + (calendarMode === 'agenda' ? calendarDay : iso(first)) + '&end=' + (calendarMode === 'agenda' ? calendarDay : iso(last)));
+  if (pageGeneration !== renderCounter) return '';
   records = data.items;
-  let html = heading('Tu tiempo, en equilibrio', 'Haz espacio para tus objetivos y para ti.', '<button id="new-event" class="btn btn-primary">＋ Crear evento</button>') + planNavigation() + planTools('calendar') + `<div class="calendar-toolbar"><div class="heading-actions"><button class="btn btn-light btn-sm" id="prev-month" aria-label="Mes anterior">←</button><h2 class="m-0">${new Intl.DateTimeFormat('es-ES',{month:'long',year:'numeric'}).format(first)}</h2><button class="btn btn-light btn-sm" id="next-month" aria-label="Mes siguiente">→</button></div><div class="heading-actions"><button id="calendar-today" class="btn btn-light btn-sm">Hoy</button><button id="calendar-view" class="btn btn-light btn-sm">${calendarMode==='month'?'Ver día':'Ver mes'}</button></div></div>`;
+  let html = heading('Tu tiempo, en equilibrio', 'Haz espacio para tus objetivos y para ti.', '<button id="new-event" class="btn btn-primary">＋ Crear evento</button>') + workspaceTabs('calendar') + `<div class="calendar-toolbar"><div class="heading-actions"><button class="btn btn-light btn-sm" id="prev-month" aria-label="Mes anterior">←</button><h2 class="m-0">${new Intl.DateTimeFormat('es-ES',{month:'long',year:'numeric'}).format(first)}</h2><button class="btn btn-light btn-sm" id="next-month" aria-label="Mes siguiente">→</button></div><div class="heading-actions"><button id="calendar-today" class="btn btn-light btn-sm">Hoy</button><button id="calendar-view" class="btn btn-light btn-sm">${calendarMode==='month'?'Ver día':'Ver mes'}</button></div></div>`;
   if (calendarMode === 'agenda') return html + field('Día de la agenda', 'calendar-day', calendarDay, 'date') + panel('Tu agenda', data.items.length ? data.items.map(e => `<div class="mini-row"><span class="time-marker">${dateLabel(e.start_at || e.start_date)}</span><div class="row-body"><strong>${esc(e.title)}</strong><small>${hour(e.start_at)} · ${esc(e.location || 'Sin ubicación')}</small></div><button class="btn btn-light btn-sm" data-event="${e.id}">Ver</button></div>`).join('') : empty('No tienes eventos este día.'));
   const start = new Date(first);
   start.setDate(start.getDate() - ((start.getDay() + 6) % 7));

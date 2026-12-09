@@ -18,7 +18,7 @@ def stage(target):
                 if '__pycache__' in path.parts or path.suffix in ('.pyc', '.db'):
                     continue
                 # Explicit allow-list: never bundle accounts, keys or local configuration.
-                if path.suffix not in ('.py', '.html', '.css', '.js', '.svg', '.webmanifest', '.mako'):
+                if path.relative_to(ROOT).as_posix() != 'app/static/data/aemet-municipalities.json' and path.suffix not in ('.py', '.html', '.css', '.js', '.svg', '.webmanifest', '.mako'):
                     continue
                 archive.write(path, path.relative_to(ROOT))
 

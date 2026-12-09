@@ -1,0 +1,192 @@
+{
+  "version": "1.7.3",
+  "android_version_code": 22,
+  "date": "2026-12-09",
+  "source_state": "working tree, not published",
+  "tests_passed": 295,
+  "python_coverage": {
+    "covered_lines": 2938,
+    "num_statements": 3369,
+    "percent_covered": 87.20688631641437,
+    "percent_covered_display": "87",
+    "missing_lines": 431,
+    "excluded_lines": 0,
+    "percent_statements_covered": 87.20688631641437,
+    "percent_statements_covered_display": "87"
+  },
+  "ruff_pass": true,
+  "complexity_pass": true,
+  "bandit_pass": true,
+  "pip_audit_known_vulnerabilities": 0,
+  "browser_smoke_pass": true,
+  "artifacts": {
+    "dist/FitLife-Android-1.7.3.apk": {
+      "sha256": "8fef81fd13449201a6ab8b143f7158c5a743c55f5ea79f6ece317f5f146a00ba",
+      "bytes": 38499332
+    },
+    "dist/FitLife-Android-1.7.3.aab": {
+      "sha256": "989567772b661dd3c24fb8e20df99057e4527710da9614a9f74804a1393ebcb8",
+      "bytes": 28773247
+    },
+    "dist/FitLife-autonoma-experimental-debug.apk": {
+      "sha256": "12f148e25a3644929d53d2e9610435c509e707c8310a0eaeaf182a639be698fa",
+      "bytes": 38772276
+    },
+    "dist/ios-simulator/FitLife-iOS-1.7.3-simulador.zip": {
+      "sha256": "43accbd15414a95c972178dd0b59983fad3e555cd41d3f23f6650218f6caed69",
+      "bytes": 40302964
+    },
+    "dist/ios-source/FitLife-iOS-source.zip": {
+      "sha256": "ec6e1e221cde54f250fbc518663e52024970c78b44ed941bdb824fc7ab016f4a",
+      "bytes": 748016
+    },
+    "dist/FitLife.app/Contents/MacOS/FitLife": {
+      "sha256": "c4ec40c38c3aa40fedf8f3ba094e3b95067e8eab4a8df34afc1734c04a01a83d",
+      "bytes": 19152016
+    }
+  },
+  "pending": [
+    "iOS complete native UI flow: CUA does not expose Simulator",
+    "Physical devices and valid Apple signing",
+    "Windows/Linux native acceptance",
+    "Remote GitHub Actions run"
+  ],
+  "desktop-design": {
+    "native_backend": true,
+    "browser": "Chromium",
+    "themes": [
+      "light",
+      "dark"
+    ],
+    "widths": [
+      320,
+      390,
+      1440
+    ],
+    "routes": [
+      "summary",
+      "shopping"
+    ],
+    "checks": 12,
+    "no_horizontal_overflow": true,
+    "temporary_encrypted_vault": true,
+    "physical_device": false
+  },
+  "android-release": {
+    "from_version": "1.7.2",
+    "to_version": "1.7.3",
+    "version_code": 22,
+    "signed_release_launch": true,
+    "account_preserved": true,
+    "task_preserved": true,
+    "new_assistant_status": true,
+    "not_debuggable": true,
+    "emulator": "emulator-5556",
+    "physical_device": false,
+    "apk_sha256": "8fef81fd13449201a6ab8b143f7158c5a743c55f5ea79f6ece317f5f146a00ba"
+  },
+  "android-navigation": {
+    "version": "1.7.3",
+    "emulator": "emulator-5556",
+    "physical_device": false,
+    "task_list_and_board": true,
+    "task_state_survives_reload": true,
+    "agenda_in_organization": true,
+    "nutrition_today_history_repeat": true,
+    "routine_picker_and_resume": true,
+    "floating_bot_open_close": true,
+    "header_weather_and_weekly_dialog": true,
+    "week_beside_greeting_or_stacked_on_mobile": true,
+    "breakfast_shortcut_and_nutrition_ring": true,
+    "shopping_notice_dismissal": true,
+    "prominent_purchase_counter": true,
+    "compact_weekly_metrics": true,
+    "compact_home": true,
+    "no_horizontal_overflow": true,
+    "synthetic_account_removed": true,
+    "apk_sha256": "12f148e25a3644929d53d2e9610435c509e707c8310a0eaeaf182a639be698fa"
+  },
+  "ios-simulator": {
+    "version": "1.7.3",
+    "simulator_udid": "5DABB5A8-46D0-4178-9698-098A31390212",
+    "tested_at": "2026-12-09T18:44:33Z",
+    "resource_create_read": [
+      "workouts",
+      "progress",
+      "nutrition",
+      "foods",
+      "nutrition/goals",
+      "tasks",
+      "shopping",
+      "routine",
+      "diet",
+      "limitations",
+      "food-preferences",
+      "calendar",
+      "reminders",
+      "favorites"
+    ],
+    "registration": true,
+    "nutrition_calculations": true,
+    "workout_volume": true,
+    "encrypted_backup_roundtrip": true,
+    "routine_and_diet_excel_preview": true,
+    "restart_persistence": true,
+    "offline_recovery_code": true,
+    "account_erasure": true,
+    "managed_history_rewritten": true,
+    "vault_and_key_metadata_verified": true,
+    "physical_iphone_tested": false,
+    "native_document_picker_tested": false,
+    "native_notifications_tested": false,
+    "app_executable_sha256": "c4c90f819f27cd84e59ee4ffbf0df22042fc7bd7629a90f2648788b54ef1a10e",
+    "backend_sha256": "ee4570a4ed9bf940ec78a2e4b433c8dea916b5094488c4f0dbc876f73646df3d"
+  },
+  "source-parity": {
+    "android_ios_backend_identical": true,
+    "backend_sha256": "ee4570a4ed9bf940ec78a2e4b433c8dea916b5094488c4f0dbc876f73646df3d",
+    "source_entries_checked": 110,
+    "all_entries_match_current_sources": true,
+    "desktop_static_and_migration_match": true,
+    "no_env_database_or_keystore_in_backend_bundle": true
+  },
+  "evidence_files": {
+    "source-parity.json": "27eb83a55c09f54f8fc8931ad8a46fe964f025361828bbf362a0afbd664433c1",
+    "balance-1440-light.png": "e8d39e773ec3a775e4e279d6324f86c08432c45d3de4b61644d0b694431b6111",
+    "android-release.json": "96012c0d06cffe7aebeed789748985d86514cd363b85ba12348a03029a4e5b2e",
+    "workspace-1440.png": "023d013ed76a55d81d6fdfc50bf504ee37394a9b41081c2b4c835aa49eac2b3a",
+    "audit.txt": "15950a68a7ed99c59779717acefdceb3f69cfd31bde67d2c954f2a3cea4d7955",
+    "header-1440-dark.png": "8948c8c88593fb82f7e6fe1660f7ac2d500e387e3123c8230f7a826df71f1b41",
+    "summary-1920-light.png": "a03dfbcf255802e8482291f52a43fa60f62891ed97a5c8a9deb027ffb5417f2b",
+    "week-2560-dark.png": "eb36dc0952cac0c0b123bc3312c27e23c9347e8629779fac2aaccc442d7b093a",
+    "summary-390-dark.png": "e386f1ec257b02fc6d26e06dfccbe2ab355e4c1d7066ab82576be1c25744fc04",
+    "coverage-summary.json": "e6c543b4683dd52f2442551d5f9532fe5eaad94bb5c54b3d02961efd94191d2e",
+    "android-navigation.json": "c4dfa05313ac0c80f1c489453f244b79a010c4634b4bbbb489f7e6e1c74b1adb",
+    "ruff.txt": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18",
+    "workspace-2560.png": "e20b2a865e4b0538571cd6538b800d927ca693c6e7f4a143353644ef6a9c1231",
+    "android-navigation.png": "6c7df5ed7f3ab2d5d5ee0b85cf040894dcd5bfaa932bf068d3805a5f91476a29",
+    "balance-2560-light.png": "1d0d223fed85737177ac84e932385594924df068c4423bc7cce1175106b82e0b",
+    "all.xml": "a2b62c8442ba8bff6c45eed6c61505e6ad18557519a7cc67d9d458a7d164354c",
+    "layout-final.txt": "c0b51dd69ba762ccdc205fe88fe7c99e7b25113bd117fa118d3c79a4ae684b8a",
+    "summary-1440-light.png": "11dac938a9b28800bc05876e8bc359f557a8f23534a7700e7d1adde1edf32313",
+    "complexity.txt": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18",
+    "header-2560-dark.png": "7f70380411e1c75a62f2f5499318bebafb8bb84358226addf98af447120e688f",
+    "week-1440-dark.png": "8ae71fcb291fb32a6840b6cd4598856402c1abe3b5a95f1d1b66bfab87a23c42",
+    "header-320-light.png": "e1c2eff418a0c40d376104bc3b4e406712056f71da6456bb271f095c4f712052",
+    "adaptive.txt": "c0b51dd69ba762ccdc205fe88fe7c99e7b25113bd117fa118d3c79a4ae684b8a",
+    "ios-simulator.json": "9e68f0d5a88c03bfffa8068d89066f8696582516b430473a82caae9db16be553",
+    "summary-1440-dark.png": "036b4e810554262f4215e11b5d9b28723f5aec7a6aa2729e9c7845cc152c544b",
+    "bandit.txt": "8a415220103bc1f74576213aac221283cd84a051649df13960b2b4991c2d571c",
+    "workspace-390.png": "e5f3f072b1019f2ec392c3e9402ad40deed359526a14c13d41144bfd20ff1fdf",
+    "summary-1920-dark.png": "c59dc6211de736bcbb8f6462f05059053ab964024f2d605da30e6e47c289aa68",
+    "balance-1440-dark.png": "443f371852968fe3ee5114d4c2438832132e87d658f40faf79f9b934a2bef9ab",
+    "browser-smoke.txt": "92cb45aef797cdb3161ddc2a8c66b1823a417d41e1eaa27295016798f970827c",
+    "header-390-dark.png": "e1e3ac8232a032734c5d96c66c22c43adb1429ef08aedb5a000917564926b0a3",
+    "week-red.txt": "96d96cc22c4cd15e3c2d7086e6709ea84718bfd643782e40d0d4e00634713e6d",
+    "week-2560-light.png": "b4f1e1fd3a95c86af3fb7e8379edcbb2c13d2293f689c830ff62166a9a52b04d",
+    "week-1440-light.png": "2e766349bc03572f5c00b649275ad84e99af75efea64a212165f064f1f9ef515",
+    "alembic.txt": "43d345b67ace77ab8c4cbf575a3baddf66e8623cf7d1e0b78e602b1d641ecf50",
+    "balance-2560-dark.png": "2200fc91272ed4bb011d81a892ebf8799d59937947248f8e1984ba6fdb323f1d",
+    "desktop-design.json": "e626db0346dc33a14a343176cc2722c2331172e192e2e13cdfcb19b8f0e62e88"
+  }
+}

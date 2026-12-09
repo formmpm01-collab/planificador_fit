@@ -3580,3 +3580,707 @@ dialog.rest-overlay::backdrop {background:#10172d;}
 
 .appearance-toggle {display:flex; align-items:center; gap:10px; min-height:48px; width:100%; text-align:left;}
 .appearance-toggle > span:last-child {margin-left:auto; font-size:12px; color:var(--muted);}
+
+/* Optional services: compact entrances, readable forecasts and a focused composer. */
+.external-services-grid {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;align-items:start;margin:0 0 24px;}
+.external-service.panel {padding:0;min-width:0;margin:0;overflow:hidden;border:1px solid var(--line);border-radius:22px;box-shadow:var(--shadow);}
+.service-heading {list-style:none;display:flex;align-items:center;gap:12px;padding:20px;cursor:pointer;min-height:96px;}
+.service-heading::-webkit-details-marker {display:none;}
+.service-heading:focus-visible,.assistant-connection>summary:focus-visible {outline:3px solid var(--primary);outline-offset:-4px;border-radius:16px;}
+.service-heading-copy {display:grid;gap:4px;flex:1;min-width:0;}
+.service-heading-copy strong {font-size:17px;line-height:1.3;color:var(--ink);}
+.service-heading-copy small {font-size:12px;line-height:1.4;color:var(--muted);}
+.service-symbol {width:44px;height:44px;display:grid;place-items:center;flex:none;border-radius:14px;background:var(--primary-soft);color:var(--primary);}
+.weather-service .service-symbol {background:color-mix(in srgb,var(--amber) 12%,var(--surface));color:var(--amber);}
+.service-badge {font-size:11px;font-weight:700;color:var(--muted);padding:4px 8px;border:1px solid var(--line);border-radius:8px;white-space:nowrap;}
+.service-chevron {color:var(--muted);display:flex;}
+.service-chevron svg {width:18px;height:18px;}
+.external-service[open]>.service-heading {border-bottom:1px solid var(--line);}
+.external-service[open] .service-chevron {transform:rotate(180deg);}
+.service-body {padding:20px;}
+.external-service p {font-size:13px;line-height:1.6;}
+.weather-controls {display:flex;gap:10px;align-items:end;}
+.weather-controls>div {flex:1;min-width:0;}
+.external-service .form-label {font-size:12px;font-weight:600;display:block;margin:0 0 7px;}
+.external-service .form-control,.external-service .form-select {font-size:14px;min-height:44px;}
+.external-service .btn {display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;font-size:12px;white-space:normal;}
+.external-service .btn svg {width:17px;height:17px;flex:none;}
+.weather-controls .btn {flex:0 1 175px;}
+.service-empty {display:flex;flex-direction:column;align-items:center;text-align:center;padding:26px 8px 20px;gap:7px;}
+.service-empty>span {color:var(--primary);display:flex;margin-bottom:4px;}
+.service-empty>span>svg {width:32px;height:32px;}
+.service-empty strong {font-size:14px;}
+.service-empty p {color:var(--muted);margin:0;max-width:290px;}
+.weather-empty>span {color:var(--amber);}
+.weather-current {display:flex;justify-content:space-between;align-items:center;padding:22px 2px 20px;gap:16px;}
+.weather-current>div {display:grid;gap:6px;}
+.service-eyebrow {color:var(--muted);font-size:12px;}
+.weather-current strong {font-size:38px;letter-spacing:-1.5px;line-height:1.2;font-weight:750;}
+.weather-wind {display:flex;gap:6px;align-items:center;color:var(--muted);font-size:12px;}
+.weather-wind svg {width:16px;height:16px;}
+.weather-illustration {color:var(--amber);display:grid;place-items:center;width:78px;height:78px;background:color-mix(in srgb,var(--amber) 9%,var(--surface));border-radius:50%;}
+.weather-illustration svg {width:46px;height:46px;stroke-width:1.2;}
+.forecast-days {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;}
+.forecast-day {min-width:0;padding:13px 10px;background:var(--surface-alt);border:1px solid var(--line);border-radius:13px;}
+.forecast-day h3 {font-size:12px;line-height:1.4;margin:0;text-transform:capitalize;}
+.forecast-day>small {color:var(--muted);font-size:10px;}
+.forecast-temperatures {display:grid;gap:3px;margin:12px 0;}
+.forecast-temperatures strong {font-size:16px;white-space:nowrap;}
+.forecast-temperatures strong>span {font-size:10px;font-weight:500;}
+.forecast-temperatures small {font-size:11px;color:var(--muted);}
+.forecast-rain {font-size:10px;display:flex;align-items:center;gap:4px;color:var(--mint);}
+.forecast-rain svg {width:12px;height:12px;flex:none;}
+.weather-updated {margin:10px 0 0;font-size:11px!important;color:var(--muted);}
+.service-footer {display:grid;gap:8px;border-top:1px solid var(--line);margin-top:18px;padding-top:14px;color:var(--muted);font-size:11px;}
+.service-footer>span {display:flex;gap:6px;align-items:center;}
+.service-footer>span svg {width:14px;height:14px;}
+.service-footer>small {font-size:10px;}
+.service-privacy summary {font-size:11px;cursor:pointer;min-height:30px;display:list-item;list-style-position:inside;}
+.service-privacy p {font-size:11px;margin:5px 0 10px;}
+.assistant-availability p {margin:0 0 16px;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;}
+.assistant-quota {display:inline-flex;gap:4px;align-items:center;font-size:12px;font-weight:700;color:var(--primary);}
+.assistant-quota small {font-size:11px;font-weight:400;color:var(--muted);}
+.assistant-state {font-size:11px;color:var(--muted);}
+.assistant-connection {border:1px solid var(--line);border-radius:12px;background:var(--surface-alt);}
+.assistant-connection>summary {display:flex;align-items:center;gap:8px;list-style:none;padding:11px 12px;min-height:44px;font-size:12px;font-weight:600;cursor:pointer;}
+.assistant-connection>summary::-webkit-details-marker {display:none;}
+.assistant-connection>summary svg {width:15px;height:15px;color:var(--muted);flex:none;}
+.assistant-connection>summary svg:last-child {margin-left:auto;}
+.connection-body {padding:4px 14px 14px;}
+.connection-body h3 {font-size:15px;margin:8px 0;}
+.connection-body p {color:var(--muted);font-size:12px;}
+.connection-fields {display:grid;gap:12px;}
+.connection-actions {display:flex;flex-wrap:wrap;gap:12px;align-items:center;}
+.connection-actions .text-button {font-size:12px;min-height:44px;}
+.service-check {display:flex;gap:9px;align-items:flex-start;font-size:11px;line-height:1.5;margin:12px 0;cursor:pointer;min-height:32px;}
+.external-service .service-check input {appearance:auto;flex:none;width:17px;height:17px;margin:1px 0 0;accent-color:var(--primary);}
+.service-check>span {min-width:0;}
+.assistant-empty {padding:23px 4px 16px;}
+.assistant-suggestions {display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 14px;}
+.assistant-suggestions button {font-size:11px;color:var(--muted);background:var(--surface-alt);border:1px solid var(--line);padding:7px 10px;border-radius:9px;min-height:36px;}
+.assistant-suggestions button:hover {border-color:var(--primary);color:var(--primary);}
+.assistant-composer {border:1px solid var(--line);background:var(--surface-alt);border-radius:15px;padding:12px;}
+.assistant-composer:focus-within {border-color:var(--primary);box-shadow:0 0 0 3px var(--primary-soft);}
+.assistant-composer>label {font-size:11px;color:var(--muted);display:block;margin:0 0 6px;}
+.assistant-composer .form-control {border:0;background:transparent;padding:4px 0;box-shadow:none;resize:vertical;min-height:66px;max-height:180px;font-size:14px;}
+.composer-actions {display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:8px;}
+.composer-actions>small {font-size:10px;color:var(--muted);}
+.assistant-consent {color:var(--muted);margin-bottom:0;}
+.service-feedback {font-size:12px;line-height:1.5;overflow-wrap:anywhere;}
+.service-feedback:not(:empty) {padding:10px 12px;margin-top:10px;background:var(--primary-soft);border-radius:10px;}
+.assistant-answer {margin:16px 0;padding:12px;background:var(--primary-soft);border-radius:12px;overflow-wrap:anywhere;}
+.assistant-answer summary {display:flex;align-items:center;gap:6px;cursor:pointer;font-size:12px;font-weight:600;color:var(--primary);}
+.assistant-answer summary svg {width:16px;height:16px;}
+.assistant-answer p {white-space:pre-wrap;margin:10px 0 0;max-height:340px;overflow:auto;}
+.service-loader {width:24px;height:24px;border:2px solid var(--line);border-top-color:var(--primary);border-radius:50%;animation:service-spin .8s linear infinite;}
+@keyframes service-spin {to {transform:rotate(360deg);}}
+@media (prefers-reduced-motion:reduce) {.service-loader {animation:none;}}
+@media (min-width:1600px) {.connection-fields {grid-template-columns:repeat(2,minmax(0,1fr));}}
+@media (max-width:1100px) {.external-services-grid {grid-template-columns:minmax(0,1fr);}.service-body {max-width:740px;margin:auto;}.service-heading {min-height:84px;}}
+@media (max-width:700px) {
+ .external-services-grid {gap:12px;}
+ .service-heading {padding:14px;gap:10px;}
+ .service-heading-copy strong {font-size:16px;}
+ .service-heading-copy small {font-size:11px;}
+ .service-symbol {width:38px;height:38px;border-radius:12px;}
+ .service-badge {display:none;}
+ .service-body {padding:14px;}
+ .external-service .form-control,.external-service .form-select {font-size:16px;}
+ .weather-controls {flex-wrap:wrap;}
+ .weather-controls>div {flex:1 1 135px;}
+ .weather-controls .btn {flex:1 1 110px;}
+ .weather-controls .btn svg {display:none;}
+ .forecast-day {padding:10px 7px;}
+ .forecast-temperatures strong {font-size:14px;}
+ .forecast-temperatures strong>span {display:block;}
+ .forecast-rain {font-size:9px;gap:2px;}
+ .forecast-rain svg {width:11px;}
+ .assistant-state {font-size:10px;}
+ .assistant-composer {padding:10px;}
+ .assistant-composer .btn {font-size:11px;padding:8px 10px;}
+ .service-check {min-height:44px;align-items:flex-start;}
+ .assistant-suggestions button {min-height:44px;}
+}
+@media (max-width:700px) {
+ .forecast-day>small {font-size:11px;}
+ .forecast-rain {font-size:11px;align-items:flex-start;line-height:1.4;}
+ .forecast-rain svg {display:none;}
+ .service-check,.service-privacy summary {font-size:12px;}
+}
+
+/* AEMET: compact summary; the full outlook is expanded on demand. */
+.weather-widget {position:relative;margin:0 0 18px;border-radius:18px;overflow:hidden;color:#f8faff;background:linear-gradient(115deg,#414f9d,#6985ba);box-shadow:0 6px 20px #26396e16;}
+.weather-widget>div,.weather-widget>details {position:relative;}
+.weather-sky {padding:12px 18px 0;}
+.weather-hero {display:flex;align-items:center;gap:12px;min-width:0;min-height:60px;}
+.weather-place {min-width:0;flex:1;}
+.weather-kicker {display:block;font-size:10px;font-weight:650;letter-spacing:1px;color:#e4ecff;}
+.weather-place>.weather-kicker {display:none;}
+.weather-place h2 {font-size:17px;font-weight:600;line-height:1.2;margin:0 0 3px;letter-spacing:-.3px;overflow-wrap:anywhere;}
+.weather-place p {margin:0 0 2px;font-size:12px;line-height:1.3;}
+.weather-highlow {font-size:11px;color:#f4f6ff;}
+.weather-highlow>span {opacity:.65;padding:0 3px;}
+.weather-reading {flex:0 0 auto;text-align:right;max-width:125px;}
+.weather-forecast-label {display:block;font-size:10px;color:#ecf0ff;line-height:1.3;}
+.weather-temperature {display:block;font-size:36px;font-weight:350;line-height:1;letter-spacing:-1px;margin:0 0 3px;}
+.weather-main-art {width:52px;flex:0 0 52px;}
+.weather-sticker {display:block;width:64px;height:64px;max-width:100%;}
+.weather-main-art>.weather-sticker {width:52px;height:52px;}
+.weather-forecast-details {margin-top:4px;}
+.weather-forecast-details>summary {font-size:11px;min-height:28px;display:flex;align-items:center;gap:6px;cursor:pointer;color:#f1f5ff;}
+.weather-forecast-details>summary::after {content:"⌄";}
+.weather-forecast-details[open]>summary::after {content:"⌃";}
+.weather-outlook {min-width:0;background:#f4f7ff15;border:1px solid #ffffff25;border-radius:12px;padding:10px 12px;margin-bottom:8px;}
+.weather-outlook-heading {display:flex;justify-content:space-between;gap:8px;align-items:center;padding-bottom:7px;border-bottom:1px solid #ffffff26;}
+.weather-outlook-heading>span {display:flex;align-items:center;gap:6px;font-size:10px;font-weight:600;}
+.weather-outlook-heading svg {width:13px;height:13px;}
+.weather-outlook-heading>small {font-size:10px;}
+.weather-daily-strip {display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;padding-top:8px;}
+.weather-daily {text-align:center;min-width:0;}
+.weather-daily h3 {font-size:11px;font-weight:600;text-transform:capitalize;margin:0;}
+.weather-daily>svg {width:34px;height:34px;margin:3px auto;}
+.weather-daily>div {display:flex;justify-content:center;gap:5px;font-size:13px;}
+.weather-daily>div>span {color:#dae4ff;}
+.weather-daily>small {display:flex;align-items:center;justify-content:center;gap:3px;font-size:10px;margin-top:4px;}
+.weather-daily>small svg {width:10px;height:10px;}
+.weather-source-date {font-size:10px;color:#edf2ff;margin:0;padding:0 18px 5px;line-height:1.4;}
+.weather-location-actions {display:flex;align-items:center;gap:16px;border-top:1px solid #ffffff20;margin:0 18px;padding:0;}
+.weather-location-actions button {color:#fff;font-size:11px;display:flex;align-items:center;gap:6px;border:0;background:transparent;min-height:44px;padding:0;}
+.weather-location-actions svg {width:14px;height:14px;}
+.weather-location-actions a {margin-left:auto;color:#f5f8ff;font-size:10px;}
+.weather-widget button:focus-visible,.weather-widget a:focus-visible,.weather-forecast-details>summary:focus-visible {outline:2px solid #fff;outline-offset:2px;}
+.weather-placeholder {position:relative;min-height:84px;padding:14px 90px 12px 18px;display:flex;flex-direction:column;justify-content:center;}
+.weather-placeholder h2 {font-size:17px;line-height:1.2;font-weight:550;margin:3px 0;}
+.weather-placeholder p {font-size:12px;line-height:1.4;margin:0;max-width:600px;color:#edf2ff;}
+.weather-placeholder>.weather-sticker {position:absolute;width:52px;height:52px;right:18px;top:16px;}
+#weather-location-editor {background:var(--surface);color:var(--ink);}
+#weather-location-editor>summary {display:none;}
+.weather-location-content {padding:20px 24px;max-width:650px;}
+.weather-location-save {display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin-top:15px;}
+.weather-location-save>.text-button {font-size:12px;min-height:44px;}
+#weather-location-error {font-size:12px;margin:8px 0;color:var(--coral);}
+.location-picker {margin-top:12px;position:relative;}
+.location-picker .location-gps {display:flex;align-items:center;justify-content:center;gap:7px;width:100%;min-height:44px;background:var(--primary-soft);color:var(--primary);border:1px solid var(--line);font-size:13px;}
+.location-gps svg {width:17px;height:17px;}
+.location-or {display:block;margin:11px 0;text-align:center;color:var(--muted);font-size:11px;}
+.location-picker>.form-label {font-size:12px;margin-bottom:5px;}
+.location-picker>.form-control {font-size:16px;min-height:44px;}
+.location-status {font-size:12px;color:var(--muted);margin:7px 0;}
+.location-privacy {font-size:11px;line-height:1.5;color:var(--muted);margin:7px 0;}
+.municipality-results {list-style:none;padding:4px;margin:4px 0;background:var(--surface);border:1px solid var(--line);border-radius:12px;max-height:210px;overflow:auto;}
+.municipality-results button {display:grid;gap:2px;text-align:left;width:100%;border:0;border-radius:8px;background:transparent;color:var(--ink);padding:9px 10px;min-height:44px;}
+.municipality-results button:hover,.municipality-results button:focus {background:var(--primary-soft);}
+.municipality-results strong {font-size:13px;font-weight:550;}
+.municipality-results small {font-size:11px;color:var(--muted);}
+.registration-location {border-top:1px solid var(--line);padding-top:14px;margin:18px 0;}
+.registration-location h3 {font-size:15px;line-height:1.3;margin:0 0 10px;}
+.registration-location>small {font-size:11px;color:var(--muted);}
+.external-services-grid {grid-template-columns:minmax(0,1fr);max-width:740px;}
+[data-bs-theme="dark"] .weather-widget {background:linear-gradient(120deg,#25315e 0%,#36487d 50%,#526ca0 100%);}
+.weather-night {background:linear-gradient(110deg,#161f4c55,#38397111);}
+@media (max-width:700px) {
+ .weather-widget {border-radius:16px;margin-bottom:16px;}
+ .weather-sky {padding:10px 12px 0;}
+ .weather-hero {gap:8px;}
+ .weather-main-art {width:40px;flex-basis:40px;}
+ .weather-main-art>.weather-sticker {width:40px;height:40px;}
+ .weather-place h2 {font-size:15px;}
+ .weather-place p,.weather-highlow {font-size:10px;}
+ .weather-reading {max-width:90px;}
+ .weather-temperature {font-size:32px;}
+ .weather-forecast-label {font-size:9px;}
+ .weather-source-date {padding:0 12px 5px;font-size:9px;}
+ .weather-location-actions {margin:0 12px;gap:12px;}
+ .weather-location-actions button {font-size:10px;}
+ .weather-location-actions a {font-size:9px;}
+ .weather-placeholder {padding:12px 72px 10px 12px;min-height:86px;}
+ .weather-placeholder h2 {font-size:16px;}
+ .weather-placeholder>.weather-sticker {right:10px;width:44px;height:44px;}
+ .weather-placeholder p {font-size:11px;}
+ .weather-location-content {padding:14px;}
+ .auth-form-wrap {align-items:flex-start;}
+}
+
+/* Daily use: one action at a time; secondary tools remain available on demand. */
+.quick-actions>button {border:1px solid var(--line);border-radius:14px;background:var(--surface);color:var(--ink);padding:12px 16px;min-height:44px;font:inherit;font-weight:600;}
+.daily-overview {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin:18px 0;}
+.daily-overview .panel {margin:0;}
+.daily-energy {display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px;}
+.daily-energy strong {font-size:24px;}.daily-energy small {font-size:12px;font-weight:400;}
+.daily-energy>span {font-size:12px;color:var(--muted);}
+.secondary-section {margin:16px 0;}.secondary-section>summary,.record-details>summary {cursor:pointer;min-height:44px;display:flex;align-items:center;gap:8px;font-weight:600;}
+.secondary-section>summary::before,.record-details>summary::before {content:'＋';color:var(--primary);}
+.secondary-section[open]>summary::before,.record-details[open]>summary::before {content:'−';}
+.secondary-section>summary:focus-visible,.record-details>summary:focus-visible {outline:2px solid var(--primary);outline-offset:3px;}
+.excel-tools {border:1px solid var(--line);border-radius:14px;padding:0 16px;}
+.excel-tools .excel-card {box-shadow:none;border:0;margin:0;padding:12px 0;}
+.history-controls,.task-view-controls {display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:12px 0;}
+.history-controls>span {font-size:12px;color:var(--muted);}
+.shopping-item-row {display:flex;align-items:center;gap:12px;padding:14px;flex-wrap:wrap;}
+.shopping-item-row>div:first-child {flex:1;min-width:120px;}
+.shopping-item-row h3 {font-size:15px;margin:0 0 4px;}.shopping-item-row span {font-size:12px;color:var(--muted);}
+.item-options {flex:0 0 auto;}.item-options>summary {cursor:pointer;min-height:44px;display:flex;align-items:center;font-size:12px;}
+.item-options[open] {flex-basis:100%;border-top:1px solid var(--line);}.item-options button {margin-right:16px;min-height:44px;}
+.shopping-tools {position:relative;margin:0;}.shopping-tools[open] {flex-basis:100%;}
+.shopping-tools .btn {margin:4px;}
+.task-view-controls button[aria-pressed="true"] {background:var(--primary);color:#fff;}
+.task-list-view .task-board {display:block;min-width:0;}
+.task-list-view .task-column {margin-bottom:16px;max-height:none;}
+.task-list-view .task-column-list {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));max-height:none;overflow:visible;}
+.task-list-view .task-card-top>small,.task-list-view .task-excerpt {display:none;}
+.task-list-view .task-board-intro {display:none;}
+.task-list-view .task-card {box-shadow:none;}.task-list-view .task-card h3 {font-size:15px;}
+.task-list-view .task-card-fields {gap:8px;}
+@media (max-width:700px) {
+ .daily-overview {grid-template-columns:minmax(0,1fr);gap:12px;margin:12px 0;}
+ .daily-energy strong {font-size:21px;}
+ .quick-actions>button {font-size:12px;padding:10px;}
+ .task-list-view .task-column-list {grid-template-columns:minmax(0,1fr);}
+ .shopping-item-row {gap:8px;padding:12px;}
+ .shopping-item-row>.btn {font-size:11px;}
+ .daily-habits .panel-head {gap:8px;}
+ .daily-habits .panel-head h2 {font-size:18px;}
+}
+
+.shopping-notice {display:flex;align-items:center;gap:14px;padding:14px 18px;margin:0 0 16px;border:1px solid var(--primary);border-radius:16px;background:var(--primary-soft);color:var(--ink);}
+.shopping-notice>div {flex:1;min-width:0;}.shopping-notice strong {font-size:15px;}
+.shopping-notice p {margin:3px 0;font-size:13px;}.shopping-notice a {display:inline-flex;align-items:center;min-height:44px;font-size:13px;font-weight:600;}
+.shopping-notice-icon {font-size:25px;}.shopping-notice .icon-button {flex:0 0 44px;min-height:44px;color:var(--ink);}
+@media (max-width:700px) {.shopping-notice {padding:12px;gap:10px;}.shopping-notice strong {font-size:14px;}.shopping-notice p {font-size:12px;}.shopping-notice-icon {font-size:21px;}}
+
+/* Hoy: compact bento workspace, shared by desktop and native mobile shells. */
+#summary-dashboard {font-variant-numeric:tabular-nums;}
+.summary-top,.summary-workspace,.summary-main,.summary-health,.summary-organization,.summary-utilities {min-width:0;min-height:0;}
+.summary-top {display:grid;grid-template-columns:minmax(0,1fr) 280px;gap:20px;align-items:start;}
+.summary-top .weather-widget {margin:0;}
+.summary-workspace {display:grid;grid-template-columns:minmax(0,1fr) 290px;gap:20px;}
+.summary-main {display:grid;grid-template-rows:minmax(0,1.15fr) minmax(0,1fr);gap:18px;}
+.summary-health {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;}
+.summary-organization {display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1.6fr);gap:18px;}
+.summary-utilities {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;}
+#summary-dashboard .panel {margin:0;min-width:0;border-radius:12px;box-shadow:none;background:var(--surface);border:1px solid var(--line);}
+#summary-dashboard .panel-head {gap:8px;margin-bottom:12px;align-items:center;}
+#summary-dashboard .panel-head h2,#summary-dashboard .panel-head h3 {font-size:15px;font-weight:600;letter-spacing:-.3px;margin:0;}
+#summary-dashboard .panel-head a {font-size:10px;white-space:nowrap;}
+.summary-greeting .page-heading h1 {font-weight:600;letter-spacing:-.8px;}
+.summary-footer {display:flex;align-items:start;gap:12px;min-height:0;}
+.summary-footer>details {flex:1;padding:0 12px;min-width:0;}
+.summary-footer>details[open] {max-height:42dvh;overflow:auto;}
+.summary-training-fields {display:grid;grid-template-columns:minmax(0,1fr) 150px;gap:8px;}
+.summary-training-fields label {display:block;font-size:10px;margin-bottom:3px;color:var(--muted);}
+.summary-training-fields select {font-size:12px;min-height:34px;min-width:0;padding:5px 25px 5px 8px;border-radius:6px;}
+.summary-training-actions {display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:12px;}
+.summary-training-actions .btn {font-size:11px;min-height:34px;border-radius:6px;padding:7px 12px;}
+.summary-training-actions a {font-size:10px;}
+.summary-exercises {margin-top:8px;min-height:0;}
+.summary-exercises>summary {cursor:pointer;font-size:10px;min-height:24px;color:var(--muted);}
+.summary-exercises ol {list-style:none;padding:0;font-size:11px;margin:0;}
+.summary-exercises li {display:grid;grid-template-columns:12px minmax(0,1fr);gap:2px 6px;padding:4px 0;}
+.summary-exercises li strong {font-weight:500;}
+.summary-exercises li>span:last-child {grid-column:2;font-size:10px;color:var(--muted);}
+.exercise-plan-marker {color:#22b8cf;}
+#summary-training-error:empty {display:none;}
+.nutrition-overview {display:grid;grid-template-columns:136px minmax(0,1fr);align-items:center;gap:20px;margin:18px 0;}
+.nutrition-ring {width:136px;height:136px;border-radius:50%;background:conic-gradient(#22b8cf var(--nutrition-progress),var(--line) 0);padding:7px;box-shadow:0 0 25px #06b6d413;}
+.nutrition-ring>div {width:100%;height:100%;border-radius:50%;background:var(--surface);display:flex;align-items:center;justify-content:center;flex-direction:column;}
+.nutrition-ring strong {font-size:30px;font-weight:600;line-height:1.2;}
+.nutrition-ring span {font-size:11px;}.nutrition-ring small {font-size:9px;color:var(--muted);margin-top:5px;}
+.nutrition-macros {min-width:0;display:grid;gap:15px;}
+.macro-meter>div:first-child {display:flex;justify-content:space-between;font-size:10px;gap:4px;color:var(--muted);}
+.macro-meter strong {font-size:11px;font-weight:500;color:var(--ink);}.macro-meter small {font-size:10px;color:var(--muted);font-weight:400;}
+.macro-track {height:5px;background:var(--line);border-radius:4px;margin-top:6px;overflow:hidden;}
+.macro-track span {display:block;height:100%;background:#22b8cf;border-radius:4px;}.macro-carbs .macro-track span {background:#f59e0b;}.macro-fat .macro-track span {background:#a78bfa;}
+.nutrition-footer {display:flex;align-items:center;justify-content:space-between;border-top:1px solid var(--line);padding-top:12px;font-size:10px;gap:8px;color:var(--muted);}
+.nutrition-footer a {font-size:11px;}
+.summary-tasks {display:flex;flex-direction:column;min-height:0;}
+.summary-tasks .panel-head small {display:none;}
+.summary-task-tabs {display:flex;gap:12px;flex-wrap:wrap;margin:0 0 4px;border-bottom:1px solid var(--line);}
+.summary-task-tabs button {font-size:10px;background:transparent;color:var(--muted);border:0;border-bottom:2px solid transparent;min-height:34px;padding:4px 0;}
+.summary-task-tabs [aria-pressed="true"] {color:var(--primary);border-color:var(--primary);}
+.summary-task-content {min-height:0;flex:1;overflow:auto;overscroll-behavior:contain;}
+#summary-tasks #upcoming-panel {padding:0;border:0;box-shadow:none;background:transparent;}
+#summary-tasks .upcoming-panel>.panel-head,#summary-tasks .upcoming-links {display:none;}
+#summary-tasks .upcoming-grid {display:block;}
+#summary-tasks .upcoming-day {border:0;padding:0;background:transparent;}
+#summary-tasks .upcoming-day[hidden] {display:none;}
+#summary-tasks .upcoming-day-head {display:none;}
+#summary-tasks .mini-row {padding:12px 0;align-items:start;gap:8px;}
+#summary-tasks .row-body {display:flex;flex-wrap:wrap;align-items:center;gap:3px 8px;}
+#summary-tasks .row-body strong {font-size:11px;font-weight:400;flex:1;min-width:100px;line-height:1.45;}
+#summary-tasks .row-body small {font-size:9px;order:3;flex-basis:100%;}
+#summary-tasks .tag {font-size:9px;padding:2px 5px;white-space:nowrap;}
+#summary-tasks .task-check {width:14px;height:14px;min-width:14px;min-height:14px;margin-top:2px;accent-color:#6366f1;}
+.summary-overdue h3 {font-size:12px;color:var(--coral);}
+.summary-task-more {padding-top:10px;font-size:10px;}
+#summary-dashboard .daily-habits .habit-check {font-size:11px;gap:8px;padding:12px 0;align-items:start;flex-wrap:wrap;}
+#summary-dashboard .daily-habits .habit-check input {width:14px;height:14px;min-width:14px;margin-top:2px;accent-color:#6366f1;}
+#summary-dashboard .daily-habits .habit-check small {font-size:9px;}
+.summary-agenda-events {border-left:1px solid var(--line);padding-left:12px;}
+.summary-agenda .mini-row {display:block;position:relative;padding:0 0 12px;border:0;}
+.summary-agenda .time-marker {display:block;font-size:9px;margin-bottom:6px;color:var(--muted);}
+.summary-agenda .event-line {padding:10px;border-left:2px solid #8b83ee;border-radius:5px;background:var(--surface-alt);}
+.summary-agenda .event-line strong {font-size:11px;font-weight:500;}.summary-agenda .event-line small {font-size:10px;}
+#summary-assistant {min-height:0;min-width:0;}
+.bot-assistant {display:block;max-width:none;height:100%;margin:0;}
+.bot-assistant #assistant-panel {height:100%;padding:0;overflow:hidden;position:relative;}
+.bot-assistant .service-heading {padding:16px;border-bottom:1px solid var(--line);min-height:58px;}
+.bot-assistant .service-symbol {width:22px;height:22px;background:transparent;box-shadow:none;}
+.bot-assistant .service-heading-copy>strong {font-size:14px;}
+.bot-assistant .service-heading-copy>small,.bot-assistant .service-badge {display:none;}
+.bot-assistant .service-body {padding:12px;max-height:calc(100% - 58px);height:calc(100% - 58px);overflow:auto;overscroll-behavior:contain;display:flex;flex-direction:column;gap:10px;}
+.bot-assistant #assistant-close {position:absolute;right:35px;top:17px;font-size:10px;min-height:24px;padding:0;}
+.bot-assistant .assistant-availability {margin:0;border:1px solid var(--line);border-radius:6px;padding:8px;background:var(--surface-alt);}
+.bot-assistant #assistant-status {font-size:10px;display:flex;gap:5px;flex-wrap:wrap;}
+.bot-assistant .assistant-quota {font-size:11px;}.bot-assistant .assistant-state {font-size:10px;}
+.bot-assistant .assistant-empty {display:none;}
+.bot-assistant .assistant-connection {margin:0;}
+.bot-assistant .assistant-connection>summary {font-size:10px;padding:8px;min-height:32px;}
+.bot-assistant #assistant-answers {overflow:auto;min-height:0;}
+.bot-assistant .assistant-suggestions {gap:6px;margin:4px 0;align-items:start;flex-direction:column;}
+.bot-assistant .assistant-suggestions button {font-size:10px;padding:6px 9px;min-height:30px;border-radius:20px;background:transparent;}
+.bot-assistant #assistant-question-form {margin-top:auto;}
+.bot-assistant .assistant-composer {padding:10px;border-radius:9px;border:1px solid #6366f166;box-shadow:0 0 15px #6366f10b;}
+.bot-assistant .assistant-composer textarea {min-height:65px;font-size:12px;}
+.bot-assistant .composer-actions .btn {padding:5px 10px;min-height:30px;font-size:11px;border-radius:5px;background:#6366f1;}
+.bot-assistant .service-footer {font-size:9px;margin:0;padding-top:8px;}
+.bot-assistant .service-check {font-size:10px;}.bot-assistant .service-check input {min-width:14px;min-height:14px;width:14px;height:14px;}
+.bot-assistant .assistant-answer p {font-size:12px;}
+#assistant-launcher {border:0;border-radius:20px;min-height:44px;background:#6366f1;color:#fff;font:inherit;font-weight:600;padding:10px 16px;}
+.bot-assistant:has(#assistant-panel[open]) #assistant-launcher {display:none;}
+@media (min-width:1180px) and (min-height:650px) {
+ body:has(#summary-dashboard) {--sidebar:190px;}
+ body:has(#summary-dashboard) #sidebar {background:var(--surface);border-right:1px solid var(--line);padding:22px 14px;}
+ body:has(#summary-dashboard) #sidebar .brand {font-size:21px;margin-bottom:30px;}
+ body:has(#summary-dashboard) .brand-mark {width:30px;height:30px;border-radius:7px;font-size:27px;}
+ body:has(#summary-dashboard) .nav-link {font-size:12px;padding:10px;min-height:40px;border-radius:6px;}
+ body:has(#summary-dashboard) .nav-link.active {background:var(--primary-soft);box-shadow:none;color:var(--primary);}
+ body:has(#summary-dashboard) .wellness-note {padding:12px;border-radius:8px;background:var(--surface-alt);}
+ body:has(#summary-dashboard) .sidebar-action {font-size:11px;}
+ body:has(#summary-dashboard) .topbar {height:52px;min-height:52px;background:var(--surface);border-bottom:1px solid var(--line);}
+ #main:has(#summary-dashboard) {max-width:none;min-height:0;height:calc(100dvh - 52px);padding:20px 20px 14px;}
+ .workspace:has(#summary-dashboard) .page-footer {display:none;}
+ #summary-dashboard {height:100%;width:100%;max-width:none;margin:0;display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:18px;}
+ .summary-greeting .page-heading {margin:0 0 10px;}
+ .summary-greeting .page-heading h1 {font-size:24px;}
+ .summary-greeting .page-heading .eyebrow {display:none;}
+ .summary-greeting .page-heading p {margin:4px 0;font-size:11px;}
+ .summary-greeting .quick-actions {margin:0;gap:6px;display:flex;align-items:center;flex-wrap:wrap;}
+ .summary-greeting .quick-actions a,.summary-greeting .quick-actions button {font-size:10px;padding:5px 10px;min-height:28px;border-radius:6px;background:var(--surface);border-color:var(--line);box-shadow:none;}
+ .summary-greeting .summary-cart-link {display:none;}
+ .summary-greeting .shopping-notice {display:inline-flex;margin:8px 0 0;padding:4px 8px;gap:8px;border-radius:6px;background:#f59e0b0c;border-color:#f59e0b33;}
+ .summary-greeting .shopping-notice strong {display:none;}
+ .summary-greeting .shopping-notice p {font-size:10px;margin:0;display:inline;}
+ .summary-greeting .shopping-notice a {font-size:10px;min-height:24px;margin-left:8px;color:var(--amber);}
+ .summary-greeting .shopping-notice-icon {font-size:12px;}
+ .summary-greeting .shopping-notice .icon-button {min-width:24px;min-height:24px;flex-basis:24px;width:24px;height:24px;font-size:15px;border:0;}
+ #summary-dashboard .summary-health>.panel,#summary-dashboard .summary-utilities>.panel {padding:18px;overflow:auto;overscroll-behavior:contain;}
+ #summary-dashboard .summary-tasks {padding:18px;overflow:hidden;}
+ .summary-training {display:flex;flex-direction:column;background:radial-gradient(ellipse at 60% 0,#06b6d409,transparent 65%),var(--surface)!important;}
+ .summary-health>.panel:nth-child(2) {background:radial-gradient(ellipse at 60% 0,#22b8cf0a,transparent 65%),var(--surface)!important;}
+ .summary-training .panel-head {order:0;}.summary-training-fields {order:1;}.summary-exercises {order:2;flex:1;overflow:auto;}.summary-training-actions {order:3;border-top:1px solid var(--line);padding-top:10px;}
+ #summary-training-hint {display:none;}
+ .summary-training-actions .btn {background:linear-gradient(130deg,#6366f1,#7766ed);color:#fff;box-shadow:0 2px 10px #6366f124;}
+ .summary-health p {font-size:11px;margin:6px 0;}
+ .summary-utilities .panel-head {flex-wrap:wrap;gap:5px;}
+ .summary-utilities .panel-head a {font-size:9px!important;}
+ .summary-footer>details>summary {min-height:30px;font-size:10px;}
+ .summary-footer>details {border-radius:6px!important;}
+ .bot-assistant #assistant-panel:not([open]) {height:auto;}
+ .summary-top .weather-widget {border:1px solid var(--line);background:var(--surface);box-shadow:none;border-radius:8px;font-size:10px;}
+ .summary-top .weather-hero {padding:8px 10px;min-height:0;gap:8px;}
+ .summary-top .weather-main-art {width:28px;height:28px;}
+ .summary-top .weather-sticker {width:28px;height:28px;}
+ .summary-top .weather-place h2 {font-size:12px;}.summary-top .weather-place p {font-size:9px;}
+ .summary-top .weather-temperature {font-size:22px;}.summary-top .weather-reading {max-width:65px;}
+ .summary-top .weather-kicker,.summary-top .weather-highlow,.summary-top .weather-forecast-label {display:none;}
+ .summary-top .weather-source-date {font-size:8px;margin:0;}
+ .summary-top .weather-location-actions {padding:4px 0;gap:8px;}
+ .summary-top .weather-location-actions button,.summary-top .weather-location-actions a,.summary-top .weather-forecast-details>summary {font-size:9px;min-height:22px;}
+ .summary-top .weather-placeholder {padding:8px 45px 8px 10px;min-height:55px;}
+ .summary-top .weather-placeholder h2 {font-size:12px;}.summary-top .weather-placeholder p {font-size:9px;}
+ .summary-top .weather-placeholder>.weather-sticker {right:10px;top:12px;}
+}
+@media (min-width:1180px) and (max-width:1450px) and (min-height:650px) {
+ .summary-workspace {grid-template-columns:minmax(0,1fr) 260px;gap:12px;}
+ .summary-health,.summary-main,.summary-organization,.summary-utilities {gap:12px;}
+ .summary-organization {grid-template-columns:minmax(0,1.1fr) minmax(0,1.5fr);}
+ #summary-dashboard .summary-health>.panel,#summary-dashboard .summary-utilities>.panel,#summary-dashboard .summary-tasks {padding:12px;}
+ .nutrition-overview {grid-template-columns:100px minmax(0,1fr);gap:12px;}.nutrition-ring {width:100px;height:100px;}.nutrition-ring strong {font-size:24px;}
+ .summary-training-fields {grid-template-columns:minmax(0,1fr) 115px;}
+ #summary-dashboard .panel-head h2 {font-size:13px;}
+ .summary-task-tabs {gap:7px;}
+}
+@media (max-width:1179px),(max-height:649px) {
+ #summary-dashboard {display:block;}
+ .summary-top,.summary-workspace,.summary-main,.summary-health,.summary-organization,.summary-utilities {display:block;}
+ .summary-top .weather-widget,#summary-dashboard .summary-health>.panel,#summary-dashboard .summary-utilities>.panel,#summary-tasks {margin-bottom:16px;}
+ .summary-top .quick-actions {margin:12px 0;}
+ .summary-footer {display:block;}.summary-footer>details {margin:12px 0!important;}
+ #summary-assistant .bot-assistant {height:auto;}
+ .bot-assistant #assistant-launcher {position:fixed;right:16px;bottom:calc(90px + env(safe-area-inset-bottom));z-index:75;box-shadow:0 5px 25px #151b4d55;}
+ .bot-assistant #assistant-panel {display:none;}
+ .bot-assistant #assistant-panel[open] {display:block;position:fixed;inset:auto 12px calc(88px + env(safe-area-inset-bottom)) auto;width:min(420px,calc(100vw - 24px));height:min(680px,74dvh);z-index:80;box-shadow:0 18px 60px #0b143b66;}
+ #summary-tasks .summary-task-content {max-height:360px;}
+ .summary-task-tabs button,.summary-training-fields select,.summary-training-actions .btn {min-height:44px;}
+ .summary-training-fields select,.bot-assistant .assistant-composer textarea {font-size:16px;}
+ .summary-training-fields {grid-template-columns:minmax(0,1fr);}
+ .summary-exercises ol {max-height:200px;overflow:auto;}.summary-exercises li strong {font-size:13px;}
+ .summary-training-actions .btn {font-size:13px;}
+ .nutrition-overview {grid-template-columns:120px minmax(0,1fr);gap:14px;}.nutrition-ring {width:120px;height:120px;}
+ .macro-meter>div:first-child {flex-wrap:wrap;font-size:12px;}.macro-meter strong,.macro-meter small {font-size:11px;}
+ #summary-tasks .row-body strong,.summary-agenda .event-line strong {font-size:13px;}
+ #summary-tasks .mini-row {padding:14px 0;}
+ #summary-dashboard .daily-habits .habit-check {font-size:13px;min-height:44px;}
+}
+
+@media (min-width:1180px) and (min-height:650px) {
+ body:has(#summary-dashboard) #navigation a {font-size:12px;padding:10px;min-height:40px;border-radius:6px;gap:10px;}
+ body:has(#summary-dashboard) #navigation a.active {background:var(--primary-soft);box-shadow:none;color:var(--primary);}
+ body:has(#summary-dashboard) .nav-caption {margin:20px 0 12px 10px;font-size:9px;}
+}
+
+.training-week {display:flex;gap:6px;margin:12px 0;order:1;flex-shrink:0;}
+.training-week>span {height:4px;flex:1;background:var(--line);border-radius:3px;}
+.training-week>.has-session {background:#22b8cf;box-shadow:0 0 8px #06b6d433;}
+.bot-assistant #assistant-close {right:34px;font-size:20px;}
+#summary-dashboard .panel-head .btn {padding:5px 9px;border-radius:6px;min-height:30px;font-size:10px;}
+
+.nutrition-footer {flex-wrap:wrap;}.meal-shortcuts {display:flex;gap:5px;flex-wrap:wrap;}
+.meal-shortcuts button {background:transparent;color:var(--ink);border:1px solid var(--line);border-radius:5px;padding:5px 7px;font:inherit;font-size:10px;min-height:28px;}
+@media (max-width:1179px),(max-height:649px) {.meal-shortcuts button {min-height:44px;font-size:12px;}}
+@media (min-width:1180px) and (min-height:650px) {
+ body:has(#summary-dashboard) #sidebar .brand,body:has(#summary-dashboard) #sidebar .wellness-note strong,body:has(#summary-dashboard) #sidebar .profile-chip strong {color:var(--ink);}
+ body:has(#summary-dashboard) #navigation a:not(.active),body:has(#summary-dashboard) .sidebar-action,body:has(#summary-dashboard) .nav-caption {color:var(--muted);}
+ .summary-top .weather-widget,.summary-top .weather-widget button,.summary-top .weather-widget a {color:var(--ink);}
+ .summary-top .weather-widget .weather-source-date {color:var(--muted);}
+}
+@media (min-width:1180px) and (min-height:650px) {
+ .summary-top .weather-placeholder p,.summary-top .weather-place p,body:has(#summary-dashboard) .wellness-note p {color:var(--muted);}
+}
+/* Daily information is visible immediately; only detailed charts remain optional. */
+.summary-exercises>p {font-size:11px;color:var(--muted);margin:0 0 5px;}
+.summary-exercises li {grid-template-columns:12px minmax(0,1fr) auto;align-items:center;padding:5px 0;}
+.summary-exercises li>span:last-child {grid-column:auto;font-size:11px;}
+.summary-footer {display:block;}
+.summary-footer>#weekly-progress {width:100%;min-width:0;}
+.compact-progress .section-title {margin:0 0 8px;align-items:center;}
+.compact-progress .section-title .eyebrow {display:none;}
+.compact-progress .section-title h2 {font-size:14px;margin:0;}
+.compact-progress .section-title a {font-size:11px;}
+.compact-progress .goal-grid {margin:0;gap:12px;}
+.compact-progress .goal-card {padding:12px 16px;border-radius:12px;min-height:0;}
+.compact-progress .goal-value {font-size:24px;margin:4px 0;line-height:1.2;}
+.compact-progress .goal-status {font-size:9px;}
+.compact-progress .goal-top {font-size:11px;}
+.compact-progress .goal-track {height:4px;margin:6px 0;}
+.compact-progress .goal-card>small {font-size:10px;}
+.compact-progress .goal-card-weight a {font-size:11px;}
+.weekly-history {margin-top:5px;font-size:11px;}
+.weekly-history>summary {cursor:pointer;min-height:24px;color:var(--primary);}
+.weekly-history[open] {max-height:42dvh;overflow:auto;}
+@media (min-width:1180px) and (min-height:650px) {
+ #summary-dashboard {gap:12px;}
+ .summary-exercises {overflow:auto;min-height:60px;}
+ .summary-exercises ol {margin:0;}
+ body:has(#summary-dashboard) #navigation a.active {background:linear-gradient(110deg,#6756df,#7e62d6);color:#fff;}
+ #summary-dashboard .panel {box-shadow:0 3px 14px #0000000a;}
+}
+@media (min-width:1800px) and (min-height:900px) {
+ .summary-workspace {grid-template-columns:minmax(0,1fr) clamp(300px,18vw,420px);}
+ #summary-dashboard .panel-head h2,#summary-dashboard .panel-head h3 {font-size:clamp(16px,1vw,21px);}
+ .summary-training-fields label,.summary-exercises>p {font-size:12px;}
+ .summary-training-fields select {font-size:14px;min-height:40px;}
+ .summary-exercises li {padding:8px 0;font-size:14px;}
+ .summary-exercises li>span:last-child {font-size:12px;}
+ .summary-training-fields {grid-template-columns:minmax(0,1fr) 200px;}
+ #summary-tasks .row-body strong,.summary-agenda .event-line strong,#summary-dashboard .daily-habits .habit-check {font-size:14px;}
+ #summary-tasks .row-body small,.summary-agenda .event-line small {font-size:11px;}
+ .summary-task-tabs button {font-size:12px;min-height:38px;}
+ .nutrition-overview {grid-template-columns:160px minmax(0,1fr);gap:25px;}
+ .nutrition-ring {width:160px;height:160px;}.nutrition-ring strong {font-size:36px;}
+ .macro-meter>div:first-child,.macro-meter strong,.macro-meter small {font-size:13px;}
+ .summary-training-actions .btn {font-size:13px;min-height:40px;}
+ .bot-assistant #assistant-status,.bot-assistant .assistant-state,.bot-assistant .assistant-connection>summary,.bot-assistant .assistant-suggestions button {font-size:12px;}
+ .compact-progress .goal-card {padding:16px 20px;}
+ .compact-progress .goal-top {font-size:13px;}.compact-progress .goal-value {font-size:28px;}
+}
+@media (max-width:1179px),(max-height:649px) {
+ .summary-exercises li {grid-template-columns:12px minmax(0,1fr);}
+ .summary-exercises li>span:last-child {grid-column:2;}
+ .summary-exercises ol {max-height:240px;}
+ .compact-progress .goal-value {font-size:23px;}
+ .compact-progress .goal-card {padding:12px;}
+}
+.compact-progress {margin:0;}
+@media (min-width:1180px) and (min-height:650px) {
+ .summary-main {grid-template-rows:minmax(0,1.7fr) minmax(0,1fr);}
+ .summary-training .panel-head,.summary-training-fields,.summary-training-actions {flex-shrink:0;}
+ .summary-exercises {min-height:0;}
+ .summary-exercises li {padding:4px 0;}
+ .compact-progress .goal-card {display:grid;grid-template-columns:minmax(0,1fr) auto;gap:3px 12px;padding:8px 14px;}
+ .compact-progress .goal-top {grid-column:1/-1;min-height:18px;}
+ .compact-progress .goal-value {grid-column:1;grid-row:2;margin:0;font-size:23px;}
+ .compact-progress .goal-track {grid-column:1/-1;grid-row:3;margin:3px 0;}
+ .compact-progress .goal-card>small {grid-column:2;grid-row:2;margin:0;align-self:center;}
+ .compact-progress .goal-card-weight a {grid-column:2;grid-row:2;align-self:center;}
+ .compact-progress .goal-card-weight>small {grid-column:1/-1;grid-row:3;}
+ .compact-progress .goal-card::after {display:none;}
+}
+@media (min-width:1180px) and (min-height:650px) {
+ #summary-training .panel-head {margin-bottom:8px;}
+ #summary-training .training-week {margin:6px 0;}
+ #summary-training .summary-exercises>p {margin:0 0 4px;line-height:14px;}
+ #summary-training .summary-exercises li {padding:2px 0;line-height:16px;gap:0 6px;}
+ #summary-training .summary-training-actions {margin-top:6px;padding-top:6px;}
+ #summary-tasks .mini-row {padding:7px 0;}
+ #summary-tasks .row-body strong {line-height:1.3;}
+}
+/* Workspace utilities stay in the header; the assistant is an optional dock. */
+#summary-toolbar {display:flex;align-items:center;gap:8px;min-width:0;}
+#weather-menu {position:relative;font-size:12px;}
+#weather-menu>summary {list-style:none;display:flex;align-items:center;gap:5px;min-height:32px;padding:5px 10px;border:1px solid var(--line);border-radius:8px;cursor:pointer;background:var(--surface);white-space:nowrap;}
+#weather-menu>summary::-webkit-details-marker {display:none;}
+#weather-menu .weather-widget {position:absolute;top:calc(100% + 10px);right:0;width:min(380px,calc(100vw - 24px));z-index:110;box-shadow:0 12px 40px #00000035;max-height:75dvh;overflow:auto;}
+#weather-menu .weather-location-content {background:var(--surface);color:var(--ink);}
+#summary-toolbar #assistant-launcher {position:static;min-height:32px;font-size:11px;padding:6px 12px;border-radius:8px;box-shadow:none;background:var(--primary-soft);color:var(--primary);border:1px solid var(--line);}
+#summary-toolbar #assistant-launcher[aria-expanded="true"] {background:#6756df;color:#fff;}
+.summary-top {display:block;}
+.summary-workspace {display:block;}
+.summary-main {height:100%;}
+#summary-assistant {height:0;}
+.bot-assistant #assistant-panel {display:none;}
+.bot-assistant #assistant-panel[open] {display:block;position:fixed;right:0;top:52px;bottom:0;height:calc(100dvh - 52px);width:clamp(320px,26vw,420px);z-index:90;border-radius:0!important;border-left:1px solid var(--line);box-shadow:-10px 0 30px #00000014;}
+.bot-assistant .service-body {height:calc(100% - 58px);max-height:calc(100% - 58px);}
+#weekly-dialog {width:min(1100px,calc(100vw - 32px));max-height:85dvh;overflow:auto;}
+#weekly-dialog .progress-overview {margin:10px 0;}
+.status-overview {margin:0;}
+.status-overview .section-title {margin:0 0 6px;min-height:20px;}
+.status-overview .section-title h2 {font-size:12px;margin:0;}
+.status-overview .section-title>div {display:flex;gap:14px;align-items:center;}
+.status-overview .section-title a,.status-overview .section-title button {font-size:11px;}
+.status-overview .goal-grid {margin:0;gap:12px;background:transparent;}
+.status-overview .goal-card {background:var(--surface)!important;border:1px solid var(--line)!important;color:var(--ink)!important;box-shadow:none;display:grid;grid-template-columns:1fr auto;gap:2px 8px;padding:8px 12px;border-radius:9px;min-height:0;}
+.status-overview .goal-card::after,.status-overview .goal-status {display:none;}
+.status-overview .goal-top {font-size:11px;min-height:0;grid-column:1;align-self:center;}
+.status-overview .goal-value {font-size:18px;line-height:1.2;grid-column:2;grid-row:1;margin:0;}
+.status-overview .goal-value small {font-size:10px;color:var(--muted)!important;}
+.status-overview .goal-track {height:3px;margin:4px 0 0;grid-column:1/-1;grid-row:2;background:var(--line)!important;}
+.status-overview .goal-card .goal-track span {background:var(--blue)!important;}
+.status-overview .tone-violet .goal-track span {background:var(--violet)!important;}
+.status-overview .goal-card>small {display:none;}
+.status-overview .goal-card-weight a {grid-column:1;grid-row:2;font-size:10px;min-height:0;}
+@media (min-width:1180px) and (min-height:650px) {
+ #main:has(#summary-dashboard) {transition:padding-right .18s ease;}
+ #main:has(#assistant-panel[open]) {padding-right:calc(clamp(320px,26vw,420px) + 16px);}
+ .summary-main {grid-template-rows:minmax(0,1.1fr) minmax(0,1fr);}
+ .summary-workspace {display:block;}
+}
+@media (max-width:1179px),(max-height:649px) {
+ .topbar:has(#summary-toolbar:not(:empty)) .breadcrumb-label,.topbar:has(#summary-toolbar:not(:empty)) #today-label {display:none;}
+ .topbar:has(#summary-toolbar:not(:empty)) .topbar-right {width:100%;justify-content:space-between;}
+ #summary-toolbar {flex:1;justify-content:space-between;margin-right:8px;}
+ #weather-menu>summary,#summary-toolbar #assistant-launcher {min-height:44px;font-size:11px;padding:5px 8px;}
+ #weather-brief-label {max-width:130px;overflow:hidden;text-overflow:ellipsis;}
+ #weather-menu .weather-widget {right:auto;left:0;}
+ .bot-assistant #assistant-panel[open] {inset:64px 8px calc(88px + env(safe-area-inset-bottom)) 8px;width:auto;height:auto;max-height:none;border-radius:12px!important;}
+ .status-overview .goal-card {padding:10px;}
+ .status-overview .goal-value {font-size:19px;}
+ .status-overview .goal-card-weight a {min-height:32px;}
+ .status-overview .section-title h2 {font-size:14px;}
+ .status-overview .section-title a,.status-overview .section-title button {min-height:44px;display:inline-flex;align-items:center;}
+}
+@media (prefers-reduced-motion:reduce) {#main:has(#summary-dashboard) {transition:none;}}
+@media (min-width:1180px) and (min-height:650px) {
+ #main:has(#summary-dashboard) {transition:none;}
+ .summary-main {grid-template-rows:minmax(0,1.5fr) minmax(0,1fr);}
+}
+/* Balance the greeting and weekly snapshot; let training rows occupy their card. */
+.summary-top>#weekly-progress {min-width:0;}
+@media (min-width:1180px) and (min-height:650px) {
+ #summary-dashboard {grid-template-rows:auto minmax(0,1fr);}
+ .summary-top {display:grid;grid-template-columns:minmax(260px,.85fr) minmax(0,1.15fr);gap:24px;align-items:start;}
+ .summary-top .status-overview .section-title {min-height:24px;}
+ .summary-main {grid-template-rows:minmax(0,1fr) minmax(0,1fr);}
+ #summary-training .summary-exercises {display:flex;flex-direction:column;min-height:0;}
+ #summary-training .summary-exercises>p {flex-shrink:0;}
+ #summary-exercise-preview {display:grid;grid-auto-rows:minmax(min-content,1fr);flex:1;min-height:min-content;}
+ #summary-training #summary-exercise-preview li {align-content:center;padding:clamp(3px,.5vh,8px) 0;gap:0 10px;border-bottom:1px solid var(--line);}
+ #summary-training #summary-exercise-preview li:last-child {border-bottom:0;}
+ .summary-health>.panel:nth-child(2) {display:flex;flex-direction:column;}
+ .summary-health .nutrition-overview {flex:1;margin:10px 0;}
+ .summary-health .nutrition-footer {margin-top:auto;flex-shrink:0;}
+}
+@media (min-width:1180px) and (max-width:1799px) and (min-height:650px) {
+ .summary-top .status-overview .goal-card {grid-template-columns:minmax(0,1fr);padding:8px 10px;}
+ .summary-top .status-overview .goal-top {grid-column:1;grid-row:1;font-size:10px;}
+ .summary-top .status-overview .goal-value {grid-column:1;grid-row:2;margin:3px 0;font-size:18px;}
+ .summary-top .status-overview .goal-track {grid-row:3;}
+ .summary-top .status-overview .goal-card-weight a {grid-column:1;grid-row:3;}
+}
+@media (max-width:1179px),(max-height:649px) {
+ .summary-top>#weekly-progress {margin:16px 0;}
+}
+@media (min-width:1180px) and (min-height:650px) {
+ .summary-main {grid-template-rows:minmax(0,1.1fr) minmax(0,1fr);}
+}
+/* One coherent overview surface, with a clear but non-blocking purchase reminder. */
+.summary-top {padding:16px;border:1px solid var(--line);border-radius:18px;background:linear-gradient(115deg,color-mix(in srgb,var(--primary) 5%,var(--surface)),var(--surface) 62%);box-shadow:0 4px 20px #0000000a;}
+.summary-top .status-overview .section-title h2 {font-size:13px;font-weight:600;}
+.summary-top .status-overview .goal-grid {gap:0;}
+.summary-top .status-overview .goal-card {background:transparent!important;border:0!important;border-radius:0;padding:10px 16px;box-shadow:none;}
+.summary-top .status-overview .goal-card+.goal-card {border-left:1px solid var(--line)!important;}
+.summary-top .status-overview .goal-top {color:var(--muted);font-weight:500;display:flex;align-items:center;gap:6px;}
+.summary-top .status-overview .goal-top::before {content:'';display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--blue);flex-shrink:0;}
+.summary-top .status-overview .tone-violet .goal-top::before {background:var(--violet);}
+.summary-top .status-overview .tone-coral .goal-top::before {background:var(--coral);}
+.summary-top .status-overview .goal-value {font-size:22px;font-weight:650;letter-spacing:-.4px;}
+.summary-top .status-overview .goal-track {height:4px;margin-top:8px;}
+.summary-top .status-overview .section-title a,.summary-top .status-overview .section-title button {color:var(--muted);}
+#summary-dashboard .shopping-notice {--notice-accent:#f5c474;--notice-ink:#f7d8a4;display:flex;width:100%;margin:12px 0 0;padding:10px 12px;gap:12px;border:1px solid #d5a25255;border-left:3px solid var(--notice-accent);border-radius:12px;background:linear-gradient(105deg,#d69b2920,#d69b290a);box-shadow:0 3px 14px #0000000a;}
+[data-bs-theme="light"] #summary-dashboard .shopping-notice {--notice-accent:#8c4f00;--notice-ink:#754600;background:linear-gradient(105deg,#fff1d2,#fff9ee);border-color:#e4bd7d;}
+#summary-dashboard .shopping-notice-icon {display:grid;place-items:center;flex:0 0 38px;width:38px;height:38px;border-radius:10px;background:#d5a2521c;color:var(--notice-accent);}
+#summary-dashboard .shopping-notice-icon .ui-icon {width:23px;height:23px;}
+#summary-dashboard .shopping-notice>div {display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:12px;row-gap:2px;align-items:center;}
+#summary-dashboard .shopping-notice strong {display:block;grid-column:1;grid-row:1;font-size:11px;font-weight:600;color:var(--notice-ink);}
+#summary-dashboard .shopping-notice p {grid-column:1;grid-row:2;display:block;margin:0;font-size:12px;color:var(--ink);white-space:normal;}
+#summary-dashboard .shopping-notice-count {font-size:24px;line-height:1;font-weight:700;letter-spacing:-.6px;color:var(--notice-accent);margin-right:3px;}
+#summary-dashboard .shopping-notice a {grid-column:2;grid-row:1/3;min-height:36px;margin:0;display:inline-flex;align-items:center;justify-content:center;gap:6px;border:1px solid #d6a55966;border-radius:8px;padding:7px 10px;background:#f4c376;color:#38260c;font-size:11px;font-weight:650;white-space:nowrap;}
+#summary-dashboard .shopping-notice a:hover {background:#ffda99;color:#38260c;}
+#summary-dashboard .shopping-notice .icon-button {flex:0 0 28px;width:28px;min-width:28px;height:36px;min-height:36px;border:0;background:transparent;color:var(--notice-ink);font-size:20px;}
+@media (min-width:1180px) and (min-height:650px) {
+ .summary-main {grid-template-rows:minmax(0,1.25fr) minmax(0,1fr);}
+}
+@media (min-width:1180px) and (max-width:1799px) and (min-height:650px) {
+ .summary-top {padding:12px;gap:18px;}
+ .summary-top .status-overview .goal-card {padding:8px 10px;}
+ .summary-top .status-overview .goal-value {margin:4px 0;font-size:22px;}
+ #summary-dashboard .shopping-notice {padding:8px;gap:8px;}
+ #summary-dashboard .shopping-notice-icon {display:none;}
+}
+@media (max-width:1179px),(max-height:649px) {
+ .summary-top {padding:14px;border-radius:16px;}
+ .summary-top>#weekly-progress {margin-bottom:0;}
+ .summary-top .status-overview .goal-card {padding:10px 8px;}
+ .summary-top .status-overview .goal-card-weight {border-left:0!important;border-top:1px solid var(--line)!important;}
+ #summary-dashboard .shopping-notice {padding:10px;gap:8px;}
+ #summary-dashboard .shopping-notice-icon {display:none;}
+ #summary-dashboard .shopping-notice>div {column-gap:8px;}
+ #summary-dashboard .shopping-notice a {min-height:44px;font-size:11px;padding:6px 8px;}
+ #summary-dashboard .shopping-notice .icon-button {flex-basis:28px;min-height:44px;height:44px;}
+ #summary-dashboard .shopping-notice strong {font-size:10px;}
+ #summary-dashboard .shopping-notice p {font-size:11px;}
+ #summary-dashboard .shopping-notice-count {font-size:22px;}
+}
+.summary-top .status-overview .goal-top {justify-content:flex-start;}
+@media (max-width:1179px),(max-height:649px) {
+ #summary-dashboard .shopping-notice {position:relative;padding:10px 38px 10px 10px;}
+ #summary-dashboard .shopping-notice>div {grid-template-columns:minmax(0,1fr) auto;row-gap:5px;width:100%;}
+ #summary-dashboard .shopping-notice strong {grid-column:1/-1;grid-row:1;font-size:11px;}
+ #summary-dashboard .shopping-notice p {grid-column:1;grid-row:2;font-size:11px;}
+ #summary-dashboard .shopping-notice a {grid-column:2;grid-row:2;}
+ #summary-dashboard .shopping-notice .icon-button {position:absolute;right:4px;top:3px;}
+ .summary-top .status-overview .goal-card:not(.goal-card-weight) {grid-template-columns:minmax(0,1fr);}
+ .summary-top .status-overview .goal-card:not(.goal-card-weight) .goal-top {grid-column:1;grid-row:1;font-size:10px;min-width:0;}
+ .summary-top .status-overview .goal-card:not(.goal-card-weight) .goal-value {grid-column:1;grid-row:2;font-size:22px;margin:6px 0;}
+ .summary-top .status-overview .goal-card:not(.goal-card-weight) .goal-track {grid-column:1;grid-row:3;}
+}

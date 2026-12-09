@@ -1,0 +1,17 @@
+# Stable text checkouts on Windows, macOS and Linux, including SHA-256 manifests.
+* text=auto eol=lf
+
+# Encrypted archives must keep their exact bytes. Never apply line-ending conversion.
+*.fitlife binary
+*.xlsx binary
+*.xlsm binary
+*.zip binary
+*.pptx binary
+*.pdf binary
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.webp binary
+*.ico binary
+*.woff binary
+*.woff2 binary

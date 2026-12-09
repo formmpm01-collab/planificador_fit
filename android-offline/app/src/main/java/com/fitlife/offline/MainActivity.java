@@ -5,6 +5,7 @@ import android.os.Bundle;
 import android.content.Intent;
 import android.net.Uri;
 import android.webkit.WebChromeClient;
+import android.webkit.GeolocationPermissions;
 import android.webkit.ValueCallback;
 import android.webkit.JavascriptInterface;
 import android.util.Base64;
@@ -22,6 +23,21 @@ import java.io.FileOutputStream;
 public final class MainActivity extends Activity {
     private WebView web;
     private String origin;
+    private GeolocationPermissions.Callback locationCallback;
+    private String locationOrigin;
+    private boolean trustedLocationOrigin(String value) {
+        return origin != null && value != null && (value.equals(origin) || value.equals(origin + "/"))
+            && web != null && web.getUrl() != null && web.getUrl().startsWith(origin + "/");
+    }
+    private void finishLocationPermission(boolean allowed) {
+        if (locationCallback != null) locationCallback.invoke(locationOrigin, allowed && trustedLocationOrigin(locationOrigin), false);
+        locationCallback = null;
+        locationOrigin = null;
+    }
+    @Override public void onRequestPermissionsResult(int requestCode, String[] permissions, int[] results) {
+        super.onRequestPermissionsResult(requestCode, permissions, results);
+        if (requestCode == 1004) finishLocationPermission(results.length > 0 && results[0] == android.content.pm.PackageManager.PERMISSION_GRANTED);
+    }
     private ValueCallback<Uri[]> selectedFile;
     private byte[] pendingDownload;
     private String downloadHook;
@@ -69,7 +85,17 @@ public final class MainActivity extends Activity {
         if (androidx.webkit.WebViewFeature.isFeatureSupported(androidx.webkit.WebViewFeature.DOCUMENT_START_SCRIPT)) {
             androidx.webkit.WebViewCompat.addDocumentStartJavaScript(web, downloadHook, java.util.Collections.singleton(url));
         }
+        web.getSettings().setGeolocationEnabled(true);
         web.setWebChromeClient(new WebChromeClient() {
+            @Override public void onGeolocationPermissionsShowPrompt(String requestedOrigin, GeolocationPermissions.Callback callback) {
+                if (!trustedLocationOrigin(requestedOrigin)) { callback.invoke(requestedOrigin, false, false); return; }
+                finishLocationPermission(false);
+                locationOrigin = requestedOrigin;
+                locationCallback = callback;
+                if (checkSelfPermission("android.permission.ACCESS_COARSE_LOCATION") == android.content.pm.PackageManager.PERMISSION_GRANTED) finishLocationPermission(true);
+                else requestPermissions(new String[] {"android.permission.ACCESS_COARSE_LOCATION"}, 1004);
+            }
+            @Override public void onGeolocationPermissionsHidePrompt() { finishLocationPermission(false); }
             @Override public boolean onShowFileChooser(WebView view, ValueCallback<Uri[]> callback, FileChooserParams params) {
                 if (selectedFile != null) selectedFile.onReceiveValue(null);
                 selectedFile = callback;

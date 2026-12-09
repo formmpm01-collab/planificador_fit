@@ -55,12 +55,16 @@ def prepare_sources():
 
 def sync_project_version(root=ROOT):
     folder = Path(root) / 'ios-offline'
-    version = tomllib.loads((folder / 'pyproject.toml').read_text())['tool']['briefcase']['version']
+    configuration = tomllib.loads((folder / 'pyproject.toml').read_text())['tool']['briefcase']
+    version = configuration['version']
     if not re.fullmatch(r'\d+\.\d+\.\d+', version):
         raise ValueError('iOS requiere una versión numérica de tres componentes')
     info = folder / 'build/fitlife_mobile/ios/xcode/FitLife/FitLife-Info.plist'
     values = plistlib.loads(info.read_bytes())
     values.update(CFBundleShortVersionString=version, CFBundleVersion=version)
+    usage = configuration.get('app', {}).get('fitlife_mobile', {}).get('iOS', {}).get('info', {}).get('NSLocationWhenInUseUsageDescription')
+    if usage:
+        values['NSLocationWhenInUseUsageDescription'] = usage
     info.write_bytes(plistlib.dumps(values))
 
 

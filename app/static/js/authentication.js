@@ -1,11 +1,16 @@
+import {locationPicker,bindLocationPicker} from './location-picker.js';
 import {api, establish, forget} from './api.js';
 import {bindOfflineRecovery} from './account.js';
 const $ = s => document.querySelector(s);
 export function createAuth({enter, beforeAuth}) {
+let selectedMunicipality = null;
+$('#register-fields').insertAdjacentHTML('beforeend',`<section class="registration-location"><h3>¿Dónde quieres ver el tiempo?</h3>${locationPicker('register-location')}<small>Es opcional. Puedes elegirlo más adelante.</small></section>`);
+const location = bindLocationPicker('register-location', id => {selectedMunicipality=id;});
 let registerMode = false, recoveryMode = false, offlineEnabled = false;
 function showAuth() {
   beforeAuth();
   $('#auth-form').reset();
+  location.reset();
   $('#password-reset-form').reset();
   $('#code-recovery-form').reset();
   forget();
@@ -87,6 +92,7 @@ $('#auth-form').onsubmit = async e => {
     };
     if (registerMode) Object.assign(body, {
       name: $('#auth-name').value,
+      municipality:selectedMunicipality,
     });
     establish(await api('/auth/' + (registerMode ? 'register' : 'login'), {
       method: 'POST',

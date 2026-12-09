@@ -2,7 +2,7 @@
 
 Aplicación personal en español para planificar y registrar entrenamiento, alimentación y organización diaria. Comparte una SPA y un backend **Python 3.14** entre escritorio, Android e iOS; las instalaciones autónomas ejecutan el servidor en el propio dispositivo y conservan datos locales independientes. No hay entrenadores, administración, llamadas a OpenAI ni sincronización Google Calendar.
 
-**Estado revisado el 06/12/2026: producto 1.2.0.** Añade previsión meteorológica opcional de Open-Meteo y cinco respuestas de IA por cuenta mediante Groq gratuito. macOS, Android e iOS simulador se han reconstruido desde las mismas fuentes. Las pruebas físicas, Windows/Linux y la firma Apple siguen pendientes. [Validación y límites por plataforma](docs/VALIDACION_1.2.0.md).
+**Estado revisado el 09/12/2026: producto 1.7.4.** Navegación simplificada: Hoy con acciones diarias y progreso semanal visible y compacto, nutrición centrada en el día, históricos por fecha de actividad, tareas en lista o tablero y Agenda en Organización. Excel y acciones avanzadas siguen disponibles al desplegarlas. [Validación y entregables 1.7.4](docs/VALIDACION_1.7.4.md).
 
 ## Proyecto Final de Máster
 
@@ -23,7 +23,7 @@ La [presentación de defensa](docs/tfm/presentacion/FitLife_TFM_Defensa_2026.ppt
 | Escritorio | pywebview y PyInstaller, compilados para el SO anfitrión |
 | Android | WebView, Chaquopy y adaptadores nativos de documentos/avisos |
 | iOS | Toga, Briefcase y WKWebView con adaptadores propios |
-| APIs externas opcionales | Open-Meteo y Groq mediante HTTPS desde Python; sin SDK adicional |
+| APIs externas opcionales | AEMET e IGN CartoCiudad para ubicación opcional, Groq para IA; HTTPS desde Python |
 | Verificación | PyTest, Playwright, Ruff, Bandit y pip-audit |
 
 El backend no requiere Node.js. Las dependencias reproducibles están bloqueadas en `uv.lock`; Docker usa `requirements.txt` con hashes. El producto es un **monolito modular** con API, servicios, dominio y persistencia. Algunos servicios aún conocen SQLAlchemy, por lo que no se presenta como Clean Architecture estricta. No hay scheduler APScheduler operativo ni sincronización automática entre instalaciones. [Alternativas y costes](docs/tfm/DECISIONES.md).
@@ -66,19 +66,19 @@ El [paquete de escenarios del 25/11/2026](outputs/pruebas-fitlife-20261125/LEEME
 
 ## Aceptación de escritorio con los cinco escenarios
 
-Se han probado los 20 Excel y cinco copias existentes contra el ejecutable macOS con datos temporales, reinicio e identidad de las cinco cuentas, 20 accesos cruzados rechazados y recorridos de 15 secciones por perfil en ambos temas. La SPA se automatiza en Chromium conectado al backend del ejecutable; no equivale a automatizar su ventana pywebview ni a probar todos los SO. Pasan **235 pruebas**, con **87,07 % de cobertura Python**, y **107 pruebas de integración repetidas en PostgreSQL**. [Informe y comandos](docs/PRUEBAS_ESCRITORIO_20261206.md). Android e iOS no se repiten en esta revisión: se validarán después. Sus binarios conservan los hashes de la entrega 1.2.0 previa.
+En la revisión histórica del 06/12 se probaron los 20 Excel y cinco copias existentes contra el ejecutable macOS con datos temporales, reinicio e identidad de las cinco cuentas, 20 accesos cruzados rechazados y recorridos de 15 secciones por perfil en ambos temas. La SPA se automatiza en Chromium conectado al backend del ejecutable; no equivale a automatizar su ventana pywebview ni a probar todos los SO. Pasan **236 pruebas**, con **87,07 % de cobertura Python**, y **107 pruebas de integración repetidas en PostgreSQL**. [Informe y comandos](docs/PRUEBAS_ESCRITORIO_20261206.md). Esa revisión se centró en escritorio; la validación y los binarios actuales de las tres plataformas están en [1.4.0](docs/VALIDACION_1.4.0.md).
 
 La [guía funcional completa](docs/FUNCIONALIDADES.md) reúne el uso de cada sección y sus límites.
 
 ## Funcionalidades y navegación
 
-La navegación reúne la aplicación en cuatro espacios: **Hoy**, **Plan**, **Organización** y **Ajustes**. Plan integra entrenamiento, nutrición y agenda; las limitaciones, alimentos y preferencias se encuentran en «Más opciones». Las rutas antiguas siguen abriendo su sección correspondiente.
+La navegación reúne la aplicación en cuatro espacios: **Hoy**, **Plan**, **Organización** y **Ajustes**. Plan integra entrenamiento y nutrición; Organización reúne tareas, compra, agenda y recordatorios; las limitaciones, alimentos y preferencias se encuentran en «Más opciones». Las rutas antiguas siguen abriendo su sección correspondiente.
 
-**Hoy** muestra metas con barras, actividad diaria de la semana, hábitos, evolución hacia el peso objetivo y estado nutricional. Los colores se acompañan de cifras y etiquetas: azul para entrenamiento, violeta para hábitos, coral para peso y cian/azul/ámbar para el consumo respecto al objetivo. La interfaz utiliza una base índigo y azul noche y recursos locales.
+**Hoy** prioriza entrenar, registrar comidas, crear tareas, la compra y los próximos pendientes. El progreso completo se consulta en «Tu progreso de la semana»; los hábitos de hoy permanecen visibles. Los colores se acompañan de cifras y etiquetas: azul para entrenamiento, violeta para hábitos, coral para peso y cian/azul/ámbar para el consumo respecto al objetivo. La interfaz utiliza una base índigo y azul noche y recursos locales.
 
 En escritorio, la navegación principal es lateral. En móvil hay una barra inferior con Hoy, Plan, Organización y Ajustes; Apariencia está en Ajustes → Aplicación y cerrar sesión en Ajustes → Mi cuenta. El lateral se conserva solo en escritorio. **Ajustes** separa Metas y hábitos, Mi cuenta, Mis datos y Aplicación para mostrar solo los formularios de la categoría elegida. Los diálogos se adaptan como paneles inferiores en móvil; el calendario mensual permite pulsar un día para abrir una agenda legible. La revisión automatizada comprueba siete tamaños de 320 a 1920 píxeles y ambos temas, incluyendo categorías, formularios y navegación por teclado.
 
-La configuración inicial permite definir zona horaria, sesiones y días preferidos de entrenamiento, peso objetivo opcional, hábitos y objetivos de calorías y macros. Los favoritos reutilizan comidas, entrenamientos, artículos y listas de compra completas. «Copiar semana» duplica rutinas, dietas, tareas y eventos puntuales con una clave de idempotencia; conserva la hora local al cambiar el horario y no vuelve a copiar series recurrentes. Los listados admiten búsqueda, fechas y filtros de estado, prioridad o categoría según su tipo.
+La configuración inicial permite definir zona horaria, sesiones y días preferidos de entrenamiento, peso objetivo opcional, hábitos y objetivos de calorías y macros. Los favoritos reutilizan comidas, entrenamientos, artículos y listas de compra completas. Nutrición abre en Hoy; «Ver historial» permite revisar otras fechas y «Repetir comida» abre una copia editable con fecha actual sin guardarla automáticamente. Las importaciones Excel están en «Importar o descargar Excel». «Copiar semana» duplica rutinas, dietas, tareas y eventos puntuales con una clave de idempotencia; conserva la hora local al cambiar el horario y no vuelve a copiar series recurrentes. Los listados admiten búsqueda, fechas y filtros de estado, prioridad o categoría según su tipo.
 
 No utiliza OpenAI ni sincroniza con Google Calendar. El calendario es local y privado para cada cuenta.
 
@@ -86,9 +86,11 @@ La portada incluye **Hoy y próximos 2 días**, con tareas pendientes/en curso q
 
 ## Tiempo e IA gratuitos y opcionales
 
-En **Hoy**, despliega «Tiempo para tu actividad al aire libre», elige una de las seis ciudades disponibles y pulsa **Consultar previsión**. Muestra temperatura y viento actuales y tres días de máximas, mínimas y probabilidad de lluvia. No solicita GPS ni envía registros de FitLife. Necesita Internet; utiliza caché de diez minutos y atribución Open-Meteo/CC BY 4.0. El uso gratuito del proveedor es para proyectos no comerciales y tiene límites.
+La tarjeta de **AEMET aparece siempre arriba de Hoy**, en un bloque compacto de menos de 190 px cerrado, con temperatura prevista, máximas/mínimas y cinco días al pulsar «Ver previsión». Son predicciones, no observaciones actuales. El alta ofrece «Usar mi ubicación» (permiso opcional) y búsqueda manual entre 8.124 municipios españoles. Las cuentas existentes pueden elegir municipio desde la tarjeta. Solo se guarda el código municipal; cambiarlo o quitarlo no afecta al resto de tus datos.
 
-En **Hoy → Asistente opcional → Configurar o retirar mi clave de Groq**:
+La ubicación solo se solicita al pulsar el botón: se redondean las coordenadas a dos decimales y se consulta IGN CartoCiudad para identificar el municipio. No se conserva el GPS ni la dirección. Después de guardar el municipio, la previsión se consulta automáticamente al entrar en Hoy. Se puede actualizar manualmente. AEMET recibe únicamente el código municipal, sin registros personales. XML público oficial sin clave API; caché limitada de 30 minutos, atribución «Fuente: AEMET» y fecha de elaboración. Internet es necesario; un fallo no bloquea la aplicación. [Contratos, privacidad y fuentes](docs/INTEGRACIONES_EXTERNAS.md).
+
+En **Hoy → Asistente FitLife → Conectar o gestionar Groq**:
 
 1. Crea una clave en un proyecto del [plan gratuito de Groq](https://console.groq.com/keys), sin activar pagos.
 2. Introduce la clave y tu contraseña actual de FitLife, confirma el plan gratuito y guarda. No compartas la clave en Git, capturas ni conversaciones.
@@ -186,17 +188,17 @@ Para generar el ejecutable en el SO de destino:
 uv run python scripts/build_desktop.py
 ```
 
-Se genera `dist/FitLife.app` en macOS y el paquete `dist/FitLife/` en Windows/Linux. No es un único ejecutable universal: cada SO necesita su propia compilación y validación. [Evidencias nativas y límites](docs/VALIDACION_1.2.0.md).
+Se genera `dist/FitLife.app` en macOS y el paquete `dist/FitLife/` en Windows/Linux. No es un único ejecutable universal: cada SO necesita su propia compilación y validación. [Evidencias nativas y límites](docs/VALIDACION_1.4.0.md).
 
 ## Android e iOS: paquetes y estado actual
 
-La API, el proyecto Python y los paquetes móviles declaran **1.2.0**; Android utiliza código **10**. Los archivos `dist/` se generan localmente y están excluidos de Git. Los hashes y el alcance de cada prueba constan en [las evidencias 1.2.0](docs/tfm/evidencias/release-1.2.0/manifest.json).
+La API, el proyecto Python y los paquetes móviles declaran **1.7.4**; Android utiliza código **23**. Los archivos `dist/` se generan localmente y están excluidos de Git. Los hashes y el alcance de cada prueba constan en [las evidencias 1.7.4](docs/tfm/evidencias/release-1.7.4/manifest.json).
 
 | Plataforma | Archivo local de referencia | Validación y pendiente |
 |---|---|---|
-| Android 1.2.0, código 10 | `dist/FitLife-Android-1.2.0.apk` | APK ARM64 firmado. WebView debug probado en emulador; aceptación física pendiente |
-| Android publicación | `dist/FitLife-Android-1.2.0.aab` | Paquete de publicación, no instalable directamente. Sin publicación en tienda |
-| iOS 1.2.0, simulador ARM64 | `dist/ios-simulator/FitLife-iOS-1.2.0-simulador.zip` | Backend y consulta meteorológica real probados. No se instala en iPhone |
+| Android 1.7.4, código 23 | `dist/FitLife-Android-1.7.4.apk` | APK ARM64 firmado. WebView debug probado en emulador; aceptación física pendiente |
+| Android publicación | `dist/FitLife-Android-1.7.4.aab` | Paquete de publicación, no instalable directamente. Sin publicación en tienda |
+| iOS 1.7.4, simulador ARM64 | `dist/ios-simulator/FitLife-iOS-1.7.4-simulador.zip` | Backend y consulta meteorológica real probados. No se instala en iPhone |
 | Fuentes iOS | `dist/ios-source/FitLife-iOS-source.zip` | Fuentes preparadas; requieren compilación y firma Apple válida para iPhone |
 | macOS | `dist/FitLife.app` | Ejecutable reconstruido y smoke nativo pasado. No acredita Windows/Linux |
 
@@ -265,7 +267,7 @@ Superar un umbral devuelve código de salida 1 para un supervisor; no envía una
 
 ## Pruebas y validación
 
-La ejecución completa del **06/12/2026** registra **235 casos sin fallos ni omisiones**, incluidos los E2E: cobertura de líneas Python **87,07 %**, mínimo de CI del 80 %. Se añaden pruebas de proveedores simulados, cuotas, concurrencia, idempotencia, cifrado, errores y pantallas de los servicios externos. La consulta meteorológica real pasó en iOS simulador; las llamadas reales a Groq están pendientes de una clave gratuita. [Evidencias actuales de escritorio](docs/tfm/evidencias/escritorio-20261206/) y [estrategia y límites](docs/tfm/CALIDAD.md).
+La ejecución completa del **06/12/2026** registra **240 casos sin fallos ni omisiones**, incluidos los E2E: cobertura de líneas Python **87,07 %**, mínimo de CI del 80 %. Se añaden pruebas de proveedores simulados, cuotas, concurrencia, idempotencia, cifrado, errores y pantallas de los servicios externos. La consulta meteorológica real pasó en iOS simulador; las llamadas reales a Groq están pendientes de una clave gratuita. [Evidencias actuales de escritorio](docs/tfm/evidencias/escritorio-20261206/) y [estrategia y límites](docs/tfm/CALIDAD.md).
 
 Desde la raíz, con dependencias instaladas:
 
@@ -280,7 +282,7 @@ uv run python scripts/mutation_training.py
 uv run python scripts/browser_smoke.py
 ```
 
-Sin `--run-e2e`, PyTest omite los E2E: no acredita los 235 casos completos. Chromium debe instalarse antes. El smoke usa base temporal separada y comprueba escritorio/móvil, ambos temas y teclado. La mutación está acotada a cinco variantes de una regla de volumen; no es un score de toda la app. Ruff C901 pasa con umbral 10, sin los nueve avisos anteriores. No se acredita TDD histórico completo, WCAG integral ni certificación OWASP.
+Sin `--run-e2e`, PyTest omite los E2E: no acredita los 240 casos completos. Chromium debe instalarse antes. El smoke usa base temporal separada y comprueba escritorio/móvil, ambos temas y teclado. La mutación está acotada a cinco variantes de una regla de volumen; no es un score de toda la app. Ruff C901 pasa con umbral 10, sin los nueve avisos anteriores. No se acredita TDD histórico completo, WCAG integral ni certificación OWASP.
 
 Para integración PostgreSQL, configurar `TEST_DATABASE_URL` **solo contra una base desechable**: las fixtures borran y recrean sus tablas. No usar la base personal ni de producción. Después:
 
@@ -297,7 +299,87 @@ Los resultados y hashes enlazados mantienen la fecha y el alcance de sus ejecuci
 - [agents.md](agents.md): reglas de seguridad, pruebas y entrega coherente en escritorio, Android e iOS.
 - [prompt.md](prompt.md): especificación reproducible del producto.
 - [SECURITY.md](SECURITY.md): políticas, controles y límites.
-- [Validación 1.2.0](docs/VALIDACION_1.2.0.md): estado técnico vigente por plataforma.
+- [Validación 1.2.0](docs/VALIDACION_1.2.0.md): estado histórico por plataforma.
 - [Documentación TFM](docs/tfm/README.md): materiales y cierre académico pendiente.
 
-Los informes anteriores, como [QA inicial](docs/QA_REPORT.md), [revisión del 15/11](docs/QA_2026-11-15.md) y [deuda 1.1.0](docs/DEUDA_TECNICA_1.1.0.md), se conservan como historia. Sus versiones, cifras y pendientes no sustituyen a la validación 1.2.0. La presentación académica mantiene su alcance anterior; consultar esta ampliación al preparar la defensa.
+Los informes anteriores, como [QA inicial](docs/QA_REPORT.md), [revisión del 15/11](docs/QA_2026-11-15.md) y [deuda 1.1.0](docs/DEUDA_TECNICA_1.1.0.md), se conservan como historia. Sus versiones, cifras y pendientes no sustituyen a la validación 1.4.0. La presentación académica mantiene su alcance anterior; consultar esta ampliación al preparar la defensa.
+
+## Archivos de muestra y Windows
+
+`.gitattributes` conserva las copias `.fitlife`, Excel y demás archivos binarios sin conversión de saltos de línea y mantiene LF en los textos cubiertos por hashes. Esto corrige los seis fallos observados en el log Windows: cabecera cifrada alterada y restauraciones rechazadas. La regresión reproduce un checkout con `core.autocrlf=true`. No cambiar el importador para aceptar una copia alterada.
+
+Si el clon Windows se creó antes de esta corrección y conserva muestras modificadas por Git, usar un checkout limpio de la versión corregida para las pruebas. No sustituir ni borrar la base personal. Los resultados locales no demuestran por sí solos que una nueva ejecución de Actions haya terminado correctamente.
+
+## Revisión visual 1.2.1 (histórico)
+
+En esa versión, los dos servicios aparecían como tarjetas plegadas, en columnas en escritorio y apiladas en móvil. El tiempo muestra lectura actual y tres tarjetas diarias; el asistente separa la conexión de Groq, ofrece ideas que solo rellenan el formulario y mantiene la cuota y consentimiento visibles. La privacidad se consulta sin desplegar un formulario técnico completo. Los proveedores y sus permisos no cambian. Pruebas compartidas: 240 casos y 87,07 % Python. La presentación y las evidencias de la revisión 1.2.0 conservan sus propios hashes; la validación visual nueva está en `docs/VALIDACION_1.2.1.md`.
+
+
+## Uso diario en 1.4.0
+
+- **Hoy:** acciones del día, alimentación, entrenamiento, tareas/recordatorios de tres días, hábitos y agenda. El progreso semanal queda plegado.
+- **Plan → Entrenamiento:** elegir rutina e iniciar la sesión guiada, historial por fecha real de sesión y detalle de series bajo demanda. Excel conserva plantilla, previsualización y validación.
+- **Plan → Nutrición:** ver Hoy, elegir una comida del plan, usar favoritos o repetir una comida revisando cantidades antes de guardar. «Ver historial» abre todos los registros; filtros de fecha disponibles.
+- **Organización:** Tareas, Compra, Agenda y Recordatorios. Las tareas abren como lista sencilla y permiten cambiar a Tablero; la preferencia visual se guarda en el dispositivo. Las compras se agrupan por supermercado; «Opciones» conserva editar/favorito/eliminar y el historial de compras se despliega.
+- **Ajustes:** metas/hábitos, cuenta, copias y aplicación. La navegación principal sigue teniendo cuatro destinos; las rutas antiguas continúan funcionando.
+
+Los binarios nuevos y límites de aceptación están en [la validación 1.4.0](docs/VALIDACION_1.4.0.md). Las pruebas anteriores conservan sus propios hashes y fechas.
+
+
+## Aviso de compra pendiente (1.4.1)
+
+Al entrar en Hoy con artículos pendientes aparece un aviso compacto con su número y «Ver mi compra». Se puede cerrar sin modificar la lista; no vuelve a mostrarse al navegar en esa apertura de la app. Sin pendientes no aparece. Al recargar o iniciar una nueva sesión se vuelve a comprobar. El cierre se conserva solo en memoria, aislado por cuenta, y se limpia al cerrar sesión; no se guardan datos de la cesta en el navegador. No requiere permisos ni envía notificaciones con la app cerrada. [Validación 1.4.1](docs/VALIDACION_1.4.1.md).
+
+## Hoy: entrenamiento, tareas y asistente (1.5.0)
+
+El resumen permite elegir una rutina guardada y uno de sus días, consultar sus ejercicios e iniciar el diario guiado con sus series, cargas y descansos. Una sesión pendiente de esa rutina/día se continúa sin duplicarla. Las series empiezan sin resultados realizados; solo finalizar registra el entrenamiento. Sin rutinas se ofrece crearlas o importarlas.
+
+Mis tareas distingue Hoy, Mañana, Pasado mañana y Sin fecha, incluye vencidas y permite completar o abrir la gestión completa. El asistente ocupa la derecha en escritorio y se abre desde un botón flotante en móvil. Mantiene consentimiento, clave Groq y cinco respuestas totales por cuenta; no adjunta datos de FitLife.
+
+En escritorio desde 1180×650 px se distribuyen los bloques dentro de la ventana, con desplazamiento interno para los detalles largos. Verificado a 1280×720, 1366×768 y 1440×900. En pantallas menores o al ampliar el navegador se conserva el desplazamiento de página para mantener accesibles los controles. Android e iOS comparten la misma SPA; el lateral permanece en escritorio. [Alcance de validación](docs/VALIDACION_1.5.0.md).
+
+## Portada bento (1.6.0)
+
+Hoy adopta superficies oscuras neutras, bordes finos y acentos índigo, cian, ámbar y violeta. Dos tarjetas de entrenamiento/nutrición encima de tareas, hábitos y agenda; asistente lateral en escritorio y flotante en móvil. El contenido tiene un ancho y altura máximos para evitar tarjetas vacías gigantes en monitores grandes. Se conserva el tema claro.
+
+La rutina muestra ejercicios previstos y una barra de siete días con las sesiones realmente registradas; los círculos de ejercicio indican planificación, no resultados realizados. Nutrición muestra un anillo de calorías y barras de macros con los objetivos reales; sin objetivo aparece «—». Los atajos Desayuno/Almuerzo/Cena abren una comida editable sin guardarla hasta confirmar. La compra pendiente se reduce a un aviso compacto cerrable.
+
+La referencia es visual: no se añaden Comunidad, planes Premium, dictado, adjuntos ni acciones automáticas de IA. La cuota permanece en cinco respuestas totales por cuenta e instalación, no cinco diarias, y Groq solo recibe la pregunta escrita con consentimiento. [Validación 1.6.0](docs/VALIDACION_1.6.0.md).
+
+## Portada adaptable y paleta original (1.6.1)
+
+Se recupera la paleta azul noche/violeta y los acentos cian, coral y ámbar anteriores a 1.6.0. Hoy usa todo el ancho y alto disponibles en escritorio, sin el límite de 1800×850 px que dejaba grandes márgenes en pantallas amplias. Los ejercicios previstos se muestran directamente en filas compactas, sin acordeón, y los tres indicadores de progreso semanal permanecen visibles. Los gráficos históricos se conservan en «Ver gráficos semanales»; las metas se editan desde su enlace a Ajustes. Se mantienen los selectores de rutina/día y las opciones de configuración y privacidad.
+
+En móvil se conservan el desplazamiento natural, la barra inferior y el asistente flotante; el progreso sigue en dos tarjetas y una fila de peso. En escritorio los listados largos usan desplazamiento interno. [Validación 1.6.1](docs/VALIDACION_1.6.1.md).
+
+## Tiempo en cabecera, asistente lateral y semana resumida (1.7.0)
+
+El municipio y la temperatura se muestran en la barra superior. Pulsarlos abre la previsión y permite cambiar de municipio; el tiempo no ocupa una tarjeta en Hoy. Sin ubicación aparece «Elegir municipio».
+
+El asistente empieza cerrado y se abre desde «Abrir asistente». En escritorio se acopla al borde derecho y ajusta el ancho del contenido; en móvil abre una ventana adaptada sin sustituir la navegación inferior. Cerrar o pulsar Escape devuelve el foco al botón. Conserva consentimiento, cifrado y cinco respuestas totales por cuenta, sin adjuntar datos del perfil.
+
+«Tu semana, de un vistazo» muestra solo sesiones, hábitos y peso/meta. «Ver evolución» abre los gráficos completos en un diálogo; ya no despliega gráficos dentro de la portada ni comprime las otras tarjetas. Los ejercicios previstos siguen visibles, y las listas largas mantienen desplazamiento interno. La paleta azul noche/violeta y la adaptación al ancho/alto se conservan. [Validación 1.7.0](docs/VALIDACION_1.7.0.md).
+
+## Equilibrio de la portada (1.7.1)
+
+En escritorio, «Tu semana, de un vistazo» se sitúa junto al saludo y las acciones diarias, aprovechando la cabecera. En móvil se apila debajo del saludo. El tiempo permanece en la barra superior y el asistente sigue siendo un panel opcional.
+
+La lista de ejercicios distribuye sus filas dentro de la tarjeta y conserva un espacio corto hasta «Iniciar entrenamiento». Los listados que no caben siguen siendo desplazables. Nutrición centra sus indicadores en el espacio disponible y alinea sus acciones al pie. Se mantienen los datos, formularios, colores, sesiones pendientes y gráficos de evolución. [Validación 1.7.1](docs/VALIDACION_1.7.1.md).
+
+## Cabecera integrada y compra destacada (1.7.2)
+
+El saludo y la semana comparten una superficie visual, con indicadores separados por líneas sutiles en lugar de cajas independientes. Se mantiene la paleta azul noche/violeta y la adaptación de escritorio/móvil.
+
+La compra pendiente destaca en ámbar con un contador grande, el texto de pendientes y un botón «Ver mi compra». Continúa siendo un aviso no modal, cerrable y basado solo en pendientes de la cuenta actual. No cambia la cesta al cerrarlo ni reaparece durante esa apertura, no guarda el cierre en almacenamiento web y no solicita permisos. Sin pendientes no aparece. [Validación 1.7.2](docs/VALIDACION_1.7.2.md).
+
+## Resumen semanal minimalista (1.7.3)
+
+El bloque derecho de Hoy tiene un ancho acotado y se centra respecto al saludo. Cada indicador coloca su cifra debajo de la etiqueta, con iconos de línea, unidades próximas y barras cortas. Los estilos viven en `app/static/css/summary-week.css` para evitar que los gráficos detallados alteren su disposición. Se mantiene la compra destacada en ámbar.
+
+Los datos siguen procediendo de los registros reales: sesiones, hábitos y peso/meta. Sin objetivo se indica expresamente; no se muestran porcentajes inventados. «Ver evolución» conserva los gráficos completos y el engranaje permite editar metas. Móvil usa dos indicadores y una fila de peso. [Validación 1.7.3](docs/VALIDACION_1.7.3.md).
+
+## Cabecera con y sin aviso de compra (1.7.4)
+
+Con compra pendiente, Hoy muestra el saludo compacto, las acciones y el aviso ámbar. Al cerrarlo o cuando no hay pendientes, el saludo crece y «Entrenar ahora» recibe más presencia. En escritorio la cabecera conserva su altura y las tres tarjetas semanales permanecen en la misma posición; no hay saltos al cerrar el aviso. En móvil se adapta el tamaño y se recupera el espacio del aviso.
+
+El cambio de presentación depende de si el aviso está presente en la página, también cuando se ha cerrado sin comprar los artículos. No modifica la cesta ni añade almacenamiento: el cierre sigue en memoria, por cuenta y apertura, y se limpia al salir. Los colores y los datos reales se conservan. [Validación 1.7.4](docs/VALIDACION_1.7.4.md).

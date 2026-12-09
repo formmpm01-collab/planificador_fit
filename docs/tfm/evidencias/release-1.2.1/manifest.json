@@ -1,0 +1,65 @@
+{
+  "version": "1.2.1",
+  "android_version_code": 11,
+  "date": "2026-12-06",
+  "source_state": "working tree, not published",
+  "tests_passed": 240,
+  "python_coverage": {
+    "covered_lines": 2780,
+    "num_statements": 3193,
+    "percent_covered": 87.06545568430943,
+    "percent_covered_display": "87",
+    "missing_lines": 413,
+    "excluded_lines": 0,
+    "percent_statements_covered": 87.06545568430943,
+    "percent_statements_covered_display": "87"
+  },
+  "ruff_pass": true,
+  "complexity_pass": true,
+  "bandit_pass": true,
+  "pip_audit_known_vulnerabilities": 0,
+  "browser_smoke_pass": true,
+  "artifacts": {
+    "dist/FitLife-Android-1.2.1.apk": {
+      "sha256": "0e344c5c72f9479c1c6bd5a63ee4d213c15524a8bfd3cc875b8e9c868990bfc4",
+      "bytes": 38229104
+    },
+    "dist/FitLife-Android-1.2.1.aab": {
+      "sha256": "047beae863049381ded1fe96551090f0c90823582239274a6872bf59936febe3",
+      "bytes": 28499181
+    },
+    "dist/FitLife-autonoma-experimental-debug.apk": {
+      "sha256": "c90210d5f52b1e94fdcb625c8dd811cc7584af236e7b342ba87dea1c78a15ed5",
+      "bytes": 38501168
+    },
+    "dist/ios-simulator/FitLife-iOS-1.2.1-simulador.zip": {
+      "sha256": "76e515f8c9b33f0e1626472a7c68b878355e73cdec1fed9ebbddbfa15a4db67a",
+      "bytes": 40016849
+    },
+    "dist/ios-source/FitLife-iOS-source.zip": {
+      "sha256": "2cf9a63c4401122e29727642dac41839c186aa10107c7bd60e491985663800b5",
+      "bytes": 641742
+    },
+    "dist/FitLife.app/Contents/MacOS/FitLife": {
+      "sha256": "6353fe2498089c7f966771b36fcc17d6ca5796e2988deaf7ba01d4b8ee914106",
+      "bytes": 19142128
+    }
+  },
+  "android_update": "1.2.0 to 1.2.1 preserves synthetic account/task in emulator",
+  "ios_executable_sha256": "ad67cfcce27a567c327cf995fc38b7457ff8312583f151c2ba91fd0305d0ca20",
+  "source_parity": {
+    "android_ios_backend_identical": true,
+    "backend_sha256": "9f6a0f3498e3a4275778c8b1394bd4f3c3b3b36f44130a6939238d5cb36c4c3a",
+    "desktop_resources_match": true,
+    "source_entries_match": true
+  },
+  "pending": [
+    "iOS complete native UI flow and document/notification acceptance",
+    "Physical devices and valid Apple signing",
+    "Windows/Linux native acceptance",
+    "Real Groq response with free-tier credentials",
+    "Remote GitHub Actions run"
+  ],
+  "native_source_resources_updated": true,
+  "ios_build": "Simulator rebuilt using unchanged cached dependencies after remote index timeout"
+}

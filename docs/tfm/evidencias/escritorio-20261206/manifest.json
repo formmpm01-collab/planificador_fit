@@ -1,0 +1,78 @@
+{
+  "reviewed_at": "2026-12-06",
+  "product_version": "1.2.0",
+  "source_base": "2f43e38",
+  "source_state": "local changes; remote CI not verified",
+  "tests": {
+    "passed": 236,
+    "failed": 0,
+    "skipped": 0,
+    "exclusive_levels": {
+      "component": 61,
+      "integration": 107,
+      "e2e": 16,
+      "system": 4,
+      "unit": 48
+    },
+    "python_line_coverage": {
+      "covered_lines": 2780,
+      "num_statements": 3193,
+      "percent_covered": 87.06545568430943,
+      "percent_covered_display": "87",
+      "missing_lines": 413,
+      "excluded_lines": 0,
+      "percent_statements_covered": 87.06545568430943,
+      "percent_statements_covered_display": "87"
+    },
+    "postgres_integration_passed": 107,
+    "ruff_pass": true,
+    "complexity_pass": true,
+    "bandit_findings": 0,
+    "pip_audit_known_vulnerabilities": 0,
+    "broad_browser_smoke_pass": true
+  },
+  "windows_failure": {
+    "provided_log": "6 failed, 211 passed, 18 skipped",
+    "cause": "Git autocrlf converted encrypted .fitlife header LF to CRLF",
+    "fix": ".gitattributes binary files and LF text",
+    "red_reproduced": true,
+    "green_regression": true,
+    "actual_windows_os_run_after_fix": false
+  },
+  "desktop": {
+    "platform": "macOS ARM64",
+    "profiles": 5,
+    "original_excel_files": 20,
+    "original_backups": 5,
+    "original_workouts": 43,
+    "cross_account_forbidden": 20,
+    "restart_all_accounts": true,
+    "ui_engine": "Playwright Chromium connected to the built macOS backend",
+    "native_window_ui_automation": false,
+    "executable_sha256": "23aaa68dcd922c6b2ad2709a8db20531debb01a58d189486fc40230bdeca67e0",
+    "data_isolated": true
+  },
+  "presentation": {
+    "path": "docs/tfm/presentacion/FitLife_TFM_Defensa_2026.pptx",
+    "slides": 21,
+    "sha256": "880330ff9eb3dde62ec66345a41207f9b1829f299df6812e5cd18f18d32c9c49",
+    "transitions": 0,
+    "animations": 0,
+    "finalizer_passed": true,
+    "rendered_final_slides": 21,
+    "powerpoint_interactive_opened": false,
+    "libreoffice_pdf_export_verified": true
+  },
+  "sample_zip": {
+    "path": "outputs/FitLife-Pruebas-5-Usuarios-20261125.zip",
+    "sha256": "7a300d88707122ed173ee6f577760a1969ff2a91e869523feffc534da366c576",
+    "binary_samples_unchanged": true
+  },
+  "pending": [
+    "GitHub Actions rerun after push",
+    "Real Groq response with free-tier credentials",
+    "Native window UI automation and Windows/Linux acceptance",
+    "iOS and Android validation deferred by user",
+    "Physical device acceptance and Apple signing"
+  ]
+}
