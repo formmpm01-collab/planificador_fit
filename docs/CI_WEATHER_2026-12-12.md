@@ -70,3 +70,45 @@ no son una nueva aceptación de los contenedores nativos.
 
 La confirmación final de GitHub Actions requiere subir la corrección y comprobar
 la nueva ejecución. No se ha hecho commit ni push automáticamente.
+
+## Seguimiento: consulta duplicada tras el commit `5b37cec`
+
+El nuevo log aportado por el usuario muestra **1 fallo y 78 casos correctos**:
+`assert calls == ['weather']` recibe `['weather', 'weather']` en 1280 px/tema claro.
+La navegación a un documento nuevo evita reutilizar su cabecera, pero la fixture
+seguía entregando `browser_page` cuando solo estaba visible `#shell`. El render
+inicial y su consulta de municipio todavía podían seguir en curso. Al instalar
+los mocks del escenario antes de terminar ese render, se contabilizaba su
+consulta meteorológica junto con la del documento siguiente.
+
+Se ha reproducido exactamente con latencia inyectada en resumen y municipio:
+antes de corregir, la nueva regresión obtiene dos llamadas en lugar de una.
+Una segunda regresión demuestra que la fixture entregaba una página sin el
+resumen terminado. La corrección espera, antes de `yield`, al resumen visible,
+al resultado meteorológico adjunto y al final de `aria-busy`. No espera a un
+`networkidle` global ni cambia el comportamiento de la aplicación.
+
+Se conserva intacta la aserción de una sola llamada del escenario original. No
+se permite una segunda llamada, no se vacía artificialmente su contador, no se
+amplían los tiempos de espera y no se introducen reintentos de CI. Los retrasos
+de las regresiones simulan respuestas lentas; no se usan como espera de preparación.
+
+Archivos: `tests/conftest.py` y `tests/e2e/test_browser_readiness.py`.
+La aplicación y sus recursos no cambian: Android, iOS y escritorio conservan los
+mismos binarios. No hay nuevas compilaciones nativas ni modificaciones de datos.
+
+Validación de esta corrección:
+
+- Regresiones nuevas y escenarios del tiempo: **19 correctos**.
+- Suite completa con navegador/sistema: **341 correctos**, sin omisiones, en
+  167,63 segundos; cobertura de líneas Python **87,63 %**.
+- Ruff, Ruff adicional y Bandit correctos; pip-audit sin vulnerabilidades conocidas.
+- Smoke de navegador correcto y cinco mutantes controlados de volumen detectados.
+- Evidencia local: `artifacts/quality/ci-readiness-red.txt`,
+  `ci-readiness-targeted.xml`, `ci-readiness-all.xml` y
+  `ci-readiness-coverage.json`.
+
+La ejecución remota de la corrección seguirá pendiente hasta hacer push y
+comprobar GitHub Actions; el conector continúa devolviendo 404 y `gh` no tiene
+una sesión autenticada. El diagnóstico se basa en el log completo aportado y en
+la reproducción local exacta, no en una ejecución remota consultada directamente.

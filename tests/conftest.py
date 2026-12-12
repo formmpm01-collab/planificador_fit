@@ -166,6 +166,11 @@ def browser_page(live_app, quality_browser, request):
     page.get_by_role('button', name='Entrar en FitLife').click()
     expect(page.locator('#shell')).to_be_visible()
     try:
+        # A visible shell precedes the asynchronous dashboard and its weather request.
+        # Finish that initial load before callers install mocks or navigate again.
+        expect(page.locator('#summary-dashboard')).to_be_visible()
+        expect(page.locator('#weather-result')).to_be_attached()
+        expect(page.locator('#weather-result')).not_to_have_attribute('aria-busy', 'true')
         yield page
     finally:
         folder = Path(__file__).resolve().parents[1] / 'artifacts/quality/e2e'
