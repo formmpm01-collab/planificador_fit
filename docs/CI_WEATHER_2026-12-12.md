@@ -112,3 +112,39 @@ La ejecución remota de la corrección seguirá pendiente hasta hacer push y
 comprobar GitHub Actions; el conector continúa devolviendo 404 y `gh` no tiene
 una sesión autenticada. El diagnóstico se basa en el log completo aportado y en
 la reproducción local exacta, no en una ejecución remota consultada directamente.
+
+## Seguimiento: colores del resumen durante una carga lenta
+
+El log del 12/12 a las 20:18 muestra otro escenario: **1 fallo y 80 casos
+correctos**, en `test_light_summary_keeps_navigation_and_weather_text_readable`.
+La prueba encontraba el resultado meteorológico de la cabecera anterior mientras
+la navegación por hash había sustituido `#main` por su estado de carga. Medía el
+color blanco predeterminado del lateral antes de que los selectores del resumen
+nuevo estuvieran activos. La cabecera anterior no era una señal de que la nueva
+vista estuviera preparada.
+
+La reproducción introduce latencia controlada en `/api/summary/today` y se ejecuta
+con preferencia del sistema clara y oscura. Antes de corregir obtiene el mismo
+`assert False` de colores en ambos casos. La fixture `summary_view` abre un
+documento nuevo, conserva la preferencia del tema y espera a su resumen y a que
+termine la carga meteorológica. Comprueba también el tema realmente aplicado.
+La comprobación original de los colores se conserva y se añade una recarga para
+verificar que el modo claro persiste y mantiene el mismo color del lateral.
+
+Se han revisado además los escenarios visuales que solo cambiaban el atributo
+`data-bs-theme`: ahora usan la misma preparación con `summary_view`, conservan
+`fitlife-theme` y esperan la vista real antes de medirla. La URL de prueba se
+normaliza con `history.replaceState`, sin otra navegación: las transiciones por
+hash posteriores siguen siendo SPA y conservan el cierre del aviso de compra
+durante una misma apertura. Sus cinco escenarios se han comprobado por separado.
+
+Las cinco pruebas específicas de diseño pasan, incluidas las dos variantes de
+la regresión. Validación final: **342 pruebas correctas**, sin omisiones, con `--run-e2e`;
+cobertura Python **87,63 %**. Ruff, Ruff adicional y Bandit correctos;
+pip-audit sin vulnerabilidades conocidas. Smoke de navegador correcto y los
+cinco mutantes controlados de volumen detectados. Evidencia local en
+`artifacts/quality/ci-summary-theme-red.txt`, `ci-summary-theme.xml`,
+`ci-summary-theme-all.xml` y `ci-summary-theme-coverage.json`.
+Solo se modifican pruebas y esta documentación: el código y los binarios de
+escritorio, Android e iOS no cambian. Confirmación remota pendiente de push y
+nueva ejecución de GitHub Actions.

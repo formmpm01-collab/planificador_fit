@@ -4,11 +4,10 @@ from playwright.sync_api import expect
 
 @pytest.mark.parametrize('width,height',[(1440,900),(2560,1440)])
 @pytest.mark.parametrize('theme',['light','dark'])
-def test_week_summary_has_compact_aligned_metrics(browser_page,live_app,width,height,theme):
+def test_week_summary_has_compact_aligned_metrics(browser_page,live_app,width,height,theme, summary_view):
     page=browser_page
     page.set_viewport_size({'width':width,'height':height})
-    page.evaluate('(theme)=>document.documentElement.dataset.bsTheme=theme',theme)
-    page.goto(live_app+'/#summary')
+    summary_view(page, theme=theme)
     expect(page.locator('.week-overview')).to_be_visible()
     section=page.locator('#weekly-progress').bounding_box()
     assert section['width']<=page.locator('.summary-top').bounding_box()['width']*.60

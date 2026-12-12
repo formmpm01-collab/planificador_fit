@@ -59,7 +59,7 @@ def test_training_picker_starts_the_selected_saved_routine(browser_page, live_ap
     "width,height,theme", [(1280, 720, "dark"), (1366, 768, "light"), (1440, 900, "dark")]
 )
 def test_desktop_summary_keeps_tasks_and_bot_on_screen(
-    browser_page, live_app, live_api, width, height, theme
+    browser_page, live_app, live_api, width, height, theme, summary_view
 ):
     page = browser_page
     for i in range(8):
@@ -72,8 +72,7 @@ def test_desktop_summary_keeps_tasks_and_bot_on_screen(
             },
         ).raise_for_status()
     page.set_viewport_size({"width": width, "height": height})
-    page.evaluate("(theme)=>document.documentElement.dataset.bsTheme=theme", theme)
-    page.goto(live_app + "/#summary")
+    summary_view(page, theme=theme)
     expect(page.locator("#summary-tasks")).to_be_in_viewport()
     expect(page.locator("#assistant-panel")).not_to_have_attribute("open", "")
     page.get_by_role("button", name="Abrir asistente", exact=True).click()

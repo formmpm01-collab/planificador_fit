@@ -4,11 +4,10 @@ from playwright.sync_api import expect
 
 @pytest.mark.parametrize("width,theme", [(320, "light"), (390, "dark"), (1440, "light")])
 def test_pending_purchase_notice_can_be_dismissed_without_returning_on_navigation(
-    browser_page, live_app, width, theme
+    browser_page, live_app, width, theme, summary_view
 ):
     page = browser_page
     page.set_viewport_size({"width": width, "height": 844})
-    page.evaluate("(theme)=>document.documentElement.dataset.bsTheme=theme", theme)
 
     def summary(route):
         response = route.fetch()
@@ -17,7 +16,7 @@ def test_pending_purchase_notice_can_be_dismissed_without_returning_on_navigatio
         route.fulfill(response=response, json=body)
 
     page.route("**/api/summary/today", summary)
-    page.goto(live_app + "/#summary")
+    summary_view(page, theme=theme)
     notice = page.locator("#shopping-notice")
     expect(notice).to_be_visible()
     expect(notice).to_contain_text("3 artículos por comprar")

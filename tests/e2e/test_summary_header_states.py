@@ -3,10 +3,9 @@ from playwright.sync_api import expect
 
 
 @pytest.mark.parametrize('width,theme',[(1440,'light'),(1440,'dark'),(2560,'light'),(2560,'dark'),(320,'light'),(390,'dark')])
-def test_purchase_and_no_purchase_headers_follow_reference_states(browser_page,live_app,width,theme):
+def test_purchase_and_no_purchase_headers_follow_reference_states(browser_page,live_app,width,theme, summary_view):
     page=browser_page
     page.set_viewport_size({'width':width,'height':1000})
-    page.evaluate('(theme)=>document.documentElement.dataset.bsTheme=theme',theme)
     count={'value':17}
     def summary(route):
         response=route.fetch()
@@ -14,7 +13,7 @@ def test_purchase_and_no_purchase_headers_follow_reference_states(browser_page,l
         body['shopping']={'pending_count':count['value'],'pending':[]}
         route.fulfill(response=response,json=body)
     page.route('**/api/summary/today',summary)
-    page.goto(live_app+'/#summary')
+    summary_view(page, theme=theme)
     header=page.locator('.summary-top')
     heading=page.locator('.summary-greeting h1')
     expect(page.locator('#shopping-notice')).to_be_visible()

@@ -178,3 +178,27 @@ def browser_page(live_app, quality_browser, request):
         page.screenshot(path=str(folder / (request.node.name + '.png')), animations='disabled')
         context.tracing.stop(path=str(folder / (request.node.name + '.zip')))
         context.close()
+
+
+@pytest.fixture
+def summary_view(live_app):
+    """Load a new summary document, not the previous header during a hash transition."""
+    from playwright.sync_api import expect
+    visits = 0
+
+    def load(page, theme=None):
+        nonlocal visits
+        visits += 1
+        if theme is not None:
+            page.evaluate('(theme)=>localStorage.setItem("fitlife-theme",theme)', theme)
+        page.goto(f'{live_app}/?e2e=summary-view-{visits}#summary')
+        expect(page.locator('#summary-dashboard')).to_be_visible()
+        expect(page.locator('#weather-result')).to_be_attached()
+        expect(page.locator('#weather-result')).not_to_have_attribute('aria-busy', 'true')
+        if theme is not None:
+            expect(page.locator('html')).to_have_attribute('data-bs-theme', theme)
+        # Remove the test query without navigation so later hash links remain real SPA transitions.
+        page.evaluate('(url)=>history.replaceState(null,"",url)', live_app + '/#summary')
+        return page
+
+    return load

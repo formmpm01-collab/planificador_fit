@@ -4,11 +4,10 @@ from playwright.sync_api import expect
 
 
 @pytest.mark.parametrize("width,theme", [(320, "light"), (390, "dark"), (1440, "light")])
-def test_daily_navigation_keeps_secondary_tools_out_of_the_way(browser_page, live_app, width, theme):
+def test_daily_navigation_keeps_secondary_tools_out_of_the_way(browser_page, live_app, width, theme, summary_view):
     page = browser_page
     page.set_viewport_size({"width": width, "height": 844})
-    page.evaluate("(theme)=>document.documentElement.dataset.bsTheme=theme", theme)
-    page.goto(live_app + "/#summary")
+    summary_view(page, theme=theme)
     expect(page.locator("#main > .metric-grid")).to_have_count(0)
     expect(page.locator("#upcoming-panel")).to_be_visible()
     expect(page.get_by_text("Tu semana, de un vistazo", exact=True)).to_be_visible()

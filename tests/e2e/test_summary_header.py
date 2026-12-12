@@ -3,17 +3,16 @@ from playwright.sync_api import expect
 
 
 @pytest.mark.parametrize('width,theme',[(320,'light'),(390,'dark'),(1440,'light'),(1440,'dark'),(2560,'light'),(2560,'dark')])
-def test_integrated_header_has_a_prominent_accessible_purchase_notice(browser_page,live_app,width,theme):
+def test_integrated_header_has_a_prominent_accessible_purchase_notice(browser_page,live_app,width,theme, summary_view):
     page=browser_page
     page.set_viewport_size({'width':width,'height':1000})
-    page.evaluate('(theme)=>document.documentElement.dataset.bsTheme=theme',theme)
     def summary(route):
         response=route.fetch()
         body=response.json()
         body['shopping']={'pending_count':17,'pending':[]}
         route.fulfill(response=response,json=body)
     page.route('**/api/summary/today',summary)
-    page.goto(live_app+'/#summary')
+    summary_view(page, theme=theme)
     expect(page.locator('.summary-top')).to_have_css('border-top-style','solid')
     expect(page.locator('.summary-top .goal-card').first).to_have_css('border-top-style','solid')
     notice=page.locator('#shopping-notice')

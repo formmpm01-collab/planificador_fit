@@ -3,7 +3,7 @@ from playwright.sync_api import expect
 
 
 @pytest.mark.parametrize('width,height', [(1440,900),(2560,1440)])
-def test_summary_uses_screen_and_shows_routine_and_progress_without_accordions(browser_page,live_app,live_api,width,height):
+def test_summary_uses_screen_and_shows_routine_and_progress_without_accordions(browser_page,live_app,live_api,width,height, summary_view):
     page=browser_page
     result=live_api.post('/api/routine',json={
         'title':'Rutina compacta de cinco ejercicios','week_start':'2026-12-07','active':True,
@@ -11,8 +11,7 @@ def test_summary_uses_screen_and_shows_routine_and_progress_without_accordions(b
     })
     result.raise_for_status()
     page.set_viewport_size({'width':width,'height':height})
-    page.evaluate("document.documentElement.dataset.bsTheme='dark'")
-    page.goto(live_app+'/#summary')
+    summary_view(page, theme='dark')
     page.get_by_label('Rutina para entrenar',exact=True).select_option(result.json()['id'])
     page.get_by_label('Día de la rutina',exact=True).select_option('2')
     expect(page.get_by_text('Ejercicio compacto 5',exact=True)).to_be_in_viewport()
