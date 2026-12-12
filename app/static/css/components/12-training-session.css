@@ -1,0 +1,234 @@
+.guided-intro {
+    margin: 1rem 0px;
+    border-top: 4px solid var(--primary);
+}
+.guided-intro h2 {
+    font-size: 1.35rem;
+    margin-top: 0.5rem;
+}
+.guided-intro details {
+    margin-top: 1rem;
+}
+.session-toolbar {
+    display: grid;
+    grid-template-columns: 1fr 2fr;
+    gap: 1rem;
+    align-items: center;
+}
+.session-clock {
+    display: block;
+    font-size: 2.4rem;
+    font-variant-numeric: tabular-nums;
+    color: var(--primary);
+}
+#rest-clock {
+    display: block;
+    margin-top: 0.5rem;
+    font-weight: 700;
+}
+.session-exercises {
+    display: grid;
+    gap: 1rem;
+    margin: 1rem 0px;
+}
+.session-exercise h2 {
+    font-size: 1.25rem;
+    overflow-wrap: anywhere;
+}
+.previous-performance {
+    padding: 0.8rem;
+    border-left: 3px solid rgb(139, 124, 246);
+    background: var(--surface);
+    font-size: 0.9rem;
+    overflow-wrap: anywhere;
+}
+.live-set {
+    padding: 0.85rem;
+    margin: 1rem 0px;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    min-width: 0px;
+}
+.live-set legend {
+    float: none;
+    width: auto;
+    font-size: 0.95rem;
+    font-weight: 700;
+}
+.live-set-inputs {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0px, 1fr));
+    gap: 0.75rem;
+    margin-bottom: 0.75rem;
+}
+.live-set-inputs>* {
+    min-width: 0px;
+}
+.guided-history .mini-row {
+    flex-wrap: wrap;
+}
+@media (max-width: 700px) {
+    .session-toolbar {
+        grid-template-columns: 1fr;
+    }
+    .live-set-inputs {
+        grid-template-columns: repeat(2, minmax(0px, 1fr));
+    }
+    .live-set-inputs> :last-child {
+        grid-column: 1 / -1;
+    }
+    .session-exercise .panel-head {
+        align-items: flex-start;
+        flex-wrap: wrap;
+        gap: 0.5rem;
+    }
+    #guided-session input {
+        font-size: 16px;
+        min-height: 44px;
+    }
+    #guided-session button {
+        min-height: 44px;
+    }
+}
+.live-set.series-recorded {
+    border-left: 4px solid rgb(139, 124, 246);
+}
+#session-progress {
+    font-weight: 600;
+}
+#guided-session [hidden] {
+    display: none !important;
+}
+.exercise-intro {
+    max-width: 680px;
+    margin: 1.5rem auto;
+    text-align: center;
+    padding: clamp(24px, 5vw, 64px);
+}
+.exercise-intro-icon {
+    display: block;
+    font-size: 3rem;
+    color: var(--primary);
+    margin: 1rem;
+}
+.exercise-intro h2 {
+    font-size: clamp(1.8rem, 4vw, 2.8rem);
+    overflow-wrap: anywhere;
+}
+.exercise-intro .btn {
+    display: block;
+    width: 100%;
+    margin-top: 1.5rem;
+    min-height: 48px;
+}
+.exercise-intro .text-button {
+    margin-top: 1rem;
+}
+.exercise-navigation {
+    display: flex;
+    gap: 1rem;
+    justify-content: space-between;
+    margin: 1.5rem 0px;
+    flex-wrap: wrap;
+}
+.session-save {
+    padding: 1rem 0px;
+    border-top: 1px solid var(--line);
+}
+#session-review {
+    margin-top: 1rem;
+}
+body.rest-open {
+    overflow: hidden;
+}
+dialog.rest-overlay {
+    position: fixed;
+    inset: 0px;
+    width: 100vw;
+    height: 100dvh;
+    max-width: none;
+    max-height: none;
+    margin: 0px;
+    border: 0px;
+    border-radius: 0px;
+    padding: max(24px, env(safe-area-inset-top)) max(20px, env(safe-area-inset-right)) max(24px, env(safe-area-inset-bottom)) max(20px, env(safe-area-inset-left));
+    background: radial-gradient(at center top, rgb(50, 44, 114), rgb(16, 23, 45) 70%);
+    color: rgb(245, 243, 255);
+    overflow: auto;
+}
+dialog.rest-overlay::backdrop {
+    background: rgb(16, 23, 45);
+}
+.rest-content {
+    min-height: 100%;
+    max-width: 720px;
+    margin: auto;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    gap: 1rem;
+}
+.rest-content .eyebrow {
+    color: rgb(185, 175, 255);
+}
+.rest-content h2 {
+    font-size: clamp(1.5rem, 4vw, 2.6rem);
+    color: rgb(255, 255, 255);
+    margin: 0px;
+}
+#rest-exercise {
+    overflow-wrap: anywhere;
+    max-width: 100%;
+    color: rgb(198, 202, 229);
+}
+#rest-countdown {
+    font-variant-numeric: tabular-nums;
+    font-size: clamp(4.5rem, 20vw, 10rem);
+    font-weight: 800;
+    line-height: 1.1;
+    color: rgb(169, 233, 255);
+    letter-spacing: -0.04em;
+}
+.rest-finished #rest-countdown {
+    color: rgb(255, 206, 153);
+}
+.rest-content .field-help {
+    color: rgb(198, 202, 229);
+    max-width: 34rem;
+}
+.rest-actions {
+    display: flex;
+    justify-content: center;
+    gap: 12px;
+    flex-wrap: wrap;
+    width: 100%;
+}
+.rest-actions button {
+    min-height: 48px;
+}
+.rest-actions .btn-light {
+    background: rgb(48, 59, 92);
+    border-color: rgb(82, 96, 128);
+    color: rgb(255, 255, 255);
+}
+.rest-actions .btn-primary {
+    background: rgb(116, 97, 238);
+    color: rgb(255, 255, 255);
+    border-color: rgb(150, 133, 255);
+}
+@media (max-width: 700px) {
+    .exercise-navigation button {
+        width: 100%;
+    }
+    .rest-actions {
+        flex-direction: column;
+    }
+}
+.shopping-store-title {
+    grid-column: 1 / -1;
+    margin: 1rem 0px 0px;
+    font-size: 1.2rem;
+    overflow-wrap: anywhere;
+}

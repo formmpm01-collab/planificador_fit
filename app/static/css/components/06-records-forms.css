@@ -1,0 +1,357 @@
+.excel-step-title {
+    margin-top: 24px;
+}
+.excel-guide .field-help {
+    margin: 12px 0px 0px;
+}
+.excel-preview {
+    margin-top: 16px;
+    overflow-wrap: anywhere;
+}
+.excel-preview .detail-list {
+    max-height: 240px;
+    overflow-y: auto;
+}
+.excel-session-list {
+    max-height: 300px;
+    overflow-y: auto;
+    margin-top: 18px;
+}
+.excel-session-list details {
+    padding: 10px 0px;
+    border-bottom: 1px solid var(--line);
+}
+.exercise-set {
+    padding: 12px;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    margin: 14px 0px;
+    min-width: 0px;
+    background: var(--surface-alt);
+}
+.exercise-set legend {
+    float: none;
+    width: auto;
+    font-size: 13px;
+    font-weight: 700;
+    margin: 0px 0px 8px;
+}
+.exercise-set .form-label {
+    margin-top: 0px;
+}
+.set-badge {
+    display: inline-block;
+    padding: 4px 8px;
+    margin: 4px 2px 0px 0px;
+    border-radius: 8px;
+    color: var(--ink);
+    background: var(--primary-soft);
+    font-size: 12px;
+}
+@media (max-width: 700px) {
+    .excel-card {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 18px;
+    }
+    .excel-card>div {
+        min-width: 0px;
+    }
+    .excel-actions .btn {
+        width: 100%;
+    }
+}
+.record-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0px, 1fr));
+    gap: 18px;
+}
+.record-card h3 {
+    font-size: 18px;
+    margin: 16px 0px 12px;
+    overflow-wrap: anywhere;
+}
+.record-card p {
+    font-size: 13px;
+    line-height: 1.7;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+.record-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 12px;
+}
+.record-top .eyebrow {
+    font-size: 10px;
+    margin: 0px;
+}
+.record-top small {
+    font-size: 11px;
+    white-space: nowrap;
+}
+.record-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    border-top: 1px solid var(--line);
+    padding-top: 16px;
+    margin-top: 18px;
+}
+.record-actions [data-delete] {
+    margin-left: auto;
+    color: var(--coral);
+}
+.detail-list {
+    font-size: 13px;
+    color: var(--muted);
+    line-height: 1.9;
+    padding-left: 18px;
+    overflow-wrap: anywhere;
+}
+.tabs {
+    display: flex;
+    gap: 4px;
+    padding: 5px;
+    margin: 20px 0px;
+    border-radius: 13px;
+    background: color-mix(in srgb, var(--primary) 5%, var(--surface));
+    border: 1px solid var(--line);
+    flex-wrap: wrap;
+    width: fit-content;
+    max-width: 100%;
+}
+.tabs button {
+    min-height: 40px;
+    border: 0px;
+    border-radius: 9px;
+    padding: 9px 15px;
+    background: transparent;
+    color: var(--muted);
+    font-size: 12px;
+    font-weight: 600;
+}
+.tabs button.active {
+    background: var(--surface);
+    color: var(--primary);
+    box-shadow: rgba(25, 37, 70, 0.063) 0px 2px 6px;
+}
+.form-control,
+.form-select {
+    background-color: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 11px;
+    color: var(--ink);
+    font-size: 14px;
+    min-height: 47px;
+    padding: 11px 13px;
+    max-width: 100%;
+}
+.form-control:focus,
+.form-select:focus {
+    background-color: var(--surface);
+    border-color: var(--primary);
+    color: var(--ink);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--primary) 14%, transparent);
+}
+.form-control::placeholder {
+    color: var(--muted);
+    opacity: 0.8;
+}
+.form-label {
+    font-size: 12px;
+    font-weight: 650;
+    margin: 17px 0px 8px;
+    color: var(--ink);
+}
+.field-help {
+    font-size: 11px;
+    color: var(--muted);
+    line-height: 1.65;
+    margin: 8px 0px;
+}
+.field-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0px, 1fr));
+    gap: 0px 18px;
+}
+.field-grid>*,
+form>div {
+    min-width: 0px;
+}
+.check-line {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 40px;
+    margin: 10px 0px;
+    font-size: 13px;
+}
+input[type="checkbox"] {
+    width: 18px;
+    height: 18px;
+    accent-color: var(--primary);
+    flex-shrink: 0;
+}
+.repeat-row {
+    padding: 18px;
+    border: 1px solid var(--line);
+    background: var(--surface-alt);
+    border-radius: 15px;
+    margin: 16px 0px;
+}
+.repeat-row .field-grid {
+    grid-template-columns: repeat(3, minmax(0px, 1fr));
+}
+.repeat-row-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    font-size: 13px;
+}
+.form-section {
+    border-top: 1px solid var(--line);
+    margin-top: 24px;
+    padding-top: 15px;
+}
+form>fieldset {
+    margin-top: 20px;
+}
+form legend {
+    font-size: 15px;
+    font-weight: 700;
+}
+dialog {
+    width: 700px;
+    max-width: calc(-40px + 100vw);
+    max-height: calc(100dvh - 40px);
+    padding: 26px;
+    margin: auto;
+    border: 1px solid var(--line);
+    border-radius: 24px;
+    background: var(--surface);
+    color: var(--ink);
+    box-shadow: rgba(16, 26, 77, 0.19) 0px 30px 100px;
+    overscroll-behavior: contain;
+}
+dialog::backdrop {
+    background: rgba(16, 24, 51, 0.5);
+    backdrop-filter: blur(5px);
+}
+.dialog-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 18px;
+    background: var(--surface);
+    position: sticky;
+    top: -26px;
+    z-index: 3;
+    padding: 8px 0px 17px;
+    border-bottom: 1px solid var(--line);
+    margin-bottom: 6px;
+}
+.dialog-head h2 {
+    font-size: 23px;
+    margin: 0px;
+}
+.dialog-head .eyebrow {
+    font-size: 9px;
+    margin: 0px 0px 6px;
+}
+.dialog-footer {
+    display: flex;
+    gap: 10px;
+    justify-content: flex-end;
+    position: sticky;
+    bottom: -26px;
+    background: var(--surface);
+    padding: 18px 0px 8px;
+    border-top: 1px solid var(--line);
+    margin-top: 25px;
+    z-index: 2;
+}
+.error-text {
+    color: var(--coral);
+    font-size: 12px;
+    white-space: pre-wrap;
+    margin-top: 12px;
+}
+.loading-state {
+    padding: 60px 20px;
+    color: var(--muted);
+    text-align: center;
+}
+#toast {
+    pointer-events: none;
+    position: fixed;
+    bottom: 25px;
+    left: 50%;
+    transform: translateX(-50%);
+    max-width: min(560px, -32px + 100vw);
+    background: rgb(40, 52, 89);
+    color: white;
+    padding: 15px 20px;
+    border: 1px solid rgba(255, 255, 255, 0.133);
+    border-radius: 14px;
+    box-shadow: rgba(17, 27, 52, 0.2) 0px 8px 32px;
+    z-index: 100;
+    font-size: 13px;
+}
+.calendar-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 20px;
+}
+.calendar-toolbar h2 {
+    font-size: 20px;
+    text-transform: capitalize;
+}
+.calendar-grid {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0px, 1fr));
+    background: var(--line);
+    gap: 1px;
+    border: 1px solid var(--line);
+    border-radius: 18px;
+    overflow: hidden;
+}
+.calendar-weekday {
+    padding: 13px 4px;
+    font-size: 11px;
+    font-weight: 700;
+    text-align: center;
+    background: var(--surface-alt);
+    color: var(--muted);
+}
+.calendar-cell {
+    min-width: 0px;
+    min-height: 112px;
+    padding: 8px;
+    background: var(--surface);
+}
+.calendar-cell.other {
+    background: var(--surface-alt);
+    color: var(--muted);
+}
+.calendar-day-select {
+    min-width: 32px;
+    height: 32px;
+    padding: 4px 6px;
+    border-radius: 10px;
+    border: 0px;
+    background: transparent;
+    color: inherit;
+    font-size: 12px;
+}
+.calendar-cell.today .calendar-day-select {
+    color: white;
+    background: rgb(97, 82, 231);
+    font-weight: 700;
+}

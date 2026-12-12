@@ -1,0 +1,260 @@
+.quick-actions>button {
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    background: var(--surface);
+    color: var(--ink);
+    padding: 12px 16px;
+    min-height: 44px;
+    font-style: inherit;
+    font-variant: inherit;
+    font-stretch: inherit;
+    font-size: inherit;
+    line-height: inherit;
+    font-family: inherit;
+    font-optical-sizing: inherit;
+    font-size-adjust: inherit;
+    font-kerning: inherit;
+    font-feature-settings: inherit;
+    font-variation-settings: inherit;
+    font-language-override: inherit;
+    font-weight: 600;
+}
+.daily-overview {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0px, 1fr));
+    gap: 18px;
+    margin: 18px 0px;
+}
+.daily-overview .panel {
+    margin: 0px;
+}
+.daily-energy {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 12px;
+}
+.daily-energy strong {
+    font-size: 24px;
+}
+.daily-energy small {
+    font-size: 12px;
+    font-weight: 400;
+}
+.daily-energy>span {
+    font-size: 12px;
+    color: var(--muted);
+}
+.secondary-section {
+    margin: 16px 0px;
+}
+.secondary-section>summary,
+.record-details>summary {
+    cursor: pointer;
+    min-height: 44px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-weight: 600;
+}
+.secondary-section>summary::before,
+.record-details>summary::before {
+    content: "＋";
+    color: var(--primary);
+}
+.secondary-section[open]>summary::before,
+.record-details[open]>summary::before {
+    content: "−";
+}
+.secondary-section>summary:focus-visible,
+.record-details>summary:focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: 3px;
+}
+.excel-tools {
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 0px 16px;
+}
+.excel-tools .excel-card {
+    box-shadow: none;
+    border: 0px;
+    margin: 0px;
+    padding: 12px 0px;
+}
+.history-controls,
+.task-view-controls {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    flex-wrap: wrap;
+    margin: 12px 0px;
+}
+.history-controls>span {
+    font-size: 12px;
+    color: var(--muted);
+}
+.shopping-item-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 14px;
+    flex-wrap: wrap;
+}
+.shopping-item-row>div:first-child {
+    flex: 1 1 0%;
+    min-width: 120px;
+}
+.shopping-item-row h3 {
+    font-size: 15px;
+    margin: 0px 0px 4px;
+}
+.shopping-item-row span {
+    font-size: 12px;
+    color: var(--muted);
+}
+.item-options {
+    flex: 0 0 auto;
+}
+.item-options>summary {
+    cursor: pointer;
+    min-height: 44px;
+    display: flex;
+    align-items: center;
+    font-size: 12px;
+}
+.item-options[open] {
+    flex-basis: 100%;
+    border-top: 1px solid var(--line);
+}
+.item-options button {
+    margin-right: 16px;
+    min-height: 44px;
+}
+.shopping-tools {
+    position: relative;
+    margin: 0px;
+}
+.shopping-tools[open] {
+    flex-basis: 100%;
+}
+.shopping-tools .btn {
+    margin: 4px;
+}
+.task-view-controls button[aria-pressed="true"] {
+    background: var(--primary);
+    color: rgb(255, 255, 255);
+}
+.task-list-view .task-board {
+    display: block;
+    min-width: 0px;
+}
+.task-list-view .task-column {
+    margin-bottom: 16px;
+    max-height: none;
+}
+.task-list-view .task-column-list {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0px, 1fr));
+    max-height: none;
+    overflow: visible;
+}
+.task-list-view .task-card-top>small,
+.task-list-view .task-excerpt {
+    display: none;
+}
+.task-list-view .task-board-intro {
+    display: none;
+}
+.task-list-view .task-card {
+    box-shadow: none;
+}
+.task-list-view .task-card h3 {
+    font-size: 15px;
+}
+.task-list-view .task-card-fields {
+    gap: 8px;
+}
+@media (max-width: 700px) {
+    .daily-overview {
+        grid-template-columns: minmax(0px, 1fr);
+        gap: 12px;
+        margin: 12px 0px;
+    }
+    .daily-energy strong {
+        font-size: 21px;
+    }
+    .quick-actions>button {
+        font-size: 12px;
+        padding: 10px;
+    }
+    .task-list-view .task-column-list {
+        grid-template-columns: minmax(0px, 1fr);
+    }
+    .shopping-item-row {
+        gap: 8px;
+        padding: 12px;
+    }
+    .shopping-item-row>.btn {
+        font-size: 11px;
+    }
+    .daily-habits .panel-head {
+        gap: 8px;
+    }
+    .daily-habits .panel-head h2 {
+        font-size: 18px;
+    }
+}
+.shopping-notice {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 14px 18px;
+    margin: 0px 0px 16px;
+    border: 1px solid var(--primary);
+    border-radius: 16px;
+    background: var(--primary-soft);
+    color: var(--ink);
+}
+.shopping-notice>div {
+    flex: 1 1 0%;
+    min-width: 0px;
+}
+.shopping-notice strong {
+    font-size: 15px;
+}
+.shopping-notice p {
+    margin: 3px 0px;
+    font-size: 13px;
+}
+.shopping-notice a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    font-size: 13px;
+    font-weight: 600;
+}
+.shopping-notice-icon {
+    font-size: 25px;
+}
+.shopping-notice .icon-button {
+    flex: 0 0 44px;
+    min-height: 44px;
+    color: var(--ink);
+}
+@media (max-width: 700px) {
+    .shopping-notice {
+        padding: 12px;
+        gap: 10px;
+    }
+    .shopping-notice strong {
+        font-size: 14px;
+    }
+    .shopping-notice p {
+        font-size: 12px;
+    }
+    .shopping-notice-icon {
+        font-size: 21px;
+    }
+}

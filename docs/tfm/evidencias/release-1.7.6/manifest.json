@@ -1,0 +1,679 @@
+{
+  "version": "1.7.6",
+  "date": "2026-12-12",
+  "android_version_code": 25,
+  "source_state": "local working tree; not published",
+  "tests_passed": 329,
+  "python_coverage": {
+    "covered_lines": 3026,
+    "num_statements": 3453,
+    "percent_covered": 87.6339415001448,
+    "percent_covered_display": "88",
+    "missing_lines": 427,
+    "excluded_lines": 0,
+    "percent_statements_covered": 87.6339415001448,
+    "percent_statements_covered_display": "88"
+  },
+  "postgresql_rerun": false,
+  "frontend_refactoring_implemented": true,
+  "inherited_security_fixes": [
+    "S01",
+    "S02",
+    "S03",
+    "S04",
+    "S05"
+  ],
+  "baseline_git_head": "7595bc21c67dd82e0a1bafb8b69999b914c77c09",
+  "baseline_source_sha256": {
+    "app/static/js/app.js": "320e767d349746250e357bb1c2176d90ff5eaa91b2ac0b39c06a739d5457f6ee",
+    "app/static/css/app.css": "b22d86017819fb1d23f36ecd3700fdb41806c4864915eb0eb3354aa27ac26667"
+  },
+  "current_frontend_sha256": {
+    "app/static/js/location-picker.js": "880f565c0403eb4165fda693e508fe11b699b8bab87a81f75f1766e61d706b32",
+    "app/static/js/shell.js": "c9f8ef9bc119474d5c4b8d6aea2e0de596c4bc477f28a53606a497ab6d017e64",
+    "app/static/js/summary-tasks.js": "4b7fb2086eba1cd4d7c88f421ef66c35120789dce5369af26826ff3c4e79ad6a",
+    "app/static/js/icons.js": "d643fb23a9eea951b9645720cabdaf85a3b754f633fb8c728f8603029e528178",
+    "app/static/js/ui.js": "27a3cb13bab191455c323f8dcbaf8551bbca93db5f888159e05d88ef2431aa23",
+    "app/static/js/summary-training.js": "3ed5580c065978469ac66bc7d84f0214cdcc7e4e6681f9606074eeac0c8f653d",
+    "app/static/js/excel.js": "2d6745e1826952e462d1ce655c5a2299991692f63abcd4d140b9b913e6a505ce",
+    "app/static/js/guided.js": "c84ad79084c13d24af05313bff37c33fdda4cdc5bc5bdf15c99970b0b8205088",
+    "app/static/js/upcoming.js": "c6bc71ae36752c5be30d7bd3e132ce35bc909a66df5628dcbe59c08550906eb6",
+    "app/static/js/offline.js": "c733d466df52b8ffc230be380951d72ac7bc7d9e845578d745d3ed7213b1af4e",
+    "app/static/js/rest-timer.js": "6d3b05c36c041eb7c01baed27e28179ad15908678c136316d3680cfe512a8342",
+    "app/static/js/swagger.js": "573d89ae19c1560f3c301bf06843b024f225a90302de2bad3173ba77f8805145",
+    "app/static/js/resource-cards.js": "ac3e1b94e38dca8965780af40ed542d63e2f83946af0e7b417a3d7bb3f92a202",
+    "app/static/js/calendar-page.js": "dc224b49f1e44abb109d143e1067f3b0864371384d8b8d3fa1e7852799b03261",
+    "app/static/js/summary-status.js": "0eb313f7541c7743a47b886703a7032b45b3bcca4216d6436c4c0a796141a4d6",
+    "app/static/js/wellness.js": "28eceb155b1c5699dc683bc7e479eb7d12cae75fe4f74280fea785fa48392314",
+    "app/static/js/resource-editor.js": "1b24985ce3256eee62da76dbee872aa30b1ac108ace95f20264f24104c91125c",
+    "app/static/js/weather-art.js": "573ca24275b34c8e8c53a32fd8bb18c8fa8c1e480b7d52207196cf010f9f0b81",
+    "app/static/js/navigation.js": "e4f77efed2b96db767b4004e9ecef1f3455534fe7e4cd10c24bd7931279a9bbf",
+    "app/static/js/account.js": "49954f7149c239c9c0e4ac4989358d848e2368f9449d779acd665720516695d8",
+    "app/static/js/resource-page.js": "7812533ef9f7651f18a2aa45d012cdf256521e2c5da5a69b9fb4c0521d8f6b08",
+    "app/static/js/weather-widget.js": "b948bd0f5bc4605ce06ef38d78555b7b312b14a5287936ed2cc1713127095423",
+    "app/static/js/page-bindings.js": "c5ba2875e6f22c7fcf4dea57df3ecb142e446fa184a320f11883ce53717c1301",
+    "app/static/js/resource-actions.js": "6004638d51ed8eb3ce6e161cdf5be4f3f2aac19a097b6eb6fcd8436199aeca0a",
+    "app/static/js/external-services.js": "936a93434b4b51934a9c7c899bc4fc3f46f5ea20e1a3eec269bf1c99dd5d2402",
+    "app/static/js/forms.js": "e9268cb96f72d3e03282039e6aa02eafc51953ef368eb05f37d735ae83f156da",
+    "app/static/js/api.js": "bad236eb123468537edff5cc85477243a08d2b5465b1bac655d0d6b53b44f443",
+    "app/static/js/application.js": "33504a472f25bdef17bfb80b9fe4d820316a65617e6ec1dcebf86ce4930ff628",
+    "app/static/js/shopping-notice.js": "086dcc231d1770b53df89c179c7a1c36deca5a80d6414dd47fa0cdcaae07e218",
+    "app/static/js/app.js": "242a14580bd435ce2ba1517ea2e5adced81feb2b5d4de158b06287d58f188770",
+    "app/static/js/settings.js": "1fb2939e39f30e99aee7269318c952fe86d634f6e0cbad6fe19f17d029333905",
+    "app/static/js/shopping-page.js": "46f2cd3f4333da33403da9335b6abe1931a0149af87ea28f5b2d1e73aaf24e90",
+    "app/static/js/task-board.js": "adecf520ffdba4bb822de6505173fcf741565c8f2f4f0eb06ca32bc1b48401d1",
+    "app/static/js/summary-page.js": "fd9de29af09b1a2902bec351fa5ef5c94e1cce3077249ef79234290296ace5db",
+    "app/static/js/authentication.js": "f2eff6fb5b10a99e5b95d0d5f61952f613f1701423224d650b05b36972e9e7db",
+    "app/static/js/summary-nutrition.js": "42f6fe06775e8d4d1a72c58918a3852b50db1c80b3cfc1b2f771e48a1497e947",
+    "app/static/js/simple-ui.js": "173b3c3dfe41007310b29923f77c5267f481ba65339f9eaa90cf722541ad319d",
+    "app/static/css/summary-week.css": "5dafa0f04fc77833d53c823865b1118b2d5ec1f019355ad0fd8c5a48ce86bc2c",
+    "app/static/css/app.css": "515b78eddb73bd456e3a427d617782cea1a71305185cf3293061dfb1420219af",
+    "app/static/css/components/11-personal-tools.css": "df08ebf461330289e665a6df578edfcfa52eed2652af26d14d4fcf575cb77437",
+    "app/static/css/components/23-summary-header.css": "9a8158043fd0f7e41016fa5dc6a3db0f07e32f059f727d48e6781e4de281dba8",
+    "app/static/css/components/05-task-board.css": "04a5d7132bcd04567c7db382a42328c135785ac2301f0036ec405cbfa8d06efc",
+    "app/static/css/components/07-settings-auth.css": "c3ddf647e2d14a95f0e588c53df82c47683c5f459cafa9f0f8f759830f2b7256",
+    "app/static/css/components/22-workspace-utilities.css": "6f8bec17511306dfd2bf688a57111c4ec3e01ec5622db91985cc93fe2ea89702",
+    "app/static/css/components/13-plan-mobile.css": "bff48943a719453fda70d0b0e828e3764e0b6d25244b12762aba6c68fc427188",
+    "app/static/css/components/18-daily-tools.css": "db80b748ff01b6c9fae2daa3f8034e90b6ead7e24bcb261f10ffb86d65dd53a5",
+    "app/static/css/components/20-summary.css": "e7a60600fbdbe74ea45bd71391211539d5a8be4c17e7f6f4b7229c6cb2d422b7",
+    "app/static/css/components/02-foundation.css": "b7d95546c397c9f65f1d78c93130a14513fe51201c8a1b7074d99c58c151f23e",
+    "app/static/css/components/15-external-services.css": "b91943b2593d5709b96fed7027146370cc988435d4cf5341058a5dfc49e4c674",
+    "app/static/css/components/08-responsive-shell.css": "60cac3cf5d4b73242cddae7811e707c9ca844b650981ad21c80f005421429ac4",
+    "app/static/css/components/19-summary.css": "834b098fe5797a8b75f2e8aefc50b9e2577864cbd99e36b27d950eb12bec44cb",
+    "app/static/css/components/04-dashboard-elements.css": "cf242a41d06aa6b1b446bfd4a1db60b4fba6615c9f2ee42e78d02eadeeac1db4",
+    "app/static/css/components/12-training-session.css": "3a36869d13fe2aab2ff63cf1accabee88e3a77d27e3eba838a41c9de8903dbee",
+    "app/static/css/components/01-tokens.css": "11cbbb87b476fd70cc44c24e4524ab757d404979d6c8b47aab77867e7a4dd2a6",
+    "app/static/css/components/10-plan-navigation.css": "eb202ce54607f9989a4ac24ac63b9395d995609768da2a83e0daa77e9cde05fd",
+    "app/static/css/components/03-shell.css": "db4510051438183f15fb8a68e034183908e98136cfba6a2da7feda984e03230b",
+    "app/static/css/components/17-weather.css": "7f01bff29675bdbe0449d534c7175a2572871cabfcb6a097971473e552dd17c1",
+    "app/static/css/components/14-progress-mobile.css": "444c7d3522023aa821be9eea93708eeb459a670cface0cbc017ae8afbc656cbc",
+    "app/static/css/components/16-external-services.css": "6fc51d107414546551e21ef2476e15550fc3af0ac586a7ef8e5689ed49ac38a9",
+    "app/static/css/components/09-progress.css": "fb227f6697b5fddc4fc11ae88f0b169a6851b0925ea1892d0806c720633a5897",
+    "app/static/css/components/06-records-forms.css": "94aca27c433e4cdf77d0487b1511a22cfa2a7a1500a9378ad9ac7cd993dcdf9b",
+    "app/static/css/components/21-summary.css": "2d57984397ee5dec3f0673d51d71f7a60a5fba8c0ec814c8248e8208833bc5b7"
+  },
+  "artifacts": {
+    "dist/FitLife-Android-1.7.6.apk": {
+      "sha256": "af41af1c145c2685d65f48ff4ca43088dbd20e7340661463c2a2b37deee85646",
+      "bytes": 38532100
+    },
+    "dist/FitLife-Android-1.7.6.aab": {
+      "sha256": "3ee8c30af07309b728c8ad00580ad08e17cc39689ee5c9d040bffca2fd0aede0",
+      "bytes": 28796985
+    },
+    "dist/FitLife-autonoma-experimental-debug.apk": {
+      "sha256": "1e0c035ccab418ee3eaa56ffba944dc47165b55d4c253e44c9b7524d81202b79",
+      "bytes": 38805040
+    },
+    "dist/ios-simulator/FitLife-iOS-1.7.6-simulador.zip": {
+      "sha256": "26028097d527633ee54db99790ee8a68fdd09fee822a0cb9e75f289950427337",
+      "bytes": 37548968
+    },
+    "dist/ios-source/FitLife-iOS-source.zip": {
+      "sha256": "29bf0b102570beb7a2c752c9ec2f58d25802a19e63b7c2a2a178c1350ca774ba",
+      "bytes": 771791
+    },
+    "dist/FitLife.app/Contents/MacOS/FitLife": {
+      "sha256": "5d0a5ba1c0356b885ec6729066c0aa82ad87cf5e0d971db9806cf1251c72a482",
+      "bytes": 19157040
+    }
+  },
+  "pending": [
+    "Full interactive iOS native acceptance: CUA does not expose Simulator",
+    "Full native desktop window acceptance and Windows/Linux native builds",
+    "Physical devices and valid Apple signing",
+    "Firefox Playwright profile startup failure",
+    "Full ASVS requirement matrix and operational security validation",
+    "Remote GitHub Actions run"
+  ],
+  "certified_asvs": false,
+  "desktop-security": {
+    "version": "1.7.6",
+    "synthetic_account_only": true,
+    "account_cleaned_up": true,
+    "literal_passwords": true,
+    "oauth_limits": true,
+    "recurrence_rejected": true,
+    "count_and_exclusions": true,
+    "sessions_revoked": true,
+    "recovery_code_one_use": true,
+    "reset_link_after_password_change": false,
+    "native_email_reset_enabled": false,
+    "executable_sha256": "5d0a5ba1c0356b885ec6729066c0aa82ad87cf5e0d971db9806cf1251c72a482"
+  },
+  "desktop-design": {
+    "native_backend": true,
+    "browser": "Chromium",
+    "themes": [
+      "light",
+      "dark"
+    ],
+    "widths": [
+      320,
+      390,
+      1440
+    ],
+    "routes": [
+      "summary",
+      "shopping"
+    ],
+    "checks": 12,
+    "no_horizontal_overflow": true,
+    "temporary_encrypted_vault": true,
+    "physical_device": false,
+    "executable_sha256": "5d0a5ba1c0356b885ec6729066c0aa82ad87cf5e0d971db9806cf1251c72a482"
+  },
+  "android-release": {
+    "from_version": "1.7.5",
+    "to_version": "1.7.6",
+    "version_code": 25,
+    "signed_release_launch": true,
+    "account_preserved": true,
+    "task_preserved": true,
+    "new_assistant_status": true,
+    "not_debuggable": true,
+    "emulator": "emulator-5556",
+    "physical_device": false,
+    "apk_sha256": "af41af1c145c2685d65f48ff4ca43088dbd20e7340661463c2a2b37deee85646"
+  },
+  "android-security": {
+    "version": "1.7.6",
+    "synthetic_account_only": true,
+    "account_cleaned_up": true,
+    "literal_passwords": true,
+    "oauth_limits": true,
+    "recurrence_rejected": true,
+    "count_and_exclusions": true,
+    "sessions_revoked": true,
+    "recovery_code_one_use": true,
+    "reset_link_after_password_change": false,
+    "native_email_reset_enabled": false
+  },
+  "android-navigation": {
+    "version": "1.7.6",
+    "emulator": "emulator-5556",
+    "physical_device": false,
+    "task_list_and_board": true,
+    "task_state_survives_reload": true,
+    "agenda_in_organization": true,
+    "nutrition_today_history_repeat": true,
+    "routine_picker_and_resume": true,
+    "floating_bot_open_close": true,
+    "header_weather_and_weekly_dialog": true,
+    "week_beside_greeting_or_stacked_on_mobile": true,
+    "breakfast_shortcut_and_nutrition_ring": true,
+    "shopping_notice_dismissal": true,
+    "prominent_purchase_counter": true,
+    "compact_weekly_metrics": true,
+    "expanded_greeting_after_purchase_notice_dismissal": true,
+    "compact_home": true,
+    "no_horizontal_overflow": true,
+    "synthetic_account_removed": true,
+    "apk_sha256": "1e0c035ccab418ee3eaa56ffba944dc47165b55d4c253e44c9b7524d81202b79"
+  },
+  "android-password-ui": {
+    "version": "1.7.6",
+    "native_debug_webview": true,
+    "registration_password_spaces": true,
+    "change_password_and_relogin": true,
+    "synthetic_account_cleaned_up": true,
+    "physical_device": false,
+    "apk_sha256": "1e0c035ccab418ee3eaa56ffba944dc47165b55d4c253e44c9b7524d81202b79"
+  },
+  "android-appearance": {
+    "version": "1.7.6",
+    "actual_debug_webview": true,
+    "native_os_rotation": true,
+    "checks": [
+      {
+        "theme": "light",
+        "rotation": 0,
+        "route": "summary",
+        "viewport": {
+          "width": 411,
+          "height": 866
+        }
+      },
+      {
+        "theme": "light",
+        "rotation": 0,
+        "route": "nutrition",
+        "viewport": {
+          "width": 411,
+          "height": 866
+        }
+      },
+      {
+        "theme": "light",
+        "rotation": 0,
+        "route": "tasks",
+        "viewport": {
+          "width": 411,
+          "height": 866
+        }
+      },
+      {
+        "theme": "light",
+        "rotation": 0,
+        "route": "shopping",
+        "viewport": {
+          "width": 411,
+          "height": 866
+        }
+      },
+      {
+        "theme": "light",
+        "rotation": 0,
+        "route": "calendar",
+        "viewport": {
+          "width": 411,
+          "height": 866
+        }
+      },
+      {
+        "theme": "light",
+        "rotation": 0,
+        "route": "settings",
+        "viewport": {
+          "width": 411,
+          "height": 866
+        }
+      },
+      {
+        "theme": "dark",
+        "rotation": 0,
+        "route": "summary",
+        "viewport": {
+          "width": 411,
+          "height": 866
+        }
+      },
+      {
+        "theme": "dark",
+        "rotation": 0,
+        "route": "nutrition",
+        "viewport": {
+          "width": 411,
+          "height": 866
+        }
+      },
+      {
+        "theme": "dark",
+        "rotation": 0,
+        "route": "tasks",
+        "viewport": {
+          "width": 411,
+          "height": 866
+        }
+      },
+      {
+        "theme": "dark",
+        "rotation": 0,
+        "route": "shopping",
+        "viewport": {
+          "width": 411,
+          "height": 866
+        }
+      },
+      {
+        "theme": "dark",
+        "rotation": 0,
+        "route": "calendar",
+        "viewport": {
+          "width": 411,
+          "height": 866
+        }
+      },
+      {
+        "theme": "dark",
+        "rotation": 0,
+        "route": "settings",
+        "viewport": {
+          "width": 411,
+          "height": 866
+        }
+      },
+      {
+        "theme": "light",
+        "rotation": 1,
+        "route": "summary",
+        "viewport": {
+          "width": 914,
+          "height": 363
+        }
+      },
+      {
+        "theme": "light",
+        "rotation": 1,
+        "route": "nutrition",
+        "viewport": {
+          "width": 914,
+          "height": 363
+        }
+      },
+      {
+        "theme": "light",
+        "rotation": 1,
+        "route": "tasks",
+        "viewport": {
+          "width": 914,
+          "height": 363
+        }
+      },
+      {
+        "theme": "light",
+        "rotation": 1,
+        "route": "shopping",
+        "viewport": {
+          "width": 914,
+          "height": 363
+        }
+      },
+      {
+        "theme": "light",
+        "rotation": 1,
+        "route": "calendar",
+        "viewport": {
+          "width": 914,
+          "height": 363
+        }
+      },
+      {
+        "theme": "light",
+        "rotation": 1,
+        "route": "settings",
+        "viewport": {
+          "width": 914,
+          "height": 363
+        }
+      },
+      {
+        "theme": "dark",
+        "rotation": 1,
+        "route": "summary",
+        "viewport": {
+          "width": 914,
+          "height": 363
+        }
+      },
+      {
+        "theme": "dark",
+        "rotation": 1,
+        "route": "nutrition",
+        "viewport": {
+          "width": 914,
+          "height": 363
+        }
+      },
+      {
+        "theme": "dark",
+        "rotation": 1,
+        "route": "tasks",
+        "viewport": {
+          "width": 914,
+          "height": 363
+        }
+      },
+      {
+        "theme": "dark",
+        "rotation": 1,
+        "route": "shopping",
+        "viewport": {
+          "width": 914,
+          "height": 363
+        }
+      },
+      {
+        "theme": "dark",
+        "rotation": 1,
+        "route": "calendar",
+        "viewport": {
+          "width": 914,
+          "height": 363
+        }
+      },
+      {
+        "theme": "dark",
+        "rotation": 1,
+        "route": "settings",
+        "viewport": {
+          "width": 914,
+          "height": 363
+        }
+      }
+    ],
+    "orientation_preferences_restored": true,
+    "synthetic_account_cleaned_up": true,
+    "physical_device": false,
+    "apk_sha256": "1e0c035ccab418ee3eaa56ffba944dc47165b55d4c253e44c9b7524d81202b79"
+  },
+  "ios-update": {
+    "from_version": "1.7.5",
+    "to_version": "1.7.6",
+    "account_and_task_preserved": true,
+    "simulator_only": true,
+    "physical_device": false,
+    "native_ui_tested": false,
+    "backend_sha256": "418190b631c0c353626a3561cbe6ef3b48a713cfc88061d67d05cf00c167f62d",
+    "executable_sha256": "9e6324c60ab47a25aa85529a67245eef5b968088d3c30a9838f73bae932b9300"
+  },
+  "ios-security": {
+    "version": "1.7.6",
+    "synthetic_account_only": true,
+    "account_cleaned_up": true,
+    "literal_passwords": true,
+    "oauth_limits": true,
+    "recurrence_rejected": true,
+    "count_and_exclusions": true,
+    "sessions_revoked": true,
+    "recovery_code_one_use": true,
+    "reset_link_after_password_change": false,
+    "native_email_reset_enabled": false
+  },
+  "ios-simulator": {
+    "version": "1.7.6",
+    "simulator_udid": "5DABB5A8-46D0-4178-9698-098A31390212",
+    "tested_at": "2026-12-12T10:26:40Z",
+    "resource_create_read": [
+      "workouts",
+      "progress",
+      "nutrition",
+      "foods",
+      "nutrition/goals",
+      "tasks",
+      "shopping",
+      "routine",
+      "diet",
+      "limitations",
+      "food-preferences",
+      "calendar",
+      "reminders",
+      "favorites"
+    ],
+    "registration": true,
+    "nutrition_calculations": true,
+    "workout_volume": true,
+    "encrypted_backup_roundtrip": true,
+    "routine_and_diet_excel_preview": true,
+    "restart_persistence": true,
+    "offline_recovery_code": true,
+    "account_erasure": true,
+    "managed_history_rewritten": true,
+    "vault_and_key_metadata_verified": true,
+    "physical_iphone_tested": false,
+    "native_document_picker_tested": false,
+    "native_notifications_tested": false,
+    "app_executable_sha256": "9e6324c60ab47a25aa85529a67245eef5b968088d3c30a9838f73bae932b9300",
+    "backend_sha256": "418190b631c0c353626a3561cbe6ef3b48a713cfc88061d67d05cf00c167f62d"
+  },
+  "ios-render": {
+    "version": "1.7.6",
+    "native_summary_visually_inspected": true,
+    "theme_observed": "light",
+    "interactive_driver_available": false,
+    "existing_session_modified": false,
+    "screenshot_private_not_published": true,
+    "full_interactive_acceptance_pending": true,
+    "physical_device": false
+  },
+  "source-parity": {
+    "android_ios_backend_identical": true,
+    "backend_sha256": "418190b631c0c353626a3561cbe6ef3b48a713cfc88061d67d05cf00c167f62d",
+    "source_entries_checked": 148,
+    "all_entries_match_current_sources": true,
+    "new_security_modules_in_both_bundles": true,
+    "desktop_assets_match": true,
+    "no_env_database_or_keystore_in_backend_bundle": true,
+    "desktop_public_assets_checked": 77,
+    "all_desktop_public_assets_match": true,
+    "css_components_checked": 23,
+    "new_frontend_controllers_present": true
+  },
+  "visual-equivalence": {
+    "comparisons": 180,
+    "layout_and_styles_identical": 180,
+    "byte_identical_images": 177,
+    "raster_variations": {
+      "food-preferences-light-1440": {
+        "pixels": 13,
+        "maxDelta": 1
+      },
+      "food-preferences-light-1920": {
+        "pixels": 20,
+        "maxDelta": 1
+      },
+      "calendar-light-2560": {
+        "pixels": 38,
+        "maxDelta": 1
+      }
+    },
+    "different": [],
+    "raster_tolerance": {
+      "maximum_pixels": 100,
+      "maximum_channel_delta": 1,
+      "requires_identical_layout_and_styles": true
+    },
+    "themes": [
+      "light",
+      "dark"
+    ],
+    "widths": [
+      320,
+      390,
+      844,
+      1440,
+      1920,
+      2560
+    ],
+    "javascript_errors": []
+  },
+  "css-consolidation": {
+    "removed_overridden_declarations": 293,
+    "original_top_level_rules": 915,
+    "component_files": [
+      "01-tokens.css",
+      "02-foundation.css",
+      "03-shell.css",
+      "04-dashboard-elements.css",
+      "05-task-board.css",
+      "06-records-forms.css",
+      "07-settings-auth.css",
+      "08-responsive-shell.css",
+      "09-progress.css",
+      "10-plan-navigation.css",
+      "11-personal-tools.css",
+      "12-training-session.css",
+      "13-plan-mobile.css",
+      "14-progress-mobile.css",
+      "15-external-services.css",
+      "16-external-services.css",
+      "17-weather.css",
+      "18-daily-tools.css",
+      "19-summary.css",
+      "20-summary.css",
+      "21-summary.css",
+      "22-workspace-utilities.css",
+      "23-summary-header.css"
+    ],
+    "original_lines": 4286,
+    "current_lines": 6672,
+    "maximum_component_lines": 550,
+    "pending_variable_shorthands_preserved_verbatim": true,
+    "original_normalized_declarations": 9118,
+    "current_normalized_declarations": 8825
+  },
+  "cross-browser": {
+    "webkit": {
+      "registration": true,
+      "resource_creation": 14,
+      "routes_forms_keyboard": true,
+      "themes": [
+        "light",
+        "dark"
+      ],
+      "widths": [
+        320,
+        390,
+        768,
+        844,
+        1024,
+        1440,
+        1920
+      ],
+      "xss_literal": true,
+      "calendar_timezone_edit": true,
+      "native_container_test": false
+    },
+    "firefox": {
+      "status": "blocked",
+      "reason": "El motor no pudo abrir el perfil temporal en este equipo",
+      "app_tested": false
+    },
+    "execution_date": "2026-12-12",
+    "version": "1.7.6"
+  },
+  "evidence_sha256": {
+    "source-parity.json": "8803cb59514c850a290512acde46fa0f3156d56bb5f8c492f4d50812ef56f2be",
+    "android-release.json": "074c1a128e507df4d41474db37defd8454e5d39581aa8e84d25d3ab3550650ce",
+    "css-serialization-red.txt": "3218229c2ea747174f3c41a8d517040cf796d601e510ce667b66478f94dfed99",
+    "after-tasks-dark-390.png": "982e0d417f3b0015f486ceef6ea67b7579dab620ea35fd3f9528b42d4a0a75ed",
+    "dependencies.json": "b707461ecb68a89350b901b2818ddde637c4334d0d3ecd2017902dd702f2fa2a",
+    "coverage-summary.json": "c77ed1dfdbb8bcc7687354f6d1f3cce5694f494349d58654b078e4b5db8ade80",
+    "android-navigation.json": "581494330c58b6d0a3aed9fa5b377a5c3ec2ab5dbc4e68409aefb1af7e72f897",
+    "ios-security.json": "8a144245ac12bd4e29270453c4923aaa3d24e9322a687d7c630e346e468af3fc",
+    "after-summary-light-390.png": "95dc77096fcf55e23f90c3b00d066af137650ca68ff10ffc6a76e6bb876d7a78",
+    "ruff.txt": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18",
+    "after-summary-dark-1440.png": "dce8c1b9e5e29507830fef55a0c337cfcb8d5d84a52d45a55bf9dce4fd91a440",
+    "android-navigation.png": "54ce4174363f9cb9aad7aaf77eab78b45e2ddda184e939effefb281350153902",
+    "before-tasks-dark-390.png": "982e0d417f3b0015f486ceef6ea67b7579dab620ea35fd3f9528b42d4a0a75ed",
+    "android-1-light.png": "772fd8b9e7cd7d3ac6aa5ec465ef477dec75ce56b5b6a1b769ff876efea23166",
+    "all.xml": "4eadf91a0f23c39be5172a75adc3be030295375bfd420ed732834ddff0e5f763",
+    "cross-browser.txt": "69d35ab8e8cdfd979ce6c9eb2bae28b77510c2c6e1f0ebbbfa40a012889babdf",
+    "complexity.txt": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18",
+    "ios-update.json": "4e42bcd82b793a14abae4bd5186eddd2a8570bc3a7f2904bb78f1a8fe61dc9fb",
+    "android-security.json": "8a144245ac12bd4e29270453c4923aaa3d24e9322a687d7c630e346e468af3fc",
+    "android-password-ui.json": "72c69599734eec3982aa62231b14d38d559ecfef599a3ab0bd146881685fa9c6",
+    "ios-simulator.json": "1232e6fcad9dcf7b84b175e14d2939b8f2d2f4415ae275a8c68084e52151a7b9",
+    "android-0-light.png": "4d1a1a4ff63efbb036cbb52342df8fa6ff101f9b50ff4ab0e9f721d042f947b1",
+    "lifecycle-red.txt": "a57589ee5dc21c65ee2aa0f149f38969724c88cc88e3ead7eb0113173b9cb4c4",
+    "android-0-dark.png": "058f991a873244deb85cd59ba16ff76620a254c745ea4b890fc72aa893246033",
+    "android-1-dark.png": "6925ba33b6512e4001d8df603084ea1ad61243b14f9204674288a97f9c63b78f",
+    "android-signature.txt": "e3ffc34cce7d9f7bf66d7ca117dc3681a82fcf6d98f28216c999b620bc5960d1",
+    "cross-browser.json": "4f22d4a0180668314b691db5214f2069dbddfd18559276c9edbe362d4fdc308a",
+    "lifecycle.xml": "9aa3091c84e1a7f34587b88dc70a3c87538c8985840018b2717b550ca3b8df6f",
+    "visual-equivalence.json": "6a28d0e620f75acf499de85ceac10e4ca0cf7b2eddeb6d0e5c0f060a6a294345",
+    "editor-save-red.txt": "6c3023de0e38c381c4912884b49a597d0405b0becf3c96286753e445dfe6e418",
+    "bandit.json": "1b0630b4f187a65463f825a3c4a297be7ce4e428a79ed73f77e704bc8f23c8c6",
+    "ios-render.json": "88aedc50074ca74e25d197973248c85ea4874a3cb6987d03c76c3b3507f22f34",
+    "browser-smoke.txt": "92cb45aef797cdb3161ddc2a8c66b1823a417d41e1eaa27295016798f970827c",
+    "visual-config.json": "9288608ff1f861dd3df52c35bef8f9e0817edc3d062cc5975a71264730fcb185",
+    "structure-red.txt": "47a2ace814c356fa3fd6a1448198324274bf8df1752f6fdbadf95d19a1846eae",
+    "alembic.txt": "43d345b67ace77ab8c4cbf575a3baddf66e8623cf7d1e0b78e602b1d641ecf50",
+    "desktop-security.json": "7e92fcdefe4e2ccdd979de4cc3237d205946e763ef8ba85e6e59fac9da92dddc",
+    "css-consolidation.json": "041e3dde05d12d353c94d6e8104bb8145ffa9c18a4f7a22fec90fc1128ebb103",
+    "before-summary-light-390.png": "95dc77096fcf55e23f90c3b00d066af137650ca68ff10ffc6a76e6bb876d7a78",
+    "desktop-design.json": "584dff192928b2f8a194804e18f98a99279b61363e8e94a68ba2f43fb6d6e8b0",
+    "before-summary-dark-1440.png": "dce8c1b9e5e29507830fef55a0c337cfcb8d5d84a52d45a55bf9dce4fd91a440",
+    "android-appearance.json": "5b4184aa7db6feebee637561075d6f0fb0cab3322a913c64287361ec73f69a81"
+  }
+}

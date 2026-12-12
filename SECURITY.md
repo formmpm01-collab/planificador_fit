@@ -31,3 +31,10 @@ Las consultas usan destinos HTTPS fijos, certificados verificados, sin proxies d
 ## Integridad de los archivos distribuidos
 
 Las copias cifradas son binarias aunque su cabecera contenga LF. `.gitattributes` impide conversiones CRLF al clonar en Windows y estabiliza los textos cubiertos por SHA-256. La regresión reproduce un checkout con `core.autocrlf=true` y verifica bytes, hashes y descifrado de los cinco escenarios. El importador mantiene su rechazo estricto de copias alteradas; no se normaliza contenido cifrado para ocultar fallos de distribución.
+
+
+## Correcciones de seguridad 1.7.5 (12/12/2026)
+
+La revisión independiente de lógica detectó cinco defectos no cubiertos por la suite anterior. Se han añadido regresiones y corregido el consumo atómico de recuperación, la revocación de enlaces tras cambiar la contraseña, la normalización indebida de secretos, la validación de configuración y las recurrencias capaces de bloquear la agenda. Los casos de uso de credenciales se separan de HTTP. Véanse [cambios y límites](docs/CORRECCIONES_SEGURIDAD_1.7.5.md) y [validación por plataforma](docs/VALIDACION_1.7.5.md).
+
+El mapeo histórico de esta página usa OWASP Top 10:2021. Para las nuevas evidencias se referencia [Top 10:2025](https://top10.owasp.org/) y [ASVS 5.0.0](https://asvs.owasp.org/). No existe todavía una declaración de nivel ASVS: siguen pendientes la matriz completa de requisitos y las verificaciones operativas y físicas aplicables. La ejecución satisfactoria de analizadores no basta para demostrar ausencia de defectos de lógica.

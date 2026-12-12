@@ -1,0 +1,32 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+___________ test_macos_bundle_carries_product_version_before_signing ___________
+
+tmp_path = PosixPath('/private/var/folders/yj/hnfn6sw50hvf5hbzll2h6ky80000gn/T/pytest-of-manuelperladomaldonado/pytest-105/test_macos_bundle_carries_prod0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x10ecd7950>
+
+    def test_macos_bundle_carries_product_version_before_signing(tmp_path, monkeypatch):
+        import plistlib
+        module=load_builder()
+        bundle=tmp_path/'dist/FitLife.app/Contents'
+        bundle.mkdir(parents=True)
+        info=bundle/'Info.plist'
+        info.write_bytes(plistlib.dumps({'CFBundleShortVersionString':'0.0.0'}))
+        (tmp_path/'pyproject.toml').write_text('[project]\nversion="1.7.5"\n')
+        monkeypatch.setattr(module,'ROOT',tmp_path)
+        monkeypatch.setattr(module,'ensure_dependencies',lambda:None)
+        monkeypatch.setattr(module.sys,'platform','darwin')
+        calls=[]
+        monkeypatch.setattr(module.subprocess,'run',lambda *args,**kwargs:calls.append(args))
+        module.main()
+        values=plistlib.loads(info.read_bytes())
+>       assert values['CFBundleShortVersionString']=='1.7.5'
+E       AssertionError: assert '0.0.0' == '1.7.5'
+E         
+E         - 1.7.5
+E         + 0.0.0
+
+tests/test_desktop_build_tools.py:61: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_desktop_build_tools.py::test_macos_bundle_carries_product_version_before_signing
+1 failed, 5 deselected in 0.12s

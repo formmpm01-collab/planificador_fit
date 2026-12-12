@@ -1,0 +1,43 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+______ test_abandoned_pagination_cannot_insert_records_in_another_section ______
+
+browser_page = <Page url='http://127.0.0.1:49532/#nutrition'>
+live_app = 'http://127.0.0.1:49532'
+
+    def test_abandoned_pagination_cannot_insert_records_in_another_section(browser_page,live_app):
+        page=browser_page
+        page.goto(live_app+'/#foods')
+        expect(page.locator('#main h1')).to_be_visible()
+        # Model a populated first page without creating fifty persistent rows.
+        page.locator('#load-more').evaluate('(button)=>button.hidden=false')
+        pending=[]
+        def hold(route):pending.append(route)
+        page.route('**/api/foods?**offset=0**',lambda route:route.continue_())
+        page.route('**/api/foods?**',hold)
+        page.locator('#load-more').click()
+        page.wait_for_function('document.querySelector("#load-more").disabled')
+        page.goto(live_app+'/#nutrition')
+        expect(page.locator('#main h1')).to_have_text('Nutrición')
+        assert pending
+        pending[0].fulfill(json={'items':[{'id':'abandoned-food','name':'ALIMENTO DE LA VISTA ANTERIOR',
+                                         'calories':10,'protein':0,'carbs':1,'fat':0}]})
+        page.wait_for_timeout(100)
+        expect(page.locator('#main')).not_to_contain_text('ALIMENTO DE LA VISTA ANTERIOR')
+        expect(page.locator('#main')).not_to_contain_text('No hemos podido cargar')
+>       expect(page.locator('#toast')).not_to_contain_text('Cannot read')
+E       AssertionError: Locator expected not to contain text 'Cannot read'
+E       Actual value: Cannot read properties of undefined (reading 'calories') 
+E       Call log:
+E         - Expect "not_to_contain_text" locator("#toast") with timeout 5000ms
+E         - waiting for locator("#toast")
+E           14 × locator resolved to <div id="toast" role="status" aria-live="polite">Cannot read properties of undefined (reading 'cal…</div>
+E              - unexpected value "Cannot read properties of undefined (reading 'calories')"
+E       
+E       Aria snapshot:
+E       - status: Cannot read properties of undefined (reading 'calories')
+
+tests/e2e/test_workspace_lifecycle.py:25: AssertionError
+=========================== short test summary info ============================
+FAILED tests/e2e/test_workspace_lifecycle.py::test_abandoned_pagination_cannot_insert_records_in_another_section
+1 failed in 6.82s

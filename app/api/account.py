@@ -1,3 +1,4 @@
+from app.schemas.identity import Password
 from typing import Literal
 from fastapi import APIRouter, Response
 from pydantic import EmailStr, Field
@@ -9,13 +10,13 @@ router = APIRouter(prefix='/api', tags=['Cuenta personal'])
 
 
 class VerifyPassword(Input):
-    current_password: str = Field(min_length=1, max_length=128)
+    current_password: Password = Field(min_length=1, max_length=128)
 
 
 class Recover(Input):
     email: EmailStr
     recovery_code: str = Field(min_length=32, max_length=256)
-    new_password: str = Field(min_length=12, max_length=128)
+    new_password: Password = Field(min_length=12, max_length=128)
 
 
 class DeleteAccount(VerifyPassword):

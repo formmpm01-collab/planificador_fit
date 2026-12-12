@@ -1,3 +1,4 @@
+from app.schemas.identity import Password
 from typing import Annotated, Literal
 from uuid import UUID
 from fastapi import APIRouter, Header
@@ -14,7 +15,7 @@ router = APIRouter(prefix='/api/assistant', tags=['Asistente opcional'])
 
 class KeyIn(Input):
     api_key: SecretStr = Field(min_length=20, max_length=256)
-    current_password: str = Field(min_length=1, max_length=128)
+    current_password: Password = Field(min_length=1, max_length=128)
     free_plan_confirmed: Literal[True]
 
 
@@ -24,7 +25,7 @@ class QuestionIn(Input):
 
 
 class PasswordIn(Input):
-    current_password: str = Field(min_length=1, max_length=128)
+    current_password: Password = Field(min_length=1, max_length=128)
 
 
 @router.get('/status')

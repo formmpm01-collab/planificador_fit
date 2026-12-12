@@ -1,0 +1,14 @@
+{
+  "version": "1.7.6",
+  "synthetic_account_only": true,
+  "account_cleaned_up": true,
+  "literal_passwords": true,
+  "oauth_limits": true,
+  "recurrence_rejected": true,
+  "count_and_exclusions": true,
+  "sessions_revoked": true,
+  "recovery_code_one_use": true,
+  "reset_link_after_password_change": false,
+  "native_email_reset_enabled": false,
+  "executable_sha256": "5d0a5ba1c0356b885ec6729066c0aa82ad87cf5e0d971db9806cf1251c72a482"
+}

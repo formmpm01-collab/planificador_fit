@@ -1,0 +1,22 @@
+{
+  "native_backend": true,
+  "browser": "Chromium",
+  "themes": [
+    "light",
+    "dark"
+  ],
+  "widths": [
+    320,
+    390,
+    1440
+  ],
+  "routes": [
+    "summary",
+    "shopping"
+  ],
+  "checks": 12,
+  "no_horizontal_overflow": true,
+  "temporary_encrypted_vault": true,
+  "physical_device": false,
+  "executable_sha256": "c8bbd43dbff7ccfb4dfc32993b9e89019686c59b0dc32c32ee16aae3b4fa188b"
+}

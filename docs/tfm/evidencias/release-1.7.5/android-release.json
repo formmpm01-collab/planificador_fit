@@ -1,0 +1,13 @@
+{
+  "from_version": "1.7.4",
+  "to_version": "1.7.5",
+  "version_code": 24,
+  "signed_release_launch": true,
+  "account_preserved": true,
+  "task_preserved": true,
+  "new_assistant_status": true,
+  "not_debuggable": true,
+  "emulator": "emulator-5556",
+  "physical_device": false,
+  "apk_sha256": "5fead9296d9e184e9069784af5ed23d2961ed08c704691fda08d6ff993aaaabe"
+}

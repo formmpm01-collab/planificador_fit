@@ -4,16 +4,18 @@ from typing import Annotated
 from fastapi import APIRouter, Depends, Request, Response
 from fastapi.security import OAuth2PasswordRequestForm
 from pydantic import EmailStr, Field, field_validator
-from sqlalchemy import select, update, delete
+from sqlalchemy import select, update
 from sqlalchemy.exc import IntegrityError
 from argon2.exceptions import VerificationError
 from app.schemas.resources import Input, valid_timezone
 from app.api.deps import DB, Actor
-from app.database.models import User, AuthSession, PasswordReset, RecoveryCode, Audit
+from app.database.models import User, AuthSession, PasswordReset
 from app.core.security import hasher, digest, token, access_token
 from app.core.config import get_settings
 from app.domain.time import now, aware
 from app.domain.errors import DomainError
+from app.services import credentials
+from app.schemas.identity import Password
 from app.services.municipalities import municipality
 from app.services.password_reset import reset_link, send as send_reset
 
@@ -23,7 +25,7 @@ DUMMY_HASH = hasher.hash("constant-time-invalid-password")
 
 class Register(Input):
     email: EmailStr
-    password: str = Field(min_length=12, max_length=128)
+    password: Password = Field(min_length=12, max_length=128)
     name: str = Field(min_length=1, max_length=100)
 
 
@@ -39,7 +41,7 @@ class Register(Input):
 
 class Login(Input):
     email: EmailStr
-    password: str = Field(max_length=128)
+    password: Password = Field(max_length=128)
 
 
 class Profile(Input):
@@ -54,12 +56,12 @@ class PasswordResetRequest(Input):
 
 class PasswordResetConfirm(Input):
     token: str = Field(min_length=32, max_length=256)
-    password: str = Field(min_length=12, max_length=128)
+    password: Password = Field(min_length=12, max_length=128)
 
 
 class PasswordChange(Input):
-    current_password: str = Field(min_length=1, max_length=128)
-    new_password: str = Field(min_length=12, max_length=128)
+    current_password: Password = Field(min_length=1, max_length=128)
+    new_password: Password = Field(min_length=12, max_length=128)
 
 
 def public(user):
@@ -130,7 +132,13 @@ def login(body: Login, db: DB, response: Response):
 
 @router.post("/auth/token")
 def oauth_token(form: Annotated[OAuth2PasswordRequestForm, Depends()], db: DB, response: Response):
-    return sign_in(form.username, form.password, db, response)
+    from pydantic import ValidationError
+    from fastapi.exceptions import RequestValidationError
+    try:
+        body = Login(email=form.username, password=form.password)
+    except ValidationError as error:
+        raise RequestValidationError(error.errors()) from None
+    return sign_in(body.email, body.password, db, response)
 
 
 @router.get('/auth/recovery-options')
@@ -169,51 +177,12 @@ def request_password_reset(body: PasswordResetRequest, db: DB):
 
 @router.post("/auth/password-reset/confirm", status_code=204)
 def confirm_password_reset(body: PasswordResetConfirm, db: DB):
-    reset = db.scalar(select(PasswordReset).where(PasswordReset.token_hash == digest(body.token)).with_for_update())
-    if not reset or reset.used_at or aware(reset.expires_at) <= now():
-        raise DomainError("El enlace de recuperación no es válido o ha caducado", 401, "invalid_reset")
-    user = db.get(User, reset.user_id)
-    if not user:
-        raise DomainError("El enlace de recuperación no es válido o ha caducado", 401, "invalid_reset")
-    reset.used_at = now()
-    user.password_hash = hasher.hash(body.password)
-    db.execute(delete(RecoveryCode).where(RecoveryCode.user_id == user.id))
-    db.execute(update(AuthSession).where(AuthSession.user_id == user.id).values(revoked=True))
-    db.add(
-        Audit(
-            actor_id=user.id,
-            owner_id=user.id,
-            resource="account",
-            resource_id=user.id,
-            action="password_reset",
-            version=None,
-            snapshot=None,
-        )
-    )
-    db.commit()
+    credentials.reset_password(db, body.token, body.password)
 
 
 @router.post("/auth/password/change", status_code=204)
 def change_password(body: PasswordChange, db: DB, actor: Actor):
-    try:
-        hasher.verify(actor.password_hash, body.current_password)
-    except VerificationError:
-        raise DomainError("La contraseña actual no es correcta", 401, "invalid_credentials") from None
-    actor.password_hash = hasher.hash(body.new_password)
-    db.execute(delete(RecoveryCode).where(RecoveryCode.user_id == actor.id))
-    db.execute(update(AuthSession).where(AuthSession.user_id == actor.id).values(revoked=True))
-    db.add(
-        Audit(
-            actor_id=actor.id,
-            owner_id=actor.id,
-            resource="account",
-            resource_id=actor.id,
-            action="password_change",
-            version=None,
-            snapshot=None,
-        )
-    )
-    db.commit()
+    credentials.change_password(db, actor, body.current_password, body.new_password)
 
 
 def refresh_session(request, db):

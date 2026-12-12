@@ -1,0 +1,13 @@
+{
+  "from_version": "1.7.5",
+  "to_version": "1.7.6",
+  "version_code": 25,
+  "signed_release_launch": true,
+  "account_preserved": true,
+  "task_preserved": true,
+  "new_assistant_status": true,
+  "not_debuggable": true,
+  "emulator": "emulator-5556",
+  "physical_device": false,
+  "apk_sha256": "af41af1c145c2685d65f48ff4ca43088dbd20e7340661463c2a2b37deee85646"
+}

@@ -1,0 +1,479 @@
+@media (max-width: 1150px) {
+    :root {
+        --sidebar: 210px;
+    }
+    #sidebar {
+        padding-left: 16px;
+        padding-right: 16px;
+    }
+    #main {
+        padding: 28px;
+    }
+    .topbar {
+        padding: 17px 28px;
+    }
+    .settings-layout {
+        grid-template-columns: 195px minmax(0px, 1fr);
+        gap: 18px;
+    }
+    .metric-grid {
+        grid-template-columns: repeat(2, minmax(0px, 1fr));
+    }
+    .dashboard-grid {
+        grid-template-columns: 1fr;
+    }
+    .settings-content .backup-grid {
+        grid-template-columns: 1fr;
+    }
+}
+@media (max-width: 900px) and (min-width: 701px) {
+    :root {
+        --sidebar: 190px;
+    }
+    #main {
+        padding: 25px 20px;
+    }
+    .topbar {
+        padding: 16px 20px;
+    }
+    .settings-layout {
+        grid-template-columns: 1fr;
+    }
+    .settings-rail {
+        position: static;
+    }
+    .settings-categories {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0px, 1fr));
+        gap: 6px;
+    }
+    .setting-category {
+        flex-direction: column;
+        text-align: center;
+        padding: 10px 5px;
+    }
+    .setting-category small {
+        display: none;
+    }
+    .privacy-card {
+        display: none;
+    }
+    .goal-grid {
+        grid-template-columns: 1fr !important;
+    }
+    .week-grid {
+        grid-template-columns: 1fr !important;
+    }
+    .record-grid {
+        grid-template-columns: 1fr;
+    }
+}
+@media (max-height: 780px) {
+    .wellness-note {
+        display: none;
+    }
+    #sidebar {
+        padding-top: 24px;
+    }
+}
+@media (max-width: 700px),
+(pointer: coarse) and (max-width: 1024px) {
+    body {
+        font-size: 14px;
+    }
+    #sidebar {
+        display: none;
+    }
+    .workspace {
+        margin-left: 0px;
+        padding-bottom: calc(80px + env(safe-area-inset-bottom));
+    }
+    .topbar {
+        min-height: 68px;
+        padding: 12px 18px;
+        gap: 13px;
+    }
+    .breadcrumb-label {
+        margin-right: auto;
+        font-size: 11px;
+        gap: 8px;
+    }
+    .topbar-right {
+        gap: 0px;
+    }
+    #today-label {
+        display: none;
+    }
+    #main {
+        padding: 26px 18px;
+        min-height: calc(100dvh - 200px);
+    }
+    .page-heading {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 18px;
+        margin-bottom: 24px;
+    }
+    .page-heading .eyebrow {
+        font-size: 10px;
+    }
+    .page-heading h1 {
+        font-size: 30px;
+        letter-spacing: -1.1px;
+    }
+    .page-heading p {
+        font-size: 13px;
+        line-height: 1.7;
+        margin-top: 10px;
+    }
+    .page-heading .date-pill {
+        display: none;
+    }
+    .heading-actions {
+        gap: 8px;
+    }
+    .heading-actions .btn {
+        flex: 1 1 auto;
+        font-size: 12px;
+    }
+    .panel,
+    .record-card {
+        padding: 20px;
+        border-radius: 18px;
+    }
+    .panel-head {
+        gap: 12px;
+        margin-bottom: 18px;
+        align-items: flex-start;
+    }
+    .panel-head h3 {
+        font-size: 16px;
+        line-height: 1.4;
+    }
+    .panel-head>span {
+        max-width: 110px;
+        font-size: 10px;
+    }
+    .metric-grid {
+        gap: 12px;
+    }
+    .metric {
+        padding: 16px;
+    }
+    .metric-head {
+        font-size: 11px;
+        align-items: flex-start;
+    }
+    .metric-icon {
+        width: 27px;
+        height: 27px;
+        border-radius: 9px;
+    }
+    .metric-value strong {
+        font-size: 28px;
+    }
+    .dashboard-grid,
+    .record-grid {
+        grid-template-columns: 1fr;
+    }
+    .macro-layout {
+        gap: 16px;
+    }
+    .calorie-ring {
+        width: 112px;
+    }
+    .ring-label strong {
+        font-size: 22px;
+    }
+    .macro-row-head {
+        flex-wrap: wrap;
+        gap: 2px;
+        font-size: 10px;
+    }
+    .row-body strong {
+        font-size: 12px;
+    }
+    .row-body small {
+        font-size: 10px;
+    }
+    .record-actions {
+        gap: 8px;
+    }
+    .record-actions .btn {
+        min-height: 44px;
+    }
+    .record-actions .text-button {
+        min-height: 44px;
+    }
+    .text-button,
+    .panel-head>a,
+    .section-title>a {
+        min-height: 44px;
+    }
+    .form-control,
+    .form-select {
+        font-size: 16px;
+        min-height: 48px;
+    }
+    .field-grid {
+        grid-template-columns: 1fr;
+    }
+    .repeat-row {
+        padding: 14px;
+    }
+    .repeat-row .field-grid {
+        grid-template-columns: repeat(2, minmax(0px, 1fr));
+        gap: 0px 12px;
+    }
+    .form-label {
+        line-height: 1.5;
+    }
+    dialog {
+        position: fixed;
+        inset: auto 0px 0px;
+        width: 100%;
+        max-width: 100%;
+        max-height: calc(100dvh - 14px);
+        margin: 0px;
+        padding: 20px;
+        border-radius: 24px 24px 0px 0px;
+        border-bottom: 0px;
+    }
+    .dialog-head {
+        top: -20px;
+        padding-top: 7px;
+        padding-bottom: 15px;
+    }
+    .dialog-head h2 {
+        font-size: 21px;
+    }
+    .dialog-footer {
+        bottom: -20px;
+        padding-bottom: max(12px, env(safe-area-inset-bottom));
+    }
+    .dialog-footer .btn {
+        flex: 1 1 0%;
+    }
+    #confirm-dialog {
+        padding-bottom: max(20px, env(safe-area-inset-bottom));
+    }
+    .settings-layout {
+        grid-template-columns: 1fr;
+        gap: 22px;
+    }
+    .settings-rail {
+        position: static;
+    }
+    .settings-categories {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0px, 1fr));
+        gap: 8px;
+    }
+    .setting-category {
+        min-height: 72px;
+        border: 1px solid var(--line);
+        background: var(--surface);
+        padding: 11px 10px;
+        gap: 9px;
+    }
+    .setting-category.active {
+        border-color: var(--primary);
+        box-shadow: 0 0 0 1px var(--primary);
+    }
+    .setting-category strong {
+        font-size: 12px;
+    }
+    .setting-category small {
+        display: none;
+    }
+    .setting-icon {
+        width: 34px;
+        height: 34px;
+        border-radius: 11px;
+    }
+    .privacy-card {
+        display: none;
+    }
+    .settings-content .panel {
+        padding: 19px;
+    }
+    .settings-content .panel-head {
+        padding-bottom: 15px;
+    }
+    .backup-grid form {
+        padding: 17px;
+    }
+    .settings-content .backup-grid {
+        grid-template-columns: 1fr;
+    }
+    #mobile-navigation {
+        position: fixed;
+        left: 0px;
+        right: 0px;
+        bottom: 0px;
+        z-index: 35;
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0px, 1fr));
+        padding: 9px 12px calc(9px + env(safe-area-inset-bottom));
+        background: var(--surface);
+        border-top: 1px solid var(--line);
+        box-shadow: rgba(23, 33, 66, 0.04) 0px -6px 25px;
+    }
+    #mobile-navigation a {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 4px;
+        min-height: 48px;
+        border-radius: 12px;
+        color: var(--muted);
+        font-size: 10px;
+        font-weight: 600;
+    }
+    #mobile-navigation a .ui-icon {
+        width: 22px;
+        height: 22px;
+    }
+    #mobile-navigation a.active {
+        color: var(--primary);
+        background: var(--primary-soft);
+    }
+    #toast {
+        bottom: calc(92px + env(safe-area-inset-bottom));
+        font-size: 12px;
+        width: max-content;
+    }
+    .calendar-toolbar {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 14px;
+    }
+    .calendar-toolbar .heading-actions {
+        justify-content: space-between;
+    }
+    .calendar-toolbar .btn {
+        flex: 0 0 auto;
+        min-height: 44px;
+    }
+    .calendar-toolbar h2 {
+        font-size: 18px;
+    }
+    .calendar-cell {
+        padding: 3px;
+        min-height: 70px;
+    }
+    .calendar-day-select {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 5px;
+        width: 100%;
+        min-width: 0px;
+        height: 62px;
+        font-size: 12px;
+    }
+    .mobile-event-count {
+        display: inline-block;
+        font-size: 10px;
+        color: var(--violet);
+    }
+    .calendar-cell.today .mobile-event-count {
+        color: rgb(255, 255, 255);
+    }
+    .calendar-cell .calendar-event {
+        display: none;
+    }
+    .calendar-weekday {
+        font-size: 9px;
+        padding: 11px 3px;
+    }
+    .page-footer {
+        padding: 8px 18px 20px;
+        font-size: 9px;
+    }
+    .page-footer span:last-child {
+        display: none;
+    }
+    #auth-screen {
+        grid-template-columns: 1fr;
+        min-height: 100dvh;
+        background: var(--canvas);
+    }
+    .auth-story {
+        padding: 25px 25px 32px;
+        min-height: 280px;
+        gap: 26px;
+        border-radius: 0px 0px 32px 32px;
+    }
+    .auth-story .brand {
+        font-size: 22px;
+    }
+    .auth-story .brand-mark {
+        width: 34px;
+        height: 34px;
+        font-size: 27px;
+    }
+    .auth-story h1 {
+        font-size: 36px;
+        margin: 13px 0px 12px;
+        letter-spacing: -1.4px;
+    }
+    .auth-story h1 br:first-child {
+        display: none;
+    }
+    .auth-story p,
+    .auth-foot,
+    .auth-story .eyebrow {
+        display: none;
+    }
+    .auth-form-wrap {
+        padding: 30px 25px 40px;
+        border-radius: 24px 24px 0px 0px;
+        background: var(--canvas);
+    }
+    .auth-form-inner h2 {
+        font-size: 26px;
+    }
+}
+@media (max-width: 360px) {
+    #main {
+        padding-left: 14px;
+        padding-right: 14px;
+    }
+    .panel,
+    .record-card {
+        padding: 16px;
+    }
+    .macro-layout {
+        flex-direction: column;
+        align-items: stretch;
+    }
+    .calorie-ring {
+        align-self: center;
+    }
+    .setting-category {
+        gap: 7px;
+        padding: 10px 8px;
+    }
+    .setting-category strong {
+        font-size: 11px;
+    }
+    .metric-head {
+        flex-direction: column-reverse;
+        gap: 8px;
+    }
+    .repeat-row .field-grid {
+        grid-template-columns: 1fr;
+    }
+}
+@media (prefers-reduced-motion: reduce) {
+    *,
+    ::before,
+    ::after {
+        transition: none !important;
+        animation: auto ease 0s 1 normal none running none !important;
+        scroll-behavior: auto !important;
+    }
+}

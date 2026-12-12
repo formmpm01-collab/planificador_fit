@@ -4,6 +4,7 @@ Does not install, uninstall or clear app data. Creates and removes only its own
 synthetic account. Refuses emulators whose AVD name is not FitLife_QA_*.
 """
 import argparse
+import tomllib
 import hashlib
 import json
 from pathlib import Path
@@ -21,6 +22,7 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument('--serial', required=True)
     args = parser.parse_args()
+    version = tomllib.loads((ROOT/'pyproject.toml').read_text())['project']['version']
     if not args.serial.startswith('emulator-'):
         raise SystemExit('Solo admite un emulador aislado de QA.')
     adb = Path.home() / 'Library/Android/sdk/platform-tools/adb'
@@ -113,18 +115,18 @@ def main():
         expect(page.locator('#weekly-progress .week-track').first).to_have_css('height','4px')
         expect(page.locator('#main > .metric-grid')).to_have_count(0)
         assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
-        page.screenshot(path=str(ROOT/'artifacts/quality/1.7.4-android-navigation.png'))
+        page.screenshot(path=str(ROOT/f'artifacts/quality/{version}-android-navigation.png'))
         page.evaluate("""async()=>{
             const {api,forget}=await import('/static/js/api.js');
             await api('/profile',{method:'DELETE',body:{current_password:'Synthetic-navigation-140!',confirmation:'ELIMINAR'}});
             forget();window.dispatchEvent(new Event('session-expired'));
         }""")
-        report = {'version':'1.7.4','emulator':args.serial,'physical_device':False,
+        report = {'version':version,'emulator':args.serial,'physical_device':False,
                   'task_list_and_board':True,'task_state_survives_reload':True,
                   'agenda_in_organization':True,'nutrition_today_history_repeat':True,
                   'routine_picker_and_resume':True,'floating_bot_open_close':True,'header_weather_and_weekly_dialog':True,'week_beside_greeting_or_stacked_on_mobile':True,'breakfast_shortcut_and_nutrition_ring':True,'shopping_notice_dismissal':True,'prominent_purchase_counter':True,'compact_weekly_metrics':True,'expanded_greeting_after_purchase_notice_dismissal':True,'compact_home':True,'no_horizontal_overflow':True,'synthetic_account_removed':True,
                   'apk_sha256':hashlib.sha256((ROOT/'dist/FitLife-autonoma-experimental-debug.apk').read_bytes()).hexdigest()}
-        (ROOT/'artifacts/quality/1.7.4-android-navigation.json').write_text(json.dumps(report,indent=2))
+        (ROOT/f'artifacts/quality/{version}-android-navigation.json').write_text(json.dumps(report,indent=2))
         print(json.dumps(report))
         browser.close()
 

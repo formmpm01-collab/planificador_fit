@@ -1,0 +1,266 @@
+.summary-exercises>p {
+    font-size: 11px;
+    color: var(--muted);
+    margin: 0px 0px 5px;
+}
+.summary-exercises li {
+    grid-template-columns: 12px minmax(0px, 1fr) auto;
+    align-items: center;
+    padding: 5px 0px;
+}
+.summary-exercises li>span:last-child {
+    grid-column: auto;
+    font-size: 11px;
+}
+.summary-footer {
+    display: block;
+}
+.summary-footer>#weekly-progress {
+    width: 100%;
+    min-width: 0px;
+}
+.compact-progress .section-title {
+    margin: 0px 0px 8px;
+    align-items: center;
+}
+.compact-progress .section-title .eyebrow {
+    display: none;
+}
+.compact-progress .section-title h2 {
+    font-size: 14px;
+    margin: 0px;
+}
+.compact-progress .section-title a {
+    font-size: 11px;
+}
+.compact-progress .goal-grid {
+    margin: 0px;
+    gap: 12px;
+}
+.compact-progress .goal-card {
+    padding: 12px 16px;
+    border-radius: 12px;
+    min-height: 0px;
+}
+.compact-progress .goal-value {
+    font-size: 24px;
+    margin: 4px 0px;
+    line-height: 1.2;
+}
+.compact-progress .goal-status {
+    font-size: 9px;
+}
+.compact-progress .goal-top {
+    font-size: 11px;
+}
+.compact-progress .goal-track {
+    height: 4px;
+    margin: 6px 0px;
+}
+.compact-progress .goal-card>small {
+    font-size: 10px;
+}
+.compact-progress .goal-card-weight a {
+    font-size: 11px;
+}
+.weekly-history {
+    margin-top: 5px;
+    font-size: 11px;
+}
+.weekly-history>summary {
+    cursor: pointer;
+    min-height: 24px;
+    color: var(--primary);
+}
+.weekly-history[open] {
+    max-height: 42dvh;
+    overflow: auto;
+}
+@media (min-width: 1180px) and (min-height: 650px) {
+    #summary-dashboard {
+        gap: 12px;
+    }
+    .summary-exercises {
+        overflow: auto;
+    }
+    .summary-exercises ol {
+        margin: 0px;
+    }
+    body:has(#summary-dashboard) #navigation a.active {
+        background: linear-gradient(110deg, rgb(103, 86, 223), rgb(126, 98, 214));
+        color: rgb(255, 255, 255);
+    }
+    #summary-dashboard .panel {
+        box-shadow: rgba(0, 0, 0, 0.04) 0px 3px 14px;
+    }
+}
+@media (min-width: 1800px) and (min-height: 900px) {
+    .summary-workspace {
+        grid-template-columns: minmax(0px, 1fr) clamp(300px, 18vw, 420px);
+    }
+    #summary-dashboard .panel-head h2,
+    #summary-dashboard .panel-head h3 {
+        font-size: clamp(16px, 1vw, 21px);
+    }
+    .summary-training-fields label,
+    .summary-exercises>p {
+        font-size: 12px;
+    }
+    .summary-training-fields select {
+        font-size: 14px;
+        min-height: 40px;
+    }
+    .summary-exercises li {
+        padding: 8px 0px;
+        font-size: 14px;
+    }
+    .summary-exercises li>span:last-child {
+        font-size: 12px;
+    }
+    .summary-training-fields {
+        grid-template-columns: minmax(0px, 1fr) 200px;
+    }
+    #summary-tasks .row-body strong,
+    .summary-agenda .event-line strong,
+    #summary-dashboard .daily-habits .habit-check {
+        font-size: 14px;
+    }
+    #summary-tasks .row-body small,
+    .summary-agenda .event-line small {
+        font-size: 11px;
+    }
+    .summary-task-tabs button {
+        font-size: 12px;
+        min-height: 38px;
+    }
+    .nutrition-overview {
+        grid-template-columns: 160px minmax(0px, 1fr);
+        gap: 25px;
+    }
+    .nutrition-ring {
+        width: 160px;
+        height: 160px;
+    }
+    .nutrition-ring strong {
+        font-size: 36px;
+    }
+    .macro-meter>div:first-child,
+    .macro-meter strong,
+    .macro-meter small {
+        font-size: 13px;
+    }
+    .summary-training-actions .btn {
+        font-size: 13px;
+        min-height: 40px;
+    }
+    .bot-assistant #assistant-status,
+    .bot-assistant .assistant-state,
+    .bot-assistant .assistant-connection>summary,
+    .bot-assistant .assistant-suggestions button {
+        font-size: 12px;
+    }
+    .compact-progress .goal-card {
+        padding: 16px 20px;
+    }
+    .compact-progress .goal-top {
+        font-size: 13px;
+    }
+    .compact-progress .goal-value {
+        font-size: 28px;
+    }
+}
+@media (max-width: 1179px),
+(max-height: 649px) {
+    .summary-exercises li {
+        grid-template-columns: 12px minmax(0px, 1fr);
+    }
+    .summary-exercises li>span:last-child {
+        grid-column: 2;
+    }
+    .summary-exercises ol {
+        max-height: 240px;
+    }
+    .compact-progress .goal-value {
+        font-size: 23px;
+    }
+    .compact-progress .goal-card {
+        padding: 12px;
+    }
+}
+.compact-progress {
+    margin: 0px;
+}
+@media (min-width: 1180px) and (min-height: 650px) {
+    .summary-training .panel-head,
+    .summary-training-fields,
+    .summary-training-actions {
+        flex-shrink: 0;
+    }
+    .summary-exercises {
+        min-height: 0px;
+    }
+    .summary-exercises li {
+        padding: 4px 0px;
+    }
+    .compact-progress .goal-card {
+        display: grid;
+        grid-template-columns: minmax(0px, 1fr) auto;
+        gap: 3px 12px;
+        padding: 8px 14px;
+    }
+    .compact-progress .goal-top {
+        grid-column: 1 / -1;
+        min-height: 18px;
+    }
+    .compact-progress .goal-value {
+        grid-area: 2 / 1;
+        margin: 0px;
+        font-size: 23px;
+    }
+    .compact-progress .goal-track {
+        grid-area: 3 / 1 / auto / -1;
+        margin: 3px 0px;
+    }
+    .compact-progress .goal-card>small {
+        grid-area: 2 / 2;
+        margin: 0px;
+        align-self: center;
+    }
+    .compact-progress .goal-card-weight a {
+        grid-area: 2 / 2;
+        align-self: center;
+    }
+    .compact-progress .goal-card-weight>small {
+        grid-area: 3 / 1 / auto / -1;
+    }
+    .compact-progress .goal-card::after {
+        display: none;
+    }
+}
+@media (min-width: 1180px) and (min-height: 650px) {
+    #summary-training .panel-head {
+        margin-bottom: 8px;
+    }
+    #summary-training .training-week {
+        margin: 6px 0px;
+    }
+    #summary-training .summary-exercises>p {
+        margin: 0px 0px 4px;
+        line-height: 14px;
+    }
+    #summary-training .summary-exercises li {
+        padding: 2px 0px;
+        line-height: 16px;
+        gap: 0px 6px;
+    }
+    #summary-training .summary-training-actions {
+        margin-top: 6px;
+        padding-top: 6px;
+    }
+    #summary-tasks .mini-row {
+        padding: 7px 0px;
+    }
+    #summary-tasks .row-body strong {
+        line-height: 1.3;
+    }
+}

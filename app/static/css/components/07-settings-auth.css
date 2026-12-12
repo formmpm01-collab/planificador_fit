@@ -1,0 +1,275 @@
+.mobile-event-count {
+    display: none;
+}
+.calendar-event {
+    display: block;
+    border-top: 0px;
+    border-right: 0px;
+    border-bottom: 0px;
+    border-image: none;
+    border-left: 2px solid var(--violet);
+    background: color-mix(in srgb, var(--violet) 9%, var(--surface));
+    color: var(--violet);
+    width: 100%;
+    border-radius: 6px;
+    padding: 6px;
+    font-size: 10px;
+    margin-top: 5px;
+    text-align: left;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    overflow: hidden;
+}
+.sparkline {
+    width: 100%;
+    height: auto;
+    margin: 10px 0px;
+}
+.settings-layout {
+    display: grid;
+    grid-template-columns: 226px minmax(0px, 1fr);
+    gap: 26px;
+    align-items: start;
+}
+.settings-rail {
+    position: sticky;
+    top: 24px;
+}
+.settings-categories {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+.setting-category {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 13px 12px;
+    min-height: 74px;
+    text-align: left;
+    background: transparent;
+    border: 1px solid transparent;
+    border-radius: 15px;
+    color: var(--muted);
+    width: 100%;
+}
+.setting-category>span:last-child {
+    min-width: 0px;
+}
+.setting-category strong {
+    display: block;
+    font-size: 13px;
+    font-weight: 700;
+}
+.setting-category small {
+    display: block;
+    font-size: 10px;
+    margin-top: 4px;
+}
+.setting-category.active {
+    background: var(--surface);
+    border-color: var(--line);
+    box-shadow: var(--shadow);
+    color: var(--ink);
+}
+.setting-icon {
+    width: 38px;
+    height: 38px;
+    border-radius: 12px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: rgb(114, 80, 208);
+    background: rgb(236, 231, 255);
+    flex-shrink: 0;
+}
+.setting-icon .ui-icon {
+    width: 20px;
+    height: 20px;
+}
+.setting-category:nth-child(2) .setting-icon {
+    color: rgb(209, 88, 126);
+    background: rgb(255, 232, 239);
+}
+.setting-category:nth-child(3) .setting-icon {
+    color: rgb(33, 127, 158);
+    background: rgb(224, 244, 251);
+}
+.setting-category:nth-child(4) .setting-icon {
+    color: rgb(174, 114, 36);
+    background: rgb(255, 241, 220);
+}
+.settings-content {
+    min-width: 0px;
+}
+.settings-content>section {
+    display: grid;
+    gap: 22px;
+}
+.settings-content .panel {
+    box-shadow: none;
+}
+.settings-content .panel-head {
+    padding-bottom: 18px;
+    border-bottom: 1px solid var(--line);
+}
+.privacy-card {
+    padding: 20px 14px;
+    margin-top: 22px;
+    color: var(--muted);
+    font-size: 12px;
+    line-height: 1.7;
+}
+.privacy-card .ui-icon {
+    display: block;
+    margin-bottom: 12px;
+    color: var(--primary);
+}
+.privacy-card strong {
+    color: var(--ink);
+    display: block;
+    font-size: 12px;
+}
+.privacy-card p {
+    margin: 8px 0px 0px;
+    font-size: 11px;
+}
+.backup-grid form {
+    border: 1px solid var(--line);
+    background: var(--surface-alt);
+    border-radius: 15px;
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+}
+.backup-grid form .btn {
+    align-self: flex-start;
+    margin-top: auto !important;
+}
+.backup-grid form .form-control {
+    margin-bottom: 20px;
+}
+#data-result:not(:empty) {
+    padding: 14px;
+    border-radius: 12px;
+    margin: 18px 0px 0px;
+    background: var(--primary-soft);
+    color: var(--primary);
+}
+.application-panel>p {
+    font-size: 13px;
+    color: var(--muted);
+    line-height: 1.8;
+}
+#offline-save>.btn {
+    margin-right: 10px;
+    margin-bottom: 12px;
+}
+#auth-screen {
+    display: grid;
+    grid-template-columns: 1.05fr 1fr;
+    min-height: 100dvh;
+}
+.auth-story {
+    position: relative;
+    overflow: hidden;
+    background: radial-gradient(at 0% 0%, rgb(173, 128, 236) 0%, transparent 60%), linear-gradient(150deg, rgb(89, 72, 205), rgb(48, 39, 90));
+    color: rgb(255, 255, 255);
+    padding: 44px 56px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+}
+.auth-story .brand {
+    color: white;
+    z-index: 1;
+}
+.auth-story>div:not(.orbit) {
+    position: relative;
+    z-index: 1;
+}
+.auth-story .eyebrow {
+    color: rgb(221, 204, 255);
+    font-size: 11px;
+}
+.auth-story h1 {
+    font-size: clamp(38px, 4.1vw, 68px);
+    letter-spacing: -2.5px;
+    line-height: 1.12;
+    margin: 25px 0px;
+}
+.auth-story h1 em {
+    color: rgb(255, 198, 158);
+    font-style: normal;
+}
+.auth-story p {
+    color: rgb(221, 216, 245);
+    font-size: 15px;
+    line-height: 1.8;
+}
+.auth-foot {
+    font-size: 12px;
+    color: rgb(221, 213, 241);
+    position: relative;
+    z-index: 1;
+}
+.orbit {
+    position: absolute;
+    border: 1px solid rgba(255, 255, 255, 0.125);
+    border-radius: 50%;
+    height: 550px;
+    width: 550px;
+    bottom: -300px;
+    right: -150px;
+    pointer-events: none;
+}
+.orbit-two {
+    width: 420px;
+    height: 420px;
+    bottom: -225px;
+    right: -80px;
+}
+.auth-form-wrap {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 40px;
+    background: var(--surface);
+}
+.auth-form-inner {
+    width: 100%;
+    max-width: 380px;
+}
+.auth-form-inner h2 {
+    font-size: 30px;
+    letter-spacing: -0.9px;
+    margin: 12px 0px;
+}
+.auth-form-inner .form-control {
+    margin-bottom: 5px;
+}
+.auth-form-inner .btn[type="submit"] {
+    margin-top: 14px;
+    min-height: 48px;
+}
+.auth-switch {
+    margin: 25px 0px 4px;
+    font-size: 13px;
+    color: var(--muted);
+}
+.privacy-note {
+    border-top: 1px solid var(--line);
+    margin-top: 25px;
+    padding-top: 20px;
+    font-size: 11px;
+    color: var(--muted);
+}
+@media (min-width: 1500px) {
+    #main {
+        padding: 40px 48px;
+    }
+    .settings-layout {
+        gap: 40px;
+    }
+}

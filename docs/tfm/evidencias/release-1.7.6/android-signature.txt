@@ -1,0 +1,4 @@
+Signer #1 certificate DN: CN=FitLife private release
+Signer #1 certificate SHA-256 digest: 6d6c5c42c6b08fde7aba5506a050f6beccd5cf98efe750513133af7963b0dd6d
+Signer #1 certificate SHA-1 digest: 350b7713920f675a2105ca7ed5e90eb95e46a7be
+Signer #1 certificate MD5 digest: c813e9159da4a6a0e4f0f4d817d6b2e6

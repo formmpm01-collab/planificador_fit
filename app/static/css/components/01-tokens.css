@@ -1,0 +1,48 @@
+:root {
+    color-scheme: light;
+    --primary: #6152e7;
+    --primary-hover: #4d3cc9;
+    --primary-soft: #eeebff;
+    --canvas: #f5f6fc;
+    --surface: #ffffff;
+    --surface-alt: #f9faff;
+    --ink: #1c2440;
+    --muted: #64708b;
+    --line: #e2e6f2;
+    --navy: #141d36;
+    --blue: #3463e8;
+    --violet: #8350cf;
+    --coral: #d74e69;
+    --mint: #087e9b;
+    --amber: #a26208;
+    --sidebar: 232px;
+    --shadow: 0 5px 24px #1b2a5410;
+    --bs-primary: var(--primary);
+    --bs-body-color: var(--ink);
+    --bs-body-bg: var(--canvas);
+    --bs-body-font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+[data-bs-theme="dark"] {
+    color-scheme: dark;
+    --primary: #ab9cff;
+    --primary-hover: #c3b8ff;
+    --primary-soft: #2b2850;
+    --canvas: #0d1426;
+    --surface: #172138;
+    --surface-alt: #1c2741;
+    --ink: #f1f3ff;
+    --muted: #a7b4d0;
+    --line: #303d5b;
+    --blue: #91b0ff;
+    --violet: #c5a0ff;
+    --coral: #ff9ab1;
+    --mint: #6dd4ed;
+    --amber: #f5c474;
+    --shadow: 0 5px 24px #00000016;
+}
+* {
+    box-sizing: border-box;
+}
+[hidden] {
+    display: none !important;
+}

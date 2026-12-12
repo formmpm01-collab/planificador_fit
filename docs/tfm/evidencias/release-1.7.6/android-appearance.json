@@ -1,0 +1,227 @@
+{
+  "version": "1.7.6",
+  "actual_debug_webview": true,
+  "native_os_rotation": true,
+  "checks": [
+    {
+      "theme": "light",
+      "rotation": 0,
+      "route": "summary",
+      "viewport": {
+        "width": 411,
+        "height": 866
+      }
+    },
+    {
+      "theme": "light",
+      "rotation": 0,
+      "route": "nutrition",
+      "viewport": {
+        "width": 411,
+        "height": 866
+      }
+    },
+    {
+      "theme": "light",
+      "rotation": 0,
+      "route": "tasks",
+      "viewport": {
+        "width": 411,
+        "height": 866
+      }
+    },
+    {
+      "theme": "light",
+      "rotation": 0,
+      "route": "shopping",
+      "viewport": {
+        "width": 411,
+        "height": 866
+      }
+    },
+    {
+      "theme": "light",
+      "rotation": 0,
+      "route": "calendar",
+      "viewport": {
+        "width": 411,
+        "height": 866
+      }
+    },
+    {
+      "theme": "light",
+      "rotation": 0,
+      "route": "settings",
+      "viewport": {
+        "width": 411,
+        "height": 866
+      }
+    },
+    {
+      "theme": "dark",
+      "rotation": 0,
+      "route": "summary",
+      "viewport": {
+        "width": 411,
+        "height": 866
+      }
+    },
+    {
+      "theme": "dark",
+      "rotation": 0,
+      "route": "nutrition",
+      "viewport": {
+        "width": 411,
+        "height": 866
+      }
+    },
+    {
+      "theme": "dark",
+      "rotation": 0,
+      "route": "tasks",
+      "viewport": {
+        "width": 411,
+        "height": 866
+      }
+    },
+    {
+      "theme": "dark",
+      "rotation": 0,
+      "route": "shopping",
+      "viewport": {
+        "width": 411,
+        "height": 866
+      }
+    },
+    {
+      "theme": "dark",
+      "rotation": 0,
+      "route": "calendar",
+      "viewport": {
+        "width": 411,
+        "height": 866
+      }
+    },
+    {
+      "theme": "dark",
+      "rotation": 0,
+      "route": "settings",
+      "viewport": {
+        "width": 411,
+        "height": 866
+      }
+    },
+    {
+      "theme": "light",
+      "rotation": 1,
+      "route": "summary",
+      "viewport": {
+        "width": 914,
+        "height": 363
+      }
+    },
+    {
+      "theme": "light",
+      "rotation": 1,
+      "route": "nutrition",
+      "viewport": {
+        "width": 914,
+        "height": 363
+      }
+    },
+    {
+      "theme": "light",
+      "rotation": 1,
+      "route": "tasks",
+      "viewport": {
+        "width": 914,
+        "height": 363
+      }
+    },
+    {
+      "theme": "light",
+      "rotation": 1,
+      "route": "shopping",
+      "viewport": {
+        "width": 914,
+        "height": 363
+      }
+    },
+    {
+      "theme": "light",
+      "rotation": 1,
+      "route": "calendar",
+      "viewport": {
+        "width": 914,
+        "height": 363
+      }
+    },
+    {
+      "theme": "light",
+      "rotation": 1,
+      "route": "settings",
+      "viewport": {
+        "width": 914,
+        "height": 363
+      }
+    },
+    {
+      "theme": "dark",
+      "rotation": 1,
+      "route": "summary",
+      "viewport": {
+        "width": 914,
+        "height": 363
+      }
+    },
+    {
+      "theme": "dark",
+      "rotation": 1,
+      "route": "nutrition",
+      "viewport": {
+        "width": 914,
+        "height": 363
+      }
+    },
+    {
+      "theme": "dark",
+      "rotation": 1,
+      "route": "tasks",
+      "viewport": {
+        "width": 914,
+        "height": 363
+      }
+    },
+    {
+      "theme": "dark",
+      "rotation": 1,
+      "route": "shopping",
+      "viewport": {
+        "width": 914,
+        "height": 363
+      }
+    },
+    {
+      "theme": "dark",
+      "rotation": 1,
+      "route": "calendar",
+      "viewport": {
+        "width": 914,
+        "height": 363
+      }
+    },
+    {
+      "theme": "dark",
+      "rotation": 1,
+      "route": "settings",
+      "viewport": {
+        "width": 914,
+        "height": 363
+      }
+    }
+  ],
+  "orientation_preferences_restored": true,
+  "synthetic_account_cleaned_up": true,
+  "physical_device": false,
+  "apk_sha256": "1e0c035ccab418ee3eaa56ffba944dc47165b55d4c253e44c9b7524d81202b79"
+}

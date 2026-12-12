@@ -1,0 +1,364 @@
+FFFFFFFFFFFFFFFF                                                         [100%]
+=================================== FAILURES ===================================
+_ test_calendar_security_rejects_unbounded_or_nonadvancing_recurrences[FREQ=DAILY;INTERVAL=0] _
+
+rule = 'FREQ=DAILY;INTERVAL=0'
+
+    @pytest.mark.parametrize('rule', [
+        'FREQ=DAILY;INTERVAL=0', 'FREQ=DAILY;INTERVAL=-1',
+        'FREQ=DAILY;INTERVAL=999999999', 'FREQ=DAILY;COUNT=0',
+        'FREQ=DAILY;BYSECOND=0,30', 'FREQ=DAILY;BYHOUR=10',
+        'FREQ=DAILY;BYMINUTE=30', 'FREQ=DAILY;INTERVAL=1;INTERVAL=0',
+    ])
+    def test_calendar_security_rejects_unbounded_or_nonadvancing_recurrences(rule):
+>       with pytest.raises(ValidationError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ValidationError
+
+tests/test_security_remediation.py:29: Failed
+_ test_calendar_security_rejects_unbounded_or_nonadvancing_recurrences[FREQ=DAILY;INTERVAL=-1] _
+
+rule = 'FREQ=DAILY;INTERVAL=-1'
+
+    @pytest.mark.parametrize('rule', [
+        'FREQ=DAILY;INTERVAL=0', 'FREQ=DAILY;INTERVAL=-1',
+        'FREQ=DAILY;INTERVAL=999999999', 'FREQ=DAILY;COUNT=0',
+        'FREQ=DAILY;BYSECOND=0,30', 'FREQ=DAILY;BYHOUR=10',
+        'FREQ=DAILY;BYMINUTE=30', 'FREQ=DAILY;INTERVAL=1;INTERVAL=0',
+    ])
+    def test_calendar_security_rejects_unbounded_or_nonadvancing_recurrences(rule):
+>       with pytest.raises(ValidationError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ValidationError
+
+tests/test_security_remediation.py:29: Failed
+_ test_calendar_security_rejects_unbounded_or_nonadvancing_recurrences[FREQ=DAILY;INTERVAL=999999999] _
+
+rule = 'FREQ=DAILY;INTERVAL=999999999'
+
+    @pytest.mark.parametrize('rule', [
+        'FREQ=DAILY;INTERVAL=0', 'FREQ=DAILY;INTERVAL=-1',
+        'FREQ=DAILY;INTERVAL=999999999', 'FREQ=DAILY;COUNT=0',
+        'FREQ=DAILY;BYSECOND=0,30', 'FREQ=DAILY;BYHOUR=10',
+        'FREQ=DAILY;BYMINUTE=30', 'FREQ=DAILY;INTERVAL=1;INTERVAL=0',
+    ])
+    def test_calendar_security_rejects_unbounded_or_nonadvancing_recurrences(rule):
+>       with pytest.raises(ValidationError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ValidationError
+
+tests/test_security_remediation.py:29: Failed
+_ test_calendar_security_rejects_unbounded_or_nonadvancing_recurrences[FREQ=DAILY;COUNT=0] _
+
+rule = 'FREQ=DAILY;COUNT=0'
+
+    @pytest.mark.parametrize('rule', [
+        'FREQ=DAILY;INTERVAL=0', 'FREQ=DAILY;INTERVAL=-1',
+        'FREQ=DAILY;INTERVAL=999999999', 'FREQ=DAILY;COUNT=0',
+        'FREQ=DAILY;BYSECOND=0,30', 'FREQ=DAILY;BYHOUR=10',
+        'FREQ=DAILY;BYMINUTE=30', 'FREQ=DAILY;INTERVAL=1;INTERVAL=0',
+    ])
+    def test_calendar_security_rejects_unbounded_or_nonadvancing_recurrences(rule):
+>       with pytest.raises(ValidationError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ValidationError
+
+tests/test_security_remediation.py:29: Failed
+_ test_calendar_security_rejects_unbounded_or_nonadvancing_recurrences[FREQ=DAILY;BYSECOND=0,30] _
+
+rule = 'FREQ=DAILY;BYSECOND=0,30'
+
+    @pytest.mark.parametrize('rule', [
+        'FREQ=DAILY;INTERVAL=0', 'FREQ=DAILY;INTERVAL=-1',
+        'FREQ=DAILY;INTERVAL=999999999', 'FREQ=DAILY;COUNT=0',
+        'FREQ=DAILY;BYSECOND=0,30', 'FREQ=DAILY;BYHOUR=10',
+        'FREQ=DAILY;BYMINUTE=30', 'FREQ=DAILY;INTERVAL=1;INTERVAL=0',
+    ])
+    def test_calendar_security_rejects_unbounded_or_nonadvancing_recurrences(rule):
+>       with pytest.raises(ValidationError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ValidationError
+
+tests/test_security_remediation.py:29: Failed
+_ test_calendar_security_rejects_unbounded_or_nonadvancing_recurrences[FREQ=DAILY;BYHOUR=10] _
+
+rule = 'FREQ=DAILY;BYHOUR=10'
+
+    @pytest.mark.parametrize('rule', [
+        'FREQ=DAILY;INTERVAL=0', 'FREQ=DAILY;INTERVAL=-1',
+        'FREQ=DAILY;INTERVAL=999999999', 'FREQ=DAILY;COUNT=0',
+        'FREQ=DAILY;BYSECOND=0,30', 'FREQ=DAILY;BYHOUR=10',
+        'FREQ=DAILY;BYMINUTE=30', 'FREQ=DAILY;INTERVAL=1;INTERVAL=0',
+    ])
+    def test_calendar_security_rejects_unbounded_or_nonadvancing_recurrences(rule):
+>       with pytest.raises(ValidationError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ValidationError
+
+tests/test_security_remediation.py:29: Failed
+_ test_calendar_security_rejects_unbounded_or_nonadvancing_recurrences[FREQ=DAILY;BYMINUTE=30] _
+
+rule = 'FREQ=DAILY;BYMINUTE=30'
+
+    @pytest.mark.parametrize('rule', [
+        'FREQ=DAILY;INTERVAL=0', 'FREQ=DAILY;INTERVAL=-1',
+        'FREQ=DAILY;INTERVAL=999999999', 'FREQ=DAILY;COUNT=0',
+        'FREQ=DAILY;BYSECOND=0,30', 'FREQ=DAILY;BYHOUR=10',
+        'FREQ=DAILY;BYMINUTE=30', 'FREQ=DAILY;INTERVAL=1;INTERVAL=0',
+    ])
+    def test_calendar_security_rejects_unbounded_or_nonadvancing_recurrences(rule):
+>       with pytest.raises(ValidationError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ValidationError
+
+tests/test_security_remediation.py:29: Failed
+_ test_calendar_security_rejects_unbounded_or_nonadvancing_recurrences[FREQ=DAILY;INTERVAL=1;INTERVAL=0] _
+
+rule = 'FREQ=DAILY;INTERVAL=1;INTERVAL=0'
+
+    @pytest.mark.parametrize('rule', [
+        'FREQ=DAILY;INTERVAL=0', 'FREQ=DAILY;INTERVAL=-1',
+        'FREQ=DAILY;INTERVAL=999999999', 'FREQ=DAILY;COUNT=0',
+        'FREQ=DAILY;BYSECOND=0,30', 'FREQ=DAILY;BYHOUR=10',
+        'FREQ=DAILY;BYMINUTE=30', 'FREQ=DAILY;INTERVAL=1;INTERVAL=0',
+    ])
+    def test_calendar_security_rejects_unbounded_or_nonadvancing_recurrences(rule):
+>       with pytest.raises(ValidationError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ValidationError
+
+tests/test_security_remediation.py:29: Failed
+___________ test_password_change_invalidates_preexisting_reset_links ___________
+
+client = <starlette.testclient.TestClient object at 0x10d413230>
+users = [{'user': {'id': '73b9569f-c597-4ee3-8dbe-2d1c4955b996', 'email': 'user0@example.com', 'name': 'Persona 0', 'timezone'...xMDEsImV4cCI6MTc5NzA2OTAwMSwiaXNzIjoiZml0bGlmZSIsImF1ZCI6ImZpdGxpZmUifQ.O_Eop19RGn7B82Nxia0_HnXDS78m17A5T9lZ9_kErJk'}}]
+
+    def test_password_change_invalidates_preexisting_reset_links(client, users):
+        token = client.post('/api/auth/password-reset/request', json={'email':'user0@example.com'}).json()['reset_token']
+        result = client.post('/api/auth/password/change', headers=users[0]['headers'],
+                             json={'current_password':'strong-test-password','new_password':'new-secure-password'})
+        assert result.status_code == 204
+>       assert client.post('/api/auth/password-reset/confirm',
+                           json={'token':token,'password':'unwanted-replacement'}).status_code == 401
+E       AssertionError: assert 204 == 401
+E        +  where 204 = <Response [204 No Content]>.status_code
+E        +    where <Response [204 No Content]> = post('/api/auth/password-reset/confirm', json={'token': 'WBlWMhMiMtqm85-V8-4JEdhrjwGuj1EczEdA8O1tpsR0xWNfgAMO_7W5LbBFpa-g', 'password': 'unwanted-replacement'})
+E        +      where post = <starlette.testclient.TestClient object at 0x10d413230>.post
+
+tests/test_security_remediation.py:39: AssertionError
+---------------------------- Captured stderr setup -----------------------------
+{"event": "http_request", "request_id": "39a42f9a-d562-4e61-8047-55bfcb6d854b", "method": "POST", "route": "/api/auth/register", "status": 201, "duration_ms": 38.416, "slow": false}
+HTTP Request: POST http://testserver/api/auth/register "HTTP/1.1 201 Created"
+{"event": "http_transfer", "outcome": "completed", "status": 201, "request_id": "39a42f9a-d562-4e61-8047-55bfcb6d854b", "duration_ms": 39.244}
+{"event": "http_request", "request_id": "0722bde4-251c-40b6-b3e6-1f440a83268c", "method": "POST", "route": "/api/auth/register", "status": 201, "duration_ms": 28.931, "slow": false}
+HTTP Request: POST http://testserver/api/auth/register "HTTP/1.1 201 Created"
+{"event": "http_transfer", "outcome": "completed", "status": 201, "request_id": "0722bde4-251c-40b6-b3e6-1f440a83268c", "duration_ms": 29.556}
+{"event": "http_request", "request_id": "f8819df7-fafc-4068-b31e-8f05f71d5c25", "method": "POST", "route": "/api/auth/register", "status": 201, "duration_ms": 29.226, "slow": false}
+HTTP Request: POST http://testserver/api/auth/register "HTTP/1.1 201 Created"
+{"event": "http_transfer", "outcome": "completed", "status": 201, "request_id": "f8819df7-fafc-4068-b31e-8f05f71d5c25", "duration_ms": 29.855}
+------------------------------ Captured log setup ------------------------------
+INFO     fitlife:http_policy.py:76 {"event": "http_request", "request_id": "39a42f9a-d562-4e61-8047-55bfcb6d854b", "method": "POST", "route": "/api/auth/register", "status": 201, "duration_ms": 38.416, "slow": false}
+INFO     httpx2:_client.py:1085 HTTP Request: POST http://testserver/api/auth/register "HTTP/1.1 201 Created"
+INFO     fitlife.transport:observability.py:59 {"event": "http_transfer", "outcome": "completed", "status": 201, "request_id": "39a42f9a-d562-4e61-8047-55bfcb6d854b", "duration_ms": 39.244}
+INFO     fitlife:http_policy.py:76 {"event": "http_request", "request_id": "0722bde4-251c-40b6-b3e6-1f440a83268c", "method": "POST", "route": "/api/auth/register", "status": 201, "duration_ms": 28.931, "slow": false}
+INFO     httpx2:_client.py:1085 HTTP Request: POST http://testserver/api/auth/register "HTTP/1.1 201 Created"
+INFO     fitlife.transport:observability.py:59 {"event": "http_transfer", "outcome": "completed", "status": 201, "request_id": "0722bde4-251c-40b6-b3e6-1f440a83268c", "duration_ms": 29.556}
+INFO     fitlife:http_policy.py:76 {"event": "http_request", "request_id": "f8819df7-fafc-4068-b31e-8f05f71d5c25", "method": "POST", "route": "/api/auth/register", "status": 201, "duration_ms": 29.226, "slow": false}
+INFO     httpx2:_client.py:1085 HTTP Request: POST http://testserver/api/auth/register "HTTP/1.1 201 Created"
+INFO     fitlife.transport:observability.py:59 {"event": "http_transfer", "outcome": "completed", "status": 201, "request_id": "f8819df7-fafc-4068-b31e-8f05f71d5c25", "duration_ms": 29.855}
+----------------------------- Captured stderr call -----------------------------
+{"event": "http_request", "request_id": "c421055e-e0c4-42b9-9fd4-fddd9b95862b", "method": "POST", "route": "/api/auth/password-reset/request", "status": 202, "duration_ms": 3.63, "slow": false}
+HTTP Request: POST http://testserver/api/auth/password-reset/request "HTTP/1.1 202 Accepted"
+{"event": "http_transfer", "outcome": "completed", "status": 202, "request_id": "c421055e-e0c4-42b9-9fd4-fddd9b95862b", "duration_ms": 4.114}
+{"event": "http_request", "request_id": "49a899c7-d572-409b-8045-d22e4a22f943", "method": "POST", "route": "/api/auth/password/change", "status": 204, "duration_ms": 62.074, "slow": false}
+HTTP Request: POST http://testserver/api/auth/password/change "HTTP/1.1 204 No Content"
+{"event": "http_transfer", "outcome": "completed", "status": 204, "request_id": "49a899c7-d572-409b-8045-d22e4a22f943", "duration_ms": 62.589}
+{"event": "http_request", "request_id": "94daec46-e81f-472e-a388-9f82fe40fddc", "method": "POST", "route": "/api/auth/password-reset/confirm", "status": 204, "duration_ms": 33.852, "slow": false}
+HTTP Request: POST http://testserver/api/auth/password-reset/confirm "HTTP/1.1 204 No Content"
+{"event": "http_transfer", "outcome": "completed", "status": 204, "request_id": "94daec46-e81f-472e-a388-9f82fe40fddc", "duration_ms": 34.463}
+------------------------------ Captured log call -------------------------------
+INFO     fitlife:http_policy.py:76 {"event": "http_request", "request_id": "c421055e-e0c4-42b9-9fd4-fddd9b95862b", "method": "POST", "route": "/api/auth/password-reset/request", "status": 202, "duration_ms": 3.63, "slow": false}
+INFO     httpx2:_client.py:1085 HTTP Request: POST http://testserver/api/auth/password-reset/request "HTTP/1.1 202 Accepted"
+INFO     fitlife.transport:observability.py:59 {"event": "http_transfer", "outcome": "completed", "status": 202, "request_id": "c421055e-e0c4-42b9-9fd4-fddd9b95862b", "duration_ms": 4.114}
+INFO     fitlife:http_policy.py:76 {"event": "http_request", "request_id": "49a899c7-d572-409b-8045-d22e4a22f943", "method": "POST", "route": "/api/auth/password/change", "status": 204, "duration_ms": 62.074, "slow": false}
+INFO     httpx2:_client.py:1085 HTTP Request: POST http://testserver/api/auth/password/change "HTTP/1.1 204 No Content"
+INFO     fitlife.transport:observability.py:59 {"event": "http_transfer", "outcome": "completed", "status": 204, "request_id": "49a899c7-d572-409b-8045-d22e4a22f943", "duration_ms": 62.589}
+INFO     fitlife:http_policy.py:76 {"event": "http_request", "request_id": "94daec46-e81f-472e-a388-9f82fe40fddc", "method": "POST", "route": "/api/auth/password-reset/confirm", "status": 204, "duration_ms": 33.852, "slow": false}
+INFO     httpx2:_client.py:1085 HTTP Request: POST http://testserver/api/auth/password-reset/confirm "HTTP/1.1 204 No Content"
+INFO     fitlife.transport:observability.py:59 {"event": "http_transfer", "outcome": "completed", "status": 204, "request_id": "94daec46-e81f-472e-a388-9f82fe40fddc", "duration_ms": 34.463}
+_______ test_password_security_preserves_spaces_in_all_credential_flows ________
+
+client = <starlette.testclient.TestClient object at 0x10d47b110>
+
+    def test_password_security_preserves_spaces_in_all_credential_flows(client):
+        original, changed = '  meaningful-spaces-2026  ', '  another-password-2026  '
+        registered = client.post('/api/auth/register',json={'email':'spaces@example.com','name':'Spaces','password':original})
+        assert registered.status_code == 201
+>       assert client.post('/api/auth/login',json={'email':'spaces@example.com','password':original.strip()}).status_code == 401
+E       AssertionError: assert 200 == 401
+E        +  where 200 = <Response [200 OK]>.status_code
+E        +    where <Response [200 OK]> = post('/api/auth/login', json={'email': 'spaces@example.com', 'password': 'meaningful-spaces-2026'})
+E        +      where post = <starlette.testclient.TestClient object at 0x10d47b110>.post
+
+tests/test_security_remediation.py:47: AssertionError
+----------------------------- Captured stderr call -----------------------------
+{"event": "http_request", "request_id": "8678a4c0-a9bb-4056-add3-c4c5c0d136cf", "method": "POST", "route": "/api/auth/register", "status": 201, "duration_ms": 36.767, "slow": false}
+HTTP Request: POST http://testserver/api/auth/register "HTTP/1.1 201 Created"
+{"event": "http_transfer", "outcome": "completed", "status": 201, "request_id": "8678a4c0-a9bb-4056-add3-c4c5c0d136cf", "duration_ms": 37.661}
+{"event": "http_request", "request_id": "9f9cd5a4-b15c-4b4c-b7c9-7c0d244e3643", "method": "POST", "route": "/api/auth/login", "status": 200, "duration_ms": 38.543, "slow": false}
+HTTP Request: POST http://testserver/api/auth/login "HTTP/1.1 200 OK"
+{"event": "http_transfer", "outcome": "completed", "status": 200, "request_id": "9f9cd5a4-b15c-4b4c-b7c9-7c0d244e3643", "duration_ms": 39.407}
+------------------------------ Captured log call -------------------------------
+INFO     fitlife:http_policy.py:76 {"event": "http_request", "request_id": "8678a4c0-a9bb-4056-add3-c4c5c0d136cf", "method": "POST", "route": "/api/auth/register", "status": 201, "duration_ms": 36.767, "slow": false}
+INFO     httpx2:_client.py:1085 HTTP Request: POST http://testserver/api/auth/register "HTTP/1.1 201 Created"
+INFO     fitlife.transport:observability.py:59 {"event": "http_transfer", "outcome": "completed", "status": 201, "request_id": "8678a4c0-a9bb-4056-add3-c4c5c0d136cf", "duration_ms": 37.661}
+INFO     fitlife:http_policy.py:76 {"event": "http_request", "request_id": "9f9cd5a4-b15c-4b4c-b7c9-7c0d244e3643", "method": "POST", "route": "/api/auth/login", "status": 200, "duration_ms": 38.543, "slow": false}
+INFO     httpx2:_client.py:1085 HTTP Request: POST http://testserver/api/auth/login "HTTP/1.1 200 OK"
+INFO     fitlife.transport:observability.py:59 {"event": "http_transfer", "outcome": "completed", "status": 200, "request_id": "9f9cd5a4-b15c-4b4c-b7c9-7c0d244e3643", "duration_ms": 39.407}
+______________ test_security_configuration_fails_closed[change0] _______________
+
+change = {'app_env': 'prodution'}
+
+    @pytest.mark.parametrize('change', [
+        {'app_env':'prodution'}, {'encryption_key':'not-a-fernet-key'},
+        {'public_url':'https://'}, {'public_url':'https://user:pass@fitlife.example'},
+        {'public_url':'https://fitlife.example/path'},
+    ])
+    def test_security_configuration_fails_closed(change):
+        values = dict(app_env='production',database_url='postgresql://qa@localhost/qa',
+                      secret_key='s'*40,encryption_key=Fernet.generate_key().decode(),
+                      cookie_secure=True,public_url='https://fitlife.example')
+>       with pytest.raises(ValidationError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ValidationError
+
+tests/test_security_remediation.py:68: Failed
+______________ test_security_configuration_fails_closed[change1] _______________
+
+change = {'encryption_key': 'not-a-fernet-key'}
+
+    @pytest.mark.parametrize('change', [
+        {'app_env':'prodution'}, {'encryption_key':'not-a-fernet-key'},
+        {'public_url':'https://'}, {'public_url':'https://user:pass@fitlife.example'},
+        {'public_url':'https://fitlife.example/path'},
+    ])
+    def test_security_configuration_fails_closed(change):
+        values = dict(app_env='production',database_url='postgresql://qa@localhost/qa',
+                      secret_key='s'*40,encryption_key=Fernet.generate_key().decode(),
+                      cookie_secure=True,public_url='https://fitlife.example')
+>       with pytest.raises(ValidationError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ValidationError
+
+tests/test_security_remediation.py:68: Failed
+______________ test_security_configuration_fails_closed[change2] _______________
+
+change = {'public_url': 'https://'}
+
+    @pytest.mark.parametrize('change', [
+        {'app_env':'prodution'}, {'encryption_key':'not-a-fernet-key'},
+        {'public_url':'https://'}, {'public_url':'https://user:pass@fitlife.example'},
+        {'public_url':'https://fitlife.example/path'},
+    ])
+    def test_security_configuration_fails_closed(change):
+        values = dict(app_env='production',database_url='postgresql://qa@localhost/qa',
+                      secret_key='s'*40,encryption_key=Fernet.generate_key().decode(),
+                      cookie_secure=True,public_url='https://fitlife.example')
+>       with pytest.raises(ValidationError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ValidationError
+
+tests/test_security_remediation.py:68: Failed
+______________ test_security_configuration_fails_closed[change3] _______________
+
+change = {'public_url': 'https://user:pass@fitlife.example'}
+
+    @pytest.mark.parametrize('change', [
+        {'app_env':'prodution'}, {'encryption_key':'not-a-fernet-key'},
+        {'public_url':'https://'}, {'public_url':'https://user:pass@fitlife.example'},
+        {'public_url':'https://fitlife.example/path'},
+    ])
+    def test_security_configuration_fails_closed(change):
+        values = dict(app_env='production',database_url='postgresql://qa@localhost/qa',
+                      secret_key='s'*40,encryption_key=Fernet.generate_key().decode(),
+                      cookie_secure=True,public_url='https://fitlife.example')
+>       with pytest.raises(ValidationError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ValidationError
+
+tests/test_security_remediation.py:68: Failed
+______________ test_security_configuration_fails_closed[change4] _______________
+
+change = {'public_url': 'https://fitlife.example/path'}
+
+    @pytest.mark.parametrize('change', [
+        {'app_env':'prodution'}, {'encryption_key':'not-a-fernet-key'},
+        {'public_url':'https://'}, {'public_url':'https://user:pass@fitlife.example'},
+        {'public_url':'https://fitlife.example/path'},
+    ])
+    def test_security_configuration_fails_closed(change):
+        values = dict(app_env='production',database_url='postgresql://qa@localhost/qa',
+                      secret_key='s'*40,encryption_key=Fernet.generate_key().decode(),
+                      cookie_secure=True,public_url='https://fitlife.example')
+>       with pytest.raises(ValidationError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ValidationError
+
+tests/test_security_remediation.py:68: Failed
+_____________ test_reset_security_consumption_is_atomic_on_sqlite ______________
+
+tmp_path = PosixPath('/private/var/folders/yj/hnfn6sw50hvf5hbzll2h6ky80000gn/T/pytest-of-manuelperladomaldonado/pytest-97/test_reset_security_consumptio0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x10d49a210>
+
+    def test_reset_security_consumption_is_atomic_on_sqlite(tmp_path, monkeypatch):
+        engine = create_engine('sqlite:///'+str(tmp_path/'concurrent.db'),connect_args={'check_same_thread':False,'timeout':10})
+        Base.metadata.create_all(engine)
+        barrier = threading.Barrier(2)
+        class RacingSession(__import__('sqlalchemy.orm',fromlist=['Session']).Session):
+            def scalar(self, statement, *args, **kwargs):
+                value = super().scalar(statement,*args,**kwargs)
+                if getattr(statement,'column_descriptions',[]) and statement.column_descriptions[0].get('entity') is m.PasswordReset:
+                    barrier.wait(timeout=10)
+                return value
+        factory = sessionmaker(engine,class_=RacingSession,expire_on_commit=False)
+        raw = 'isolated-security-reset-token-1234567890'
+        with factory() as db:
+            user = m.User(name='QA',email='qa@example.com',password_hash=hasher.hash('initial-password'))
+            db.add(user);db.flush()
+            db.add(m.PasswordReset(user_id=user.id,token_hash=digest(raw),expires_at=now()+timedelta(minutes=30)))
+            db.commit()
+        def attempt(index):
+            with factory() as db:
+                try:
+                    auth.confirm_password_reset(auth.PasswordResetConfirm(token=raw,password=f'replacement-password-{index}'),db)
+                    return 'accepted'
+                except DomainError as exc:
+                    return exc.status
+        try:
+            with ThreadPoolExecutor(max_workers=2) as pool:
+                results = list(pool.map(attempt,[1,2]))
+>           assert sorted(results,key=str)==[401,'accepted']
+E           AssertionError: assert ['accepted', 'accepted'] == [401, 'accepted']
+E             
+E             At index 0 diff: 'accepted' != 401
+E             Use -v to get more diff
+
+tests/test_security_remediation.py:99: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_security_remediation.py::test_calendar_security_rejects_unbounded_or_nonadvancing_recurrences[FREQ=DAILY;INTERVAL=0]
+FAILED tests/test_security_remediation.py::test_calendar_security_rejects_unbounded_or_nonadvancing_recurrences[FREQ=DAILY;INTERVAL=-1]
+FAILED tests/test_security_remediation.py::test_calendar_security_rejects_unbounded_or_nonadvancing_recurrences[FREQ=DAILY;INTERVAL=999999999]
+FAILED tests/test_security_remediation.py::test_calendar_security_rejects_unbounded_or_nonadvancing_recurrences[FREQ=DAILY;COUNT=0]
+FAILED tests/test_security_remediation.py::test_calendar_security_rejects_unbounded_or_nonadvancing_recurrences[FREQ=DAILY;BYSECOND=0,30]
+FAILED tests/test_security_remediation.py::test_calendar_security_rejects_unbounded_or_nonadvancing_recurrences[FREQ=DAILY;BYHOUR=10]
+FAILED tests/test_security_remediation.py::test_calendar_security_rejects_unbounded_or_nonadvancing_recurrences[FREQ=DAILY;BYMINUTE=30]
+FAILED tests/test_security_remediation.py::test_calendar_security_rejects_unbounded_or_nonadvancing_recurrences[FREQ=DAILY;INTERVAL=1;INTERVAL=0]
+FAILED tests/test_security_remediation.py::test_password_change_invalidates_preexisting_reset_links
+FAILED tests/test_security_remediation.py::test_password_security_preserves_spaces_in_all_credential_flows
+FAILED tests/test_security_remediation.py::test_security_configuration_fails_closed[change0]
+FAILED tests/test_security_remediation.py::test_security_configuration_fails_closed[change1]
+FAILED tests/test_security_remediation.py::test_security_configuration_fails_closed[change2]
+FAILED tests/test_security_remediation.py::test_security_configuration_fails_closed[change3]
+FAILED tests/test_security_remediation.py::test_security_configuration_fails_closed[change4]
+FAILED tests/test_security_remediation.py::test_reset_security_consumption_is_atomic_on_sqlite
+16 failed in 0.82s

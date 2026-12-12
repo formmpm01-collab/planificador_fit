@@ -1,0 +1,397 @@
+.task-board-intro h2 {
+    font-size: 22px;
+    margin: 0px 0px 8px;
+}
+.task-board-intro p {
+    color: var(--muted);
+    font-size: 13px;
+    max-width: 680px;
+    margin: 0px;
+    line-height: 1.7;
+}
+.task-board-badge {
+    color: var(--primary);
+    background: var(--primary-soft);
+    border-radius: 10px;
+    padding: 9px 12px;
+    font-size: 12px;
+}
+.task-board {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0px, 1fr));
+    gap: 18px;
+    align-items: start;
+    margin-top: 18px;
+}
+.task-column {
+    min-width: 0;
+    background: var(--surface-alt);
+    border: 1px solid var(--line);
+    border-top: 4px solid var(--muted);
+    border-radius: 16px;
+    padding: 14px;
+    transition: background .15s, box-shadow .15s;
+}
+.task-column[data-task-column="in_progress"] {
+    border-top-color: var(--blue);
+}
+.task-column[data-task-column="done"] {
+    border-top-color: var(--violet);
+}
+.task-column-head {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 38px;
+    margin-bottom: 14px;
+}
+.task-column-head h2 {
+    font-size: 14px;
+    margin: 0px;
+}
+.task-status-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--muted);
+    flex-shrink: 0;
+}
+[data-task-column="in_progress"] .task-status-dot {
+    background: var(--blue);
+}
+[data-task-column="done"] .task-status-dot {
+    background: var(--violet);
+}
+.task-column-count {
+    background: var(--surface);
+    color: var(--muted);
+    border: 1px solid var(--line);
+    border-radius: 7px;
+    min-width: 24px;
+    padding: 2px 6px;
+    text-align: center;
+    font-size: 12px;
+}
+.task-column-add {
+    margin-left: auto;
+    min-width: 32px;
+    min-height: 32px;
+    border: 0px;
+    background: transparent;
+    color: var(--muted);
+    border-radius: 7px;
+    font-size: 20px;
+}
+.task-column-add:hover {
+    background: var(--primary-soft);
+    color: var(--primary);
+}
+.task-column-list {
+    display: grid;
+    gap: 12px;
+    min-height: 220px;
+    align-content: start;
+}
+.task-card {
+    min-width: 0px;
+    padding: 16px;
+    box-shadow: rgba(24, 32, 64, 0.03) 0px 3px 12px;
+    border-left: 3px solid var(--amber);
+    cursor: grab;
+}
+.task-card.priority-high {
+    border-left-color: var(--coral);
+}
+.task-card.priority-low {
+    border-left-color: var(--blue);
+}
+.task-card.is-dragging {
+    opacity: 0.4;
+}
+.task-card-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+}
+.task-card-top small {
+    color: var(--muted);
+    font-size: 10px;
+    letter-spacing: 0.7px;
+}
+.task-drag-handle {
+    border: 1px solid var(--line);
+    background: var(--surface-alt);
+    color: var(--muted);
+    width: 34px;
+    height: 34px;
+    border-radius: 8px;
+    font-size: 24px;
+    line-height: 1;
+    cursor: grab;
+    touch-action: none;
+}
+.record-card.task-card h3 {
+    font-size: 15px;
+    line-height: 1.6;
+    margin: 12px 0px;
+}
+.task-card .task-excerpt {
+    font-size: 12px;
+    color: var(--muted);
+    margin-bottom: 12px;
+}
+.task-card .task-due {
+    font-size: 11px;
+    color: var(--muted);
+    margin-bottom: 12px;
+}
+.task-card .task-due.overdue {
+    color: var(--coral);
+    font-weight: 650;
+}
+.task-card-fields {
+    display: grid;
+    grid-template-columns: minmax(0px, 0.9fr) minmax(0px, 1.2fr);
+    gap: 8px;
+}
+.task-card-fields>div {
+    min-width: 0px;
+}
+.task-card-fields label {
+    display: block;
+    font-size: 10px;
+    color: var(--muted);
+    margin-bottom: 6px;
+}
+.task-card-fields .form-select {
+    font-size: 12px;
+    min-height: 38px;
+    padding: 8px 22px 8px 8px;
+    background-position: right 5px center;
+    background-size: 11px auto;
+    width: 100%;
+}
+.priority-high .task-priority {
+    color: var(--coral);
+    font-weight: 650;
+}
+.priority-medium .task-priority {
+    color: var(--amber);
+}
+.priority-low .task-priority {
+    color: var(--blue);
+}
+.task-card-actions {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-top: 1px solid var(--line);
+    margin-top: 14px;
+    padding-top: 12px;
+    gap: 12px;
+}
+.task-card-actions .text-button {
+    font-size: 12px;
+}
+.task-card-actions [data-board-delete] {
+    color: var(--muted);
+}
+.task-column-empty {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    min-height: 140px;
+    border: 1px dashed var(--line);
+    border-radius: 12px;
+    padding: 18px;
+    color: var(--muted);
+    font-size: 12px;
+    line-height: 1.8;
+}
+.task-column.drop-active {
+    background: var(--primary-soft);
+    box-shadow: 0 0 0 2px var(--primary);
+}
+.task-column-more {
+    width: 100%;
+    margin-top: 16px;
+}
+.task-drag-preview {
+    position: fixed;
+    z-index: 2000;
+    pointer-events: none;
+    width: 220px;
+    padding: 16px;
+    border-radius: 12px;
+    border: 2px solid var(--primary);
+    background: var(--surface);
+    color: var(--ink);
+    box-shadow: var(--shadow);
+    overflow-wrap: anywhere;
+    font-weight: 650;
+}
+@media (min-width: 701px) and (max-width: 1200px) {
+    .task-board {
+        gap: 10px;
+    }
+    .task-column {
+        padding: 10px;
+    }
+    .task-card {
+        padding: 12px;
+    }
+    .task-card-fields {
+        grid-template-columns: 1fr;
+    }
+    .task-column-head {
+        flex-wrap: wrap;
+    }
+}
+@media (max-width: 700px) {
+    .task-board {
+        grid-template-columns: 1fr;
+    }
+    .task-column-list {
+        min-height: 100px;
+    }
+    .task-card-fields .form-select {
+        font-size: 16px;
+        min-height: 44px;
+    }
+    .task-drag-handle {
+        width: 44px;
+        height: 44px;
+    }
+    .task-column-add {
+        min-width: 44px;
+        min-height: 44px;
+    }
+    .task-card-actions .text-button {
+        min-height: 44px;
+    }
+}
+.upcoming-panel {
+    margin: 22px 0px;
+}
+.upcoming-panel h2 {
+    font-size: 22px;
+    margin: 0px;
+}
+.upcoming-panel .field-help {
+    margin: 8px 0px 0px;
+}
+.upcoming-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0px, 1fr));
+    gap: 16px;
+}
+.upcoming-day {
+    min-width: 0;
+    padding: 16px;
+    border: 1px solid var(--line);
+    border-top: 3px solid var(--primary);
+    border-radius: 14px;
+    background: var(--surface-alt);
+}
+.upcoming-day:nth-child(2) {
+    border-top-color: var(--coral);
+}
+.upcoming-day:nth-child(3) {
+    border-top-color: var(--mint);
+}
+.upcoming-day-head {
+    display: flex;
+    align-items: start;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 12px;
+}
+.upcoming-day h3 {
+    font-size: 16px;
+    margin: 0px 0px 5px;
+}
+.upcoming-day small {
+    color: var(--muted);
+    font-size: 12px;
+}
+.upcoming-items {
+    max-height: 350px;
+    overflow-y: auto;
+}
+.upcoming-item .row-body {
+    overflow-wrap: anywhere;
+    min-width: 0px;
+}
+.upcoming-item .tag {
+    margin-top: 6px;
+}
+.upcoming-item .text-button {
+    font-size: 12px;
+}
+.upcoming-reminder-icon {
+    color: var(--violet);
+}
+.upcoming-empty {
+    color: var(--muted);
+    font-size: 13px;
+    margin: 18px 0px 6px;
+}
+.upcoming-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px 24px;
+    margin-top: 18px;
+    font-size: 13px;
+}
+@media (max-width: 1100px) {
+    .upcoming-grid {
+        grid-template-columns: 1fr;
+    }
+}
+.excel-card h2 {
+    font-size: 20px;
+    margin: 0px 0px 8px;
+}
+.excel-card p,
+.excel-guide p {
+    font-size: 13px;
+    line-height: 1.7;
+    margin-bottom: 12px;
+}
+.excel-steps {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 24px;
+    padding-left: 20px;
+    margin: 0px;
+    color: var(--muted);
+    font-size: 12px;
+}
+.excel-steps li {
+    padding-right: 8px;
+}
+.excel-steps li::marker {
+    color: var(--primary);
+    font-weight: 700;
+}
+.excel-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    flex-shrink: 0;
+}
+.excel-guide {
+    background: var(--surface-alt);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    padding: 18px;
+    margin-top: 16px;
+}
+.excel-guide h3,
+.excel-step-title {
+    font-size: 16px;
+    margin: 0px 0px 10px;
+}

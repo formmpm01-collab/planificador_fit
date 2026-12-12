@@ -2,7 +2,7 @@
 
 Aplicación personal en español para planificar y registrar entrenamiento, alimentación y organización diaria. Comparte una SPA y un backend **Python 3.14** entre escritorio, Android e iOS; las instalaciones autónomas ejecutan el servidor en el propio dispositivo y conservan datos locales independientes. No hay entrenadores, administración, llamadas a OpenAI ni sincronización Google Calendar.
 
-**Estado revisado el 09/12/2026: producto 1.7.4.** Navegación simplificada: Hoy con acciones diarias y progreso semanal visible y compacto, nutrición centrada en el día, históricos por fecha de actividad, tareas en lista o tablero y Agenda en Organización. Excel y acciones avanzadas siguen disponibles al desplegarlas. [Validación y entregables 1.7.4](docs/VALIDACION_1.7.4.md).
+**Estado revisado el 12/12/2026: producto 1.7.6.** CSS por componentes y SPA con controladores separados, conservando el diseño y los recorridos. Se descartan respuestas de vistas abandonadas y se protege el editor frente a guardados anteriores. [Arquitectura frontend](docs/FRONTEND.md) y [validación 1.7.6](docs/VALIDACION_1.7.6.md). Las correcciones de seguridad de 1.7.5 se conservan; no se declara conformidad integral ASVS.
 
 ## Proyecto Final de Máster
 
@@ -192,13 +192,13 @@ Se genera `dist/FitLife.app` en macOS y el paquete `dist/FitLife/` en Windows/Li
 
 ## Android e iOS: paquetes y estado actual
 
-La API, el proyecto Python y los paquetes móviles declaran **1.7.4**; Android utiliza código **23**. Los archivos `dist/` se generan localmente y están excluidos de Git. Los hashes y el alcance de cada prueba constan en [las evidencias 1.7.4](docs/tfm/evidencias/release-1.7.4/manifest.json).
+La API, el proyecto Python y los paquetes móviles declaran **1.7.6**; Android utiliza código **25**. Los archivos `dist/` se generan localmente y están excluidos de Git. Los hashes y el alcance de cada prueba constan en [las evidencias 1.7.6](docs/tfm/evidencias/release-1.7.6/manifest.json).
 
 | Plataforma | Archivo local de referencia | Validación y pendiente |
 |---|---|---|
-| Android 1.7.4, código 23 | `dist/FitLife-Android-1.7.4.apk` | APK ARM64 firmado. WebView debug probado en emulador; aceptación física pendiente |
-| Android publicación | `dist/FitLife-Android-1.7.4.aab` | Paquete de publicación, no instalable directamente. Sin publicación en tienda |
-| iOS 1.7.4, simulador ARM64 | `dist/ios-simulator/FitLife-iOS-1.7.4-simulador.zip` | Backend y consulta meteorológica real probados. No se instala en iPhone |
+| Android 1.7.6, código 25 | `dist/FitLife-Android-1.7.6.apk` | APK ARM64 firmado. WebView debug probado en emulador; aceptación física pendiente |
+| Android publicación | `dist/FitLife-Android-1.7.6.aab` | Paquete de publicación, no instalable directamente. Sin publicación en tienda |
+| iOS 1.7.6, simulador ARM64 | `dist/ios-simulator/FitLife-iOS-1.7.6-simulador.zip` | Backend, actualización y controles de seguridad probados en simulador. No se instala en iPhone |
 | Fuentes iOS | `dist/ios-source/FitLife-iOS-source.zip` | Fuentes preparadas; requieren compilación y firma Apple válida para iPhone |
 | macOS | `dist/FitLife.app` | Ejecutable reconstruido y smoke nativo pasado. No acredita Windows/Linux |
 

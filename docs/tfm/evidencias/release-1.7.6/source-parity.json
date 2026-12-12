@@ -1,0 +1,13 @@
+{
+  "android_ios_backend_identical": true,
+  "backend_sha256": "418190b631c0c353626a3561cbe6ef3b48a713cfc88061d67d05cf00c167f62d",
+  "source_entries_checked": 148,
+  "all_entries_match_current_sources": true,
+  "new_security_modules_in_both_bundles": true,
+  "desktop_assets_match": true,
+  "no_env_database_or_keystore_in_backend_bundle": true,
+  "desktop_public_assets_checked": 77,
+  "all_desktop_public_assets_match": true,
+  "css_components_checked": 23,
+  "new_frontend_controllers_present": true
+}

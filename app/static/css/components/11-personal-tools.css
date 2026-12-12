@@ -1,0 +1,271 @@
+.goal-grid {
+    gap: 18px;
+}
+.goal-card {
+    padding: 23px;
+    border-radius: 20px;
+    border: 1px solid var(--line);
+}
+.goal-card.tone-blue {
+    background: linear-gradient(125deg, rgb(56, 82, 213), rgb(102, 84, 223));
+    border-color: transparent;
+    color: white;
+}
+.goal-card.tone-violet {
+    background: linear-gradient(125deg, rgb(121, 66, 189), rgb(147, 89, 207));
+    border-color: transparent;
+    color: white;
+}
+.goal-card.tone-coral {
+    background: rgb(255, 240, 233);
+    border-color: rgb(255, 221, 203);
+}
+.goal-card.tone-blue :is(small, .goal-status),
+.goal-card.tone-violet :is(small, .goal-status) {
+    color: rgb(255, 255, 255);
+}
+.goal-card.tone-blue .goal-status,
+.goal-card.tone-violet .goal-status {
+    background: rgba(255, 255, 255, 0.11);
+}
+.goal-card.tone-blue .goal-track,
+.goal-card.tone-violet .goal-track {
+    background: rgba(255, 255, 255, 0.19);
+}
+.goal-card.tone-blue .goal-track span,
+.goal-card.tone-violet .goal-track span {
+    background: rgb(255, 255, 255);
+}
+.goal-card::after {
+    opacity: 0.4;
+}
+.goal-top {
+    font-size: 13px;
+    min-height: 25px;
+}
+.goal-status {
+    font-size: 10px;
+}
+.goal-value {
+    margin: 19px 0px 16px;
+    font-size: 34px;
+}
+.goal-value small {
+    font-size: 13px;
+}
+.week-grid {
+    margin-bottom: 20px;
+}
+.week-column.future {
+    opacity: 0.6;
+}
+.week-bar {
+    border-radius: 9px;
+}
+.week-bar::after {
+    border-radius: 9px;
+    background: linear-gradient(0deg, rgb(75, 100, 233), rgb(143, 157, 255));
+}
+.week-column>small,
+.nutrition-day small {
+    font-size: 11px;
+}
+.quick-actions {
+    margin: 22px 0px 28px;
+    gap: 10px;
+}
+.quick-actions a {
+    background: var(--surface);
+    font-size: 12px;
+    border-radius: 12px;
+}
+.onboarding-card {
+    border-radius: 20px;
+    background: linear-gradient(110deg, color-mix(in srgb, #8456d8 10%, var(--surface)), color-mix(in srgb, #f2a176 12%, var(--surface)));
+    padding: 23px;
+}
+.habit-days {
+    gap: 8px;
+    margin: 14px 0px;
+}
+.habit-days label {
+    border: 1px solid var(--line);
+    background: var(--surface);
+    border-radius: 10px;
+    padding: 10px 12px;
+    min-height: 42px;
+    gap: 8px;
+    cursor: pointer;
+    font-size: 12px;
+}
+.habit-days label:has(input:checked) {
+    border-color: var(--primary);
+    background: var(--primary-soft);
+    color: var(--primary);
+}
+.training-days legend {
+    font-size: 14px;
+}
+.setup-section {
+    padding: 20px;
+    margin: 24px 0px;
+    background: var(--surface-alt);
+    border-radius: 14px;
+}
+.setup-section:first-child {
+    margin-top: 0px;
+}
+.setup-section .eyebrow {
+    margin-bottom: 5px;
+}
+.habit-editor {
+    padding: 16px;
+}
+.habit-editor .form-label {
+    margin-top: 0px;
+}
+.plan-navigation {
+    background: var(--surface);
+    border-radius: 16px;
+    padding: 8px;
+    gap: 6px;
+}
+.plan-navigation a {
+    font-size: 13px;
+    padding: 12px 14px;
+    min-height: 44px;
+}
+.plan-navigation a.active {
+    color: var(--blue);
+    background: color-mix(in srgb, var(--blue) 10%, var(--surface));
+}
+.plan-navigation a:nth-child(2).active {
+    color: var(--mint);
+}
+.filter-panel {
+    padding: 5px 18px;
+    border-radius: 14px;
+}
+.filter-panel summary,
+.advanced-tools summary {
+    font-size: 12px;
+    min-height: 42px;
+    padding-top: 12px;
+}
+.section-title>a {
+    font-size: 12px;
+}
+.habit-check {
+    padding: 14px 0px;
+    gap: 10px;
+}
+.habit-check small {
+    font-size: 11px;
+}
+.day-dot {
+    width: 20px;
+    height: 20px;
+}
+.color-legend {
+    font-size: 11px;
+    gap: 12px;
+}
+.settings-content #wellness-form>.btn[type="submit"] {
+    margin-top: 22px !important;
+}
+.offline-page {
+    max-width: 950px;
+    padding: 35px 24px;
+}
+.offline-page .panel {
+    margin: 20px 0px;
+}
+[data-bs-theme="dark"] .goal-card.tone-coral {
+    background: rgb(53, 41, 60);
+    border-color: rgb(104, 68, 84);
+}
+@media (max-width: 700px) {
+    .goal-grid {
+        gap: 12px;
+    }
+    .goal-card {
+        padding: 22px;
+    }
+    .goal-value {
+        margin: 14px 0px;
+        font-size: 32px;
+    }
+    .week-grid {
+        gap: 16px;
+        margin-bottom: 16px;
+    }
+    .week-chart {
+        gap: 5px;
+        height: 166px;
+    }
+    .week-column>small {
+        font-size: 9px;
+    }
+    .nutrition-day small {
+        font-size: 9px;
+    }
+    .color-legend {
+        font-size: 10px;
+        gap: 8px 12px;
+    }
+    .section-title>a {
+        font-size: 11px;
+    }
+    .habit-days label {
+        font-size: 11px;
+        padding: 9px 10px;
+    }
+    .habit-days input {
+        width: 16px;
+        height: 16px;
+    }
+    .setup-section {
+        padding: 16px;
+    }
+    .plan-navigation {
+        grid-template-columns: repeat(3, minmax(0px, 1fr));
+        gap: 3px;
+    }
+    .plan-navigation a {
+        font-size: 11px;
+        text-align: center;
+        padding: 10px 3px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+    .plan-navigation .btn {
+        grid-column: 1 / -1;
+        width: 100%;
+        margin-top: 6px;
+        min-height: 42px;
+    }
+    .quick-actions {
+        margin: 20px 0px 24px;
+    }
+    .quick-actions a {
+        font-size: 11px;
+        min-height: 44px;
+        display: flex;
+        align-items: center;
+    }
+    .filter-panel {
+        padding: 4px 14px;
+    }
+    .onboarding-card {
+        gap: 15px;
+        padding: 20px;
+    }
+    .onboarding-card h2 {
+        font-size: 18px;
+    }
+    .onboarding-card p {
+        font-size: 12px;
+        line-height: 1.7;
+    }
+}

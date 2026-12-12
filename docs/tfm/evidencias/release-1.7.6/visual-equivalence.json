@@ -1,0 +1,38 @@
+{
+  "comparisons": 180,
+  "layout_and_styles_identical": 180,
+  "byte_identical_images": 177,
+  "raster_variations": {
+    "food-preferences-light-1440": {
+      "pixels": 13,
+      "maxDelta": 1
+    },
+    "food-preferences-light-1920": {
+      "pixels": 20,
+      "maxDelta": 1
+    },
+    "calendar-light-2560": {
+      "pixels": 38,
+      "maxDelta": 1
+    }
+  },
+  "different": [],
+  "raster_tolerance": {
+    "maximum_pixels": 100,
+    "maximum_channel_delta": 1,
+    "requires_identical_layout_and_styles": true
+  },
+  "themes": [
+    "light",
+    "dark"
+  ],
+  "widths": [
+    320,
+    390,
+    844,
+    1440,
+    1920,
+    2560
+  ],
+  "javascript_errors": []
+}

@@ -1,6 +1,6 @@
 # Preparación de entrega Android e iOS
 
-**Versión vigente 1.7.4, Android código 23 (09/12/2026).** Uso diario simplificado desde la SPA/Python compartidos: Hoy más breve, comidas de Hoy e historial, Lista/Tablero de tareas, Agenda en Organización y herramientas avanzadas plegadas. Firma e identificadores conservados. [Validación y archivos 1.7.4](../docs/VALIDACION_1.7.4.md). iOS simulador no es un IPA para iPhone; la firma y aceptación física siguen pendientes. Los apartados anteriores son históricos.
+**Versión vigente 1.7.6, Android código 25 (12/12/2026).** SPA y CSS modularizados desde una única fuente compartida, conservando diseño, firma e identificadores. [Arquitectura frontend](../docs/FRONTEND.md) y [validación de entrega](../docs/VALIDACION_1.7.6.md). Las versiones anteriores son históricas. El paquete iOS de simulador no se instala en un iPhone; la firma y aceptación física siguen pendientes.
 
 **Histórico 1.2.1 (Android código 11):** recursos rediseñados de Tiempo y Asistente FitLife, reconstruidos desde una fuente común. [Validación actual](../docs/VALIDACION_1.2.1.md). Los apartados 1.2.0 siguientes son históricos; no identifican los nuevos binarios.
 

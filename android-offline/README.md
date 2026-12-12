@@ -1,6 +1,6 @@
 # FitLife Android autónomo
 
-**Versión vigente 1.7.4, Android código 23 (09/12/2026).** Uso diario simplificado desde la SPA/Python compartidos: Hoy más breve, comidas de Hoy e historial, Lista/Tablero de tareas, Agenda en Organización y herramientas avanzadas plegadas. Firma e identificadores conservados. [Validación y archivos 1.7.4](../docs/VALIDACION_1.7.4.md). iOS simulador no es un IPA para iPhone; la firma y aceptación física siguen pendientes. Los apartados anteriores son históricos.
+**Versión vigente 1.7.6, Android código 25 (12/12/2026).** SPA y CSS modularizados desde una única fuente compartida, conservando diseño, firma e identificadores. [Arquitectura frontend](../docs/FRONTEND.md) y [validación de entrega](../docs/VALIDACION_1.7.6.md). Las versiones anteriores son históricas. El paquete iOS de simulador no se instala en un iPhone; la firma y aceptación física siguen pendientes.
 
 **Histórico 1.2.1 (Android código 11):** recursos rediseñados de Tiempo y Asistente FitLife, reconstruidos desde una fuente común. [Validación actual](../docs/VALIDACION_1.2.1.md). Los apartados 1.2.0 siguientes son históricos; no identifican los nuevos binarios.
 
@@ -8,11 +8,11 @@
 
 El empaquetado incluye Python 3.14, FastAPI, SQLite y los recursos web dentro del APK. Arranca automáticamente un servidor interno en `127.0.0.1` del propio teléfono; no pide URL, no usa el servidor del ordenador y no requiere desplegar infraestructura.
 
-**Estado vigente:** [validación 1.2.0](../docs/VALIDACION_1.2.0.md), con hashes en [las evidencias por binario](../docs/tfm/evidencias/release-1.2.0/manifest.json). Actualización release firmada y recorrido nativo debug probados por separado en emulador; teléfono físico pendiente. Las cifras y paquetes de los apartados históricos no sustituyen esta entrega.
+**Estado vigente:** [validación 1.7.6](../docs/VALIDACION_1.7.6.md), con hashes en [las evidencias por binario](../docs/tfm/evidencias/release-1.7.6/manifest.json). Actualización release firmada y recorrido nativo debug probados por separado en emulador; teléfono físico pendiente. Las cifras y paquetes de los apartados históricos no sustituyen esta entrega.
 
 ## Instalación privada
 
-La entrega vigente es **1.2.0, código 10**, en `dist/FitLife-Android-1.2.0.apk` (archivo generado localmente, excluido de Git). Es para Android 8 o posterior con procesador ARM de 64 bits. Enviarlo al móvil por un medio privado, abrir el archivo y conceder a esa aplicación permiso para instalarlo cuando Android lo solicite. No confundir con `FitLife-privada-debug.apk`, el contenedor antiguo que requiere un servidor externo.
+La entrega vigente es **1.7.6, código 25**, en `dist/FitLife-Android-1.7.6.apk` (archivo generado localmente, excluido de Git). Es para Android 8 o posterior con procesador ARM de 64 bits. Enviarlo al móvil por un medio privado, abrir el archivo y conceder a esa aplicación permiso para instalarlo cuando Android lo solicite. No confundir con `FitLife-privada-debug.apk`, el contenedor antiguo que requiere un servidor externo.
 
 La cuenta se crea localmente dentro de la nueva aplicación. Los datos del PC no se copian automáticamente: se pueden trasladar con una copia portable cifrada. No se incluyen cuentas, contraseñas, bases de datos ni claves del desarrollador dentro del APK.
 
@@ -52,7 +52,7 @@ El proyecto antiguo `android/`, la aplicación de escritorio, las dependencias d
 
 ## Historial de versiones anteriores
 
-Los apartados siguientes conservan el estado de cada revisión. Para instalar o evaluar hoy, usar 1.2.0 y su validación enlazada al principio.
+Los apartados siguientes conservan el estado de cada revisión. Para instalar o evaluar hoy, usar 1.7.6 y su validación enlazada al principio.
 
 ### Actualización 1.0.1: menú móvil
 

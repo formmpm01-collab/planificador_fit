@@ -1,0 +1,501 @@
+@media (min-width: 1180px) and (min-height: 650px) {
+    body:has(#summary-dashboard) {
+        --sidebar: 190px;
+    }
+    body:has(#summary-dashboard) #sidebar {
+        background: var(--surface);
+        border-right: 1px solid var(--line);
+        padding: 22px 14px;
+    }
+    body:has(#summary-dashboard) #sidebar .brand {
+        font-size: 21px;
+        margin-bottom: 30px;
+    }
+    body:has(#summary-dashboard) .brand-mark {
+        width: 30px;
+        height: 30px;
+        border-radius: 7px;
+        font-size: 27px;
+    }
+    body:has(#summary-dashboard) .nav-link {
+        font-size: 12px;
+        padding: 10px;
+        min-height: 40px;
+        border-radius: 6px;
+    }
+    body:has(#summary-dashboard) .nav-link.active {
+        background: var(--primary-soft);
+        box-shadow: none;
+        color: var(--primary);
+    }
+    body:has(#summary-dashboard) .wellness-note {
+        padding: 12px;
+        border-radius: 8px;
+        background: var(--surface-alt);
+    }
+    body:has(#summary-dashboard) .sidebar-action {
+        font-size: 11px;
+    }
+    body:has(#summary-dashboard) .topbar {
+        height: 52px;
+        min-height: 52px;
+        background: var(--surface);
+        border-bottom: 1px solid var(--line);
+    }
+    #main:has(#summary-dashboard) {
+        max-width: none;
+        min-height: 0px;
+        height: calc(100dvh - 52px);
+        padding: 20px 20px 14px;
+    }
+    .workspace:has(#summary-dashboard) .page-footer {
+        display: none;
+    }
+    #summary-dashboard {
+        height: 100%;
+        width: 100%;
+        max-width: none;
+        margin: 0px;
+        display: grid;
+    }
+    .summary-greeting .page-heading {
+        margin: 0px 0px 10px;
+    }
+    .summary-greeting .page-heading h1 {
+        font-size: 24px;
+    }
+    .summary-greeting .page-heading .eyebrow {
+        display: none;
+    }
+    .summary-greeting .page-heading p {
+        margin: 4px 0px;
+        font-size: 11px;
+    }
+    .summary-greeting .quick-actions {
+        margin: 0px;
+        gap: 6px;
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+    }
+    .summary-greeting .quick-actions a,
+    .summary-greeting .quick-actions button {
+        font-size: 10px;
+        padding: 5px 10px;
+        min-height: 28px;
+        border-radius: 6px;
+        background: var(--surface);
+        border-color: var(--line);
+        box-shadow: none;
+    }
+    .summary-greeting .summary-cart-link {
+        display: none;
+    }
+    .summary-greeting .shopping-notice {
+        display: inline-flex;
+        margin: 8px 0px 0px;
+        padding: 4px 8px;
+        gap: 8px;
+        border-radius: 6px;
+        background: rgba(245, 158, 11, 0.047);
+        border-color: rgba(245, 158, 11, 0.2);
+    }
+    .summary-greeting .shopping-notice strong {
+        display: none;
+    }
+    .summary-greeting .shopping-notice p {
+        font-size: 10px;
+        margin: 0px;
+        display: inline;
+    }
+    .summary-greeting .shopping-notice a {
+        font-size: 10px;
+        min-height: 24px;
+        margin-left: 8px;
+        color: var(--amber);
+    }
+    .summary-greeting .shopping-notice-icon {
+        font-size: 12px;
+    }
+    .summary-greeting .shopping-notice .icon-button {
+        min-width: 24px;
+        min-height: 24px;
+        flex-basis: 24px;
+        width: 24px;
+        height: 24px;
+        font-size: 15px;
+        border: 0px;
+    }
+    #summary-dashboard .summary-health>.panel,
+    #summary-dashboard .summary-utilities>.panel {
+        padding: 18px;
+        overflow: auto;
+        overscroll-behavior: contain;
+    }
+    #summary-dashboard .summary-tasks {
+        padding: 18px;
+        overflow: hidden;
+    }
+    .summary-training {
+        display: flex;
+        flex-direction: column;
+        background: radial-gradient(ellipse at 60% 0, #06b6d409, transparent 65%), var(--surface) !important;
+    }
+    .summary-health>.panel:nth-child(2) {
+        background: radial-gradient(ellipse at 60% 0, #22b8cf0a, transparent 65%), var(--surface) !important;
+    }
+    .summary-training .panel-head {
+        order: 0;
+    }
+    .summary-training-fields {
+        order: 1;
+    }
+    .summary-exercises {
+        order: 2;
+        flex: 1 1 0%;
+    }
+    .summary-training-actions {
+        order: 3;
+        border-top: 1px solid var(--line);
+        padding-top: 10px;
+    }
+    #summary-training-hint {
+        display: none;
+    }
+    .summary-training-actions .btn {
+        background: linear-gradient(130deg, rgb(99, 102, 241), rgb(119, 102, 237));
+        color: rgb(255, 255, 255);
+        box-shadow: rgba(99, 102, 241, 0.14) 0px 2px 10px;
+    }
+    .summary-health p {
+        font-size: 11px;
+        margin: 6px 0px;
+    }
+    .summary-utilities .panel-head {
+        flex-wrap: wrap;
+        gap: 5px;
+    }
+    .summary-utilities .panel-head a {
+        font-size: 9px !important;
+    }
+    .summary-footer>details>summary {
+        min-height: 30px;
+        font-size: 10px;
+    }
+    .summary-footer>details {
+        border-radius: 6px !important;
+    }
+    .bot-assistant #assistant-panel:not([open]) {
+        height: auto;
+    }
+    .summary-top .weather-widget {
+        border: 1px solid var(--line);
+        background: var(--surface);
+        box-shadow: none;
+        border-radius: 8px;
+        font-size: 10px;
+    }
+    .summary-top .weather-hero {
+        padding: 8px 10px;
+        min-height: 0px;
+        gap: 8px;
+    }
+    .summary-top .weather-main-art {
+        width: 28px;
+        height: 28px;
+    }
+    .summary-top .weather-sticker {
+        width: 28px;
+        height: 28px;
+    }
+    .summary-top .weather-place h2 {
+        font-size: 12px;
+    }
+    .summary-top .weather-place p {
+        font-size: 9px;
+    }
+    .summary-top .weather-temperature {
+        font-size: 22px;
+    }
+    .summary-top .weather-reading {
+        max-width: 65px;
+    }
+    .summary-top .weather-kicker,
+    .summary-top .weather-highlow,
+    .summary-top .weather-forecast-label {
+        display: none;
+    }
+    .summary-top .weather-source-date {
+        font-size: 8px;
+        margin: 0px;
+    }
+    .summary-top .weather-location-actions {
+        padding: 4px 0px;
+        gap: 8px;
+    }
+    .summary-top .weather-location-actions button,
+    .summary-top .weather-location-actions a,
+    .summary-top .weather-forecast-details>summary {
+        font-size: 9px;
+        min-height: 22px;
+    }
+    .summary-top .weather-placeholder {
+        padding: 8px 45px 8px 10px;
+        min-height: 55px;
+    }
+    .summary-top .weather-placeholder h2 {
+        font-size: 12px;
+    }
+    .summary-top .weather-placeholder p {
+        font-size: 9px;
+    }
+    .summary-top .weather-placeholder>.weather-sticker {
+        right: 10px;
+        top: 12px;
+    }
+}
+@media (min-width: 1180px) and (max-width: 1450px) and (min-height: 650px) {
+    .summary-workspace {
+        grid-template-columns: minmax(0px, 1fr) 260px;
+        gap: 12px;
+    }
+    .summary-health,
+    .summary-main,
+    .summary-organization,
+    .summary-utilities {
+        gap: 12px;
+    }
+    .summary-organization {
+        grid-template-columns: minmax(0px, 1.1fr) minmax(0px, 1.5fr);
+    }
+    #summary-dashboard .summary-health>.panel,
+    #summary-dashboard .summary-utilities>.panel,
+    #summary-dashboard .summary-tasks {
+        padding: 12px;
+    }
+    .nutrition-overview {
+        grid-template-columns: 100px minmax(0px, 1fr);
+        gap: 12px;
+    }
+    .nutrition-ring {
+        width: 100px;
+        height: 100px;
+    }
+    .nutrition-ring strong {
+        font-size: 24px;
+    }
+    .summary-training-fields {
+        grid-template-columns: minmax(0px, 1fr) 115px;
+    }
+    #summary-dashboard .panel-head h2 {
+        font-size: 13px;
+    }
+    .summary-task-tabs {
+        gap: 7px;
+    }
+}
+@media (max-width: 1179px),
+(max-height: 649px) {
+    #summary-dashboard {
+        display: block;
+    }
+    .summary-top,
+    .summary-workspace,
+    .summary-main,
+    .summary-health,
+    .summary-organization,
+    .summary-utilities {
+        display: block;
+    }
+    .summary-top .weather-widget,
+    #summary-dashboard .summary-health>.panel,
+    #summary-dashboard .summary-utilities>.panel,
+    #summary-tasks {
+        margin-bottom: 16px;
+    }
+    .summary-top .quick-actions {
+        margin: 12px 0px;
+    }
+    .summary-footer {
+        display: block;
+    }
+    .summary-footer>details {
+        margin: 12px 0px !important;
+    }
+    #summary-assistant .bot-assistant {
+        height: auto;
+    }
+    .bot-assistant #assistant-launcher {
+        position: fixed;
+        right: 16px;
+        bottom: calc(90px + env(safe-area-inset-bottom));
+        z-index: 75;
+        box-shadow: rgba(21, 27, 77, 0.333) 0px 5px 25px;
+    }
+    .bot-assistant #assistant-panel {
+        display: none;
+    }
+    .bot-assistant #assistant-panel[open] {
+        display: block;
+        position: fixed;
+        z-index: 80;
+        box-shadow: rgba(11, 20, 59, 0.4) 0px 18px 60px;
+    }
+    #summary-tasks .summary-task-content {
+        max-height: 360px;
+    }
+    .summary-task-tabs button,
+    .summary-training-fields select,
+    .summary-training-actions .btn {
+        min-height: 44px;
+    }
+    .summary-training-fields select,
+    .bot-assistant .assistant-composer textarea {
+        font-size: 16px;
+    }
+    .summary-training-fields {
+        grid-template-columns: minmax(0px, 1fr);
+    }
+    .summary-exercises ol {
+        overflow: auto;
+    }
+    .summary-exercises li strong {
+        font-size: 13px;
+    }
+    .summary-training-actions .btn {
+        font-size: 13px;
+    }
+    .nutrition-overview {
+        grid-template-columns: 120px minmax(0px, 1fr);
+        gap: 14px;
+    }
+    .nutrition-ring {
+        width: 120px;
+        height: 120px;
+    }
+    .macro-meter>div:first-child {
+        flex-wrap: wrap;
+        font-size: 12px;
+    }
+    .macro-meter strong,
+    .macro-meter small {
+        font-size: 11px;
+    }
+    #summary-tasks .row-body strong,
+    .summary-agenda .event-line strong {
+        font-size: 13px;
+    }
+    #summary-tasks .mini-row {
+        padding: 14px 0px;
+    }
+    #summary-dashboard .daily-habits .habit-check {
+        font-size: 13px;
+        min-height: 44px;
+    }
+}
+@media (min-width: 1180px) and (min-height: 650px) {
+    body:has(#summary-dashboard) #navigation a {
+        font-size: 12px;
+        padding: 10px;
+        min-height: 40px;
+        border-radius: 6px;
+        gap: 10px;
+    }
+    body:has(#summary-dashboard) #navigation a.active {
+        box-shadow: none;
+    }
+    body:has(#summary-dashboard) .nav-caption {
+        margin: 20px 0px 12px 10px;
+        font-size: 9px;
+    }
+}
+.training-week {
+    display: flex;
+    gap: 6px;
+    margin: 12px 0px;
+    order: 1;
+    flex-shrink: 0;
+}
+.training-week>span {
+    height: 4px;
+    flex: 1 1 0%;
+    background: var(--line);
+    border-radius: 3px;
+}
+.training-week>.has-session {
+    background: rgb(34, 184, 207);
+    box-shadow: rgba(6, 182, 212, 0.2) 0px 0px 8px;
+}
+.bot-assistant #assistant-close {
+    right: 34px;
+    font-size: 20px;
+}
+#summary-dashboard .panel-head .btn {
+    padding: 5px 9px;
+    border-radius: 6px;
+    min-height: 30px;
+    font-size: 10px;
+}
+.nutrition-footer {
+    flex-wrap: wrap;
+}
+.meal-shortcuts {
+    display: flex;
+    gap: 5px;
+    flex-wrap: wrap;
+}
+.meal-shortcuts button {
+    background: transparent;
+    color: var(--ink);
+    border: 1px solid var(--line);
+    border-radius: 5px;
+    padding: 5px 7px;
+    font-style: inherit;
+    font-variant: inherit;
+    font-weight: inherit;
+    font-stretch: inherit;
+    line-height: inherit;
+    font-family: inherit;
+    font-optical-sizing: inherit;
+    font-size-adjust: inherit;
+    font-kerning: inherit;
+    font-feature-settings: inherit;
+    font-variation-settings: inherit;
+    font-language-override: inherit;
+    font-size: 10px;
+    min-height: 28px;
+}
+@media (max-width: 1179px),
+(max-height: 649px) {
+    .meal-shortcuts button {
+        min-height: 44px;
+        font-size: 12px;
+    }
+}
+@media (min-width: 1180px) and (min-height: 650px) {
+    body:has(#summary-dashboard) #sidebar .brand,
+    body:has(#summary-dashboard) #sidebar .wellness-note strong,
+    body:has(#summary-dashboard) #sidebar .profile-chip strong {
+        color: var(--ink);
+    }
+    body:has(#summary-dashboard) #navigation a:not(.active),
+    body:has(#summary-dashboard) .sidebar-action,
+    body:has(#summary-dashboard) .nav-caption {
+        color: var(--muted);
+    }
+    .summary-top .weather-widget,
+    .summary-top .weather-widget button,
+    .summary-top .weather-widget a {
+        color: var(--ink);
+    }
+    .summary-top .weather-widget .weather-source-date {
+        color: var(--muted);
+    }
+}
+@media (min-width: 1180px) and (min-height: 650px) {
+    .summary-top .weather-placeholder p,
+    .summary-top .weather-place p,
+    body:has(#summary-dashboard) .wellness-note p {
+        color: var(--muted);
+    }
+}

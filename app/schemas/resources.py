@@ -196,23 +196,10 @@ class EventIn(Input):
         elif not self.start_at or not self.end_at or self.end_at <= self.start_at or self.end_date:
             raise ValueError("El fin debe ser posterior al inicio, con zona horaria")
         if self.recurrence:
-            from dateutil.rrule import rrulestr
-
-            if any(
-                not r.startswith(("RRULE:", "RDATE:", "EXDATE:")) or len(r) > 1000 for r in self.recurrence
-            ):
-                raise ValueError("Recurrencia no válida")
-            for rule in self.recurrence:
-                if rule.startswith("RRULE:"):
-                    if "FREQ=" not in rule or any(
-                        f"FREQ={v}" in rule for v in ("SECONDLY", "MINUTELY", "HOURLY")
-                    ):
-                        raise ValueError("Frecuencia mínima diaria")
+            from app.domain.recurrence import validate_recurrence
             try:
-                rrulestr(
-                    "\n".join(self.recurrence),
-                    dtstart=self.start_at or datetime.combine(self.start_date, datetime.min.time()),
-                )
-            except Exception:
+                validate_recurrence(self.recurrence, self.start_at or datetime.combine(
+                    self.start_date, datetime.min.time()))
+            except (ValueError, TypeError, OverflowError):
                 raise ValueError("Regla de recurrencia no válida") from None
         return self

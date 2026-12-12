@@ -1,0 +1,10 @@
+{
+  "from_version": "1.7.5",
+  "to_version": "1.7.6",
+  "account_and_task_preserved": true,
+  "simulator_only": true,
+  "physical_device": false,
+  "native_ui_tested": false,
+  "backend_sha256": "418190b631c0c353626a3561cbe6ef3b48a713cfc88061d67d05cf00c167f62d",
+  "executable_sha256": "9e6324c60ab47a25aa85529a67245eef5b968088d3c30a9838f73bae932b9300"
+}

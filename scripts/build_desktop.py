@@ -4,6 +4,7 @@ import subprocess
 import importlib.util
 import sys
 import plistlib
+import tomllib
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -33,6 +34,8 @@ def main():
         bundle = ROOT / 'dist/FitLife.app'
         info = bundle / 'Contents/Info.plist'
         values = plistlib.loads(info.read_bytes())
+        version = tomllib.loads((ROOT / 'pyproject.toml').read_text())['project']['version']
+        values.update(CFBundleShortVersionString=version, CFBundleVersion=version)
         usage = 'FitLife solicita ubicación solo cuando eliges usarla para sugerir el municipio del tiempo. Puedes buscarlo manualmente.'
         values['NSLocationUsageDescription'] = usage
         values['NSLocationWhenInUseUsageDescription'] = usage

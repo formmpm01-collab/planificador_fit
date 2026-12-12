@@ -1,0 +1,127 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+________________ test_a_previous_save_cannot_close_a_new_editor ________________
+
+browser_page = <Page url='http://127.0.0.1:50740/#tasks'>
+live_app = 'http://127.0.0.1:50740'
+
+    def test_a_previous_save_cannot_close_a_new_editor(browser_page,live_app):
+        page=browser_page
+        page.goto(live_app+'/#nutrition')
+        page.locator('[data-edit]').first.click()
+        expect(page.locator('#editor-fields [name="name"]').first).to_be_visible()
+        pending=[]
+        page.route('**/api/nutrition/*',lambda route:pending.append(route) if route.request.method=='PUT' else route.continue_())
+        page.locator('#editor-form [type="submit"]').click()
+        page.wait_for_function('document.querySelector("#editor-form [type=submit]").disabled')
+        page.locator('#editor-cancel').click()
+        page.goto(live_app+'/#tasks')
+        page.locator('#new-record').click()
+        page.locator('#editor-fields [name="title"]').fill('Mi tarea actual')
+        assert pending
+        pending[0].fulfill(json={})
+        page.wait_for_timeout(100)
+>       expect(page.locator('#editor')).to_be_visible()
+E       AssertionError: Locator expected to be visible
+E       Actual value: hidden 
+E       Call log:
+E         - Expect "to_be_visible" locator("#editor") with timeout 5000ms
+E         - waiting for locator("#editor")
+E           14 × locator resolved to <dialog id="editor">…</dialog>
+E              - unexpected value "hidden"
+E       
+E       Aria snapshot:
+E       - link "Saltar al contenido":
+E         - /url: "#main"
+E       - complementary:
+E         - link "f. FitLife":
+E           - /url: "#summary"
+E         - paragraph: MI ESPACIO
+E         - navigation "Navegación principal":
+E           - link "Hoy":
+E             - /url: "#summary"
+E           - link "Plan":
+E             - /url: "#plan"
+E           - link "Organización":
+E             - /url: "#planning"
+E           - link "Ajustes":
+E             - /url: "#settings"
+E         - text: ✦
+E         - strong: El progreso empieza hoy
+E         - paragraph: Un pequeño paso también cuenta.
+E         - button "Cambiar apariencia"
+E         - button "Cerrar sesión"
+E         - text: AD
+E         - strong: Alex Demo
+E         - text: Mi espacio personal
+E       - banner:
+E         - text: Mi espacio /
+E         - strong: Organización
+E         - text: sáb, 12 de diciembre AD
+E       - main:
+E         - text: TU BIENESTAR, DÍA A DÍA
+E         - heading "Organización" [level=1]
+E         - paragraph: Da prioridad a lo importante y avanza a tu ritmo.
+E         - button "Crear tarea"
+E         - button "Tareas" [pressed]
+E         - button "Compra"
+E         - button "Agenda"
+E         - button "Recordatorios"
+E         - group "Vista de tareas":
+E           - button "Lista sencilla" [pressed]
+E           - button "Tablero"
+E         - group: Buscar y filtrar
+E         - region "Tablero de tareas":
+E           - status
+E           - region "Pendientes":
+E             - heading "Pendientes" [level=2]
+E             - text: "1"
+E             - button "Añadir tarea en Pendientes": ＋
+E             - article "Tarea Preparar la semana":
+E               - button "Mover Preparar la semana": ⠿
+E               - heading "Preparar la semana" [level=3]
+E               - paragraph: 12 dic
+E               - text: Prioridad
+E               - combobox "Prioridad de Preparar la semana":
+E                 - option "↑ Alta" [selected]
+E                 - option "= Media"
+E                 - option "↓ Baja"
+E               - text: Estado
+E               - combobox "Estado de Preparar la semana":
+E                 - option "Pendientes" [selected]
+E                 - option "En curso"
+E                 - option "Completadas"
+E               - button "Editar"
+E               - button "Eliminar Preparar la semana": Eliminar
+E           - region "En curso":
+E             - heading "En curso" [level=2]
+E             - text: "1"
+E             - button "Añadir tarea en En curso": ＋
+E             - article "Tarea Revisar mi progreso":
+E               - button "Mover Revisar mi progreso": ⠿
+E               - heading "Revisar mi progreso" [level=3]
+E               - paragraph: 12 dic
+E               - text: Prioridad
+E               - combobox "Prioridad de Revisar mi progreso":
+E                 - option "↑ Alta"
+E                 - option "= Media" [selected]
+E                 - option "↓ Baja"
+E               - text: Estado
+E               - combobox "Estado de Revisar mi progreso":
+E                 - option "Pendientes"
+E                 - option "En curso" [selected]
+E                 - option "Completadas"
+E               - button "Editar"
+E               - button "Eliminar Revisar mi progreso": Eliminar
+E           - region "Completadas":
+E             - heading "Completadas" [level=2]
+E             - text: "0"
+E             - button "Añadir tarea en Completadas": ＋
+E             - text: Suelta aquí una tarea o crea una nueva.
+E       - contentinfo: FitLife · Cuida de ti, a tu manera. Hecho para tu día a día
+E       - status: Registro guardado
+
+tests/e2e/test_workspace_lifecycle.py:62: AssertionError
+=========================== short test summary info ============================
+FAILED tests/e2e/test_workspace_lifecycle.py::test_a_previous_save_cannot_close_a_new_editor
+1 failed, 2 deselected in 6.90s

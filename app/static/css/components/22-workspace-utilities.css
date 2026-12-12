@@ -1,0 +1,246 @@
+#summary-toolbar {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0px;
+}
+#weather-menu {
+    position: relative;
+    font-size: 12px;
+}
+#weather-menu>summary {
+    list-style: none;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    min-height: 32px;
+    padding: 5px 10px;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    cursor: pointer;
+    background: var(--surface);
+    white-space: nowrap;
+}
+#weather-menu>summary::-webkit-details-marker {
+    display: none;
+}
+#weather-menu .weather-widget {
+    position: absolute;
+    top: calc(100% + 10px);
+    right: 0px;
+    width: min(380px, -24px + 100vw);
+    z-index: 110;
+    box-shadow: rgba(0, 0, 0, 0.208) 0px 12px 40px;
+    max-height: 75dvh;
+    overflow: auto;
+}
+#weather-menu .weather-location-content {
+    background: var(--surface);
+    color: var(--ink);
+}
+#summary-toolbar #assistant-launcher {
+    position: static;
+    min-height: 32px;
+    font-size: 11px;
+    padding: 6px 12px;
+    border-radius: 8px;
+    box-shadow: none;
+    background: var(--primary-soft);
+    color: var(--primary);
+    border: 1px solid var(--line);
+}
+#summary-toolbar #assistant-launcher[aria-expanded="true"] {
+    background: rgb(103, 86, 223);
+    color: rgb(255, 255, 255);
+}
+.summary-top {
+    display: block;
+}
+.summary-workspace {
+    display: block;
+}
+.summary-main {
+    height: 100%;
+}
+#summary-assistant {
+    height: 0px;
+}
+.bot-assistant #assistant-panel {
+    display: none;
+}
+.bot-assistant #assistant-panel[open] {
+    display: block;
+    position: fixed;
+    right: 0px;
+    top: 52px;
+    bottom: 0px;
+    height: calc(100dvh - 52px);
+    width: clamp(320px, 26vw, 420px);
+    z-index: 90;
+    border-left: 1px solid var(--line);
+    box-shadow: rgba(0, 0, 0, 0.08) -10px 0px 30px;
+    border-radius: 0px !important;
+}
+.bot-assistant .service-body {
+    height: calc(100% - 58px);
+    max-height: calc(100% - 58px);
+}
+#weekly-dialog {
+    width: min(1100px, -32px + 100vw);
+    max-height: 85dvh;
+    overflow: auto;
+}
+#weekly-dialog .progress-overview {
+    margin: 10px 0px;
+}
+.status-overview {
+    margin: 0px;
+}
+.status-overview .section-title {
+    margin: 0px 0px 6px;
+    min-height: 20px;
+}
+.status-overview .section-title h2 {
+    font-size: 12px;
+    margin: 0px;
+}
+.status-overview .section-title>div {
+    display: flex;
+    gap: 14px;
+    align-items: center;
+}
+.status-overview .section-title a,
+.status-overview .section-title button {
+    font-size: 11px;
+}
+.status-overview .goal-grid {
+    margin: 0px;
+    gap: 12px;
+    background: transparent;
+}
+.status-overview .goal-card {
+    box-shadow: none;
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 2px 8px;
+    padding: 8px 12px;
+    border-radius: 9px;
+    min-height: 0px;
+    background: var(--surface) !important;
+    border: 1px solid var(--line) !important;
+    color: var(--ink) !important;
+}
+.status-overview .goal-card::after,
+.status-overview .goal-status {
+    display: none;
+}
+.status-overview .goal-top {
+    font-size: 11px;
+    min-height: 0px;
+    grid-column: 1;
+    align-self: center;
+}
+.status-overview .goal-value {
+    font-size: 18px;
+    line-height: 1.2;
+    grid-area: 1 / 2;
+    margin: 0px;
+}
+.status-overview .goal-value small {
+    font-size: 10px;
+    color: var(--muted) !important;
+}
+.status-overview .goal-track {
+    height: 3px;
+    margin: 4px 0px 0px;
+    grid-area: 2 / 1 / auto / -1;
+    background: var(--line) !important;
+}
+.status-overview .goal-card .goal-track span {
+    background: var(--blue) !important;
+}
+.status-overview .tone-violet .goal-track span {
+    background: var(--violet) !important;
+}
+.status-overview .goal-card>small {
+    display: none;
+}
+.status-overview .goal-card-weight a {
+    grid-area: 2 / 1;
+    font-size: 10px;
+    min-height: 0px;
+}
+@media (min-width: 1180px) and (min-height: 650px) {
+    #main:has(#assistant-panel[open]) {
+        padding-right: calc(16px + clamp(320px, 26vw, 420px));
+    }
+    .summary-workspace {
+        display: block;
+    }
+}
+@media (max-width: 1179px),
+(max-height: 649px) {
+    .topbar:has(#summary-toolbar:not(:empty)) .breadcrumb-label,
+    .topbar:has(#summary-toolbar:not(:empty)) #today-label {
+        display: none;
+    }
+    .topbar:has(#summary-toolbar:not(:empty)) .topbar-right {
+        width: 100%;
+        justify-content: space-between;
+    }
+    #summary-toolbar {
+        flex: 1 1 0%;
+        justify-content: space-between;
+        margin-right: 8px;
+    }
+    #weather-menu>summary,
+    #summary-toolbar #assistant-launcher {
+        min-height: 44px;
+        font-size: 11px;
+        padding: 5px 8px;
+    }
+    #weather-brief-label {
+        max-width: 130px;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+    #weather-menu .weather-widget {
+        right: auto;
+        left: 0px;
+    }
+    .bot-assistant #assistant-panel[open] {
+        inset: 64px 8px calc(88px + env(safe-area-inset-bottom)) 8px;
+        width: auto;
+        height: auto;
+        max-height: none;
+        border-radius: 12px !important;
+    }
+    .status-overview .goal-card {
+        padding: 10px;
+    }
+    .status-overview .goal-value {
+        font-size: 19px;
+    }
+    .status-overview .goal-card-weight a {
+        min-height: 32px;
+    }
+    .status-overview .section-title h2 {
+        font-size: 14px;
+    }
+    .status-overview .section-title a,
+    .status-overview .section-title button {
+        min-height: 44px;
+        display: inline-flex;
+        align-items: center;
+    }
+}
+@media (prefers-reduced-motion: reduce) {
+    #main:has(#summary-dashboard) {
+        transition: none;
+    }
+}
+@media (min-width: 1180px) and (min-height: 650px) {
+    #main:has(#summary-dashboard) {
+        transition: none;
+    }
+}

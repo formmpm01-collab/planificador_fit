@@ -1,0 +1,91 @@
+@media (max-width: 700px) {
+    .external-services-grid {
+        gap: 12px;
+    }
+    .service-heading {
+        padding: 14px;
+        gap: 10px;
+    }
+    .service-heading-copy strong {
+        font-size: 16px;
+    }
+    .service-heading-copy small {
+        font-size: 11px;
+    }
+    .service-symbol {
+        width: 38px;
+        height: 38px;
+        border-radius: 12px;
+    }
+    .service-badge {
+        display: none;
+    }
+    .service-body {
+        padding: 14px;
+    }
+    .external-service .form-control,
+    .external-service .form-select {
+        font-size: 16px;
+    }
+    .weather-controls {
+        flex-wrap: wrap;
+    }
+    .weather-controls>div {
+        flex: 1 1 135px;
+    }
+    .weather-controls .btn {
+        flex: 1 1 110px;
+    }
+    .weather-controls .btn svg {
+        display: none;
+    }
+    .forecast-day {
+        padding: 10px 7px;
+    }
+    .forecast-temperatures strong {
+        font-size: 14px;
+    }
+    .forecast-temperatures strong>span {
+        display: block;
+    }
+    .forecast-rain {
+        gap: 2px;
+    }
+    .forecast-rain svg {
+        width: 11px;
+    }
+    .assistant-state {
+        font-size: 10px;
+    }
+    .assistant-composer {
+        padding: 10px;
+    }
+    .assistant-composer .btn {
+        font-size: 11px;
+        padding: 8px 10px;
+    }
+    .service-check {
+        min-height: 44px;
+        align-items: flex-start;
+    }
+    .assistant-suggestions button {
+        min-height: 44px;
+    }
+}
+@media (max-width: 700px) {
+    .forecast-day>small {
+        font-size: 11px;
+    }
+    .forecast-rain {
+        font-size: 11px;
+        align-items: flex-start;
+        line-height: 1.4;
+    }
+    .forecast-rain svg {
+        display: none;
+    }
+    .service-check,
+    .service-privacy summary {
+        font-size: 12px;
+    }
+}

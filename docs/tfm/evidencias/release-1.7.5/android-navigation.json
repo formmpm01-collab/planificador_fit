@@ -1,0 +1,22 @@
+{
+  "version": "1.7.5",
+  "emulator": "emulator-5556",
+  "physical_device": false,
+  "task_list_and_board": true,
+  "task_state_survives_reload": true,
+  "agenda_in_organization": true,
+  "nutrition_today_history_repeat": true,
+  "routine_picker_and_resume": true,
+  "floating_bot_open_close": true,
+  "header_weather_and_weekly_dialog": true,
+  "week_beside_greeting_or_stacked_on_mobile": true,
+  "breakfast_shortcut_and_nutrition_ring": true,
+  "shopping_notice_dismissal": true,
+  "prominent_purchase_counter": true,
+  "compact_weekly_metrics": true,
+  "expanded_greeting_after_purchase_notice_dismissal": true,
+  "compact_home": true,
+  "no_horizontal_overflow": true,
+  "synthetic_account_removed": true,
+  "apk_sha256": "3fa03e2692c95d711ad293833785cb70b3ffe1bb73d601e30f9203e1fe19233f"
+}

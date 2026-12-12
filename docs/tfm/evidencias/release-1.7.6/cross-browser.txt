@@ -1,0 +1,3 @@
+webkit: passed
+firefox: blocked before app startup
+Compatibilidad parcial: consulta el informe, hay un motor bloqueado
