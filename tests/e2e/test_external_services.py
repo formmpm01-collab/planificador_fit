@@ -3,6 +3,24 @@ import pytest
 from playwright.sync_api import expect
 
 
+def visit_summary(page, live_app):
+    # A hash-only goto can reuse the fixture's dashboard while a second render replaces it.
+    # Change the query to load a fresh document after installing the provider mocks.
+    page.goto(live_app + "/?e2e=external-services#summary")
+
+
+def open_weather(page):
+    menu = page.locator("#weather-menu")
+    result = page.locator("#weather-result")
+    expect(result).to_be_attached()
+    # Loading changes both the header's width and the placeholder DOM.
+    expect(result).not_to_have_attribute("aria-busy", "true")
+    if menu.get_attribute("open") is None:
+        menu.locator(":scope > summary").click()
+    expect(menu).to_have_attribute("open", "")
+    expect(page.locator("#weather-panel")).to_be_visible()
+
+
 def open_assistant(page):
     if page.locator('#assistant-panel').get_attribute('open') is None:
         page.get_by_role('button',name='Abrir asistente',exact=True).click()
@@ -84,8 +102,8 @@ def test_external_services_are_opt_in_resilient_and_render_answers_as_text(
         )
 
     page.route("**/api/assistant/questions", question)
-    page.goto(live_app + "/#summary")
-    page.locator("#weather-menu > summary").click()
+    visit_summary(page, live_app)
+    open_weather(page)
     expect(page.locator("#weather-panel")).to_be_visible()
     expect(page.locator("#weather-result")).to_contain_text("Madrid")
     expect(page.locator(".weather-temperature")).to_have_text("13°")
@@ -144,8 +162,8 @@ def test_assistant_connection_is_separate_and_suggestions_never_send(browser_pag
         ),
     )
     page.route("**/api/assistant/questions", lambda route: (calls.append("question"), route.abort()))
-    page.goto(live_app + "/#summary")
-    page.locator("#weather-menu > summary").click()
+    visit_summary(page, live_app)
+    open_weather(page)
     open_assistant(page)
     expect(page.locator("#assistant-status")).to_contain_text("5 de 5")
     expect(page.locator("#assistant-key-form")).to_be_hidden()
@@ -238,7 +256,7 @@ def test_registration_asks_location_with_manual_fallback_and_shows_weather_first
         page.locator("#auth-email").fill("location-" + uuid.uuid4().hex[:8] + "@example.com")
         page.get_by_label("Contraseña", exact=True).fill("Synthetic-location-2026!")
         page.get_by_role("button", name="Crear mi cuenta", exact=False).click()
-        page.locator("#weather-menu > summary").click()
+        open_weather(page)
         expect(page.locator(".weather-place h2")).to_have_text("Madrid")
         assert (
             page.locator("#weather-panel").bounding_box()["y"]
@@ -250,7 +268,7 @@ def test_registration_asks_location_with_manual_fallback_and_shows_weather_first
             path=str(Path("artifacts/quality/e2e") / f"aemet-registration-{permission}.png")
         )
         page.reload()
-        page.locator("#weather-menu > summary").click()
+        open_weather(page)
         expect(page.locator(".weather-place h2")).to_have_text("Madrid")
 
 
@@ -258,13 +276,53 @@ def test_registration_asks_location_with_manual_fallback_and_shows_weather_first
 def test_weather_is_compact_without_saved_location(browser_page, live_app, width, theme):
     page = browser_page
     page.set_viewport_size({'width':width,'height':844})
-    page.evaluate('(theme)=>document.documentElement.dataset.bsTheme=theme',theme)
+    page.evaluate('(theme)=>{localStorage.setItem("fitlife-theme",theme);document.documentElement.dataset.bsTheme=theme;}',theme)
     page.route('**/api/weather/location', lambda route: route.fulfill(
         content_type='application/json',body=json.dumps({'municipality':None,'version':0})))
-    page.goto(live_app+'/#summary')
-    page.locator('#weather-menu > summary').click()
-    expect(page.locator('#weather-result')).to_contain_text('municipio')
+    visit_summary(page, live_app)
+    open_weather(page)
+    expect(page.locator('#weather-result')).to_contain_text('Tu día empieza aquí')
     assert page.locator('#weather-panel').bounding_box()['height'] <= 190
     sticker = page.locator('#weather-panel .weather-sticker').first
+    expect(sticker).to_be_visible()
     assert sticker.bounding_box()['width'] <= 72
     assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
+
+
+@pytest.mark.parametrize("width", [390, 1280, 1920])
+def test_weather_interaction_waits_for_the_final_location_state(browser_page, live_app, width):
+    """A slow location reply must not race the header click or placeholder measurement."""
+    page = browser_page
+    page.set_viewport_size({"width": width, "height": 844})
+    page.add_init_script("""(() => {
+        const original = window.fetch;
+        window.fetch = async (...args) => {
+            const response = await original(...args);
+            if (String(args[0]).endsWith('/api/weather/location')) {
+                await new Promise(resolve => { window.releaseLocation = resolve; });
+            }
+            return response;
+        };
+    })();""")
+    page.route("**/api/weather/location", lambda route: route.fulfill(
+        content_type="application/json", body=json.dumps({"municipality": None, "version": 0})))
+    visit_summary(page, live_app)
+    result = page.locator("#weather-result")
+    expect(result).to_have_attribute("aria-busy", "true")
+    page.wait_for_function("typeof window.releaseLocation === 'function'")
+    page.evaluate("""() => {
+        window.clickedWhileLoading = false;
+        document.querySelector('#weather-menu > summary').addEventListener('click', () => {
+            window.clickedWhileLoading = document.querySelector('#weather-result')
+                .getAttribute('aria-busy') === 'true';
+        });
+        // Controlled provider latency, not a sleep used to wait for the UI.
+        setTimeout(() => window.releaseLocation(), 400);
+    }""")
+    open_weather(page)
+    expect(result).to_contain_text("Tu día empieza aquí")
+    assert page.evaluate("window.clickedWhileLoading") is False
+    expect(page.locator("#weather-menu")).to_have_attribute("open", "")
+    sticker = page.locator("#weather-panel .weather-sticker").first
+    expect(sticker).to_be_visible()
+    assert sticker.bounding_box()["width"] <= 72
