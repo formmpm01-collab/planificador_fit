@@ -1,0 +1,12 @@
+{
+  "version": "1.7.7",
+  "backend_entries_checked": 149,
+  "android_ios_backend_identical": true,
+  "backend_sha256": "3956919bf5aa46c3d862ac739a7d420d56a9678fe571ae044def1e99ab35b4f3",
+  "all_entries_match_current_sources": true,
+  "desktop_assets_match_current_sources": true,
+  "android_signature_verified": true,
+  "android_signing_certificate_matches_previous_release": true,
+  "android_signer_sha256": "6d6c5c42c6b08fde7aba5506a050f6beccd5cf98efe750513133af7963b0dd6d",
+  "no_environment_database_or_keystore_in_backend_bundle": true
+}

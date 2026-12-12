@@ -13,8 +13,8 @@ from app.database.models import AssistantAccount, AssistantQuestion, Audit
 from app.domain.errors import DomainError
 from app.services.weather import NoRedirect
 
-MODEL = 'qwen/qwen3.8-27b'
-LIMIT = 5
+MODEL = 'openai/gpt-oss-20b'
+LIMIT = 3
 SYSTEM = ('Responde en español, de forma breve y general sobre organización, alimentación y actividad física. '
           'No diagnostiques ni prescribas tratamientos o dietas médicas. No solicites datos personales o de salud. '
           'No tienes acceso a registros de FitLife ni puedes ejecutar acciones. No muestres razonamiento interno.')
@@ -33,6 +33,10 @@ def _server_key():
     return value.get_secret_value() if hasattr(value, 'get_secret_value') else value
 
 
+def _shared_available():
+    return bool(_server_key() and get_settings().groq_free_plan_confirmed)
+
+
 def account(db, owner):
     row = db.get(AssistantAccount, owner)
     if row:
@@ -47,8 +51,9 @@ def account(db, owner):
 
 def status(db, owner):
     row = db.get(AssistantAccount, owner)
-    configured = bool(row and row.key_cipher) or bool(_server_key() and get_settings().groq_free_plan_confirmed)
-    return {'configured': configured, 'remaining': LIMIT - (row.used if row else 0),
+    configured = bool(row and row.key_cipher) or _shared_available()
+    return {'configured': configured, 'remaining': max(0, LIMIT - (row.used if row else 0)),
+            'connection': 'shared' if _shared_available() else 'personal' if row and row.key_cipher else 'none',
             'limit': LIMIT, 'provider': 'Groq', 'model': MODEL,
             'answers': answers(db, owner)}
 
@@ -56,7 +61,7 @@ def status(db, owner):
 def answers(db, owner):
     result = []
     for row in db.scalars(select(AssistantQuestion).where(AssistantQuestion.owner_id == owner)
-                          .order_by(AssistantQuestion.created_at).limit(LIMIT)):
+                          .order_by(AssistantQuestion.created_at).limit(10)):
         text = None
         if row.status == 'completed':
             try:
@@ -68,6 +73,8 @@ def answers(db, owner):
 
 
 def save_key(db, owner, key):
+    if key and _shared_available():
+        raise DomainError('El asistente utiliza la conexión compartida del servidor.', 409, 'assistant_shared')
     encrypted = _cipher().encrypt(key.encode()).decode() if key else None
     row = account(db, owner)
     row.key_cipher = encrypted
@@ -78,14 +85,14 @@ def save_key(db, owner, key):
 
 
 def _credential(db, owner):
+    if _shared_available():
+        return _server_key()
     row = db.get(AssistantAccount, owner)
     try:
         if row and row.key_cipher:
             return _cipher().decrypt(row.key_cipher.encode()).decode()
     except InvalidToken:
         raise DomainError('No se puede abrir la clave de IA. Vuelve a configurarla.', 503, 'assistant_unconfigured') from None
-    if _server_key() and get_settings().groq_free_plan_confirmed:
-        return _server_key()
     raise DomainError('Configura una clave de Groq del plan gratuito para utilizar la IA.', 503, 'assistant_unconfigured')
 
 
@@ -108,7 +115,7 @@ def generate_answer(question, key):
 
 
 def _remaining(db, owner):
-    return LIMIT - db.scalar(select(AssistantAccount.used).where(AssistantAccount.owner_id == owner))
+    return max(0, LIMIT - db.scalar(select(AssistantAccount.used).where(AssistantAccount.owner_id == owner)))
 
 
 def _previous(db, owner, ident, fingerprint):
@@ -131,7 +138,7 @@ def _reserve(db, owner, ident, fingerprint):
         AssistantAccount.owner_id == owner, AssistantAccount.used < LIMIT).values(used=AssistantAccount.used + 1))
     if changed.rowcount != 1:
         db.rollback()
-        raise DomainError('Has utilizado las cinco preguntas disponibles en esta cuenta.', 429, 'assistant_quota')
+        raise DomainError('Has utilizado las tres preguntas disponibles en esta cuenta.', 429, 'assistant_quota')
     db.add(AssistantQuestion(owner_id=owner, request_id=ident, fingerprint=fingerprint))
     try:
         db.commit()

@@ -49,7 +49,7 @@ def browse(page, origin, auth, output):
     page.goto(origin + '/#summary')
     if page.locator('#assistant-panel').get_attribute('open') is None:
         page.get_by_role('button',name='Abrir asistente',exact=True).click()
-    expect(page.locator('#assistant-status')).to_contain_text('5 de 5')
+    expect(page.locator('#assistant-status')).to_contain_text('3 de 3')
     expect(page.get_by_role('button', name='Enviar pregunta', exact=True)).to_be_disabled()
     page.goto(origin + '/#settings')
     page.get_by_role('tab', name='Mi cuenta', exact=False).click()

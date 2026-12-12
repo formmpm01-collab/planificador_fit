@@ -1,7 +1,7 @@
 [tool.briefcase]
 project_name = "FitLife"
 bundle = "com.fitlife.offline"
-version = "1.7.6"
+version = "1.7.7"
 author = "FitLife"
 license = "LicenseRef-Proprietary"
 license-files = ["LICENSE"]

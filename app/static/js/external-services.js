@@ -27,7 +27,7 @@ function assistantPanel(bot) {
     <form id="assistant-question-form"><div class="assistant-composer"><label for="assistant-question">Tu pregunta general</label><textarea id="assistant-question" class="form-control" minlength="3" maxlength="1000" rows="2" placeholder="¿Qué te gustaría aclarar hoy?" required></textarea><div class="composer-actions"><small id="assistant-count">0 / 1000</small><button class="btn btn-primary" type="submit" disabled><span>Enviar pregunta</span>${icon('arrow')}</button></div></div>
     <label class="service-check assistant-consent"><input id="assistant-consent" type="checkbox" required><span>Acepto enviar esta pregunta a Groq. <a href="https://console.groq.com/docs/your-data" target="_blank" rel="noopener noreferrer">Privacidad</a></span></label></form>
     <div id="assistant-result" class="service-feedback" role="status" aria-live="polite"></div>
-    <footer class="service-footer"><span>${icon('shield')} Solo se envía lo que escribas</span><details class="service-privacy"><summary>Privacidad y límites</summary><p>No incluyas información personal o de salud. No adjuntamos tu perfil, comidas ni planes. Las respuestas pueden contener errores y no son un diagnóstico ni realizan acciones.</p><p>Cinco respuestas totales por cuenta en esta instalación, sin renovación diaria. La cuota gratuita del proveedor se comparte y puede agotarse. FitLife no activa facturación ni cambia de plan. La clave y las respuestas se cifran y no se incluyen en copias portables.</p></details></footer></div></details>`;
+    <footer class="service-footer"><span>${icon('shield')} Solo se envía lo que escribas</span><details class="service-privacy"><summary>Privacidad y límites</summary><p>No incluyas información personal o de salud. No adjuntamos tu perfil, comidas ni planes. Las respuestas pueden contener errores y no son un diagnóstico ni realizan acciones.</p><p>Tres respuestas totales por cuenta en esta instalación, sin renovación diaria. La cuota gratuita del proveedor se comparte y puede agotarse. FitLife no activa facturación ni cambia de plan. La clave y las respuestas se cifran y no se incluyen en copias portables.</p></details></footer></div></details>`;
 }
 
 export function bindExternalServices() {
@@ -51,7 +51,8 @@ function bindAssistant(owner) {
   const load = async () => {
     const data = await api('/assistant/status');
     if (!valid()) return;
-    status.innerHTML = `<span class="assistant-quota">${esc(data.remaining)} de ${esc(data.limit)}<small> preguntas disponibles</small></span><span class="assistant-state">${data.configured ? 'Listo para ayudarte' : 'Configura una clave para empezar'}</span>`;
+    status.innerHTML = `<span class="assistant-quota">${esc(data.remaining)} de ${esc(data.limit)}<small> preguntas disponibles</small></span><span class="assistant-state">${data.configured ? data.connection === 'shared' ? 'Incluido · sin clave personal' : 'Listo para ayudarte' : 'Configura una clave para empezar'}</span>`;
+    panel.querySelector('#assistant-config').hidden = data.connection === 'shared';
     form.querySelector('button').disabled = !data.configured || data.remaining === 0;
     if (data.answers.length) panel.querySelector('#assistant-answers').innerHTML = [...data.answers].reverse().map((entry, i) => `<details class="assistant-answer" ${i === 0 ? 'open' : ''}><summary>${icon('spark')} Respuesta ${data.answers.length - i}</summary><p>${esc(entry.answer || 'Consulta en curso o reservada. Conserva el formulario para repetir el mismo envío sin duplicar una respuesta completada.')}</p></details>`).join('');
   };

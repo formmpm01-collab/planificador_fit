@@ -1,0 +1,13 @@
+{
+  "platform": "macOS",
+  "registration": true,
+  "restart_persistence": true,
+  "offline_recovery_code": true,
+  "account_erasure": true,
+  "managed_history_rewritten": true,
+  "vault_and_key_metadata_verified": true,
+  "isolated_data_directory": true,
+  "executable_sha256": "a0522f6376f851f2f2a7f7d171a3f20caf8b3bf4426c6a47ef27a642dc052b1c",
+  "windows_tested": false,
+  "linux_tested": false
+}

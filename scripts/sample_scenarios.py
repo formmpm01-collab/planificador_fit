@@ -144,7 +144,7 @@ def exercise_organization(client):
     call(client, 'GET', '/wellness/progress')
     call(client, 'GET', '/progress/stats')
     status = call(client, 'GET', '/assistant/status')
-    assert status['remaining'] == 5
+    assert status['remaining'] == 3
     return {'task_patch':True,'task_conflict':True,'shopping_purchase_history':True,
             'summary':True,'calendar_recurrence':True,'progress':True,'assistant_empty_quota':True}
 

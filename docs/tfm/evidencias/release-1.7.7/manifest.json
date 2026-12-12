@@ -1,0 +1,60 @@
+{
+  "version": "1.7.7",
+  "date": "2026-12-12",
+  "source_state": "local working tree; not pushed or deployed",
+  "baseline_commit": "b91abe96f29a200bebd72f826de50c041db8a00d",
+  "tests_passed": 339,
+  "postgresql_tests_passed": 123,
+  "python_line_coverage": 87.63,
+  "fresh_installation": true,
+  "desktop": "macOS native smoke plus installed Python/SPA; Windows/Linux native pending",
+  "android": "signed release updated in isolated emulator; backend checks; full touch journey and physical phone pending",
+  "ios": "simulator update and backend checks; full touch journey, valid distribution signing and physical iPhone pending",
+  "provider_tests": "simulated; no live Groq credentials used",
+  "cloud_deployed": false,
+  "artifacts": {
+    "dist/FitLife.app/Contents/MacOS/FitLife": {
+      "sha256": "a0522f6376f851f2f2a7f7d171a3f20caf8b3bf4426c6a47ef27a642dc052b1c",
+      "bytes": 19157296
+    },
+    "dist/FitLife-Android-1.7.7.apk": {
+      "sha256": "1a88ee23f209632ae7b88ad552a8d0fa5d2f5aaabbc777bdc69d62dd4cb06f63",
+      "bytes": 38532096
+    },
+    "dist/FitLife-Android-1.7.7.aab": {
+      "sha256": "40977b88203030a0eb7c57b252092614954b240e2a41ac6b0fa07160627b23d9",
+      "bytes": 28797946
+    },
+    "dist/FitLife-autonoma-experimental-debug.apk": {
+      "sha256": "c72ff30e09e1dcb680a942e0ce402a7b7a82da192bea8b2d66b12ffdcbf8d3b5",
+      "bytes": 38805040
+    },
+    "dist/ios-simulator/FitLife-iOS-1.7.7-simulador.zip": {
+      "sha256": "e123630afb45fd49a2635c9d0ba81c928788ad74ff959e931d57cc82889b5a13",
+      "bytes": 40328285
+    },
+    "dist/ios-source/FitLife-iOS-source.zip": {
+      "sha256": "0154023c183ddb5224a77f33defacf3a4412b5338108bc1565e1e6f92713d0ce",
+      "bytes": 772877
+    }
+  },
+  "source_parity": {
+    "version": "1.7.7",
+    "backend_entries_checked": 149,
+    "android_ios_backend_identical": true,
+    "backend_sha256": "3956919bf5aa46c3d862ac739a7d420d56a9678fe571ae044def1e99ab35b4f3",
+    "all_entries_match_current_sources": true,
+    "desktop_assets_match_current_sources": true,
+    "android_signature_verified": true,
+    "android_signing_certificate_matches_previous_release": true,
+    "android_signer_sha256": "6d6c5c42c6b08fde7aba5506a050f6beccd5cf98efe750513133af7963b0dd6d",
+    "no_environment_database_or_keystore_in_backend_bundle": true
+  },
+  "pending": [
+    "GitHub Actions for the unpushed changes",
+    "Full native UI acceptance on Android/iOS",
+    "Physical devices and valid Apple distribution signing",
+    "Native Windows/Linux acceptance",
+    "Cloud deployment cancelled by user; no infrastructure created"
+  ]
+}

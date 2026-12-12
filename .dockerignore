@@ -1,8 +1,14 @@
-.git
-.venv
-.env
-.cache
-__pycache__
-*.db*
-artifacts
-.pytest_cache
+# Explicit allowlist: local data, native signing keys and release binaries never enter the context.
+**
+!Dockerfile
+!requirements.txt
+!app/
+!app/**
+!alembic/
+!alembic/**
+!alembic.ini
+**/__pycache__/
+**/*.pyc
+**/*.db
+**/*.db-*
+**/.env*

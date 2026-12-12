@@ -9,7 +9,7 @@ Revisión: 09/12/2026. Aplicación personal, sin entrenadores, administración n
 - Tareas pendientes/en curso y recordatorios activos de hoy y dos días más, según la zona del perfil. Completadas y avisos desactivados no aparecen como pendientes.
 - Acceso a editar hábitos, registrar medidas y continuar con los planes.
 - Tarjeta AEMET permanente arriba de Hoy: previsión horaria compacta y cinco días al desplegar, stickers SVG locales de tamaño acotado y estilo azul/índigo. Alta con ubicación opcional o búsqueda entre 8.124 municipios; se guarda solo el municipio. Cambio/borrado desde la tarjeta, selección privada por cuenta, caché de 30 minutos y fallo controlado. Sin clave AEMET; consulta automática tras elegir municipio.
-- Asistente general Groq: clave gratuita opcional, consentimiento por pregunta y cinco respuestas totales por cuenta en esa instalación. No accede a tus registros ni realiza acciones. No equivale a IA local. [Configuración y privacidad](INTEGRACIONES_EXTERNAS.md).
+- Asistente general Groq: clave gratuita opcional, consentimiento por pregunta y tres respuestas totales por cuenta en esa instalación. No accede a tus registros ni realiza acciones. No equivale a IA local. [Configuración y privacidad](INTEGRACIONES_EXTERNAS.md).
 
 ## Plan
 
@@ -68,7 +68,7 @@ En Hoy se muestra un aviso no modal con el número de artículos pendientes y en
 
 El resumen permite elegir una rutina guardada y uno de sus días, consultar sus ejercicios e iniciar el diario guiado con sus series, cargas y descansos. Una sesión pendiente de esa rutina/día se continúa sin duplicarla. Las series empiezan sin resultados realizados; solo finalizar registra el entrenamiento. Sin rutinas se ofrece crearlas o importarlas.
 
-Mis tareas distingue Hoy, Mañana, Pasado mañana y Sin fecha, incluye vencidas y permite completar o abrir la gestión completa. El asistente ocupa la derecha en escritorio y se abre desde un botón flotante en móvil. Mantiene consentimiento, clave Groq y cinco respuestas totales por cuenta; no adjunta datos de FitLife.
+Mis tareas distingue Hoy, Mañana, Pasado mañana y Sin fecha, incluye vencidas y permite completar o abrir la gestión completa. El asistente ocupa la derecha en escritorio y se abre desde un botón flotante en móvil. Mantiene consentimiento, clave Groq y tres respuestas totales por cuenta; no adjunta datos de FitLife.
 
 En escritorio desde 1180×650 px se distribuyen los bloques dentro de la ventana, con desplazamiento interno para los detalles largos. Verificado a 1280×720, 1366×768 y 1440×900. En pantallas menores o al ampliar el navegador se conserva el desplazamiento de página para mantener accesibles los controles. Android e iOS comparten la misma SPA; el lateral permanece en escritorio. [Alcance de validación](VALIDACION_1.5.0.md).
 
@@ -78,7 +78,7 @@ Hoy adopta superficies oscuras neutras, bordes finos y acentos índigo, cian, á
 
 La rutina muestra ejercicios previstos y una barra de siete días con las sesiones realmente registradas; los círculos de ejercicio indican planificación, no resultados realizados. Nutrición muestra un anillo de calorías y barras de macros con los objetivos reales; sin objetivo aparece «—». Los atajos Desayuno/Almuerzo/Cena abren una comida editable sin guardarla hasta confirmar. La compra pendiente se reduce a un aviso compacto cerrable.
 
-La referencia es visual: no se añaden Comunidad, planes Premium, dictado, adjuntos ni acciones automáticas de IA. La cuota permanece en cinco respuestas totales por cuenta e instalación, no cinco diarias, y Groq solo recibe la pregunta escrita con consentimiento. [Validación 1.6.0](VALIDACION_1.6.0.md).
+La referencia es visual: no se añaden Comunidad, planes Premium, dictado, adjuntos ni acciones automáticas de IA. La cuota permanece en tres respuestas totales por cuenta e instalación, sin renovación diaria, y Groq solo recibe la pregunta escrita con consentimiento. [Validación 1.6.0](VALIDACION_1.6.0.md).
 
 ## Portada adaptable y paleta original (1.6.1)
 
@@ -90,7 +90,7 @@ En móvil se conservan el desplazamiento natural, la barra inferior y el asisten
 
 El municipio y la temperatura se muestran en la barra superior. Pulsarlos abre la previsión y permite cambiar de municipio; el tiempo no ocupa una tarjeta en Hoy. Sin ubicación aparece «Elegir municipio».
 
-El asistente empieza cerrado y se abre desde «Abrir asistente». En escritorio se acopla al borde derecho y ajusta el ancho del contenido; en móvil abre una ventana adaptada sin sustituir la navegación inferior. Cerrar o pulsar Escape devuelve el foco al botón. Conserva consentimiento, cifrado y cinco respuestas totales por cuenta, sin adjuntar datos del perfil.
+El asistente empieza cerrado y se abre desde «Abrir asistente». En escritorio se acopla al borde derecho y ajusta el ancho del contenido; en móvil abre una ventana adaptada sin sustituir la navegación inferior. Cerrar o pulsar Escape devuelve el foco al botón. Conserva consentimiento, cifrado y tres respuestas totales por cuenta, sin adjuntar datos del perfil.
 
 «Tu semana, de un vistazo» muestra solo sesiones, hábitos y peso/meta. «Ver evolución» abre los gráficos completos en un diálogo; ya no despliega gráficos dentro de la portada ni comprime las otras tarjetas. Los ejercicios previstos siguen visibles, y las listas largas mantienen desplazamiento interno. La paleta azul noche/violeta y la adaptación al ancho/alto se conservan. [Validación 1.7.0](VALIDACION_1.7.0.md).
 

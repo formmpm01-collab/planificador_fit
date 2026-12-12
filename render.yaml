@@ -1,0 +1,33 @@
+# Supabase supplies PostgreSQL; do not create an expiring Render Free database.
+services:
+  - type: web
+    name: fitlife
+    runtime: docker
+    plan: free
+    region: frankfurt
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    dockerCommand: python -m app.deploy
+    healthCheckPath: /health/ready
+    autoDeployTrigger: checksPass
+    envVars:
+      - key: APP_ENV
+        value: production
+      - key: COOKIE_SECURE
+        value: 'true'
+      - key: PORT
+        value: '8000'
+      - key: EXTERNAL_WEATHER_ENABLED
+        value: 'true'
+      - key: DATABASE_URL
+        sync: false
+      - key: PUBLIC_URL
+        sync: false
+      - key: SECRET_KEY
+        sync: false
+      - key: ENCRYPTION_KEY
+        sync: false
+      - key: GROQ_API_KEY
+        sync: false
+      - key: GROQ_FREE_PLAN_CONFIRMED
+        sync: false

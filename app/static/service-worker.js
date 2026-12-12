@@ -1,4 +1,4 @@
-const CACHE = "fitlife-shell-v35-release-176";
+const CACHE = "fitlife-shell-v36-release-177";
 const SHELL = [
   "/static/css/components/01-tokens.css",
   "/static/css/components/02-foundation.css",

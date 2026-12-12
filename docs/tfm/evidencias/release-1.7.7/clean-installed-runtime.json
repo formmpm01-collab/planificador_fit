@@ -1,0 +1,15 @@
+{
+  "version": "1.7.7",
+  "fresh_environment": true,
+  "personal_data_used": false,
+  "deployed": false,
+  "resources": 14,
+  "nutrition_and_volume": true,
+  "excel_preview": true,
+  "backup_roundtrip": true,
+  "account_isolation": true,
+  "browser_themes_and_mobile": true,
+  "keyboard": true,
+  "javascript_errors": 0,
+  "restart_persistence": true
+}

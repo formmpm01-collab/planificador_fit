@@ -81,12 +81,12 @@ def test_external_services_are_opt_in_resilient_and_render_answers_as_text(
         )
 
     page.route("**/api/weather", weather)
-    state = {"remaining": 5, "answers": []}
+    state = {"remaining": 3, "answers": [], "connection": "shared"}
     page.route(
         "**/api/assistant/status",
         lambda route: route.fulfill(
             content_type="application/json",
-            body=json.dumps({**state, "configured": True, "limit": 5, "provider": "Groq", "model": "test"}),
+            body=json.dumps({**state, "configured": True, "limit": 3, "provider": "Groq", "model": "test"}),
         ),
     )
     answer = '<img src=x onerror="window.aiInjected=1"> Respuesta literal'
@@ -95,10 +95,10 @@ def test_external_services_are_opt_in_resilient_and_render_answers_as_text(
         body = route.request.post_data_json
         assert body == {"question": "Cómo organizo mi semana", "consent": True}
         assert len(route.request.headers["idempotency-key"]) == 36
-        state.update(remaining=4, answers=[{"status": "completed", "answer": answer}])
+        state.update(remaining=2, answers=[{"status": "completed", "answer": answer}])
         route.fulfill(
             content_type="application/json",
-            body=json.dumps({"answer": answer, "remaining": 4, "limit": 5, "provider": "Groq"}),
+            body=json.dumps({"answer": answer, "remaining": 2, "limit": 3, "provider": "Groq"}),
         )
 
     page.route("**/api/assistant/questions", question)
@@ -116,7 +116,8 @@ def test_external_services_are_opt_in_resilient_and_render_answers_as_text(
     expect(page.locator(".weather-hero")).to_be_visible()
     expect(page.locator("#weather-result")).to_contain_text("Máx.")
     open_assistant(page)
-    expect(page.locator("#assistant-status")).to_contain_text("5 de 5")
+    expect(page.locator("#assistant-status")).to_contain_text("3 de 3")
+    expect(page.locator("#assistant-config")).to_be_hidden()
     expect(page.locator("#assistant-key-form")).to_be_hidden()
     expect(page.locator(".assistant-composer")).to_be_visible()
     assert page.locator("#assistant-question").bounding_box()["height"] < 160
@@ -126,7 +127,7 @@ def test_external_services_are_opt_in_resilient_and_render_answers_as_text(
     expect(page.locator("#assistant-answers")).to_contain_text(answer)
     expect(page.locator("#assistant-answers img")).to_have_count(0)
     assert page.evaluate("window.aiInjected===undefined")
-    expect(page.locator("#assistant-status")).to_contain_text("4 de 5")
+    expect(page.locator("#assistant-status")).to_contain_text("2 de 3")
     page.unroute("**/api/weather", weather)
     page.route(
         "**/api/weather",
@@ -157,7 +158,7 @@ def test_assistant_connection_is_separate_and_suggestions_never_send(browser_pag
         lambda route: route.fulfill(
             content_type="application/json",
             body=json.dumps(
-                {"configured": False, "remaining": 5, "limit": 5, "provider": "Groq", "answers": []}
+                {"configured": False, "remaining": 3, "limit": 3, "provider": "Groq", "answers": []}
             ),
         ),
     )
@@ -165,7 +166,7 @@ def test_assistant_connection_is_separate_and_suggestions_never_send(browser_pag
     visit_summary(page, live_app)
     open_weather(page)
     open_assistant(page)
-    expect(page.locator("#assistant-status")).to_contain_text("5 de 5")
+    expect(page.locator("#assistant-status")).to_contain_text("3 de 3")
     expect(page.locator("#assistant-key-form")).to_be_hidden()
     page.get_by_role("button", name="Crear un hábito", exact=True).click()
     expect(page.locator("#assistant-question")).to_have_value("¿Cómo puedo crear un hábito que se mantenga?")

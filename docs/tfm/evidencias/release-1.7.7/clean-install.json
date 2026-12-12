@@ -1,0 +1,9 @@
+{
+  "source": "fresh snapshot of current working tree; not a remote checkout",
+  "personal_env_copied": false,
+  "personal_database_copied": false,
+  "dependency_installation": "passed",
+  "demo_check": "passed",
+  "local_configuration_and_migrations": "passed",
+  "desktop_dependencies": "passed"
+}

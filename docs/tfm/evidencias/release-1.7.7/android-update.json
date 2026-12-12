@@ -1,0 +1,13 @@
+{
+  "from_version": "1.7.6",
+  "to_version": "1.7.7",
+  "version_code": 26,
+  "emulator_only": true,
+  "physical_device": false,
+  "full_native_ui_tested": false,
+  "account_and_task_preserved": true,
+  "quota_three": true,
+  "signed_release_launch": true,
+  "not_debuggable": true,
+  "apk_sha256": "1a88ee23f209632ae7b88ad552a8d0fa5d2f5aaabbc777bdc69d62dd4cb06f63"
+}

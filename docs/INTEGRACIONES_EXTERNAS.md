@@ -18,9 +18,9 @@ Caché por proceso, máximo 64 municipios y 30 minutos, invalidada al cambiar el
 
 Fuentes oficiales: [predicción municipal y XML AEMET](https://www.aemet.es/es/eltiempo/prediccion/municipios?p=28), [condiciones de reutilización](https://www.aemet.es/es/nota_legal), [servicios IGN CartoCiudad](https://www.cartociudad.es/web/portal/directorio-de-servicios/geoprocesamiento). La interfaz muestra «Fuente: AEMET», fecha de elaboración y enlace. No implica aval de AEMET ni garantía meteorológica. Catálogo y stickers se empaquetan localmente para escritorio, Android e iOS.
 
-## Cinco respuestas de IA por cuenta
+## Tres respuestas de IA por cuenta
 
-El usuario eligió mantener coste cero con una alternativa a Google. Las [condiciones de Google](https://aistudio.google.com/docs/terms) exigen servicios de pago para clientes de su API ofrecidos a usuarios en el EEE. Se integra **Groq**, utilizando un proyecto del plan gratuito y el modelo `qwen/qwen3.8-27b`, disponible en sus [límites documentados](https://console.groq.com/docs/rate-limits) en la fecha de revisión. Disponibilidad y condiciones pueden cambiar.
+El usuario eligió mantener coste cero con una alternativa a Google. Las [condiciones de Google](https://aistudio.google.com/docs/terms) exigen servicios de pago para clientes de su API ofrecidos a usuarios en el EEE. Se integra **Groq**, utilizando un proyecto del plan gratuito y el modelo `openai/gpt-oss-20b`, disponible en sus [límites documentados](https://console.groq.com/docs/rate-limits) en la fecha de revisión. Disponibilidad y condiciones pueden cambiar.
 
 Configuración personal, válida en escritorio, Android e iOS:
 
@@ -49,7 +49,7 @@ No introducir datos personales o de salud. La pregunta sale del dispositivo haci
 
 ### Cuota, reintentos y límites conocidos
 
-Cinco respuestas totales por cuenta **en esta instalación**, no por día. La reserva se realiza mediante un UPDATE condicional y un registro único por usuario y UUID, en una transacción confirmada antes de llamar al proveedor. Dos peticiones concurrentes no superan cinco. Una repetición completada con el mismo UUID y texto devuelve la respuesta existente sin otra llamada. Cambiar el texto o repetir mientras está pendiente devuelve 409.
+Tres respuestas totales por cuenta **en esta instalación**, no por día. La reserva se realiza mediante un UPDATE condicional y un registro único por usuario y UUID, en una transacción confirmada antes de llamar al proveedor. Dos peticiones concurrentes no superan tres. Una repetición completada con el mismo UUID y texto devuelve la respuesta existente sin otra llamada. Cambiar el texto o repetir mientras está pendiente devuelve 409.
 
 Los fallos conocidos del proveedor liberan la reserva; no se reintenta automáticamente. Si el proceso termina después de reservar y antes de confirmar el resultado, la consulta puede permanecer pendiente consumiendo una plaza: no se libera automáticamente una operación de resultado incierto. No reenviar indiscriminadamente una pregunta pendiente. La cuota local no evita que se creen otras cuentas ni es un sistema global contra abuso.
 
@@ -63,7 +63,7 @@ sequenceDiagram
     participant P as Proveedor HTTPS
     U->>F: POST pregunta + consentimiento + UUID + sesión
     F->>D: Verificar propiedad e idempotencia
-    F->>D: Reservar si usadas < 5; COMMIT
+    F->>D: Reservar si usadas < 3; COMMIT
     F->>P: Instrucción general + pregunta (sin datos FitLife)
     P-->>F: Respuesta o fallo limitado en tiempo
     alt Respuesta válida
