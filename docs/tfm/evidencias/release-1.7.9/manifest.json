@@ -1,0 +1,62 @@
+{
+  "version": "1.7.9",
+  "android_code": 28,
+  "sources_match_android_ios": true,
+  "desktop_css_matches": true,
+  "automated_tests": {
+    "passed": 356,
+    "failed": 0,
+    "skipped": 0,
+    "seconds": 202.81,
+    "browser_smoke_passed": true,
+    "ruff_passed": true,
+    "bandit_passed": true,
+    "pip_audit_known_vulnerabilities": 0
+  },
+  "source_sha256": {
+    "app/static/css/app.css": "24d72a003cf90c132f9b7d2c77a7ef07dafcb838653b5bfc93fc3b09f9ae96a2",
+    "app/static/js/resource-page.js": "366d39195829c748f80fc5e7ed48aa8053985681e4cabed42b6db4f0886f275e",
+    "app/static/service-worker.js": "cd746ae640d89663e2cd4a6cbca5cb727a3d109ee6fc1131d5365bd0f7157a60",
+    "app/templates/index.html": "fe032f650c0612095c47e51e76729935c3dccc04f8b50cd17f0411ccc4cfaacf",
+    "app/static/css/components/11-personal-tools.css": "6386c6eb5f96ad01c84b79b9f6df1cd253a34c33a03f5eb7870d1b29d3d78363",
+    "app/static/css/components/23-summary-header.css": "9a8158043fd0f7e41016fa5dc6a3db0f07e32f059f727d48e6781e4de281dba8",
+    "app/static/css/components/05-task-board.css": "1f8c14621162794c39f53287130de08fa3e198e3d146f8c79f3d335c81f8cb3f",
+    "app/static/css/components/07-settings-auth.css": "fd3081d2da89b1339c35d0efa50692ffed469edf6c5581cc304b7b8bd46ebe8b",
+    "app/static/css/components/22-workspace-utilities.css": "6f8bec17511306dfd2bf688a57111c4ec3e01ec5622db91985cc93fe2ea89702",
+    "app/static/css/components/13-plan-mobile.css": "bff48943a719453fda70d0b0e828e3764e0b6d25244b12762aba6c68fc427188",
+    "app/static/css/components/18-daily-tools.css": "f8d771fb28dcb51a0c2304083e55295e30fada84230f35f651cabade38121266",
+    "app/static/css/components/20-summary.css": "a1712b533a38fb0668abe8fcbadb0a7151f4869ede28fe44707ac9b8606d658b",
+    "app/static/css/components/02-foundation.css": "b7d95546c397c9f65f1d78c93130a14513fe51201c8a1b7074d99c58c151f23e",
+    "app/static/css/components/15-external-services.css": "b91943b2593d5709b96fed7027146370cc988435d4cf5341058a5dfc49e4c674",
+    "app/static/css/components/08-responsive-shell.css": "60cac3cf5d4b73242cddae7811e707c9ca844b650981ad21c80f005421429ac4",
+    "app/static/css/components/19-summary.css": "834b098fe5797a8b75f2e8aefc50b9e2577864cbd99e36b27d950eb12bec44cb",
+    "app/static/css/components/04-dashboard-elements.css": "1f7a803395393ce187d10897fba9436698a017b418e52917b626fcc9cebf6c3f",
+    "app/static/css/components/12-training-session.css": "8247b889e92fc1d179ecc06b6ef76ece6a1d8e33e48713ca1a0621477ad38767",
+    "app/static/css/components/01-tokens.css": "11cbbb87b476fd70cc44c24e4524ab757d404979d6c8b47aab77867e7a4dd2a6",
+    "app/static/css/components/10-plan-navigation.css": "de61ac9cf8d22116e3bb85ce37015a6c896b28527a00726484928bea186938cb",
+    "app/static/css/components/03-shell.css": "33a10551efbd3c35302dedd8670ae5c1b5f9fb9035336bf45557db0702080d88",
+    "app/static/css/components/17-weather.css": "7f01bff29675bdbe0449d534c7175a2572871cabfcb6a097971473e552dd17c1",
+    "app/static/css/components/14-progress-mobile.css": "444c7d3522023aa821be9eea93708eeb459a670cface0cbc017ae8afbc656cbc",
+    "app/static/css/components/16-external-services.css": "6fc51d107414546551e21ef2476e15550fc3af0ac586a7ef8e5689ed49ac38a9",
+    "app/static/css/components/09-progress.css": "fb227f6697b5fddc4fc11ae88f0b169a6851b0925ea1892d0806c720633a5897",
+    "app/static/css/components/06-records-forms.css": "d1128547c4b8a42c8ff58e96e5e99ef03ea448ccecf99885d1f2c1af1c4f8cac",
+    "app/static/css/components/21-summary.css": "cee2a1f0c31e63965321b0e1903921bbe28a4de9536417fb8724e8babcbb13f9"
+  },
+  "artifacts": {
+    "dist/android-release/FitLife.apk": "933ae1ccbc01191e91b178a82d5d81334f631913c08c1cac008233ff0024b60d",
+    "dist/ios-simulator/FitLife-iOS-1.7.9-simulador.zip": "bfb94754b1c0b111b780c8ae7110487f59cbd51056766d4965cac8a8edc9c67c",
+    "dist/FitLife.app/Contents/MacOS/FitLife": "eeea0afa82ad6eaa640ce0a89ecd4da004746b799914b842adaba2cdc9748793",
+    "dist/ios-source/FitLife-iOS-source.zip": "99c793c63dc92d50a0e788cdf4d0f164ef8988798a3568971ab11214051086ab"
+  },
+  "physical_devices_tested": false,
+  "ios_signed_for_iphone": false,
+  "source_commit_base": "5f4ef35c8a7de79fdabc9f3a82d291a96c9a469a",
+  "source_has_uncommitted_changes": true,
+  "native_visual_authenticated_journey_complete": {
+    "desktop": false,
+    "android": false,
+    "ios": false
+  },
+  "android_release_signed": true,
+  "android_emulator_update_without_uninstall": true
+}

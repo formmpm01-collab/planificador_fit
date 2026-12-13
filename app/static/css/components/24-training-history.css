@@ -1,0 +1,269 @@
+.training-overview {
+    display: grid;
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+    gap: 16px;
+    margin-bottom: 14px;
+}
+.training-overview > .guided-intro {
+    margin: 0;
+    align-content: start;
+    background: linear-gradient(125deg, color-mix(in srgb, var(--violet) 12%, var(--surface)), var(--surface));
+}
+.training-overview .guided-intro .mini-row > div {
+    display: grid;
+    gap: 4px;
+    min-width: 0;
+}
+.training-overview .guided-intro .mini-row {
+    gap: 12px;
+    flex-wrap: wrap;
+}
+.training-activity {
+    padding: 18px;
+    min-width: 0;
+}
+.training-activity-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 14px;
+}
+.training-activity h2,
+.workout-history-heading h2 {
+    font-size: 19px;
+    margin: 0;
+}
+.training-activity-heading > span,
+.training-activity .eyebrow,
+.workout-history-heading > span {
+    font-size: 11px;
+    color: var(--muted);
+}
+.training-activity .eyebrow {
+    display: block;
+    margin-bottom: 5px;
+    color: var(--primary);
+}
+.training-activity-values {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+    margin: 0 0 10px;
+}
+.training-activity-values > div {
+    background: color-mix(in srgb, var(--blue) 9%, var(--surface));
+    border-radius: 12px;
+    padding: 12px;
+    min-width: 0;
+}
+.training-activity-values > div:nth-child(2) {
+    background: color-mix(in srgb, var(--violet) 10%, var(--surface));
+}
+.training-activity-values > div:nth-child(3) {
+    background: color-mix(in srgb, var(--mint) 9%, var(--surface));
+}
+.training-activity dt {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--muted);
+    display: flex;
+    align-items: center;
+    gap: 5px;
+}
+.training-activity dt .ui-icon {
+    width: 15px;
+    height: 15px;
+}
+.training-activity dd {
+    margin: 5px 0 0;
+    display: grid;
+    gap: 2px;
+}
+.training-activity dd strong {
+    font-size: clamp(20px, 1.6vw, 29px);
+    font-variant-numeric: tabular-nums;
+    overflow-wrap: anywhere;
+}
+.training-activity dd span,
+.training-activity > a {
+    font-size: 11px;
+}
+.training-activity > a {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 32px;
+}
+.workout-history-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin: 14px 0 0;
+}
+.workout-history-heading p {
+    color: var(--muted);
+    margin: 5px 0 0;
+    font-size: 12px;
+}
+.training-workspace > .workout-history-list {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+}
+.workout-record {
+    padding: 16px;
+    border-radius: 16px;
+    box-shadow: none;
+}
+.workout-record-head {
+    display: grid;
+    grid-template-columns: 68px minmax(150px, 1fr) minmax(340px, .85fr) auto;
+    align-items: center;
+    gap: 18px;
+}
+.workout-date {
+    border-radius: 13px;
+    background: var(--primary-soft);
+    color: var(--primary);
+    padding: 8px 4px;
+    text-align: center;
+    display: grid;
+    gap: 2px;
+}
+.workout-date span {
+    font-size: 10px;
+    font-weight: 650;
+    text-transform: uppercase;
+}
+.workout-date strong {
+    font-size: 26px;
+    line-height: 1.1;
+}
+.workout-date small {
+    font-size: 10px;
+}
+.workout-label {
+    display: block;
+    font-size: 10px;
+    color: var(--muted);
+    margin-bottom: 4px;
+}
+.workout-record .workout-identity h3 {
+    margin: 0;
+    font-size: 17px;
+    line-height: 1.4;
+    overflow-wrap: anywhere;
+}
+.workout-metrics {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 14px;
+    margin: 0;
+}
+.workout-metrics dt {
+    color: var(--muted);
+    font-size: 11px;
+    font-weight: 500;
+    margin-bottom: 5px;
+}
+.workout-metrics dd {
+    margin: 0;
+    font-size: 14px;
+    font-weight: 700;
+    overflow-wrap: anywhere;
+}
+.workout-edit {
+    min-height: 40px;
+}
+.workout-record .record-details {
+    margin-top: 6px;
+}
+.workout-record .record-details > summary {
+    padding: 8px 0;
+    min-height: 40px;
+    color: var(--primary);
+    font-size: 12px;
+    font-weight: 650;
+    cursor: pointer;
+}
+.workout-record .record-details[open] {
+    border-top: 1px solid var(--line);
+    margin-top: 12px;
+    padding-top: 4px;
+}
+.workout-record .workout-notes {
+    padding: 12px;
+    background: var(--surface-alt);
+    border-radius: 10px;
+    margin: 14px 0;
+}
+@media (max-width: 1179px) {
+    .training-overview {
+        grid-template-columns: minmax(0, 1fr);
+    }
+    .workout-record-head {
+        grid-template-columns: 60px minmax(0, 1fr) auto;
+        gap: 12px;
+    }
+    .workout-metrics {
+        grid-column: 2 / -1;
+        grid-row: 2;
+    }
+    .workout-edit {
+        grid-column: 3;
+        grid-row: 1;
+    }
+}
+@media (max-width: 700px) {
+    .training-overview {
+        gap: 12px;
+    }
+    .training-activity {
+        padding: 14px;
+    }
+    .training-activity-values > div {
+        padding: 10px 8px;
+    }
+    .training-activity dt .ui-icon,
+    .training-activity .eyebrow {
+        display: none;
+    }
+    .training-activity-heading {
+        margin-bottom: 10px;
+    }
+    .training-activity h2 {
+        font-size: 17px;
+    }
+    .workout-history-heading {
+        align-items: flex-start;
+    }
+    .workout-history-heading > span {
+        text-align: right;
+    }
+    .workout-record {
+        padding: 14px;
+    }
+    .workout-record-head {
+        grid-template-columns: 48px minmax(0, 1fr);
+    }
+    .workout-record .workout-identity h3 {
+        font-size: 16px;
+    }
+    .workout-metrics {
+        grid-column: 1 / -1;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 12px;
+    }
+    .workout-edit {
+        grid-column: 2;
+        grid-row: 3;
+        justify-self: start;
+        min-height: 44px;
+    }
+    .workout-record .record-details > summary,
+    .workout-record .record-actions button,
+    .training-activity > a {
+        min-height: 44px;
+    }
+}

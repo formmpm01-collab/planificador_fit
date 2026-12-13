@@ -86,10 +86,6 @@
     .summary-exercises ol {
         margin: 0px;
     }
-    body:has(#summary-dashboard) #navigation a.active {
-        background: linear-gradient(110deg, rgb(103, 86, 223), rgb(126, 98, 214));
-        color: rgb(255, 255, 255);
-    }
     #summary-dashboard .panel {
         box-shadow: rgba(0, 0, 0, 0.04) 0px 3px 14px;
     }

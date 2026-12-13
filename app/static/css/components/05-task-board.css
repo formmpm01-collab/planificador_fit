@@ -1,3 +1,11 @@
+.task-board-intro {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 14px;
+    margin: 24px 0px 12px;
+}
 .task-board-intro h2 {
     font-size: 22px;
     margin: 0px 0px 8px;
@@ -394,4 +402,59 @@
 .excel-step-title {
     font-size: 16px;
     margin: 0px 0px 10px;
+}
+
+@media (min-width: 1180px) and (min-height: 650px) and (pointer: fine) {
+    #main > .task-board-wrap {
+        flex: 1 1 auto;
+        min-height: 240px;
+        display: flex;
+        flex-direction: column;
+    }
+    .task-board-wrap > :not(.task-board) {
+        flex-shrink: 0;
+    }
+    .task-board-intro {
+        margin: 0 0 12px;
+    }
+    .task-board-intro .eyebrow {
+        display: none;
+    }
+    .task-board-intro h2 {
+        font-size: 17px;
+        margin-bottom: 4px;
+    }
+    .task-board-intro p {
+        font-size: 12px;
+    }
+    .task-board {
+        flex: 1 1 auto;
+        min-height: 180px;
+        margin-top: 0;
+        align-items: stretch;
+        overflow: hidden;
+    }
+    .task-column {
+        min-height: 0;
+        display: flex;
+        flex-direction: column;
+    }
+    .task-column-head {
+        flex-shrink: 0;
+        margin-bottom: 8px;
+    }
+    .task-column-list {
+        flex: 1 1 auto;
+        min-height: 0;
+        overflow: auto;
+        scrollbar-gutter: stable;
+        padding: 2px;
+    }
+    .task-card {
+        padding: 12px;
+    }
+    .task-card h3 {
+        font-size: 15px;
+        margin: 10px 0;
+    }
 }

@@ -5,6 +5,7 @@ from app.database import models as m
 from app.domain.time import now, day_bounds, aware
 from app.services.resources import totals, present
 from app.services.calendar_view import agenda
+from app.services.progress_insights import insights
 
 
 def nutrition_summary(db, user, day):
@@ -134,13 +135,5 @@ def progress_stats(db, user):
         "planned_sessions": len(planned),
         "completed_planned_sessions": len(planned & completed),
         "adherence_percent": round(100 * len(planned & completed) / len(planned), 1) if planned else None,
-        "measurements": [
-            present(r)
-            for r in db.scalars(
-                select(m.Measurement)
-                .where(m.Measurement.owner_id == user.id)
-                .order_by(m.Measurement.date)
-                .limit(365)
-            )
-        ],
+        **insights(db, user, day, workouts),
     }

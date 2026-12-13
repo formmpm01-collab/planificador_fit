@@ -1,0 +1,139 @@
+{
+  "generated_at": "2026-12-13T18:59:41.790873+00:00",
+  "version": "1.8.1",
+  "android_code": 30,
+  "resource_version": "20261213-release181b",
+  "source_commit_base": "5f4ef35c8a7de79fdabc9f3a82d291a96c9a469a",
+  "source_has_uncommitted_changes": true,
+  "source_sha256": {
+    "app/static/js/chart-geometry.js": "64e649dc85ae7f7b10d858a6bff527201e31162a1f8fa760b68e645fec55416b",
+    "app/static/js/progress-charts.js": "22268102c6127c300731f4e2b7b26ddc7617d6b2fd32fd40ba8babc8b747cee0",
+    "app/static/js/resource-page.js": "730ceac9c457654d9c2472a96762956dd28caed9fc02a9ba5222e921d66e4ae3",
+    "app/static/js/page-bindings.js": "a7cd12ebaabec548c21f017a4532bebd62301f71a4d048834820cdf3c54ee806",
+    "app/static/js/application.js": "233f8d776352cf31fd3bc0de5850b27082db6d54514f62b552235cffa9a145ad",
+    "app/static/css/app.css": "2499843042dbc5a605e59da3fbf33d2600d20c5814c33f2a2a61b07fc5ff44b7",
+    "app/static/css/components/25-progress-charts.css": "87931b1587b4b93d8d42f2255edb6bce8a3fb9773201f06a3381052e7841ca82",
+    "app/static/service-worker.js": "d66d11e3583c00a6351e79eeedee1bb0c3b310337d9f47c8d677624a50449df0",
+    "app/templates/index.html": "f4f8113e88faa2f46f98fd743b51f54825d503c6068c04a7e362c1d7e288ddf4",
+    "app/services/summary.py": "107b88bc3b8e3faad42873ffafe11b1837b444ea091dda2ca7d834bc8cd84787",
+    "app/services/progress_insights.py": "0fb6cb2258dd227db7c9ed3fd961dd055d54b517cbdc5aca9ba2d77658a95bb6",
+    "app/domain/progress.py": "5f4e7ae3a0f636cd6eb9175304a941902d27242f8e5f375305127905e13421cb",
+    "app/main.py": "e54fdb7c3a7d71f55d4e04dfb5ed52e3e9097672bdcd08ff0703f472a07c3f98"
+  },
+  "source_parity": {
+    "android": 13,
+    "ios": 13,
+    "desktop_public_resources": 9
+  },
+  "artifacts": {
+    "dist/FitLife.app/Contents/MacOS/FitLife": {
+      "sha256": "1976d743133bea3b4a4ec1924f0c5600333a29626103362fc937a3a22736c70f",
+      "bytes": 19160208
+    },
+    "dist/FitLife-Android-1.8.1.apk": {
+      "sha256": "7bf347956769b7a1608dedd27b71632bc2e21942a8b491e6d0f2114828bc2d1e",
+      "bytes": 38532100
+    },
+    "dist/android-release/FitLife.aab": {
+      "sha256": "e0bc5bc25963e49ac500963e26ec2c285fecc56b380bfd405287752cda399335",
+      "bytes": 28807802
+    },
+    "dist/ios-simulator/FitLife-iOS-1.8.1-simulador.zip": {
+      "sha256": "2a09cfe7b395e36a01fa24ef61840861e6b765eb42a266fe13bf72f2947ad7f4",
+      "bytes": 42138730
+    },
+    "dist/ios-source/FitLife-iOS-source.zip": {
+      "sha256": "210eead8855974a9ba29186998c9e2e1210415b6a72269e217d48431caffb464",
+      "bytes": 782743
+    }
+  },
+  "shared_suite": {
+    "passed": 380,
+    "elapsed_seconds": 300.77,
+    "junit": "artifacts/quality/progress-181.xml"
+  },
+  "physical_devices_tested": false,
+  "native_authenticated_chart_visual_journey_tested": false,
+  "ios_iphone_installable": false,
+  "windows_linux_native_tested": false,
+  "desktop-native.json": {
+    "platform": "macOS",
+    "registration": true,
+    "restart_persistence": true,
+    "offline_recovery_code": true,
+    "account_erasure": true,
+    "managed_history_rewritten": true,
+    "vault_and_key_metadata_verified": true,
+    "isolated_data_directory": true,
+    "executable_sha256": "1976d743133bea3b4a4ec1924f0c5600333a29626103362fc937a3a22736c70f",
+    "windows_tested": false,
+    "linux_tested": false
+  },
+  "android-release.json": {
+    "version": "1.8.1",
+    "android_code": 30,
+    "release": true,
+    "emulator": "FitLife_QA_175",
+    "install_update_without_uninstall": true,
+    "resources_create_read": [
+      "workouts",
+      "progress",
+      "nutrition",
+      "foods",
+      "nutrition/goals",
+      "tasks",
+      "shopping",
+      "routine",
+      "diet",
+      "limitations",
+      "food-preferences",
+      "calendar",
+      "reminders",
+      "favorites"
+    ],
+    "restart_persistence": true,
+    "own_synthetic_account_deleted": true,
+    "source_styles_served": true,
+    "progress_chart_series": true,
+    "native_authenticated_visual_journey_tested": false,
+    "physical_device_tested": false,
+    "apk_sha256": "7bf347956769b7a1608dedd27b71632bc2e21942a8b491e6d0f2114828bc2d1e"
+  },
+  "ios-simulator.json": {
+    "version": "1.8.1",
+    "simulator_udid": "5DABB5A8-46D0-4178-9698-098A31390212",
+    "tested_at": "2026-12-13T18:56:00Z",
+    "resource_create_read": [
+      "workouts",
+      "progress",
+      "nutrition",
+      "foods",
+      "nutrition/goals",
+      "tasks",
+      "shopping",
+      "routine",
+      "diet",
+      "limitations",
+      "food-preferences",
+      "calendar",
+      "reminders",
+      "favorites"
+    ],
+    "registration": true,
+    "nutrition_calculations": true,
+    "workout_volume": true,
+    "encrypted_backup_roundtrip": true,
+    "routine_and_diet_excel_preview": true,
+    "restart_persistence": true,
+    "offline_recovery_code": true,
+    "account_erasure": true,
+    "managed_history_rewritten": true,
+    "vault_and_key_metadata_verified": true,
+    "physical_iphone_tested": false,
+    "native_document_picker_tested": false,
+    "native_notifications_tested": false,
+    "app_executable_sha256": "d1cb1111ab0086d9044fa239d94e99e4f1bbb7002d989eb2e33ccc72eae61ff8",
+    "backend_sha256": "9441ad86b5158c20f455a74531fe71a3867325bbffc0a87035e81fc5a4593e9d",
+    "native_authenticated_visual_journey_tested": false
+  }
+}

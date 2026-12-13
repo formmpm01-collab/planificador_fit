@@ -265,11 +265,29 @@
     font-size: 11px;
     color: var(--muted);
 }
-@media (min-width: 1500px) {
-    #main {
-        padding: 40px 48px;
+@media (min-width: 1180px) and (min-height: 650px) and (pointer: fine) {
+    #main > .settings-layout {
+        flex: 1 1 auto;
+        min-height: 0;
+        align-items: stretch;
+        gap: 20px;
     }
-    .settings-layout {
-        gap: 40px;
+    .settings-rail {
+        position: static;
+        overflow: auto;
+    }
+    .settings-content {
+        min-height: 0;
+        overflow: auto;
+        scrollbar-gutter: stable;
+        padding: 2px;
+    }
+    .settings-content .panel {
+        padding: 20px;
+    }
+    #habit-editors {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr));
+        gap: 12px;
     }
 }

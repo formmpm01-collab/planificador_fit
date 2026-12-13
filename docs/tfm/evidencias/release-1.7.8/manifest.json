@@ -1,0 +1,54 @@
+{
+  "version": "1.7.8",
+  "android_code": 27,
+  "sources_match_android_ios": true,
+  "artifacts": {
+    "dist/android-release/FitLife.apk": "7338658ea992cac7cf125576e655abca298f61b4e497951fe11ec5d6ce4767dc",
+    "dist/ios-simulator/FitLife-iOS-1.7.8-simulador.zip": "a34ccb9cc2ae5fbe50ad412999275be7a2ef99eca911e0df1a5a824c8b8b7347",
+    "dist/FitLife.app/Contents/MacOS/FitLife": "70c67d4dda516b1253db3b2bd97b9e039c81d9a88b3b702ca033f862fbd5c30c",
+    "dist/ios-source/FitLife-iOS-source.zip": "bf30bb66d6a844548e96b3f444d1da1900ad505fc5c4ceedf2a7abd8d266ae25"
+  },
+  "physical_devices_tested": false,
+  "ios_signed_for_iphone": false,
+  "native_visual_authenticated_journey_complete": {
+    "desktop": false,
+    "android": false,
+    "ios": false
+  },
+  "native_ui_automation_blocker": "Simulator not available in CUA app inventory (Invalid app)",
+  "source_commit_base": "5f4ef35c8a7de79fdabc9f3a82d291a96c9a469a",
+  "source_has_uncommitted_changes": true,
+  "source_sha256": {
+    "app/static/css/components/03-shell.css": "e99cbb95cc74365450691d231bedaa3929bf5f763207535585f7c4642ea4115e",
+    "app/static/css/components/20-summary.css": "a1712b533a38fb0668abe8fcbadb0a7151f4869ede28fe44707ac9b8606d658b",
+    "app/static/css/components/21-summary.css": "cee2a1f0c31e63965321b0e1903921bbe28a4de9536417fb8724e8babcbb13f9",
+    "app/static/css/app.css": "0d0c81d06adc08771c9731279ff4fd8c762ea6243c17fb0b2911a2fc1b44b2b5",
+    "app/templates/index.html": "da8fe46fe56d7dc6425e1213ad5d5547218c6cbef747d7bf2528f57f41a1c35c",
+    "app/static/service-worker.js": "a804d7df646a05d9b6f6718d28e6263cfd5c94944aa52a341332bb020eac211e"
+  },
+  "sidebar_geometry": {
+    "cases_passed": 6,
+    "views_per_case": 7,
+    "widths": [
+      900,
+      1440,
+      2560
+    ],
+    "themes": [
+      "light",
+      "dark"
+    ]
+  },
+  "android_release_signed": true,
+  "android_emulator_update_without_uninstall": true,
+  "automated_tests": {
+    "passed": 352,
+    "failed": 0,
+    "skipped": 0,
+    "seconds": 183.63,
+    "browser_smoke_passed": true,
+    "ruff_passed": true,
+    "bandit_passed": true,
+    "pip_audit_known_vulnerabilities": 0
+  }
+}

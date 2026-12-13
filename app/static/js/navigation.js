@@ -43,6 +43,7 @@ const legacyRoutes = {
   foods: ['plan', 'foods'],
   'nutrition/goals': ['plan', 'nutrition/goals'],
   'food-preferences': ['plan', 'food-preferences'],
+  organizer: ['planning', 'organizer'],
   tasks: ['planning', 'tasks'],
   shopping: ['planning', 'shopping'],
   calendar: ['planning', 'calendar'],
@@ -60,16 +61,17 @@ export function createNavigation(state) {
   function planNavigation() {
     if (state.current !== 'plan') return '';
     const areas = [
-      ['training', 'workouts', 'Entrenamiento'],
+      ['training', 'progress', 'Entrenamiento'],
       ['nutrition', 'nutrition', 'Nutrición']
     ];
     return `<div class="plan-navigation" aria-label="Áreas del plan"><div class="plan-area-links">${areas.map(([area, route, label]) => `<a href="#${route}" class="${planArea() === area ? 'active' : ''}" ${planArea() === area ? 'aria-current="page"' : ''}>${label}</a>`).join('')}</div><div class="mobile-plan-picker"><label class="visually-hidden" for="plan-area">Sección del plan</label><select id="plan-area" class="form-select">${areas.map(([area, route, label]) => `<option value="${route}" ${planArea() === area ? 'selected' : ''}>${label}</option>`).join('')}</select></div></div>`;
   }
 
   function workspaceTabs(kind) {
+    const tools = state.current === 'planning' ? `<details class="organization-tools" ${['tasks','calendar','reminders'].includes(kind)?'open':''}><summary>Gestionar por tipo</summary><div class="tabs">${[['tasks','Tareas · lista y tablero'],['calendar','Calendario'],['reminders','Recordatorios']].map(([id,label])=>`<button data-tab="${id}" aria-pressed="${id===kind}" class="${id===kind?'active':''}">${label}</button>`).join('')}</div></details>` : '';
     return planNavigation() + (state.current === 'plan' && kind === 'calendar' ? '' :
       `<div class="tabs workspace-tabs">${tabsFor().map(([id,label]) => `<button data-tab="${id}" class="${id === kind ? 'active' : ''}" aria-pressed="${id === kind}">${label}</button>`).join('')}</div>`
-      );
+      ) + tools;
   }
 
   function planTools(kind) {
@@ -89,16 +91,14 @@ export function createNavigation(state) {
       ['diet', 'Plan semanal'],
       ['nutrition/goals', 'Objetivos']
     ] : [
-      ['workouts', 'Historial'],
+      ['progress', 'Evolución'],
       ['routine', 'Rutinas'],
-      ['progress', 'Evolución']
+      ['workouts', 'Historial']
     ];
     return {
       planning: [
-        ['tasks', 'Tareas'],
-        ['shopping', 'Compra'],
-        ['calendar', 'Agenda'],
-        ['reminders', 'Recordatorios']
+        ['organizer', 'Mi día'],
+        ['shopping', 'Compra']
       ]
     } [state.current];
   }

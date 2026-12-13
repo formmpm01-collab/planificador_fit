@@ -1,3 +1,4 @@
+import {workoutHistoryCard} from './training-history.js';
 import {
   esc
 } from './forms.js';
@@ -19,6 +20,7 @@ function recordCard(kind, r) {
   let details = '';
   if (kind === 'workouts') details =
     `<p class="muted">${r.duration_minutes == null ? 'Sin duración' : r.duration_minutes + ' min'} · Esfuerzo ${r.effort ?? '—'}/10 · ${number(r.volume_kg)} kg de volumen</p><ul class="detail-list">${r.exercises.map(e=>`<li><strong>${esc(e.name)}</strong> <button class="text-button" data-exercise-history="${esc(e.name)}">Ver evolución</button>${e.muscle ? ' · ' + esc(e.muscle) : ''}${e.target ? '<br>Objetivo: ' + esc(e.target) : ''}<br>${e.set_details?.length ? e.set_details.map((s,i)=>`<span class="set-badge">S${i+1}: ${s.weight_kg == null ? '—' : number(s.weight_kg)} kg × ${s.reps ?? '—'}${s.duration_seconds != null ? ' · ' + s.duration_seconds + ' s' : ''}${s.reps == null && s.duration_seconds == null ? ' · pendiente' : ''}</span>`).join(' ') : e.sets + ' × ' + e.reps + ' · ' + number(e.weight_kg) + ' kg'}</li>`).join('')}</ul>`;
+  if (kind === 'workouts') return workoutHistoryCard(r, details);
   if (kind === 'nutrition') details =
     `<p>${number(r.totals.calories)} kcal <span class="tag">${r.estimated?'Estimación editable':'Registro manual'}</span></p><p class="muted">P ${number(r.totals.protein)} g · C ${number(r.totals.carbs)} g · G ${number(r.totals.fat)} g</p><ul class="detail-list">${r.items.map(i=>`<li>${esc(i.name)} · ${number(i.grams)} g</li>`).join('')}</ul>`;
   if (['foods', 'nutrition/goals'].includes(kind)) details =

@@ -1,0 +1,145 @@
+.progress-chart-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
+    margin: 18px 0;
+    min-width: 0;
+}
+.progress-insight {
+    padding: 18px;
+    min-width: 0;
+    --chart-color: var(--violet);
+}
+.progress-insight.sessions {
+    --chart-color: var(--blue);
+}
+.progress-insight.volume_kg {
+    --chart-color: var(--mint);
+}
+.chart-panel-heading h2 {
+    font-size: 18px;
+    margin: 0 0 8px;
+}
+.chart-panel-heading p {
+    font-size: 12px;
+    color: var(--muted);
+    margin: 0;
+    line-height: 1.6;
+}
+.chart-canvas {
+    width: 100%;
+    height: 260px;
+    margin-top: 12px;
+}
+.chart-canvas svg {
+    display: block;
+    width: 100%;
+    height: 260px;
+    overflow: visible;
+}
+.chart-canvas text {
+    font-size: 12px;
+    fill: var(--muted);
+    font-family: inherit;
+}
+.chart-gridline {
+    stroke: var(--line);
+    stroke-dasharray: 3 4;
+}
+.chart-axis {
+    stroke: var(--muted);
+    fill: none;
+}
+.chart-trend {
+    stroke: var(--chart-color);
+    stroke-width: 2.5;
+    fill: none;
+}
+.chart-point,
+.chart-bar {
+    fill: var(--chart-color);
+}
+.chart-point {
+    cursor: pointer;
+    stroke: var(--surface);
+    stroke-width: 2;
+}
+.chart-point.is-selected {
+    stroke: var(--ink);
+}
+.chart-goal {
+    stroke: var(--coral);
+    stroke-width: 1.5;
+    stroke-dasharray: 6 4;
+}
+.chart-selector {
+    display: grid;
+    gap: 6px;
+    font-size: 12px;
+    color: var(--muted);
+    margin-top: 6px;
+}
+.chart-selector select {
+    min-width: 0;
+    width: 100%;
+}
+.chart-selection {
+    display: block;
+    font-size: 12px;
+    font-weight: 650;
+    margin-top: 8px;
+}
+.chart-data {
+    margin-top: 12px;
+}
+.chart-data summary {
+    cursor: pointer;
+    min-height: 36px;
+    font-size: 12px;
+    color: var(--primary);
+    padding: 8px 0;
+}
+.chart-table-scroll {
+    max-height: 240px;
+    overflow: auto;
+}
+.chart-data table {
+    width: 100%;
+    font-size: 12px;
+    border-collapse: collapse;
+}
+.chart-data caption {
+    caption-side: top;
+    color: var(--muted);
+}
+.chart-data th,
+.chart-data td {
+    padding: 8px;
+    border-bottom: 1px solid var(--line);
+    text-align: left;
+    overflow-wrap: anywhere;
+}
+.chart-explanation,
+.chart-empty {
+    font-size: 12px;
+    color: var(--muted);
+    line-height: 1.6;
+    margin: 8px 0 0;
+}
+@media (max-width: 1179px) {
+    .progress-chart-grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+@media (max-width: 700px) {
+    .progress-insight {
+        padding: 14px;
+    }
+    .chart-selector select {
+        font-size: 16px;
+        min-height: 44px;
+    }
+    .chart-data summary {
+        min-height: 44px;
+    }
+}

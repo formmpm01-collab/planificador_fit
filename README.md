@@ -12,7 +12,7 @@ Android e iOS. Las versiones autónomas ejecutan el servidor en el propio
 dispositivo y conservan sus datos localmente. **Para instalarla y probarla no
 necesitas desplegar nada, contratar alojamiento ni configurar servicios cloud.**
 
-Versión de las fuentes: **1.7.7**. Los proveedores de tiempo e IA son opcionales;
+Versión de las fuentes: **1.8.2**. Los proveedores de tiempo e IA son opcionales;
 las funciones manuales siguen disponibles sin ellos. FitLife es para usuarios
 finales: no tiene entrenadores, roles ni panel de administración.
 
@@ -188,8 +188,9 @@ se organizan por componentes. [Arquitectura frontend](docs/FRONTEND.md).
 | Área | Qué permite hacer |
 |---|---|
 | **Hoy** | Ver entrenamiento previsto, alimentación, tareas próximas, hábitos, agenda, progreso semanal y aviso de compra pendiente |
-| **Entrenamiento** | Crear/importar rutinas, iniciar una sesión guiada ejercicio a ejercicio, registrar pesos, repeticiones y tiempos por serie, usar descansos con alarma y revisar histórico/volumen/evolución |
+| **Entrenamiento** | Crear/importar rutinas, iniciar una sesión guiada ejercicio a ejercicio, registrar pesos, repeticiones y tiempos por serie, usar descansos con alarma y revisar histórico, peso con ejes/objetivo y gráficos de sesiones y volumen de los últimos 28 días |
 | **Nutrición** | Crear/importar dietas semanales, gestionar alimentos y objetivos, registrar comidas con cantidades reales y consultar calorías, macros e histórico |
+| **Organización diaria** | Vista conjunta por fechas de tareas, recordatorios y eventos; acceso a vencidas/sin fecha, calendario mensual y lista/tablero |
 | **Tareas** | Crear, editar, priorizar y completar tareas en lista o tablero Kanban, con arrastre y alternativa mediante selector |
 | **Compra** | Organizar artículos por supermercado, marcar compras, consultar histórico, descargar la lista y crear recordatorios |
 | **Agenda y recordatorios** | Gestionar eventos puntuales, recurrentes y de día completo, vista mensual y próximos pendientes según la zona horaria |

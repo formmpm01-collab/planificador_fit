@@ -1,41 +1,4 @@
 @media (min-width: 1180px) and (min-height: 650px) {
-    body:has(#summary-dashboard) {
-        --sidebar: 190px;
-    }
-    body:has(#summary-dashboard) #sidebar {
-        background: var(--surface);
-        border-right: 1px solid var(--line);
-        padding: 22px 14px;
-    }
-    body:has(#summary-dashboard) #sidebar .brand {
-        font-size: 21px;
-        margin-bottom: 30px;
-    }
-    body:has(#summary-dashboard) .brand-mark {
-        width: 30px;
-        height: 30px;
-        border-radius: 7px;
-        font-size: 27px;
-    }
-    body:has(#summary-dashboard) .nav-link {
-        font-size: 12px;
-        padding: 10px;
-        min-height: 40px;
-        border-radius: 6px;
-    }
-    body:has(#summary-dashboard) .nav-link.active {
-        background: var(--primary-soft);
-        box-shadow: none;
-        color: var(--primary);
-    }
-    body:has(#summary-dashboard) .wellness-note {
-        padding: 12px;
-        border-radius: 8px;
-        background: var(--surface-alt);
-    }
-    body:has(#summary-dashboard) .sidebar-action {
-        font-size: 11px;
-    }
     body:has(#summary-dashboard) .topbar {
         height: 52px;
         min-height: 52px;
@@ -393,22 +356,6 @@
         min-height: 44px;
     }
 }
-@media (min-width: 1180px) and (min-height: 650px) {
-    body:has(#summary-dashboard) #navigation a {
-        font-size: 12px;
-        padding: 10px;
-        min-height: 40px;
-        border-radius: 6px;
-        gap: 10px;
-    }
-    body:has(#summary-dashboard) #navigation a.active {
-        box-shadow: none;
-    }
-    body:has(#summary-dashboard) .nav-caption {
-        margin: 20px 0px 12px 10px;
-        font-size: 9px;
-    }
-}
 .training-week {
     display: flex;
     gap: 6px;
@@ -473,16 +420,6 @@
     }
 }
 @media (min-width: 1180px) and (min-height: 650px) {
-    body:has(#summary-dashboard) #sidebar .brand,
-    body:has(#summary-dashboard) #sidebar .wellness-note strong,
-    body:has(#summary-dashboard) #sidebar .profile-chip strong {
-        color: var(--ink);
-    }
-    body:has(#summary-dashboard) #navigation a:not(.active),
-    body:has(#summary-dashboard) .sidebar-action,
-    body:has(#summary-dashboard) .nav-caption {
-        color: var(--muted);
-    }
     .summary-top .weather-widget,
     .summary-top .weather-widget button,
     .summary-top .weather-widget a {
@@ -494,8 +431,7 @@
 }
 @media (min-width: 1180px) and (min-height: 650px) {
     .summary-top .weather-placeholder p,
-    .summary-top .weather-place p,
-    body:has(#summary-dashboard) .wellness-note p {
+    .summary-top .weather-place p {
         color: var(--muted);
     }
 }

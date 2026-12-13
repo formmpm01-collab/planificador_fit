@@ -355,3 +355,38 @@ dialog::backdrop {
     background: rgb(97, 82, 231);
     font-weight: 700;
 }
+
+@media (min-width: 1180px) and (min-height: 650px) and (pointer: fine) {
+    #main > .resource-workspace {
+        flex: 1 1 auto;
+        min-height: 0;
+        display: flex;
+        flex-direction: column;
+        overflow: auto;
+    }
+    .resource-workspace > * {
+        flex-shrink: 0;
+    }
+    .resource-workspace > .record-grid {
+        flex: 1 1 auto;
+        min-height: 180px;
+        overflow: auto;
+        scrollbar-gutter: stable;
+        align-content: start;
+        grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+        gap: 14px;
+        padding: 2px;
+    }
+    .record-card {
+        padding: 18px;
+    }
+    .record-card h3 {
+        margin: 10px 0;
+    }
+    .tabs {
+        margin: 0 0 12px;
+    }
+    .resource-workspace > .heading-actions:has(#load-more[hidden]) {
+        display: none;
+    }
+}

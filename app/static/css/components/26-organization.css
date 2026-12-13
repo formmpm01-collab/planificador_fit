@@ -1,0 +1,82 @@
+.organization-tools {
+  margin: 0 0 14px;
+  color: var(--muted);
+}
+.organization-tools > summary {
+  cursor: pointer;
+  padding: 8px 0;
+  font-size: .85rem;
+}
+.organization-tools .tabs { margin-top: 8px; }
+.organizer-toolbar {
+  display: flex;
+  align-items: flex-end;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+.organizer-toolbar label { font-size: .85rem; }
+.organizer-toolbar input { margin-top: 5px; }
+.organizer-toolbar p {
+  margin: 0 0 6px auto;
+  max-width: 560px;
+  color: var(--muted);
+  font-size: .85rem;
+}
+.organizer-days {
+  display: grid;
+  grid-template-columns: repeat(3,minmax(0,1fr));
+  gap: 14px;
+  align-items: start;
+}
+.organizer-day { min-width: 0; padding: 18px; }
+.organizer-day > header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--line);
+}
+.organizer-day h2 { font-size: 1.15rem; margin: 0; }
+.organizer-day header p { color: var(--muted); font-size: .8rem; margin: 4px 0 0; }
+.organizer-day-list { max-height: 520px; overflow-y: auto; }
+.organizer-item {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  padding: 14px 0;
+  border-bottom: 1px solid var(--line);
+}
+.organizer-item-mark {
+  display: grid;
+  place-items: center;
+  flex: 0 0 30px;
+  height: 30px;
+  border-radius: 9px;
+  background: rgba(167,139,250,.12);
+  color: var(--primary);
+}
+.organizer-item.reminders .organizer-item-mark { color: var(--amber); background: rgba(245,158,11,.12); }
+.organizer-item.calendar .organizer-item-mark { color: var(--mint); background: rgba(6,182,212,.12); }
+.organizer-item-body { min-width: 0; flex: 1; }
+.organizer-item h3 { font-size: .95rem; line-height: 1.4; margin: 3px 0; overflow-wrap: anywhere; }
+.organizer-type, .organizer-item small { color: var(--muted); font-size: .76rem; }
+.organizer-item-actions { display: flex; flex-wrap: wrap; gap: 5px; justify-content: flex-end; max-width: 110px; }
+.organizer-delete { min-width: 32px; min-height: 32px; }
+.organizer-backlogs { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 14px; margin: 16px 0; align-items: start; }
+.organizer-backlog { min-width: 0; max-height: 420px; overflow-y: auto; padding: 18px; }
+.organizer-backlog > summary { cursor: pointer; font-weight: 700; }
+.organizer-backlog > summary span { float: right; color: var(--muted); }
+.organizer-more > summary { padding: 14px 0; cursor: pointer; color: var(--primary); }
+@media (max-width: 1179px) {
+  .organizer-days, .organizer-backlogs { grid-template-columns: 1fr; }
+  .organizer-day-list, .organizer-backlog { max-height: none; overflow: visible; }
+  .organizer-toolbar p { margin-left: 0; width: 100%; }
+  .organizer-item-actions button { min-width: 44px; min-height: 44px; }
+  #organization-overview .heading-actions { display: flex; flex-wrap: wrap; }
+}
+@media (min-width: 1180px) and (max-width: 1599px) {
+  .organizer-item { flex-wrap: wrap; }
+  .organizer-item-actions { width: calc(100% - 40px); max-width: none; margin-left: 40px; justify-content: flex-start; }
+}

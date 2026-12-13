@@ -40,6 +40,12 @@ def progress(db: DB, actor: Actor):
     return personal.progress(db, actor)
 
 
+@router.get("/planning/overview")
+def organization_overview(db: DB, actor: Actor, day: date | None = None):
+    from app.services.organization import overview
+    return overview(db, actor, day)
+
+
 @router.post("/planning/copy-week")
 def copy_week(
     body: CopyWeek,

@@ -1,5 +1,13 @@
-const CACHE = "fitlife-shell-v36-release-177";
+const CACHE = "fitlife-shell-v45-release-182c";
 const SHELL = [
+  "/static/js/organization-page.js",
+  "/static/js/organization-view.js",
+  "/static/css/components/26-organization.css",
+  "/static/css/components/25-progress-charts.css",
+  "/static/js/chart-geometry.js",
+  "/static/js/progress-charts.js",
+  "/static/css/components/24-training-history.css",
+  "/static/js/training-history.js",
   "/static/css/components/01-tokens.css",
   "/static/css/components/02-foundation.css",
   "/static/css/components/03-shell.css",

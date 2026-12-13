@@ -43,7 +43,7 @@ app = FastAPI(
     docs_url=None,
     redoc_url=None,
     title="FitLife API",
-    version="1.7.7",
+    version="1.8.2",
     description="Salud, entrenamiento y agenda. Backend Python.",
 )
 log = logging.getLogger("fitlife")

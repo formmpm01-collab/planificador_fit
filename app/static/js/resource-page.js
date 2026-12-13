@@ -1,3 +1,5 @@
+import {createProgressCharts} from './progress-charts.js';
+import {trainingOverview, trainingHistoryHeading, trainingRecordCount} from './training-history.js';
 import {api} from './api.js';
 import {dateToday} from './forms.js';
 import {$, heading, panel, empty, metric, number} from './ui.js';
@@ -12,6 +14,7 @@ export function createResourcePage({
   bindPage,
   bindExtras
 }) {
+  const charts = createProgressCharts();
   const {
     activeKind,
     filterParams,
@@ -26,35 +29,35 @@ export function createResourcePage({
     const data = await api('/' + kind + '?' + filterParams());
     if (pageGeneration !== state.generation) return '';
     state.records = data.items;
+    let launch = await guidedIntro(kind);
+    if (kind === 'workouts') {
+      let stats = null;
+      try {stats = await api('/progress/stats');} catch {}
+      launch = trainingOverview(launch, stats);
+    }
+    if (pageGeneration !== state.generation) return '';
     let html = heading(state.current === 'plan' ? titles[planArea()] : titles[state.current], {
-      plan: 'Organiza tu semana y consulta tu progreso.',
+      plan: kind === 'workouts' ? 'Elige tu próxima sesión y consulta lo que ya has entrenado.' : 'Organiza tu semana y consulta tu progreso.',
       training: 'Sesiones, rutinas y evolución en un mismo espacio.',
       nutrition: 'Alimenta tus objetivos, disfruta del proceso.',
       planning: 'Tareas, compras y recordatorios para organizar tu día.'
-    } [state.current], `<button class="btn btn-primary" id="new-record">${createLabel(kind)}</button>`);
-    html = `<div class="resource-workspace ${state.current === 'plan' ? 'plan-workspace' : ''}">` + html +
-      workspaceTabs(kind) + await guidedIntro(kind) + planTools(kind) + (excelImportCard(kind) ?
-        `<details class="excel-tools secondary-section"><summary>Importar o descargar Excel</summary>${excelImportCard(kind)}</details>` :
-        '') + (kind === 'nutrition' ?
+    } [state.current], `<button class="btn ${kind === 'workouts' ? 'btn-light' : 'btn-primary'}" id="new-record">${createLabel(kind)}</button>`);
+    html = `<div class="resource-workspace ${state.current === 'plan' ? 'plan-workspace' : ''} ${kind === 'workouts' ? 'training-workspace' : ''}">` + html +
+      workspaceTabs(kind) + launch + (kind === 'nutrition' ?
         `<div class="history-controls"><button type="button" class="btn btn-light" id="meals-today">Hoy</button><button type="button" class="btn btn-light" id="meals-history">Ver historial</button><button type="button" class="btn btn-light" id="use-favorite">☆ Favoritos</button><span>${state.filters.start === dateToday() && state.filters.end === dateToday() ? 'Comidas de hoy' : 'Historial de comidas'}</span></div>` :
-        '') + filterBar(kind);
+        '') + `<div class="resource-tools">` + planTools(kind) + (excelImportCard(kind) ?
+        `<details class="excel-tools secondary-section"><summary>Importar o descargar Excel</summary>${excelImportCard(kind)}</details>` :
+        '') + filterBar(kind) + '</div>';
     if (kind === 'progress') {
       const stats = await api('/progress/stats');
       html +=
         `<div class="metric-grid">${metric('Últimos 28 días',stats.sessions,'sesiones','Constancia que suma','↗')}${metric('Tiempo activo',number(stats.minutes),'minutos','Tiempo para cuidarte','◷')}${metric('Volumen',number(stats.volume_kg),'kg','Series × repeticiones × carga','◇')}${metric('Adherencia',stats.adherence_percent===null?'—':stats.adherence_percent+'%','','Sesiones de tus planes activos','☑')}</div>`;
-      if (stats.measurements.length > 1) {
-        const weights = stats.measurements.map(x => x.weight_kg);
-        const min = Math.min(...weights) - 1,
-          max = Math.max(...weights) + 1;
-        const points = weights.map((v, i) => `${20+i/(weights.length-1)*760},${120-(v-min)/(max-min)*100}`)
-          .join(' ');
-        html += panel('Tu evolución de peso',
-          `<svg class="sparkline" viewBox="0 0 800 145" role="img" aria-label="Evolución de ${weights[0]} a ${weights.at(-1)} kilogramos"><line x1="20" x2="780" y1="120" y2="120" stroke="var(--line)"/><polyline points="${points}" fill="none" stroke="var(--primary)" stroke-width="3"/></svg><p class="muted">${number(weights[0])} kg → ${number(weights.at(-1))} kg</p>`
-          );
-      }
+      if (pageGeneration !== state.generation) return '';
+      html += charts.render(stats);
     }
+    if (kind === 'workouts') html += trainingHistoryHeading(state.records.length);
     html += state.records.length ?
-      `<div class="record-grid mt-3">${state.records.map(r=>recordCard(kind,r)).join('')}</div>` : panel(
+      `<div class="record-grid mt-3 ${kind === 'workouts' ? 'workout-history-list' : ''}">${state.records.map(r=>recordCard(kind,r)).join('')}</div>` : panel(
         titles[kind], empty('Aquí empieza tu próximo hábito. Añade tu primer registro.'));
     html +=
       `<div class="heading-actions mt-4"><button class="btn btn-light btn-sm" id="load-more" ${state.records.length < 50 ? 'hidden' : ''}>Cargar más registros</button></div>`;
@@ -75,10 +78,13 @@ export function createResourcePage({
       let grid = $('.record-grid');
       if (!grid) {
         grid = document.createElement('div');
-        grid.className = 'record-grid mt-3';
+        grid.className = 'record-grid mt-3' + (activeKind() === 'workouts' ? ' workout-history-list' : '');
         $('#load-more').parentElement.before(grid);
       }
       grid.insertAdjacentHTML('beforeend', data.items.map(r => recordCard(activeKind(), r)).join(''));
+      if (activeKind() === 'workouts' && $('#training-record-count')) {
+        $('#training-record-count').textContent = trainingRecordCount(state.records.length);
+      }
       bindPage();
       bindExtras();
     } catch (error) {
@@ -88,6 +94,8 @@ export function createResourcePage({
     }
   }
   return {
+    bind: charts.bind,
+    reset: charts.reset,
     render: resourcePage,
     loadMore
   };

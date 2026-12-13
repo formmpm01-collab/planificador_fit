@@ -89,6 +89,8 @@ def main():
                                   files={'file': ('qa.xlsx', template.content)})
             assert preview.status_code == 200
         assert client.get('/api/summary/today', headers=headers).status_code == 200
+        organization=client.get('/api/planning/overview',headers=headers)
+        assert organization.status_code==200 and len(organization.json()['days'])==3
     command('terminate', args.udid, APP_ID)
     pid = int(command('launch', args.udid, APP_ID).rsplit(':', 1)[1])
     with httpx.Client(base_url=local_origin(pid), timeout=30) as client:
@@ -127,7 +129,7 @@ def main():
     report = {'version': info['CFBundleShortVersionString'], 'simulator_udid': args.udid,
               'tested_at': time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime()),
               'resource_create_read': list(created), 'registration': True,
-              'nutrition_calculations': True, 'workout_volume': True,
+              'nutrition_calculations': True, 'workout_volume': True, 'organization_overview': True,
               'encrypted_backup_roundtrip': True, 'routine_and_diet_excel_preview': True,
               'restart_persistence': True, 'offline_recovery_code': True, 'account_erasure': True,
               'managed_history_rewritten': True, 'vault_and_key_metadata_verified': True,

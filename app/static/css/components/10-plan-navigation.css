@@ -163,3 +163,28 @@
         transition: none;
     }
 }
+
+@media (min-width: 1180px) and (min-height: 650px) and (pointer: fine) {
+    .resource-tools {
+        display: flex;
+        align-items: flex-start;
+        gap: 12px;
+    }
+    .resource-tools > details {
+        flex: 1 1 0;
+        min-width: 0;
+        margin: 0;
+    }
+    .resource-tools:has(details[open]) {
+        display: block;
+    }
+    .resource-tools:has(details[open]) > details {
+        margin-bottom: 12px;
+    }
+    .advanced-tools {
+        margin-bottom: 8px;
+    }
+    .filter-panel {
+        margin: 0 0 12px;
+    }
+}

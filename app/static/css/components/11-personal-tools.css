@@ -269,3 +269,20 @@
         line-height: 1.7;
     }
 }
+
+@media (min-width: 1180px) and (min-height: 650px) and (pointer: fine) {
+    .plan-navigation {
+        margin-bottom: 12px;
+        padding: 5px;
+    }
+    .plan-navigation a {
+        padding: 8px 12px;
+        min-height: 36px;
+    }
+    .habit-editor {
+        margin: 0;
+    }
+    .sparkline {
+        max-height: 180px;
+    }
+}

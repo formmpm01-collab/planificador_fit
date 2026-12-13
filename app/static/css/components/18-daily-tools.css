@@ -258,3 +258,22 @@
         font-size: 21px;
     }
 }
+
+@media (min-width: 1180px) and (min-height: 650px) and (pointer: fine) {
+    .history-controls,
+    .task-view-controls {
+        margin: 0 0 12px;
+    }
+    .task-list-view .task-board {
+        overflow: auto;
+    }
+    .task-list-view .task-column {
+        display: block;
+    }
+    .task-list-view .task-column-list {
+        flex: none;
+        min-height: 0;
+        overflow: visible;
+        grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    }
+}

@@ -1,0 +1,29 @@
+{
+  "version": "1.8.0",
+  "android_code": 29,
+  "release": true,
+  "emulator": "FitLife_QA_175",
+  "install_update_without_uninstall": true,
+  "resources_create_read": [
+    "workouts",
+    "progress",
+    "nutrition",
+    "foods",
+    "nutrition/goals",
+    "tasks",
+    "shopping",
+    "routine",
+    "diet",
+    "limitations",
+    "food-preferences",
+    "calendar",
+    "reminders",
+    "favorites"
+  ],
+  "restart_persistence": true,
+  "own_synthetic_account_deleted": true,
+  "source_styles_served": true,
+  "native_authenticated_visual_journey_tested": false,
+  "physical_device_tested": false,
+  "apk_sha256": "06cef532edea2ec24612849b2ecb70f2d69d086414b66e925b78681bdac30505"
+}

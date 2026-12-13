@@ -320,11 +320,14 @@
     margin: 20px 0px;
     border-left: 4px solid var(--primary);
 }
-.task-board-intro {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    flex-wrap: wrap;
-    gap: 14px;
-    margin: 24px 0px 12px;
+
+
+@media (min-width: 1180px) and (min-height: 650px) and (pointer: fine) {
+    .page-footer {
+        display: none;
+    }
+    .page-heading p {
+        margin-top: 6px;
+        font-size: 13px;
+    }
 }

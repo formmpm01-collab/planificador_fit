@@ -12,6 +12,7 @@ export function createPageBindings({
   actions,
   resource,
   calendar,
+  organization,
   render,
   toast,
   openEditor,
@@ -26,6 +27,8 @@ export function createPageBindings({
   function bindPage() {
     $('#summary-toolbar')?.replaceChildren();
     if ($('#summary-dashboard')) summary.bind();
+    resource.bind();
+    organization.bind();
     shopping.bind();
     actions.bind();
     bindTaskView();

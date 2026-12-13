@@ -12,6 +12,7 @@ import {createEditor} from './resource-editor.js';
 import {createSummaryPage} from './summary-page.js';
 import {createShoppingPage} from './shopping-page.js';
 import {createResourcePage} from './resource-page.js';
+import {createOrganizationPage} from './organization-page.js';
 import {createCalendarPage} from './calendar-page.js';
 import {createResourceActions} from './resource-actions.js';
 import {sessionPage, leaveGuided, resetGuided} from './guided.js';
@@ -77,6 +78,7 @@ export function createApplication() {
     bindPage,
     bindExtras
   });
+  const organization = createOrganizationPage({state,nav,render,toast,openEditor,confirmDelete});
   const calendar = createCalendarPage({
     state,
     nav,
@@ -111,6 +113,8 @@ export function createApplication() {
       state.records = [];
       state.filters = {};
       destroyTaskBoard();
+      resource.reset();
+      organization.reset();
     }
   });
   async function signOut() {
@@ -164,6 +168,9 @@ export function createApplication() {
     }
     const generation = ++state.generation;
     destroyTaskBoard();
+    resource.reset();
+    organization.unbind();
+    if(state.current!=='planning')organization.reset();
     $('#main').innerHTML = '<div class="loading-state" role="status">Cargando tu espacio…</div>';
     try {
       let html, loadedTaskBoard = null;
@@ -191,6 +198,7 @@ export function createApplication() {
   }
   async function workspacePage() {
     const kind = activeKind();
+    if (kind === 'organizer') return await organization.render();
     if (kind === 'calendar') return await calendar.render();
     if (kind === 'shopping') return await shopping.render();
     return resource.render();
@@ -233,6 +241,7 @@ export function createApplication() {
     actions,
     resource,
     calendar,
+    organization,
     render,
     toast,
     openEditor,
@@ -285,6 +294,8 @@ export function createApplication() {
     clearInterval(reminderTimer);
     shell.destroy();
     destroyTaskBoard();
+    resource.reset();
+    organization.reset();
     resetGuided();
     editor.reset();
     summary.reset();
