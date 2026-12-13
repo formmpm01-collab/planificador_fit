@@ -14,8 +14,6 @@ artifacts/
 build/
 dist/
 *.spec
-/android/.gradle/
-/android/local.properties
 /android-offline/.gradle/
 /android-offline/local.properties
 /android-offline/app/src/main/assets/backend.zip

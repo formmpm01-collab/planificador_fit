@@ -84,6 +84,20 @@ Para comprobar automáticamente su arranque, datos y cierre:
 uv run --frozen python scripts/run_tfm_demo.py --check
 ```
 
+### Escenario de pruebas con dos meses de actividad
+
+Para evaluar un perfil poblado y generar evidencias en navegador:
+
+```sh
+uv run playwright install chromium
+uv run python scripts/run_functional_qa.py
+```
+
+Crea una base ficticia independiente, 27 entrenamientos, 183 comidas históricas,
+rutinas, dietas, tareas, compra y agenda. Imprime la URL y credenciales de prueba;
+no abre tu perfil personal. Consulta el [listado de pruebas y sus límites](docs/PRUEBAS_FUNCIONALES_20261213.md).
+Esta prueba automatizada necesita Chromium; no requiere Node.js.
+
 ### 3. Desarrollo local con persistencia
 
 ```sh
@@ -204,8 +218,15 @@ series individuales y sus valores pendientes; el volumen se calcula en Python.
 
 El [paquete de cinco perfiles ficticios](outputs/pruebas-fitlife-20261125/LEEME.md)
 incluye rutinas, dietas, Excel, copias cifradas y guiones con resultados esperados.
-[ZIP completo](outputs/FitLife-Pruebas-5-Usuarios-20261125.zip). No crea cuentas en
-tu instalación automáticamente. El Excel de organización es una referencia
+El ZIP de distribución se genera desde esas muestras, sin mantener una segunda
+copia en Git:
+
+```sh
+uv run python scripts/package_samples.py
+```
+
+Se guarda en `artifacts/FitLife-Pruebas-5-Usuarios-20261125.zip`, junto a su SHA-256.
+No crea cuentas en tu instalación automáticamente. El Excel de organización es una referencia
 manual, no un formato importable. Las fechas son fijas y los nutrientes estimados.
 
 ### Configurar la IA opcional

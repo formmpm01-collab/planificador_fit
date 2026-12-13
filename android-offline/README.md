@@ -51,7 +51,7 @@ Prueba real del APK debug en emulador arm64:
 
 El último argumento borra únicamente la cuenta/datos sintéticos de FitLife en ese emulador. El script rechaza teléfonos reales. La evidencia queda en `artifacts/android-smoke.json`; la firma y el binario release deben comprobarse además por separado. Las pruebas de host no sustituyen las del emulador; las de emulador no certifican todos los modelos de teléfono ni la aceptación de una tienda.
 
-El proyecto antiguo `android/`, la aplicación de escritorio, las dependencias de `.venv` y la base personal del ordenador permanecen independientes.
+La versión Android vigente es este proyecto autónomo. El prototipo antiguo que cargaba una URL se ha retirado. La aplicación de escritorio, las dependencias de `.venv` y la base personal del ordenador permanecen independientes.
 
 ## Historial de versiones anteriores
 

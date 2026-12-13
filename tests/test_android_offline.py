@@ -21,7 +21,8 @@ def test_android_bundle_excludes_personal_data_and_preserves_desktop(tmp_path):
         assert any(n.startswith('alembic/versions/') for n in names)
         assert not any(n.endswith(('.db','.env','.pyc')) or '__pycache__' in n for n in names)
         assert not any(n.startswith(('backups/','tests/','android/')) for n in names)
-    assert (ROOT / 'android/app/src/main/java/com/fitlife/privateapp/MainActivity.java').is_file()
+    assert (ROOT / 'android-offline/app/src/main/java/com/fitlife/offline/MainActivity.java').is_file()
+    assert (ROOT / 'app/desktop.py').is_file()
 
 
 def test_embedded_runtime_persists_without_desktop_database(tmp_path):
