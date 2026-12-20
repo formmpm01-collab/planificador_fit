@@ -1,0 +1,770 @@
+[
+  {
+    "view": "login",
+    "width": 390,
+    "theme": "light",
+    "passed_rules": 19,
+    "violations": [],
+    "horizontal_overflow": false,
+    "manual_review": [
+      "color-contrast"
+    ]
+  },
+  {
+    "view": "login",
+    "width": 390,
+    "theme": "dark",
+    "passed_rules": 19,
+    "violations": [],
+    "horizontal_overflow": false,
+    "manual_review": [
+      "color-contrast"
+    ]
+  },
+  {
+    "view": "login",
+    "width": 1440,
+    "theme": "light",
+    "passed_rules": 19,
+    "violations": [],
+    "horizontal_overflow": false,
+    "manual_review": [
+      "color-contrast"
+    ]
+  },
+  {
+    "view": "login",
+    "width": 1440,
+    "theme": "dark",
+    "passed_rules": 19,
+    "violations": [],
+    "horizontal_overflow": false,
+    "manual_review": [
+      "color-contrast"
+    ]
+  },
+  {
+    "view": "login",
+    "width": 320,
+    "theme": "light",
+    "passed_rules": 19,
+    "violations": [],
+    "horizontal_overflow": false,
+    "manual_review": [
+      "color-contrast"
+    ]
+  },
+  {
+    "view": "login",
+    "width": 320,
+    "theme": "dark",
+    "passed_rules": 19,
+    "violations": [],
+    "horizontal_overflow": false,
+    "manual_review": [
+      "color-contrast"
+    ]
+  },
+  {
+    "view": "summary",
+    "width": 1440,
+    "theme": "dark",
+    "passed_rules": 32,
+    "violations": [],
+    "horizontal_overflow": false,
+    "manual_review": [
+      "color-contrast"
+    ]
+  },
+  {
+    "view": "summary",
+    "width": 1440,
+    "theme": "light",
+    "passed_rules": 32,
+    "violations": [],
+    "horizontal_overflow": false,
+    "manual_review": [
+      "color-contrast"
+    ]
+  },
+  {
+    "view": "summary",
+    "width": 390,
+    "theme": "dark",
+    "passed_rules": 31,
+    "violations": [],
+    "horizontal_overflow": false,
+    "manual_review": [
+      "color-contrast"
+    ]
+  },
+  {
+    "view": "summary",
+    "width": 390,
+    "theme": "light",
+    "passed_rules": 31,
+    "violations": [],
+    "horizontal_overflow": false,
+    "manual_review": [
+      "color-contrast"
+    ]
+  },
+  {
+    "view": "summary",
+    "width": 320,
+    "theme": "dark",
+    "passed_rules": 31,
+    "violations": [],
+    "horizontal_overflow": false,
+    "manual_review": [
+      "color-contrast"
+    ]
+  },
+  {
+    "view": "summary",
+    "width": 320,
+    "theme": "light",
+    "passed_rules": 31,
+    "violations": [],
+    "horizontal_overflow": false,
+    "manual_review": [
+      "color-contrast"
+    ]
+  },
+  {
+    "view": "plan",
+    "width": 1440,
+    "theme": "dark",
+    "passed_rules": 26,
+    "violations": [],
+    "horizontal_overflow": false,
+    "manual_review": [
+      "color-contrast"
+    ]
+  },
+  {
+    "view": "plan",
+    "width": 1440,
+    "theme": "light",
+    "passed_rules": 26,
+    "violations": [],
+    "horizontal_overflow": false,
+    "manual_review": [
+      "color-contrast"
+    ]
+  },
+  {
+    "view": "plan",
+    "width": 390,
+    "theme": "dark",
+    "passed_rules": 25,
+    "violations": [],
+    "horizontal_overflow": false,
+    "manual_review": [
+      "color-contrast"
+    ]
+  },
+  {
+    "view": "plan",
+    "width": 390,
+    "theme": "light",
+    "passed_rules": 25,
+    "violations": [],
+    "horizontal_overflow": false,
+    "manual_review": [
+      "color-contrast"
+    ]
+  },
+  {
+    "view": "plan",
+    "width": 320,
+    "theme": "dark",
+    "passed_rules": 25,
+    "violations": [],
+    "horizontal_overflow": false,
+    "manual_review": [
+      "color-contrast"
+    ]
+  },
+  {
+    "view": "plan",
+    "width": 320,
+    "theme": "light",
+    "passed_rules": 25,
+    "violations": [],
+    "horizontal_overflow": false,
+    "manual_review": [
+      "color-contrast"
+    ]
+  },
+  {
+    "view": "routine",
+    "width": 1440,
+    "theme": "dark",
+    "passed_rules": 22,
+    "violations": [],
+    "horizontal_overflow": false,
+    "manual_review": [
+      "color-contrast"
+    ]
+  },
+  {
+    "view": "routine",
+    "width": 1440,
+    "theme": "light",
+    "passed_rules": 22,
+    "violations": [],
+    "horizontal_overflow": false,
+    "manual_review": [
+      "color-contrast"
+    ]
+  },
+  {
+    "view": "routine",
+    "width": 390,
+    "theme": "dark",
+    "passed_rules": 24,
+    "violations": [],
+    "horizontal_overflow": false,
+    "manual_review": [
+      "color-contrast"
+    ]
+  },
+  {
+    "view": "routine",
+    "width": 390,
+    "theme": "light",
+    "passed_rules": 24,
+    "violations": [],
+    "horizontal_overflow": false,
+    "manual_review": [
+      "color-contrast"
+    ]
+  },
+  {
+    "view": "routine",
+    "width": 320,
+    "theme": "dark",
+    "passed_rules": 24,
+    "violations": [],
+    "horizontal_overflow": false,
+    "manual_review": [
+      "color-contrast"
+    ]
+  },
+  {
+    "view": "routine",
+    "width": 320,
+    "theme": "light",
+    "passed_rules": 24,
+    "violations": [],
+    "horizontal_overflow": false,
+    "manual_review": [
+      "color-contrast"
+    ]
+  },
+  {
+    "view": "workouts",
+    "width": 1440,
+    "theme": "dark",
+    "passed_rules": 26,
+    "violations": [],
+    "horizontal_overflow": false,
+    "manual_review": [
+      "color-contrast"
+    ]
+  },
+  {
+    "view": "workouts",
+    "width": 1440,
+    "theme": "light",
+    "passed_rules": 26,
+    "violations": [],
+    "horizontal_overflow": false,
+    "manual_review": [
+      "color-contrast"
+    ]
+  },
+  {
+    "view": "workouts",
+    "width": 390,
+    "theme": "dark",
+    "passed_rules": 27,
+    "violations": [],
+    "horizontal_overflow": false,
+    "manual_review": [
+      "color-contrast"
+    ]
+  },
+  {
+    "view": "workouts",
+    "width": 390,
+    "theme": "light",
+    "passed_rules": 27,
+    "violations": [],
+    "horizontal_overflow": false,
+    "manual_review": [
+      "color-contrast"
+    ]
+  },
+  {
+    "view": "workouts",
+    "width": 320,
+    "theme": "dark",
+    "passed_rules": 27,
+    "violations": [],
+    "horizontal_overflow": false,
+    "manual_review": [
+      "color-contrast"
+    ]
+  },
+  {
+    "view": "workouts",
+    "width": 320,
+    "theme": "light",
+    "passed_rules": 27,
+    "violations": [],
+    "horizontal_overflow": false,
+    "manual_review": [
+      "color-contrast"
+    ]
+  },
+  {
+    "view": "nutrition",
+    "width": 1440,
+    "theme": "dark",
+    "passed_rules": 22,
+    "violations": [],
+    "horizontal_overflow": false,
+    "manual_review": [
+      "color-contrast"
+    ]
+  },
+  {
+    "view": "nutrition",
+    "width": 1440,
+    "theme": "light",
+    "passed_rules": 22,
+    "violations": [],
+    "horizontal_overflow": false,
+    "manual_review": [
+      "color-contrast"
+    ]
+  },
+  {
+    "view": "nutrition",
+    "width": 390,
+    "theme": "dark",
+    "passed_rules": 24,
+    "violations": [],
+    "horizontal_overflow": false,
+    "manual_review": [
+      "color-contrast"
+    ]
+  },
+  {
+    "view": "nutrition",
+    "width": 390,
+    "theme": "light",
+    "passed_rules": 24,
+    "violations": [],
+    "horizontal_overflow": false,
+    "manual_review": [
+      "color-contrast"
+    ]
+  },
+  {
+    "view": "nutrition",
+    "width": 320,
+    "theme": "dark",
+    "passed_rules": 24,
+    "violations": [],
+    "horizontal_overflow": false,
+    "manual_review": [
+      "color-contrast"
+    ]
+  },
+  {
+    "view": "nutrition",
+    "width": 320,
+    "theme": "light",
+    "passed_rules": 24,
+    "violations": [],
+    "horizontal_overflow": false,
+    "manual_review": [
+      "color-contrast"
+    ]
+  },
+  {
+    "view": "planning",
+    "width": 1440,
+    "theme": "dark",
+    "passed_rules": 22,
+    "violations": [],
+    "horizontal_overflow": false,
+    "manual_review": [
+      "color-contrast"
+    ]
+  },
+  {
+    "view": "planning",
+    "width": 1440,
+    "theme": "light",
+    "passed_rules": 22,
+    "violations": [],
+    "horizontal_overflow": false,
+    "manual_review": [
+      "color-contrast"
+    ]
+  },
+  {
+    "view": "planning",
+    "width": 390,
+    "theme": "dark",
+    "passed_rules": 21,
+    "violations": [],
+    "horizontal_overflow": false,
+    "manual_review": [
+      "color-contrast"
+    ]
+  },
+  {
+    "view": "planning",
+    "width": 390,
+    "theme": "light",
+    "passed_rules": 21,
+    "violations": [],
+    "horizontal_overflow": false,
+    "manual_review": [
+      "color-contrast"
+    ]
+  },
+  {
+    "view": "planning",
+    "width": 320,
+    "theme": "dark",
+    "passed_rules": 21,
+    "violations": [],
+    "horizontal_overflow": false,
+    "manual_review": [
+      "color-contrast"
+    ]
+  },
+  {
+    "view": "planning",
+    "width": 320,
+    "theme": "light",
+    "passed_rules": 21,
+    "violations": [],
+    "horizontal_overflow": false,
+    "manual_review": [
+      "color-contrast"
+    ]
+  },
+  {
+    "view": "tasks",
+    "width": 1440,
+    "theme": "dark",
+    "passed_rules": 25,
+    "violations": [],
+    "horizontal_overflow": false,
+    "manual_review": [
+      "color-contrast"
+    ]
+  },
+  {
+    "view": "tasks",
+    "width": 1440,
+    "theme": "light",
+    "passed_rules": 25,
+    "violations": [],
+    "horizontal_overflow": false,
+    "manual_review": [
+      "color-contrast"
+    ]
+  },
+  {
+    "view": "tasks",
+    "width": 390,
+    "theme": "dark",
+    "passed_rules": 24,
+    "violations": [],
+    "horizontal_overflow": false,
+    "manual_review": [
+      "color-contrast"
+    ]
+  },
+  {
+    "view": "tasks",
+    "width": 390,
+    "theme": "light",
+    "passed_rules": 24,
+    "violations": [],
+    "horizontal_overflow": false,
+    "manual_review": [
+      "color-contrast"
+    ]
+  },
+  {
+    "view": "tasks",
+    "width": 320,
+    "theme": "dark",
+    "passed_rules": 24,
+    "violations": [],
+    "horizontal_overflow": false,
+    "manual_review": [
+      "color-contrast"
+    ]
+  },
+  {
+    "view": "tasks",
+    "width": 320,
+    "theme": "light",
+    "passed_rules": 24,
+    "violations": [],
+    "horizontal_overflow": false,
+    "manual_review": [
+      "color-contrast"
+    ]
+  },
+  {
+    "view": "calendar",
+    "width": 1440,
+    "theme": "dark",
+    "passed_rules": 20,
+    "violations": [],
+    "horizontal_overflow": false,
+    "manual_review": [
+      "color-contrast"
+    ]
+  },
+  {
+    "view": "calendar",
+    "width": 1440,
+    "theme": "light",
+    "passed_rules": 20,
+    "violations": [],
+    "horizontal_overflow": false,
+    "manual_review": [
+      "color-contrast"
+    ]
+  },
+  {
+    "view": "calendar",
+    "width": 390,
+    "theme": "dark",
+    "passed_rules": 19,
+    "violations": [],
+    "horizontal_overflow": false,
+    "manual_review": [
+      "color-contrast"
+    ]
+  },
+  {
+    "view": "calendar",
+    "width": 390,
+    "theme": "light",
+    "passed_rules": 19,
+    "violations": [],
+    "horizontal_overflow": false,
+    "manual_review": [
+      "color-contrast"
+    ]
+  },
+  {
+    "view": "calendar",
+    "width": 320,
+    "theme": "dark",
+    "passed_rules": 19,
+    "violations": [],
+    "horizontal_overflow": false,
+    "manual_review": [
+      "color-contrast"
+    ]
+  },
+  {
+    "view": "calendar",
+    "width": 320,
+    "theme": "light",
+    "passed_rules": 19,
+    "violations": [],
+    "horizontal_overflow": false,
+    "manual_review": [
+      "color-contrast"
+    ]
+  },
+  {
+    "view": "reminders",
+    "width": 1440,
+    "theme": "dark",
+    "passed_rules": 19,
+    "violations": [],
+    "horizontal_overflow": false,
+    "manual_review": [
+      "color-contrast"
+    ]
+  },
+  {
+    "view": "reminders",
+    "width": 1440,
+    "theme": "light",
+    "passed_rules": 19,
+    "violations": [],
+    "horizontal_overflow": false,
+    "manual_review": [
+      "color-contrast"
+    ]
+  },
+  {
+    "view": "reminders",
+    "width": 390,
+    "theme": "dark",
+    "passed_rules": 19,
+    "violations": [],
+    "horizontal_overflow": false,
+    "manual_review": []
+  },
+  {
+    "view": "reminders",
+    "width": 390,
+    "theme": "light",
+    "passed_rules": 19,
+    "violations": [],
+    "horizontal_overflow": false,
+    "manual_review": []
+  },
+  {
+    "view": "reminders",
+    "width": 320,
+    "theme": "dark",
+    "passed_rules": 19,
+    "violations": [],
+    "horizontal_overflow": false,
+    "manual_review": []
+  },
+  {
+    "view": "reminders",
+    "width": 320,
+    "theme": "light",
+    "passed_rules": 19,
+    "violations": [],
+    "horizontal_overflow": false,
+    "manual_review": []
+  },
+  {
+    "view": "shopping",
+    "width": 1440,
+    "theme": "dark",
+    "passed_rules": 19,
+    "violations": [],
+    "horizontal_overflow": false,
+    "manual_review": [
+      "color-contrast"
+    ]
+  },
+  {
+    "view": "shopping",
+    "width": 1440,
+    "theme": "light",
+    "passed_rules": 19,
+    "violations": [],
+    "horizontal_overflow": false,
+    "manual_review": [
+      "color-contrast"
+    ]
+  },
+  {
+    "view": "shopping",
+    "width": 390,
+    "theme": "dark",
+    "passed_rules": 19,
+    "violations": [],
+    "horizontal_overflow": false,
+    "manual_review": []
+  },
+  {
+    "view": "shopping",
+    "width": 390,
+    "theme": "light",
+    "passed_rules": 19,
+    "violations": [],
+    "horizontal_overflow": false,
+    "manual_review": []
+  },
+  {
+    "view": "shopping",
+    "width": 320,
+    "theme": "dark",
+    "passed_rules": 19,
+    "violations": [],
+    "horizontal_overflow": false,
+    "manual_review": []
+  },
+  {
+    "view": "shopping",
+    "width": 320,
+    "theme": "light",
+    "passed_rules": 19,
+    "violations": [],
+    "horizontal_overflow": false,
+    "manual_review": []
+  },
+  {
+    "view": "settings",
+    "width": 1440,
+    "theme": "dark",
+    "passed_rules": 26,
+    "violations": [],
+    "horizontal_overflow": false,
+    "manual_review": [
+      "color-contrast"
+    ]
+  },
+  {
+    "view": "settings",
+    "width": 1440,
+    "theme": "light",
+    "passed_rules": 26,
+    "violations": [],
+    "horizontal_overflow": false,
+    "manual_review": [
+      "color-contrast"
+    ]
+  },
+  {
+    "view": "settings",
+    "width": 390,
+    "theme": "dark",
+    "passed_rules": 25,
+    "violations": [],
+    "horizontal_overflow": false,
+    "manual_review": []
+  },
+  {
+    "view": "settings",
+    "width": 390,
+    "theme": "light",
+    "passed_rules": 25,
+    "violations": [],
+    "horizontal_overflow": false,
+    "manual_review": []
+  },
+  {
+    "view": "settings",
+    "width": 320,
+    "theme": "dark",
+    "passed_rules": 25,
+    "violations": [],
+    "horizontal_overflow": false,
+    "manual_review": []
+  },
+  {
+    "view": "settings",
+    "width": 320,
+    "theme": "light",
+    "passed_rules": 25,
+    "violations": [],
+    "horizontal_overflow": false,
+    "manual_review": []
+  }
+]

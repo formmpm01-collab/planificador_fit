@@ -36,4 +36,4 @@ def test_two_month_diary_preserves_series_pagination_and_rolling_statistics(clie
     client.headers.update(users[1]['headers'])
     assert client.get('/api/workouts').json()['items'] == []
     assert client.get('/api/nutrition').json()['items'] == []
-    assert client.get('/api/workouts/' + history[0]['id']).status_code == 403
+    assert client.get('/api/workouts/' + history[0]['id']).status_code == 404

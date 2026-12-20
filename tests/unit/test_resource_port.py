@@ -17,4 +17,4 @@ def test_resource_access_rules_work_with_an_in_memory_gateway():
     assert missing.value.status == 404
     with pytest.raises(DomainError) as forbidden:
         service.get('other')
-    assert forbidden.value.status == 403
+    assert forbidden.value.status == 404

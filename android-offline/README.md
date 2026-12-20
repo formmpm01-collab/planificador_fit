@@ -1,6 +1,6 @@
 # FitLife Android autónomo
 
-**Fuentes vigentes 1.8.2, Android código 31 (13/12/2026).** El asistente admite tres respuestas totales por cuenta y una conexión compartida solo en el servidor que la configure. Nunca empaquetar la clave del servidor. El uso local no requiere despliegue. [Instalación y validación actuales](../docs/VALIDACION_1.8.2.md). Las evidencias de versiones anteriores se conservan como históricas; la aceptación física y la firma de iPhone siguen pendientes.
+**Fuentes vigentes 1.8.3, Android código 32 (13/12/2026).** El asistente admite tres respuestas totales por cuenta y una conexión compartida solo en el servidor que la configure. Nunca empaquetar la clave del servidor. El uso local no requiere despliegue. [Instalación y validación actuales](../docs/VALIDACION_1.8.3.md). Las evidencias de versiones anteriores se conservan como históricas; la aceptación física y la firma de iPhone siguen pendientes.
 
 
 **Histórico 1.7.6, Android código 25 (12/12/2026).** SPA y CSS modularizados desde una única fuente compartida, conservando diseño, firma e identificadores. [Arquitectura frontend](../docs/FRONTEND.md) y [validación de entrega](../docs/VALIDACION_1.7.6.md). Las versiones anteriores son históricas. El paquete iOS de simulador no se instala en un iPhone; la firma y aceptación física siguen pendientes.
@@ -11,11 +11,11 @@
 
 El empaquetado incluye Python 3.14, FastAPI, SQLite y los recursos web dentro del APK. Arranca automáticamente un servidor interno en `127.0.0.1` del propio teléfono; no pide URL, no usa el servidor del ordenador y no requiere desplegar infraestructura.
 
-**Estado vigente:** [validación 1.8.2](../docs/VALIDACION_1.8.2.md), con hashes en [las evidencias por binario](../docs/tfm/evidencias/release-1.8.2/manifest.json). Actualización release firmada y recorrido nativo debug probados por separado en emulador; teléfono físico pendiente. Las cifras y paquetes de los apartados históricos no sustituyen esta entrega.
+**Estado vigente:** [validación 1.8.3](../docs/VALIDACION_1.8.3.md), con hashes en [las evidencias por binario](../docs/tfm/evidencias/release-1.8.3/manifest.json). Actualización firmada y persistencia verificadas en emulador. Recorrido visual nativo y teléfono físico pendientes. Las cifras y paquetes de los apartados históricos no sustituyen esta entrega.
 
 ## Instalación privada
 
-La entrega vigente es **1.8.2, código 31**, en `dist/FitLife-Android-1.8.2.apk` (archivo generado localmente, excluido de Git). Es para Android 8 o posterior con procesador ARM de 64 bits. Enviarlo al móvil por un medio privado, abrir el archivo y conceder a esa aplicación permiso para instalarlo cuando Android lo solicite. No confundir con `FitLife-privada-debug.apk`, el contenedor antiguo que requiere un servidor externo.
+La entrega vigente es **1.8.3, código 32**, en `dist/FitLife-Android-1.8.3.apk` (archivo generado localmente, excluido de Git). Es para Android 8 o posterior con procesador ARM de 64 bits. Enviarlo al móvil por un medio privado, abrir el archivo y conceder a esa aplicación permiso para instalarlo cuando Android lo solicite. No confundir con `FitLife-privada-debug.apk`, el contenedor antiguo que requiere un servidor externo.
 
 La cuenta se crea localmente dentro de la nueva aplicación. Los datos del PC no se copian automáticamente: se pueden trasladar con una copia portable cifrada. No se incluyen cuentas, contraseñas, bases de datos ni claves del desarrollador dentro del APK.
 
@@ -55,7 +55,7 @@ La versión Android vigente es este proyecto autónomo. El prototipo antiguo que
 
 ## Historial de versiones anteriores
 
-Los apartados siguientes conservan el estado de cada revisión. Para instalar o evaluar hoy, usar 1.8.2 y su validación enlazada al principio.
+Los apartados siguientes conservan el estado de cada revisión. Para instalar o evaluar hoy, usar 1.8.3 y su validación enlazada al principio.
 
 ### Actualización 1.0.1: menú móvil
 

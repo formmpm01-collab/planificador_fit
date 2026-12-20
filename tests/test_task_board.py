@@ -18,7 +18,7 @@ def test_board_changes_preserve_task_fields_and_require_current_version(client, 
     assert priority.json()['status'] == 'in_progress'
     assert priority.json()['priority'] == 'high'
     other = {**users[1]['headers'], 'If-Match': '3'}
-    assert client.patch(path, headers=other, json={'status': 'done'}).status_code == 403
+    assert client.patch(path, headers=other, json={'status': 'done'}).status_code == 404
     for body in ({}, {'status': 'unknown'}, {'priority': None}, {'owner_id': users[1]['user']['id']}, {'title': 'No'}):
         assert client.patch(path, headers={**headers, 'If-Match': '3'}, json=body).status_code == 422
     assert client.patch(path, headers=headers, json={'status': 'done'}).status_code == 422

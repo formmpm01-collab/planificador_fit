@@ -9,7 +9,9 @@ import tomllib
 from pathlib import Path
 import subprocess
 import sys
-from zipfile import ZipFile, ZIP_DEFLATED
+from zipfile import ZipFile, ZipInfo, ZIP_DEFLATED
+from tempfile import TemporaryDirectory
+import shutil
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -32,10 +34,20 @@ def project_commands(existing):
     return [('update', '-r'), ('build',)] if existing else [('create',), ('build',)]
 
 
-def prepare_sources():
-    subprocess.run([sys.executable, str(ROOT / 'scripts/stage_ios.py')], check=True)
-    folder = ROOT / 'ios-offline'
-    target = ROOT / 'dist/ios-source'
+def prepare_sources(output=None):
+    if output is None:
+        return package_sources(ROOT / 'ios-offline', ROOT / 'dist/ios-source')
+    with TemporaryDirectory() as work:
+        folder = Path(work)
+        source = ROOT / 'ios-offline'
+        for name in ('README.md', 'requirements-build.txt', 'LICENSE'):
+            shutil.copyfile(source / name, folder / name)
+        shutil.copytree(source / 'src', folder / 'src', ignore=shutil.ignore_patterns('__pycache__', '_backend.zip'))
+        return package_sources(folder, output)
+
+
+def package_sources(folder, target):
+    subprocess.run([sys.executable, str(ROOT / 'scripts/stage_ios.py'), '--folder', str(folder)], check=True)
     target.mkdir(parents=True, exist_ok=True)
     archive = target / 'FitLife-iOS-source.zip'
     files = [folder / name for name in ('pyproject.toml', 'README.md', 'requirements-build.txt', 'LICENSE')]
@@ -43,13 +55,17 @@ def prepare_sources():
               and p.suffix in ('.py', '.zip', '.js') and '__pycache__' not in p.parts]
     with ZipFile(archive, 'w', ZIP_DEFLATED) as package:
         for path in sorted(files):
-            package.write(path, path.relative_to(folder))
+            entry = ZipInfo(path.relative_to(folder).as_posix())
+            entry.create_system = 3
+            entry.external_attr = 0o100644 << 16
+            package.writestr(entry, path.read_bytes(), compress_type=ZIP_DEFLATED)
     evidence = {
         'compiled': False, 'signed': False, 'python': '3.14',
         'archive_sha256': hashlib.sha256(archive.read_bytes()).hexdigest(),
         'backend_sha256': hashlib.sha256((folder / 'src/fitlife_mobile/_backend.zip').read_bytes()).hexdigest(),
     }
     (target / 'preparation.json').write_text(json.dumps(evidence, indent=2) + '\n')
+    archive.with_suffix('.zip.sha256').write_text(f"{evidence['archive_sha256']}  {archive.name}\n")
     return archive
 
 
@@ -90,13 +106,16 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--stage-only', action='store_true', help='Preparar fuentes actuales sin Xcode ni firma')
     parser.add_argument('--doctor', action='store_true', help='Comprobar Xcode, SDK y Briefcase sin compilar')
+    parser.add_argument('--output', type=Path, help='Destino aislado para las pruebas de fuentes')
     args = parser.parse_args()
+    if args.output and not args.stage_only:
+        parser.error('--output requiere --stage-only')
     env = build_environment()
     if args.doctor:
         checks = doctor(env)
         print(json.dumps(checks, indent=2))
         return 0 if checks['ready_to_attempt_build'] else 1
-    archive = prepare_sources()
+    archive = prepare_sources(args.output)
     if args.stage_only:
         print(f'Fuentes preparadas: {archive}. No es un IPA; no está compilado ni firmado.')
         return 0

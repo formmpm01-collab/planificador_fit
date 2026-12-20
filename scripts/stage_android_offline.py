@@ -1,6 +1,6 @@
 """Stage only application code for the standalone Android experiment."""
 from pathlib import Path
-from zipfile import ZIP_DEFLATED, ZipFile
+from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 import re
 import hashlib
 
@@ -20,7 +20,10 @@ def stage(target):
                 # Explicit allow-list: never bundle accounts, keys or local configuration.
                 if path.relative_to(ROOT).as_posix() != 'app/static/data/aemet-municipalities.json' and path.suffix not in ('.py', '.html', '.css', '.js', '.svg', '.webmanifest', '.mako'):
                     continue
-                archive.write(path, path.relative_to(ROOT))
+                entry = ZipInfo(path.relative_to(ROOT).as_posix())
+                entry.create_system = 3
+                entry.external_attr = 0o100644 << 16
+                archive.writestr(entry, path.read_bytes(), compress_type=ZIP_DEFLATED)
 
 
 def main():

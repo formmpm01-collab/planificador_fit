@@ -23,7 +23,7 @@ def verify_isolation(client, accounts):
         for other in accounts:
             if other['id'] == auth['id']:
                 continue
-            call(client, 'GET', '/tasks/' + other['task'], 403)
+            call(client, 'GET', '/tasks/' + other['task'], 404)
             attempts += 1
     return attempts
 

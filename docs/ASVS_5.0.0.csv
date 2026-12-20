@@ -1,0 +1,346 @@
+Requisito,Nivel,Sección OWASP,Estado,Referencia local,Alcance o revisión pendiente
+V1.1.1,2,Encoding and Sanitization Architecture,Pendiente,,Contrastar el requisito con la implementación y documentar evidencia.
+V1.1.2,2,Encoding and Sanitization Architecture,Pendiente,,Contrastar el requisito con la implementación y documentar evidencia.
+V1.2.1,1,Injection Prevention,Parcial,tests/e2e/test_organization_unified.py,Texto literal en Organización. Ampliar a todos los contextos de salida.
+V1.2.2,1,Injection Prevention,Parcial,app/static/js/organization-page.js,Fecha codificada en la consulta. Revisar el resto de parámetros.
+V1.2.3,1,Injection Prevention,Parcial,tests/e2e/test_organization_unified.py,Texto literal en Organización. Ampliar a todos los contextos de salida.
+V1.2.4,1,Injection Prevention,Parcial,app/repositories/resources.py,Filtros mediante SQLAlchemy y búsqueda con autoescape.
+V1.2.5,1,Injection Prevention,Pendiente,,Contrastar el requisito con la implementación y documentar evidencia.
+V1.2.6,2,Injection Prevention,Pendiente,,Contrastar el requisito con la implementación y documentar evidencia.
+V1.2.7,2,Injection Prevention,Pendiente,,Contrastar el requisito con la implementación y documentar evidencia.
+V1.2.8,2,Injection Prevention,Pendiente,,Contrastar el requisito con la implementación y documentar evidencia.
+V1.2.9,2,Injection Prevention,Pendiente,,Contrastar el requisito con la implementación y documentar evidencia.
+V1.2.10,3,Injection Prevention,Pendiente,,Contrastar el requisito con la implementación y documentar evidencia.
+V1.3.1,1,Sanitization,Pendiente,,Contrastar el requisito con la implementación y documentar evidencia.
+V1.3.2,1,Sanitization,Pendiente,,Contrastar el requisito con la implementación y documentar evidencia.
+V1.3.3,2,Sanitization,Pendiente,,Contrastar el requisito con la implementación y documentar evidencia.
+V1.3.4,2,Sanitization,Pendiente,,Contrastar el requisito con la implementación y documentar evidencia.
+V1.3.5,2,Sanitization,Pendiente,,Contrastar el requisito con la implementación y documentar evidencia.
+V1.3.6,2,Sanitization,Pendiente,,Contrastar el requisito con la implementación y documentar evidencia.
+V1.3.7,2,Sanitization,Pendiente,,Contrastar el requisito con la implementación y documentar evidencia.
+V1.3.8,2,Sanitization,Pendiente,,Contrastar el requisito con la implementación y documentar evidencia.
+V1.3.9,2,Sanitization,Pendiente,,Contrastar el requisito con la implementación y documentar evidencia.
+V1.3.10,2,Sanitization,Pendiente,,Contrastar el requisito con la implementación y documentar evidencia.
+V1.3.11,2,Sanitization,Pendiente,,Contrastar el requisito con la implementación y documentar evidencia.
+V1.3.12,3,Sanitization,Pendiente,,Contrastar el requisito con la implementación y documentar evidencia.
+V1.4.1,2,"Memory, String, and Unmanaged Code",Pendiente,,Contrastar el requisito con la implementación y documentar evidencia.
+V1.4.2,2,"Memory, String, and Unmanaged Code",Pendiente,,Contrastar el requisito con la implementación y documentar evidencia.
+V1.4.3,2,"Memory, String, and Unmanaged Code",Pendiente,,Contrastar el requisito con la implementación y documentar evidencia.
+V1.5.1,1,Safe Deserialization,Parcial,tests/test_weather_api.py,Rechazo de entidades XML en AEMET.
+V1.5.2,2,Safe Deserialization,Pendiente,,Contrastar el requisito con la implementación y documentar evidencia.
+V1.5.3,3,Safe Deserialization,Pendiente,,Contrastar el requisito con la implementación y documentar evidencia.
+V2.1.1,1,Validation and Business Logic Documentation,Parcial,tests/test_resource_journeys.py,Validación en el servidor. Comprobar también cada contrato de entrada.
+V2.1.2,2,Validation and Business Logic Documentation,Pendiente,,Contrastar el requisito con la implementación y documentar evidencia.
+V2.1.3,2,Validation and Business Logic Documentation,Pendiente,,Contrastar el requisito con la implementación y documentar evidencia.
+V2.2.1,1,Input Validation,Parcial,tests/test_resource_journeys.py,Validación en el servidor. Comprobar también cada contrato de entrada.
+V2.2.2,1,Input Validation,Parcial,tests/test_resource_journeys.py,Validación en el servidor. Comprobar también cada contrato de entrada.
+V2.2.3,2,Input Validation,Pendiente,,Contrastar el requisito con la implementación y documentar evidencia.
+V2.3.1,1,Business Logic Security,Parcial,tests/test_guided.py,Orden y finalización de la sesión guiada.
+V2.3.2,2,Business Logic Security,Pendiente,,Contrastar el requisito con la implementación y documentar evidencia.
+V2.3.3,2,Business Logic Security,Pendiente,,Contrastar el requisito con la implementación y documentar evidencia.
+V2.3.4,2,Business Logic Security,Pendiente,,Contrastar el requisito con la implementación y documentar evidencia.
+V2.3.5,3,Business Logic Security,Pendiente,,Contrastar el requisito con la implementación y documentar evidencia.
+V2.4.1,2,Anti-automation,Pendiente,,Contrastar el requisito con la implementación y documentar evidencia.
+V2.4.2,3,Anti-automation,Pendiente,,Contrastar el requisito con la implementación y documentar evidencia.
+V3.1.1,3,Web Frontend Security Documentation,Pendiente,,Contrastar el requisito con la implementación y documentar evidencia.
+V3.2.1,1,Unintended Content Interpretation,Parcial,tests/test_api.py,Cabeceras de respuestas API y caché. Falta inventario de tipos MIME.
+V3.2.2,1,Unintended Content Interpretation,Parcial,tests/e2e/test_organization_unified.py,Texto literal en Organización. Ampliar a todos los contextos de salida.
+V3.2.3,3,Unintended Content Interpretation,Pendiente,,Contrastar el requisito con la implementación y documentar evidencia.
+V3.3.1,1,Cookie Setup,Parcial,app/core/config.py,Configuración de producción exige HTTPS y cookies seguras. Falta comprobar el servidor desplegado.
+V3.3.2,2,Cookie Setup,Pendiente,,Contrastar el requisito con la implementación y documentar evidencia.
+V3.3.3,2,Cookie Setup,Pendiente,,Contrastar el requisito con la implementación y documentar evidencia.
+V3.3.4,2,Cookie Setup,Pendiente,,Contrastar el requisito con la implementación y documentar evidencia.
+V3.3.5,3,Cookie Setup,Pendiente,,Contrastar el requisito con la implementación y documentar evidencia.
+V3.4.1,1,Browser Security Mechanism Headers,Parcial,app/core/config.py,Configuración de producción exige HTTPS y cookies seguras. Falta comprobar el servidor desplegado.
+V3.4.2,1,Browser Security Mechanism Headers,Parcial,tests/test_api.py,Origen rechazado y CSRF en refresco. Revisar todos los métodos y clientes.
+V3.4.3,2,Browser Security Mechanism Headers,Pendiente,,Contrastar el requisito con la implementación y documentar evidencia.
+V3.4.4,2,Browser Security Mechanism Headers,Pendiente,,Contrastar el requisito con la implementación y documentar evidencia.
+V3.4.5,2,Browser Security Mechanism Headers,Pendiente,,Contrastar el requisito con la implementación y documentar evidencia.
+V3.4.6,2,Browser Security Mechanism Headers,Pendiente,,Contrastar el requisito con la implementación y documentar evidencia.
+V3.4.7,3,Browser Security Mechanism Headers,Pendiente,,Contrastar el requisito con la implementación y documentar evidencia.
+V3.4.8,3,Browser Security Mechanism Headers,Pendiente,,Contrastar el requisito con la implementación y documentar evidencia.
+V3.5.1,1,Browser Origin Separation,Parcial,tests/test_api.py,Origen rechazado y CSRF en refresco. Revisar todos los métodos y clientes.
+V3.5.2,1,Browser Origin Separation,Pendiente,,Contrastar el requisito con la implementación y documentar evidencia.
+V3.5.3,1,Browser Origin Separation,Parcial,tests/test_api.py,Origen rechazado y CSRF en refresco. Revisar todos los métodos y clientes.
+V3.5.4,2,Browser Origin Separation,Pendiente,,Contrastar el requisito con la implementación y documentar evidencia.
+V3.5.5,2,Browser Origin Separation,Pendiente,,Contrastar el requisito con la implementación y documentar evidencia.
+V3.5.6,3,Browser Origin Separation,Pendiente,,Contrastar el requisito con la implementación y documentar evidencia.
+V3.5.7,3,Browser Origin Separation,Pendiente,,Contrastar el requisito con la implementación y documentar evidencia.
+V3.5.8,3,Browser Origin Separation,Pendiente,,Contrastar el requisito con la implementación y documentar evidencia.
+V3.6.1,3,External Resource Integrity,Pendiente,,Contrastar el requisito con la implementación y documentar evidencia.
+V3.7.1,2,Other Browser Security Considerations,Pendiente,,Contrastar el requisito con la implementación y documentar evidencia.
+V3.7.2,2,Other Browser Security Considerations,Pendiente,,Contrastar el requisito con la implementación y documentar evidencia.
+V3.7.3,3,Other Browser Security Considerations,Pendiente,,Contrastar el requisito con la implementación y documentar evidencia.
+V3.7.4,3,Other Browser Security Considerations,Pendiente,,Contrastar el requisito con la implementación y documentar evidencia.
+V3.7.5,3,Other Browser Security Considerations,Pendiente,,Contrastar el requisito con la implementación y documentar evidencia.
+V4.1.1,1,Generic Web Service Security,Parcial,tests/test_api.py,Cabeceras de respuestas API y caché. Falta inventario de tipos MIME.
+V4.1.2,2,Generic Web Service Security,Pendiente,,Contrastar el requisito con la implementación y documentar evidencia.
+V4.1.3,2,Generic Web Service Security,Pendiente,,Contrastar el requisito con la implementación y documentar evidencia.
+V4.1.4,3,Generic Web Service Security,Pendiente,,Contrastar el requisito con la implementación y documentar evidencia.
+V4.1.5,3,Generic Web Service Security,Pendiente,,Contrastar el requisito con la implementación y documentar evidencia.
+V4.2.1,2,HTTP Message Structure Validation,Pendiente,,Contrastar el requisito con la implementación y documentar evidencia.
+V4.2.2,3,HTTP Message Structure Validation,Pendiente,,Contrastar el requisito con la implementación y documentar evidencia.
+V4.2.3,3,HTTP Message Structure Validation,Pendiente,,Contrastar el requisito con la implementación y documentar evidencia.
+V4.2.4,3,HTTP Message Structure Validation,Pendiente,,Contrastar el requisito con la implementación y documentar evidencia.
+V4.2.5,3,HTTP Message Structure Validation,Pendiente,,Contrastar el requisito con la implementación y documentar evidencia.
+V4.3.1,2,GraphQL,No aplica,app/main.py,"Sin servicio de GraphQL, WebSocket ni WebRTC en esta versión."
+V4.3.2,2,GraphQL,No aplica,app/main.py,"Sin servicio de GraphQL, WebSocket ni WebRTC en esta versión."
+V4.4.1,1,WebSocket,No aplica,app/main.py,"Sin servicio de GraphQL, WebSocket ni WebRTC en esta versión."
+V4.4.2,2,WebSocket,No aplica,app/main.py,"Sin servicio de GraphQL, WebSocket ni WebRTC en esta versión."
+V4.4.3,2,WebSocket,No aplica,app/main.py,"Sin servicio de GraphQL, WebSocket ni WebRTC en esta versión."
+V4.4.4,2,WebSocket,No aplica,app/main.py,"Sin servicio de GraphQL, WebSocket ni WebRTC en esta versión."
+V5.1.1,2,File Handling Documentation,Pendiente,,Contrastar el requisito con la implementación y documentar evidencia.
+V5.2.1,1,File Upload and Content,Parcial,tests/test_training_sets.py,Validación Excel y límites de cuerpo en tests/contracts/test_request_limits.py.
+V5.2.2,1,File Upload and Content,Parcial,tests/test_training_sets.py,Validación Excel y límites de cuerpo en tests/contracts/test_request_limits.py.
+V5.2.3,2,File Upload and Content,Pendiente,,Contrastar el requisito con la implementación y documentar evidencia.
+V5.2.4,3,File Upload and Content,Pendiente,,Contrastar el requisito con la implementación y documentar evidencia.
+V5.2.5,3,File Upload and Content,Pendiente,,Contrastar el requisito con la implementación y documentar evidencia.
+V5.2.6,3,File Upload and Content,Pendiente,,Contrastar el requisito con la implementación y documentar evidencia.
+V5.3.1,1,File Storage,Pendiente,,Contrastar el requisito con la implementación y documentar evidencia.
+V5.3.2,1,File Storage,Pendiente,,Contrastar el requisito con la implementación y documentar evidencia.
+V5.3.3,3,File Storage,Pendiente,,Contrastar el requisito con la implementación y documentar evidencia.
+V5.4.1,2,File Download,Pendiente,,Contrastar el requisito con la implementación y documentar evidencia.
+V5.4.2,2,File Download,Pendiente,,Contrastar el requisito con la implementación y documentar evidencia.
+V5.4.3,2,File Download,Pendiente,,Contrastar el requisito con la implementación y documentar evidencia.
+V6.1.1,1,Authentication Documentation,Parcial,tests/contracts/test_request_limits.py,Frecuencia limitada en host único. No extrapolar a varias máquinas.
+V6.1.2,2,Authentication Documentation,Pendiente,,Contrastar el requisito con la implementación y documentar evidencia.
+V6.1.3,2,Authentication Documentation,Pendiente,,Contrastar el requisito con la implementación y documentar evidencia.
+V6.2.1,1,Password Security,Parcial,app/api/auth.py,Alta con longitud entre 12 y 128. Revisar todos los canales.
+V6.2.2,1,Password Security,Parcial,tests/test_api.py,"Cambio de contraseña, revocación y cierre de sesión."
+V6.2.3,1,Password Security,Parcial,tests/test_api.py,"Cambio de contraseña, revocación y cierre de sesión."
+V6.2.4,1,Password Security,Pendiente,app/schemas/identity.py,No hay cotejo local con una lista de contraseñas comunes ajustada a la política.
+V6.2.5,1,Password Security,Parcial,app/api/auth.py,Alta con longitud entre 12 y 128. Revisar todos los canales.
+V6.2.6,1,Password Security,Parcial,app/templates/index.html,Revisar gestores y pegado en cada sistema operativo.
+V6.2.7,1,Password Security,Parcial,app/templates/index.html,Revisar gestores y pegado en cada sistema operativo.
+V6.2.8,1,Password Security,Parcial,tests/test_security_remediation.py,Contraseñas con espacios en los flujos de credenciales.
+V6.2.9,2,Password Security,Pendiente,,Contrastar el requisito con la implementación y documentar evidencia.
+V6.2.10,2,Password Security,Pendiente,,Contrastar el requisito con la implementación y documentar evidencia.
+V6.2.11,2,Password Security,Pendiente,,Contrastar el requisito con la implementación y documentar evidencia.
+V6.2.12,2,Password Security,Pendiente,,Contrastar el requisito con la implementación y documentar evidencia.
+V6.3.1,1,General Authentication Security,Parcial,tests/contracts/test_request_limits.py,Frecuencia limitada en host único. No extrapolar a varias máquinas.
+V6.3.2,1,General Authentication Security,Parcial,app/api/auth.py,Alta personal. Las cuentas sintéticas se crean en entornos de prueba.
+V6.3.3,2,General Authentication Security,Pendiente,,Contrastar el requisito con la implementación y documentar evidencia.
+V6.3.4,2,General Authentication Security,Pendiente,,Contrastar el requisito con la implementación y documentar evidencia.
+V6.3.5,3,General Authentication Security,Pendiente,,Contrastar el requisito con la implementación y documentar evidencia.
+V6.3.6,3,General Authentication Security,Pendiente,,Contrastar el requisito con la implementación y documentar evidencia.
+V6.3.7,3,General Authentication Security,Pendiente,,Contrastar el requisito con la implementación y documentar evidencia.
+V6.3.8,3,General Authentication Security,Pendiente,,Contrastar el requisito con la implementación y documentar evidencia.
+V6.4.1,1,Authentication Factor Lifecycle and Recovery,Pendiente,,Contrastar el requisito con la implementación y documentar evidencia.
+V6.4.2,1,Authentication Factor Lifecycle and Recovery,Parcial,app/api/auth.py,Alta personal. Las cuentas sintéticas se crean en entornos de prueba.
+V6.4.3,2,Authentication Factor Lifecycle and Recovery,Pendiente,,Contrastar el requisito con la implementación y documentar evidencia.
+V6.4.4,2,Authentication Factor Lifecycle and Recovery,Pendiente,,Contrastar el requisito con la implementación y documentar evidencia.
+V6.4.5,3,Authentication Factor Lifecycle and Recovery,Pendiente,,Contrastar el requisito con la implementación y documentar evidencia.
+V6.4.6,3,Authentication Factor Lifecycle and Recovery,Pendiente,,Contrastar el requisito con la implementación y documentar evidencia.
+V6.5.1,2,General Multi-factor authentication requirements,Pendiente,,Contrastar el requisito con la implementación y documentar evidencia.
+V6.5.2,2,General Multi-factor authentication requirements,Pendiente,,Contrastar el requisito con la implementación y documentar evidencia.
+V6.5.3,2,General Multi-factor authentication requirements,Pendiente,,Contrastar el requisito con la implementación y documentar evidencia.
+V6.5.4,2,General Multi-factor authentication requirements,Pendiente,,Contrastar el requisito con la implementación y documentar evidencia.
+V6.5.5,2,General Multi-factor authentication requirements,Pendiente,,Contrastar el requisito con la implementación y documentar evidencia.
+V6.5.6,3,General Multi-factor authentication requirements,Pendiente,,Contrastar el requisito con la implementación y documentar evidencia.
+V6.5.7,3,General Multi-factor authentication requirements,Pendiente,,Contrastar el requisito con la implementación y documentar evidencia.
+V6.5.8,3,General Multi-factor authentication requirements,Pendiente,,Contrastar el requisito con la implementación y documentar evidencia.
+V6.6.1,2,Out-of-Band authentication mechanisms,Pendiente,,Contrastar el requisito con la implementación y documentar evidencia.
+V6.6.2,2,Out-of-Band authentication mechanisms,Pendiente,,Contrastar el requisito con la implementación y documentar evidencia.
+V6.6.3,2,Out-of-Band authentication mechanisms,Pendiente,,Contrastar el requisito con la implementación y documentar evidencia.
+V6.6.4,3,Out-of-Band authentication mechanisms,Pendiente,,Contrastar el requisito con la implementación y documentar evidencia.
+V6.7.1,3,Cryptographic authentication mechanism,Pendiente,,Contrastar el requisito con la implementación y documentar evidencia.
+V6.7.2,3,Cryptographic authentication mechanism,Pendiente,,Contrastar el requisito con la implementación y documentar evidencia.
+V6.8.1,2,Authentication with an Identity Provider,Pendiente,,Contrastar el requisito con la implementación y documentar evidencia.
+V6.8.2,2,Authentication with an Identity Provider,Pendiente,,Contrastar el requisito con la implementación y documentar evidencia.
+V6.8.3,2,Authentication with an Identity Provider,Pendiente,,Contrastar el requisito con la implementación y documentar evidencia.
+V6.8.4,2,Authentication with an Identity Provider,Pendiente,,Contrastar el requisito con la implementación y documentar evidencia.
+V7.1.1,2,Session Management Documentation,Pendiente,,Contrastar el requisito con la implementación y documentar evidencia.
+V7.1.2,2,Session Management Documentation,Pendiente,,Contrastar el requisito con la implementación y documentar evidencia.
+V7.1.3,2,Session Management Documentation,Pendiente,,Contrastar el requisito con la implementación y documentar evidencia.
+V7.2.1,1,Fundamental Session Management Security,Parcial,app/api/auth.py,Emisión del token por autenticación y comprobación de sesión.
+V7.2.2,1,Fundamental Session Management Security,Parcial,app/api/auth.py,Emisión del token por autenticación y comprobación de sesión.
+V7.2.3,1,Fundamental Session Management Security,Parcial,app/core/security.py,Generación de tokens y digest. Revisar inventario completo.
+V7.2.4,1,Fundamental Session Management Security,Parcial,app/api/auth.py,Emisión del token por autenticación y comprobación de sesión.
+V7.3.1,2,Session Timeout,Pendiente,,Contrastar el requisito con la implementación y documentar evidencia.
+V7.3.2,2,Session Timeout,Pendiente,,Contrastar el requisito con la implementación y documentar evidencia.
+V7.4.1,1,Session Termination,Parcial,tests/test_api.py,"Cambio de contraseña, revocación y cierre de sesión."
+V7.4.2,1,Session Termination,Parcial,tests/test_account_lifecycle.py,Revocación tras borrado de cuenta.
+V7.4.3,2,Session Termination,Pendiente,,Contrastar el requisito con la implementación y documentar evidencia.
+V7.4.4,2,Session Termination,Pendiente,,Contrastar el requisito con la implementación y documentar evidencia.
+V7.4.5,2,Session Termination,Pendiente,,Contrastar el requisito con la implementación y documentar evidencia.
+V7.5.1,2,Defenses Against Session Abuse,Pendiente,,Contrastar el requisito con la implementación y documentar evidencia.
+V7.5.2,2,Defenses Against Session Abuse,Pendiente,,Contrastar el requisito con la implementación y documentar evidencia.
+V7.5.3,3,Defenses Against Session Abuse,Pendiente,,Contrastar el requisito con la implementación y documentar evidencia.
+V7.6.1,2,Federated Re-authentication,Pendiente,,Contrastar el requisito con la implementación y documentar evidencia.
+V7.6.2,2,Federated Re-authentication,Pendiente,,Contrastar el requisito con la implementación y documentar evidencia.
+V8.1.1,1,Authorization Documentation,Parcial,tests/test_resource_journeys.py,Propietario obtenido de la sesión. Respuesta uniforme ante acceso ajeno.
+V8.1.2,2,Authorization Documentation,Pendiente,,Contrastar el requisito con la implementación y documentar evidencia.
+V8.1.3,3,Authorization Documentation,Pendiente,,Contrastar el requisito con la implementación y documentar evidencia.
+V8.1.4,3,Authorization Documentation,Pendiente,,Contrastar el requisito con la implementación y documentar evidencia.
+V8.2.1,1,General Authorization Design,Parcial,tests/test_resource_journeys.py,Propietario obtenido de la sesión. Respuesta uniforme ante acceso ajeno.
+V8.2.2,1,General Authorization Design,Parcial,tests/test_resource_journeys.py,Propietario obtenido de la sesión. Respuesta uniforme ante acceso ajeno.
+V8.2.3,2,General Authorization Design,Pendiente,,Contrastar el requisito con la implementación y documentar evidencia.
+V8.2.4,3,General Authorization Design,Pendiente,,Contrastar el requisito con la implementación y documentar evidencia.
+V8.3.1,1,Operation Level Authorization,Parcial,tests/test_resource_journeys.py,Propietario obtenido de la sesión. Respuesta uniforme ante acceso ajeno.
+V8.3.2,3,Operation Level Authorization,Pendiente,,Contrastar el requisito con la implementación y documentar evidencia.
+V8.3.3,3,Operation Level Authorization,Pendiente,,Contrastar el requisito con la implementación y documentar evidencia.
+V8.4.1,2,Other Authorization Considerations,Pendiente,,Contrastar el requisito con la implementación y documentar evidencia.
+V8.4.2,3,Other Authorization Considerations,Pendiente,,Contrastar el requisito con la implementación y documentar evidencia.
+V9.1.1,1,Token source and integrity,Parcial,app/api/deps.py,"Validación JWT con algoritmo explícito, clave del servidor, caducidad y sesión."
+V9.1.2,1,Token source and integrity,Parcial,app/api/deps.py,"Validación JWT con algoritmo explícito, clave del servidor, caducidad y sesión."
+V9.1.3,1,Token source and integrity,Parcial,app/api/deps.py,"Validación JWT con algoritmo explícito, clave del servidor, caducidad y sesión."
+V9.2.1,1,Token content,Parcial,app/api/deps.py,"Validación JWT con algoritmo explícito, clave del servidor, caducidad y sesión."
+V9.2.2,2,Token content,Pendiente,,Contrastar el requisito con la implementación y documentar evidencia.
+V9.2.3,2,Token content,Pendiente,,Contrastar el requisito con la implementación y documentar evidencia.
+V9.2.4,2,Token content,Pendiente,,Contrastar el requisito con la implementación y documentar evidencia.
+V10.1.1,2,Generic OAuth and OIDC Security,Pendiente,,Contrastar el requisito con la implementación y documentar evidencia.
+V10.1.2,2,Generic OAuth and OIDC Security,Pendiente,,Contrastar el requisito con la implementación y documentar evidencia.
+V10.2.1,2,OAuth Client,Pendiente,,Contrastar el requisito con la implementación y documentar evidencia.
+V10.2.2,2,OAuth Client,Pendiente,,Contrastar el requisito con la implementación y documentar evidencia.
+V10.2.3,3,OAuth Client,Pendiente,,Contrastar el requisito con la implementación y documentar evidencia.
+V10.3.1,2,OAuth Resource Server,Pendiente,,Contrastar el requisito con la implementación y documentar evidencia.
+V10.3.2,2,OAuth Resource Server,Pendiente,,Contrastar el requisito con la implementación y documentar evidencia.
+V10.3.3,2,OAuth Resource Server,Pendiente,,Contrastar el requisito con la implementación y documentar evidencia.
+V10.3.4,2,OAuth Resource Server,Pendiente,,Contrastar el requisito con la implementación y documentar evidencia.
+V10.3.5,3,OAuth Resource Server,Pendiente,,Contrastar el requisito con la implementación y documentar evidencia.
+V10.4.1,1,OAuth Authorization Server,Pendiente,,Contrastar el requisito con la implementación y documentar evidencia.
+V10.4.2,1,OAuth Authorization Server,Pendiente,,Contrastar el requisito con la implementación y documentar evidencia.
+V10.4.3,1,OAuth Authorization Server,Pendiente,,Contrastar el requisito con la implementación y documentar evidencia.
+V10.4.4,1,OAuth Authorization Server,Pendiente,,Contrastar el requisito con la implementación y documentar evidencia.
+V10.4.5,1,OAuth Authorization Server,Pendiente,,Contrastar el requisito con la implementación y documentar evidencia.
+V10.4.6,2,OAuth Authorization Server,Pendiente,,Contrastar el requisito con la implementación y documentar evidencia.
+V10.4.7,2,OAuth Authorization Server,Pendiente,,Contrastar el requisito con la implementación y documentar evidencia.
+V10.4.8,2,OAuth Authorization Server,Pendiente,,Contrastar el requisito con la implementación y documentar evidencia.
+V10.4.9,2,OAuth Authorization Server,Pendiente,,Contrastar el requisito con la implementación y documentar evidencia.
+V10.4.10,2,OAuth Authorization Server,Pendiente,,Contrastar el requisito con la implementación y documentar evidencia.
+V10.4.11,2,OAuth Authorization Server,Pendiente,,Contrastar el requisito con la implementación y documentar evidencia.
+V10.4.12,3,OAuth Authorization Server,Pendiente,,Contrastar el requisito con la implementación y documentar evidencia.
+V10.4.13,3,OAuth Authorization Server,Pendiente,,Contrastar el requisito con la implementación y documentar evidencia.
+V10.4.14,3,OAuth Authorization Server,Pendiente,,Contrastar el requisito con la implementación y documentar evidencia.
+V10.4.15,3,OAuth Authorization Server,Pendiente,,Contrastar el requisito con la implementación y documentar evidencia.
+V10.4.16,3,OAuth Authorization Server,Pendiente,,Contrastar el requisito con la implementación y documentar evidencia.
+V10.5.1,2,OIDC Client,Pendiente,,Contrastar el requisito con la implementación y documentar evidencia.
+V10.5.2,2,OIDC Client,Pendiente,,Contrastar el requisito con la implementación y documentar evidencia.
+V10.5.3,2,OIDC Client,Pendiente,,Contrastar el requisito con la implementación y documentar evidencia.
+V10.5.4,2,OIDC Client,Pendiente,,Contrastar el requisito con la implementación y documentar evidencia.
+V10.5.5,2,OIDC Client,Pendiente,,Contrastar el requisito con la implementación y documentar evidencia.
+V10.6.1,2,OpenID Provider,Pendiente,,Contrastar el requisito con la implementación y documentar evidencia.
+V10.6.2,2,OpenID Provider,Pendiente,,Contrastar el requisito con la implementación y documentar evidencia.
+V10.7.1,2,Consent Management,Pendiente,,Contrastar el requisito con la implementación y documentar evidencia.
+V10.7.2,2,Consent Management,Pendiente,,Contrastar el requisito con la implementación y documentar evidencia.
+V10.7.3,2,Consent Management,Pendiente,,Contrastar el requisito con la implementación y documentar evidencia.
+V11.1.1,2,Cryptographic Inventory and Documentation,Pendiente,,Contrastar el requisito con la implementación y documentar evidencia.
+V11.1.2,2,Cryptographic Inventory and Documentation,Pendiente,,Contrastar el requisito con la implementación y documentar evidencia.
+V11.1.3,3,Cryptographic Inventory and Documentation,Pendiente,,Contrastar el requisito con la implementación y documentar evidencia.
+V11.1.4,3,Cryptographic Inventory and Documentation,Pendiente,,Contrastar el requisito con la implementación y documentar evidencia.
+V11.2.1,2,Secure Cryptography Implementation,Pendiente,,Contrastar el requisito con la implementación y documentar evidencia.
+V11.2.2,2,Secure Cryptography Implementation,Pendiente,,Contrastar el requisito con la implementación y documentar evidencia.
+V11.2.3,2,Secure Cryptography Implementation,Pendiente,,Contrastar el requisito con la implementación y documentar evidencia.
+V11.2.4,3,Secure Cryptography Implementation,Pendiente,,Contrastar el requisito con la implementación y documentar evidencia.
+V11.2.5,3,Secure Cryptography Implementation,Pendiente,,Contrastar el requisito con la implementación y documentar evidencia.
+V11.3.1,1,Encryption Algorithms,Parcial,tests/components/test_local_vault.py,Pruebas del almacén local. Pendiente inventario por plataforma.
+V11.3.2,1,Encryption Algorithms,Parcial,tests/components/test_local_vault.py,Pruebas del almacén local. Pendiente inventario por plataforma.
+V11.3.3,2,Encryption Algorithms,Pendiente,,Contrastar el requisito con la implementación y documentar evidencia.
+V11.3.4,3,Encryption Algorithms,Pendiente,,Contrastar el requisito con la implementación y documentar evidencia.
+V11.3.5,3,Encryption Algorithms,Pendiente,,Contrastar el requisito con la implementación y documentar evidencia.
+V11.4.1,1,Hashing and Hash-based Functions,Parcial,app/core/security.py,Generación de tokens y digest. Revisar inventario completo.
+V11.4.2,2,Hashing and Hash-based Functions,Pendiente,,Contrastar el requisito con la implementación y documentar evidencia.
+V11.4.3,2,Hashing and Hash-based Functions,Pendiente,,Contrastar el requisito con la implementación y documentar evidencia.
+V11.4.4,2,Hashing and Hash-based Functions,Pendiente,,Contrastar el requisito con la implementación y documentar evidencia.
+V11.5.1,2,Random Values,Parcial,app/core/security.py,Generación de tokens y digest. Revisar inventario completo.
+V11.5.2,3,Random Values,Pendiente,,Contrastar el requisito con la implementación y documentar evidencia.
+V11.6.1,2,Public Key Cryptography,Pendiente,,Contrastar el requisito con la implementación y documentar evidencia.
+V11.6.2,3,Public Key Cryptography,Pendiente,,Contrastar el requisito con la implementación y documentar evidencia.
+V11.7.1,3,In-Use Data Cryptography,Pendiente,,Contrastar el requisito con la implementación y documentar evidencia.
+V11.7.2,3,In-Use Data Cryptography,Pendiente,,Contrastar el requisito con la implementación y documentar evidencia.
+V12.1.1,1,General TLS Security Guidance,Pendiente,,Validar TLS y certificados en los extremos aplicables. La ejecución local usa loopback.
+V12.1.2,2,General TLS Security Guidance,Pendiente,,Validar TLS y certificados en los extremos aplicables. La ejecución local usa loopback.
+V12.1.3,2,General TLS Security Guidance,Pendiente,,Validar TLS y certificados en los extremos aplicables. La ejecución local usa loopback.
+V12.1.4,3,General TLS Security Guidance,Pendiente,,Validar TLS y certificados en los extremos aplicables. La ejecución local usa loopback.
+V12.1.5,3,General TLS Security Guidance,Pendiente,,Validar TLS y certificados en los extremos aplicables. La ejecución local usa loopback.
+V12.2.1,1,HTTPS Communication with External Facing Services,Pendiente,,Validar TLS y certificados en los extremos aplicables. La ejecución local usa loopback.
+V12.2.2,1,HTTPS Communication with External Facing Services,Pendiente,,Validar TLS y certificados en los extremos aplicables. La ejecución local usa loopback.
+V12.3.1,2,General Service to Service Communication Security,Pendiente,,Validar TLS y certificados en los extremos aplicables. La ejecución local usa loopback.
+V12.3.2,2,General Service to Service Communication Security,Pendiente,,Validar TLS y certificados en los extremos aplicables. La ejecución local usa loopback.
+V12.3.3,2,General Service to Service Communication Security,Pendiente,,Validar TLS y certificados en los extremos aplicables. La ejecución local usa loopback.
+V12.3.4,2,General Service to Service Communication Security,Pendiente,,Validar TLS y certificados en los extremos aplicables. La ejecución local usa loopback.
+V12.3.5,3,General Service to Service Communication Security,Pendiente,,Validar TLS y certificados en los extremos aplicables. La ejecución local usa loopback.
+V13.1.1,2,Configuration Documentation,Pendiente,,Contrastar el requisito con la implementación y documentar evidencia.
+V13.1.2,3,Configuration Documentation,Pendiente,,Contrastar el requisito con la implementación y documentar evidencia.
+V13.1.3,3,Configuration Documentation,Pendiente,,Contrastar el requisito con la implementación y documentar evidencia.
+V13.1.4,3,Configuration Documentation,Pendiente,,Contrastar el requisito con la implementación y documentar evidencia.
+V13.2.1,2,Backend Communication Configuration,Pendiente,,Contrastar el requisito con la implementación y documentar evidencia.
+V13.2.2,2,Backend Communication Configuration,Pendiente,,Contrastar el requisito con la implementación y documentar evidencia.
+V13.2.3,2,Backend Communication Configuration,Pendiente,,Contrastar el requisito con la implementación y documentar evidencia.
+V13.2.4,2,Backend Communication Configuration,Pendiente,,Contrastar el requisito con la implementación y documentar evidencia.
+V13.2.5,2,Backend Communication Configuration,Pendiente,,Contrastar el requisito con la implementación y documentar evidencia.
+V13.2.6,3,Backend Communication Configuration,Pendiente,,Contrastar el requisito con la implementación y documentar evidencia.
+V13.3.1,2,Secret Management,Pendiente,,Contrastar el requisito con la implementación y documentar evidencia.
+V13.3.2,2,Secret Management,Pendiente,,Contrastar el requisito con la implementación y documentar evidencia.
+V13.3.3,3,Secret Management,Pendiente,,Contrastar el requisito con la implementación y documentar evidencia.
+V13.3.4,3,Secret Management,Pendiente,,Contrastar el requisito con la implementación y documentar evidencia.
+V13.4.1,1,Unintended Information Leakage,Parcial,scripts/stage_android_offline.py,Selección de archivos compartidos. Revisar el sistema desplegado si lo hubiera.
+V13.4.2,2,Unintended Information Leakage,Pendiente,,Contrastar el requisito con la implementación y documentar evidencia.
+V13.4.3,2,Unintended Information Leakage,Pendiente,,Contrastar el requisito con la implementación y documentar evidencia.
+V13.4.4,2,Unintended Information Leakage,Pendiente,,Contrastar el requisito con la implementación y documentar evidencia.
+V13.4.5,2,Unintended Information Leakage,Pendiente,,Contrastar el requisito con la implementación y documentar evidencia.
+V13.4.6,3,Unintended Information Leakage,Pendiente,,Contrastar el requisito con la implementación y documentar evidencia.
+V13.4.7,3,Unintended Information Leakage,Pendiente,,Contrastar el requisito con la implementación y documentar evidencia.
+V14.1.1,2,Data Protection Documentation,Pendiente,,Contrastar el requisito con la implementación y documentar evidencia.
+V14.1.2,2,Data Protection Documentation,Pendiente,,Contrastar el requisito con la implementación y documentar evidencia.
+V14.2.1,1,General Data Protection,Parcial,app/core/http_policy.py,Metadatos mínimos en logs. Revisar parámetros de todas las URL.
+V14.2.2,2,General Data Protection,Pendiente,,Contrastar el requisito con la implementación y documentar evidencia.
+V14.2.3,2,General Data Protection,Pendiente,,Contrastar el requisito con la implementación y documentar evidencia.
+V14.2.4,2,General Data Protection,Pendiente,,Contrastar el requisito con la implementación y documentar evidencia.
+V14.2.5,3,General Data Protection,Pendiente,,Contrastar el requisito con la implementación y documentar evidencia.
+V14.2.6,3,General Data Protection,Pendiente,,Contrastar el requisito con la implementación y documentar evidencia.
+V14.2.7,3,General Data Protection,Pendiente,,Contrastar el requisito con la implementación y documentar evidencia.
+V14.2.8,3,General Data Protection,Pendiente,,Contrastar el requisito con la implementación y documentar evidencia.
+V14.3.1,1,Client-side Data Protection,Parcial,tests/e2e/test_workspace_lifecycle.py,Revisar almacenamiento y cachés tras salir en cada plataforma.
+V14.3.2,2,Client-side Data Protection,Pendiente,,Contrastar el requisito con la implementación y documentar evidencia.
+V14.3.3,2,Client-side Data Protection,Pendiente,,Contrastar el requisito con la implementación y documentar evidencia.
+V15.1.1,1,Secure Coding and Architecture Documentation,Pendiente,SECURITY.md,Acordar plazos por riesgo con el responsable de mantenimiento.
+V15.1.2,2,Secure Coding and Architecture Documentation,Pendiente,,Contrastar el requisito con la implementación y documentar evidencia.
+V15.1.3,2,Secure Coding and Architecture Documentation,Pendiente,,Contrastar el requisito con la implementación y documentar evidencia.
+V15.1.4,3,Secure Coding and Architecture Documentation,Pendiente,,Contrastar el requisito con la implementación y documentar evidencia.
+V15.1.5,3,Secure Coding and Architecture Documentation,Pendiente,,Contrastar el requisito con la implementación y documentar evidencia.
+V15.2.1,1,Security Architecture and Dependencies,Parcial,pyproject.toml,Auditoría puntual del entorno de Python. Falta política de mantenimiento y componentes nativos.
+V15.2.2,2,Security Architecture and Dependencies,Pendiente,,Contrastar el requisito con la implementación y documentar evidencia.
+V15.2.3,2,Security Architecture and Dependencies,Pendiente,,Contrastar el requisito con la implementación y documentar evidencia.
+V15.2.4,3,Security Architecture and Dependencies,Pendiente,,Contrastar el requisito con la implementación y documentar evidencia.
+V15.2.5,3,Security Architecture and Dependencies,Pendiente,,Contrastar el requisito con la implementación y documentar evidencia.
+V15.3.1,1,Defensive Coding,Parcial,app/api/auth.py,Proyección pública del perfil. Pendiente comprobar todas las respuestas.
+V15.3.2,2,Defensive Coding,Pendiente,,Contrastar el requisito con la implementación y documentar evidencia.
+V15.3.3,2,Defensive Coding,Pendiente,,Contrastar el requisito con la implementación y documentar evidencia.
+V15.3.4,2,Defensive Coding,Pendiente,,Contrastar el requisito con la implementación y documentar evidencia.
+V15.3.5,2,Defensive Coding,Pendiente,,Contrastar el requisito con la implementación y documentar evidencia.
+V15.3.6,2,Defensive Coding,Pendiente,,Contrastar el requisito con la implementación y documentar evidencia.
+V15.3.7,2,Defensive Coding,Pendiente,,Contrastar el requisito con la implementación y documentar evidencia.
+V15.4.1,3,Safe Concurrency,Pendiente,,Contrastar el requisito con la implementación y documentar evidencia.
+V15.4.2,3,Safe Concurrency,Pendiente,,Contrastar el requisito con la implementación y documentar evidencia.
+V15.4.3,3,Safe Concurrency,Pendiente,,Contrastar el requisito con la implementación y documentar evidencia.
+V15.4.4,3,Safe Concurrency,Pendiente,,Contrastar el requisito con la implementación y documentar evidencia.
+V16.1.1,2,Security Logging Documentation,Pendiente,,Contrastar el requisito con la implementación y documentar evidencia.
+V16.2.1,2,General Logging,Pendiente,,Contrastar el requisito con la implementación y documentar evidencia.
+V16.2.2,2,General Logging,Pendiente,,Contrastar el requisito con la implementación y documentar evidencia.
+V16.2.3,2,General Logging,Pendiente,,Contrastar el requisito con la implementación y documentar evidencia.
+V16.2.4,2,General Logging,Pendiente,,Contrastar el requisito con la implementación y documentar evidencia.
+V16.2.5,2,General Logging,Pendiente,,Contrastar el requisito con la implementación y documentar evidencia.
+V16.3.1,2,Security Events,Pendiente,,Contrastar el requisito con la implementación y documentar evidencia.
+V16.3.2,2,Security Events,Pendiente,,Contrastar el requisito con la implementación y documentar evidencia.
+V16.3.3,2,Security Events,Pendiente,,Contrastar el requisito con la implementación y documentar evidencia.
+V16.3.4,2,Security Events,Pendiente,,Contrastar el requisito con la implementación y documentar evidencia.
+V16.4.1,2,Log Protection,Pendiente,,Contrastar el requisito con la implementación y documentar evidencia.
+V16.4.2,2,Log Protection,Pendiente,,Contrastar el requisito con la implementación y documentar evidencia.
+V16.4.3,2,Log Protection,Pendiente,,Contrastar el requisito con la implementación y documentar evidencia.
+V16.5.1,2,Error Handling,Parcial,tests/contracts/test_observability_policy.py,Errores sin detalles internos en respuestas controladas.
+V16.5.2,2,Error Handling,Pendiente,,Contrastar el requisito con la implementación y documentar evidencia.
+V16.5.3,2,Error Handling,Pendiente,,Contrastar el requisito con la implementación y documentar evidencia.
+V16.5.4,3,Error Handling,Pendiente,,Contrastar el requisito con la implementación y documentar evidencia.
+V17.1.1,2,TURN Server,No aplica,app/main.py,"Sin servicio de GraphQL, WebSocket ni WebRTC en esta versión."
+V17.1.2,3,TURN Server,No aplica,app/main.py,"Sin servicio de GraphQL, WebSocket ni WebRTC en esta versión."
+V17.2.1,2,Media,No aplica,app/main.py,"Sin servicio de GraphQL, WebSocket ni WebRTC en esta versión."
+V17.2.2,2,Media,No aplica,app/main.py,"Sin servicio de GraphQL, WebSocket ni WebRTC en esta versión."
+V17.2.3,2,Media,No aplica,app/main.py,"Sin servicio de GraphQL, WebSocket ni WebRTC en esta versión."
+V17.2.4,2,Media,No aplica,app/main.py,"Sin servicio de GraphQL, WebSocket ni WebRTC en esta versión."
+V17.2.5,3,Media,No aplica,app/main.py,"Sin servicio de GraphQL, WebSocket ni WebRTC en esta versión."
+V17.2.6,3,Media,No aplica,app/main.py,"Sin servicio de GraphQL, WebSocket ni WebRTC en esta versión."
+V17.2.7,3,Media,No aplica,app/main.py,"Sin servicio de GraphQL, WebSocket ni WebRTC en esta versión."
+V17.2.8,3,Media,No aplica,app/main.py,"Sin servicio de GraphQL, WebSocket ni WebRTC en esta versión."
+V17.3.1,2,Signaling,No aplica,app/main.py,"Sin servicio de GraphQL, WebSocket ni WebRTC en esta versión."
+V17.3.2,2,Signaling,No aplica,app/main.py,"Sin servicio de GraphQL, WebSocket ni WebRTC en esta versión."

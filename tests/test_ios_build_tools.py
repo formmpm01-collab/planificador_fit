@@ -32,17 +32,25 @@ def test_ios_plan_updates_existing_project_instead_of_reusing_stale_source():
     assert module.project_commands(True) == [('update', '-r'), ('build',)]
 
 
-def test_ios_stage_only_delivers_current_clean_sources_without_xcode():
-    result = subprocess.run([sys.executable, str(ROOT / 'scripts/build_ios_offline.py'), '--stage-only'],
+def test_ios_stage_only_delivers_current_clean_sources_without_xcode(tmp_path):
+    result = subprocess.run([sys.executable, str(ROOT / 'scripts/build_ios_offline.py'), '--stage-only', '--output', str(tmp_path)],
                             capture_output=True, text=True)
     assert result.returncode == 0, result.stdout + result.stderr
-    archive = ROOT / 'dist/ios-source/FitLife-iOS-source.zip'
+    archive = tmp_path / 'FitLife-iOS-source.zip'
     with ZipFile(archive) as package:
         assert 'src/fitlife_mobile/_backend.zip' in package.namelist()
         assert 'pyproject.toml' in package.namelist()
         assert 'LICENSE' in package.namelist()
         assert not any(name.endswith(('.db','.env','.jks')) for name in package.namelist())
-    manifest = json.loads((ROOT / 'dist/ios-source/preparation.json').read_text())
+    manifest = json.loads((tmp_path / 'preparation.json').read_text())
+    import hashlib
+    digest = hashlib.sha256(archive.read_bytes()).hexdigest()
+    assert digest == manifest['archive_sha256']
+    assert archive.with_suffix('.zip.sha256').read_text() == f'{digest}  {archive.name}\n'
+    with ZipFile(archive) as package:
+        assert all(i.date_time == (1980, 1, 1, 0, 0, 0) for i in package.infolist())
+    subprocess.run(result.args, check=True)
+    assert hashlib.sha256(archive.read_bytes()).hexdigest() == digest
     assert manifest['compiled'] is False and manifest['signed'] is False
 
 

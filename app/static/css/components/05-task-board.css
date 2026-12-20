@@ -47,6 +47,7 @@
     border-top-color: var(--violet);
 }
 .task-column-head {
+    position: relative;
     display: flex;
     align-items: center;
     gap: 8px;

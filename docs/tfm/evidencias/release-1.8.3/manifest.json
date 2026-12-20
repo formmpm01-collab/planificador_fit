@@ -1,0 +1,95 @@
+{
+  "version": "1.8.3",
+  "resource_version": "20261213-release183c",
+  "android_code": 32,
+  "sha256": {
+    "dist/FitLife.app/Contents/MacOS/FitLife": "c5e8279b0751d98209b26dd08b6b8eb944e2212b0d1804e656a495642ae59f2d",
+    "dist/FitLife-Android-1.8.3.apk": "1957cffb39fef0633b58c6171bbd0b9f2bf9b261defd0617120e33b2db160062",
+    "dist/ios-simulator/FitLife-iOS-1.8.3-simulador.zip": "58fb3d9ac82621b2cff5b67f05758b34b3e67fcf19e9986b480e66d5c0403a78",
+    "dist/ios-source/FitLife-iOS-source.zip": "79e3bd6fc6d0f62a31c05582f37ad5c1ae62213348084e35aa9569be06ae7429",
+    "dist/android-release/FitLife.aab": "a2130b0aee712cd70cff0ea4f621a69748cd88dbc1fa18eb5cf207ee7aae9d0d"
+  },
+  "shared_files_verified": 161,
+  "desktop_public_files_verified": 80,
+  "desktop": {
+    "platform": "macOS",
+    "registration": true,
+    "restart_persistence": true,
+    "offline_recovery_code": true,
+    "account_erasure": true,
+    "managed_history_rewritten": true,
+    "vault_and_key_metadata_verified": true,
+    "isolated_data_directory": true,
+    "executable_sha256": "c5e8279b0751d98209b26dd08b6b8eb944e2212b0d1804e656a495642ae59f2d",
+    "windows_tested": false,
+    "linux_tested": false
+  },
+  "ios_simulator": {
+    "version": "1.8.3",
+    "simulator_udid": "5DABB5A8-46D0-4178-9698-098A31390212",
+    "tested_at": "2026-12-20T19:30:14Z",
+    "resource_create_read": [
+      "workouts",
+      "progress",
+      "nutrition",
+      "foods",
+      "nutrition/goals",
+      "tasks",
+      "shopping",
+      "routine",
+      "diet",
+      "limitations",
+      "food-preferences",
+      "calendar",
+      "reminders",
+      "favorites"
+    ],
+    "registration": true,
+    "nutrition_calculations": true,
+    "workout_volume": true,
+    "organization_overview": true,
+    "encrypted_backup_roundtrip": true,
+    "routine_and_diet_excel_preview": true,
+    "restart_persistence": true,
+    "offline_recovery_code": true,
+    "account_erasure": true,
+    "managed_history_rewritten": true,
+    "vault_and_key_metadata_verified": true,
+    "physical_iphone_tested": false,
+    "native_document_picker_tested": false,
+    "native_notifications_tested": false,
+    "app_executable_sha256": "3b2ce4b601d7032411a103db923ff7f767bb4c3f23fefda18e153e33f48df141",
+    "backend_sha256": "5a0c211f2464e2eca3fa44c062238c549f8e44775df5df1e68582a1331c14b8c"
+  },
+  "android_emulator": {
+    "previous": "1.8.2",
+    "version": "1.8.3",
+    "upgrade_persistence": true,
+    "filters": true,
+    "overview": true,
+    "sha256": "1957cffb39fef0633b58c6171bbd0b9f2bf9b261defd0617120e33b2db160062"
+  },
+  "test_runs": {
+    "pg": {
+      "tests": "130",
+      "time": "27.733",
+      "errors": "0",
+      "failures": "0",
+      "skipped": "0"
+    },
+    "final": {
+      "tests": "393",
+      "time": "287.737",
+      "errors": "0",
+      "failures": "0",
+      "skipped": "0"
+    }
+  },
+  "axe_core": "4.10.3",
+  "manual_review": {
+    "color-contrast": 60
+  },
+  "native_visual_acceptance": false,
+  "physical_devices": false,
+  "iphone_installable": false
+}

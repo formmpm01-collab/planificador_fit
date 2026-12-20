@@ -1,7 +1,7 @@
 # Preparación de entrega Android e iOS
 
-**Fuentes vigentes: 1.8.2; Android código 31.** Consultar la
-[validación de esta versión](../docs/VALIDACION_1.8.2.md) y las guías
+**Fuentes vigentes: 1.8.3; Android código 32.** Consultar la
+[validación de esta versión](../docs/VALIDACION_1.8.3.md) y las guías
 [Android](../android-offline/README.md) e [iOS](../ios-offline/README.md).
 
 Android dispone de una compilación autónoma privada firmada. iOS dispone de

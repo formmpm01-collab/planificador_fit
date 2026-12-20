@@ -18,15 +18,18 @@ def stage(destination):
     shutil.copy2(ROOT / 'android-offline/app/src/main/assets/mobile-downloads.js', destination / '_host.js')
 
 
-def main():
-    stage(ROOT / 'ios-offline/src/fitlife_mobile')
+def prepare(folder):
+    stage(folder / 'src/fitlife_mobile')
     pins = re.findall(r'^([\w-]+==[^\s\\]+)', (ROOT / 'requirements.txt').read_text(), re.M)
     pins = [p for p in pins if not p.lower().startswith(('psycopg==','psycopg-binary=='))]
     requires = ',\n    '.join(repr(p) for p in [*pins, 'toga-iOS==0.5.7'])
     template = (ROOT / 'ios-offline/pyproject.template.toml').read_text()
-    (ROOT / 'ios-offline/pyproject.toml').write_text(template.replace('# MOBILE_REQUIREMENTS', requires))
+    (folder / 'pyproject.toml').write_text(template.replace('# MOBILE_REQUIREMENTS', requires))
     print('iOS staged. Xcode, native wheels, signing and device validation are still required.')
 
 
 if __name__ == '__main__':
-    main()
+    import argparse
+    parser = argparse.ArgumentParser()
+    parser.add_argument('--folder', type=Path, default=ROOT / 'ios-offline')
+    prepare(parser.parse_args().folder)

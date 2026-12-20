@@ -26,7 +26,7 @@ function taskCard(task) {
 
 function columnHTML(column) {
   return `<section class="task-column" data-task-column="${column.status}" aria-labelledby="column-${column.status}">
-    <header class="task-column-head"><span class="task-status-dot"></span><h2 id="column-${column.status}">${column.label}</h2><span class="task-column-count" aria-label="Tareas mostradas">${column.filtered ? '—' : column.items.length + (column.more ? '+' : '')}</span><button type="button" class="task-column-add" data-board-add="${column.status}" aria-label="Añadir tarea en ${column.label}">＋</button></header>
+    <header class="task-column-head"><span class="task-status-dot"></span><h2 id="column-${column.status}">${column.label}</h2><span class="visually-hidden">Tareas mostradas</span><span class="task-column-count">${column.filtered ? '—' : column.items.length + (column.more ? '+' : '')}</span><button type="button" class="task-column-add" data-board-add="${column.status}" aria-label="Añadir tarea en ${column.label}">＋</button></header>
     <div class="task-column-list">${column.items.map(taskCard).join('')}${!column.items.length ? `<div class="task-column-empty">${column.filtered ? 'Este estado está oculto por el filtro.' : 'Suelta aquí una tarea o crea una nueva.'}</div>` : ''}</div>
     ${column.more ? `<button type="button" class="btn btn-light btn-sm task-column-more" data-board-more="${column.status}">Cargar más · ${column.label}</button>` : ''}</section>`;
 }

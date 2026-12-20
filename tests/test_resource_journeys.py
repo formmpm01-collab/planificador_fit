@@ -33,10 +33,10 @@ def test_resource_full_lifecycle_is_private_versioned_and_audited(client, users,
     assert client.get(item, headers=h).json()['id'] == row['id']
     assert row['id'] in [r['id'] for r in client.get(url, headers=h).json()['items']]
     assert client.get(url, headers=other).json()['items'] == []
-    assert client.get(item, headers=other).status_code == 403
-    assert client.put(item, headers={**other, 'If-Match': '1'}, json=body).status_code == 403
-    assert client.delete(item, headers={**other, 'If-Match': '1'}).status_code == 403
-    assert client.get(item + '/history', headers=other).status_code == 403
+    assert client.get(item, headers=other).status_code == 404
+    assert client.put(item, headers={**other, 'If-Match': '1'}, json=body).status_code == 404
+    assert client.delete(item, headers={**other, 'If-Match': '1'}).status_code == 404
+    assert client.get(item + '/history', headers=other).status_code == 404
     changed = {**body}
     key = 'title' if 'title' in changed else 'name' if 'name' in changed else 'weight_kg' if kind == 'progress' else 'calories'
     changed[key] = 'Editado QA' if isinstance(changed[key], str) else changed[key] + 1
@@ -53,3 +53,18 @@ def test_resource_full_lifecycle_is_private_versioned_and_audited(client, users,
     assert client.delete(item, headers={**h, 'If-Match': '2'}).status_code == 204
     assert row['id'] not in [r['id'] for r in client.get(url, headers=h).json()['items']]
     assert client.get(url, headers=other).json()['items'] == []
+
+
+def test_private_and_missing_records_have_identical_responses(client, users):
+    from uuid import uuid4
+    for kind, suffix in [('tasks', ''), ('shopping', '/purchase')]:
+        url = '/api/' + kind
+        row = client.post(url, headers=users[0]['headers'], json={'title': 'Privado'}).json()
+        request = client.post if suffix else client.get
+        other, missing = [
+            request(f'{url}/{key}{suffix}', headers=users[1]['headers'])
+            for key in (row['id'], str(uuid4()))
+        ]
+        assert other.status_code == missing.status_code == 404
+        assert other.json() == missing.json()
+    assert client.get('/api/tasks?unknown=1', headers=users[0]['headers']).status_code == 422

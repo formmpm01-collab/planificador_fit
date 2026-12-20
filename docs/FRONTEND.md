@@ -95,3 +95,9 @@ Compra permanece independiente. Las rutas `#tasks`, `#calendar` y `#reminders`
 se mantienen. Las tareas se completan mediante PATCH/If-Match y solo desaparecen
 tras confirmación; los errores/conflictos conservan la fila. El controlador
 verifica la generación de vista y limpia listeners/datos al salir de la sesión.
+
+## Accesibilidad y organización en 1.8.3
+
+El controlador de Mi día coordina navegación, peticiones y eventos. El marcado pertenece a `organization-view.js`. Los controles del selector de tareas usan el color de superficie sobre el primario para adaptarse al tema. Las fechas conservan el valor ISO y una fecha completa para lectores de pantalla. Los textos visualmente ocultos deben quedar posicionados dentro de su contenedor para no ampliar el documento cuando se desplazan las listas.
+
+Al cambiar los colores de texto comprobar también los fondos teñidos en Hoy, Plan y Organización. Ejecutar `tests/test_frontend_structure.py`, `tests/e2e/test_review_accessibility.py`, `tests/e2e/test_training_visual_history.py` y `tests/e2e/test_workspace_fit.py`. Los casos de navegador requieren `--run-e2e`.

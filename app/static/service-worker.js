@@ -1,4 +1,4 @@
-const CACHE = "fitlife-shell-v45-release-182c";
+const CACHE = "fitlife-shell-v48-release-183c";
 const SHELL = [
   "/static/js/organization-page.js",
   "/static/js/organization-view.js",

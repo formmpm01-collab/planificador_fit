@@ -346,6 +346,10 @@
     padding-top: 10px;
     font-size: 10px;
 }
+#summary-dashboard .daily-habits > a {
+    text-decoration: underline;
+    text-underline-offset: .2em;
+}
 #summary-dashboard .daily-habits .habit-check {
     font-size: 11px;
     gap: 8px;

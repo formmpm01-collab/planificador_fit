@@ -1,7 +1,6 @@
 import {api} from './api.js';
-import {esc, dateToday} from './forms.js';
-import {heading} from './ui.js';
-import {dayItems, dayPanel, backlog} from './organization-view.js';
+import {dateToday} from './forms.js';
+import {dayItems, organizationView} from './organization-view.js';
 
 export function createOrganizationPage({state,nav,render,toast,openEditor,confirmDelete}) {
   let day=null, data=null, events=null;
@@ -13,8 +12,7 @@ export function createOrganizationPage({state,nav,render,toast,openEditor,confir
     const result=await api('/planning/overview?day='+encodeURIComponent(selected));
     if(generation!==state.generation)return '';
     data=result;state.records=[];
-    return `<div id="organization-overview">${heading('Organización','Tareas, recordatorios y eventos: todo lo que tienes por delante.',
-      '<div class="heading-actions"><button class="btn btn-primary" data-org-add="tasks" aria-label="Añadir tarea">＋ Tarea</button><button class="btn btn-light" data-org-add="reminders" aria-label="Añadir recordatorio">＋ Recordatorio</button><button class="btn btn-light" data-org-add="calendar" aria-label="Añadir evento">＋ Evento</button></div>')}${nav.workspaceTabs('organizer')}<div class="organizer-toolbar"><label>Desde el día<input type="date" class="form-control" id="organizer-date" value="${esc(selected)}" required></label><button class="btn btn-light" id="organizer-today">Ir a hoy</button><button class="btn btn-light" id="organizer-refresh">Actualizar</button><p>Una tarea es algo por hacer; un recordatorio te avisa; un evento reserva tiempo.</p></div>${result.truncated?'<p class="error" role="status">Hay más registros de los que caben aquí. Usa «Gestionar por tipo» para consultar todos.</p>':''}<div class="organizer-days">${result.days.map((row,index)=>dayPanel(row,index,selected,dateToday())).join('')}</div><div class="organizer-backlogs">${backlog(selected===dateToday()?'Tareas vencidas':'Tareas anteriores a esta fecha',result.overdue)}${backlog('Tareas sin fecha',result.undated)}</div><p class="field-help">Los avisos web requieren la aplicación abierta. Editar o eliminar un evento recurrente afecta a toda su serie.</p></div>`;
+    return organizationView(result,selected,dateToday(),nav.workspaceTabs('organizer'));
   }
   function find(kind,id) {
     return [...(data?.days || []).flatMap(dayItems),...(data?.overdue.items || []).map(record=>({kind:'tasks',record})),

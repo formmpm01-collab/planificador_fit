@@ -49,3 +49,22 @@ def test_every_transitive_spa_module_and_style_is_available_offline():
 def test_component_styles_do_not_contain_empty_serialized_declarations():
     for path in (ROOT/'app/static/css/components').glob('*.css'):
         assert not re.search(r'(?<!-)\b[a-z-]+\s*:\s*;',path.read_text()),str(path)
+
+
+def test_organization_template_belongs_to_view():
+    controller = (ROOT / 'app/static/js/organization-page.js').read_text()
+    assert '<div' not in controller
+
+
+def test_light_text_contrast_on_tinted_surfaces():
+    tokens = (ROOT / 'app/static/css/components/01-tokens.css').read_text()
+
+    def luminance(color):
+        channels = [int(color[i:i+2], 16) / 255 for i in (0, 2, 4)]
+        linear = [v / 12.92 if v <= .04045 else ((v + .055) / 1.055) ** 2.4 for v in channels]
+        return sum(a * b for a, b in zip(linear, (.2126, .7152, .0722), strict=True))
+
+    for name, background in [('muted', 'e2e6f2'), ('blue', 'ebeffd'), ('coral', 'ffffff'),
+                             ('mint', 'e1f0f3'), ('amber', 'f6efe6')]:
+        foreground = re.search(fr'--{name}: #([a-f0-9]+)', tokens)[1]
+        assert (luminance(background) + .05) / (luminance(foreground) + .05) >= 4.5, name

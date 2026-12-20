@@ -66,7 +66,7 @@ def test_favorites_validate_and_remain_private(client, users):
     assert favorite.status_code == 201, favorite.text
     ident = favorite.json()["id"]
     assert client.get("/api/favorites", headers=users[1]["headers"]).json()["items"] == []
-    assert client.get("/api/favorites/" + ident, headers=users[1]["headers"]).status_code == 403
+    assert client.get("/api/favorites/" + ident, headers=users[1]["headers"]).status_code == 404
     assert (
         client.post(
             "/api/favorites",
@@ -99,7 +99,7 @@ def test_shopping_list_template_applies_atomically_without_retry_duplicates(clie
         client.post(
             path, headers={**users[1]["headers"], "Idempotency-Key": "private-list-apply"}
         ).status_code
-        == 403
+        == 404
     )
 
 

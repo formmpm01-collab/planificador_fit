@@ -67,16 +67,14 @@ class ResourceService:
 
     def get(self, ident):
         row = self.repo.get(ident)
-        if not row:
+        if not row or row.owner_id != self.actor.id:
             raise DomainError("Registro no encontrado", 404, "not_found")
-        if row.owner_id != self.actor.id:
-            raise DomainError("No tienes acceso a estos datos", 403, "forbidden")
         return row
 
-    def list(self, offset=0, limit=50, start=None, end=None, q=None, status=None, priority=None, category=None):
-        if start and end and end < start:
+    def list(self, filters):
+        if filters.start and filters.end and filters.end < filters.start:
             raise DomainError("La fecha final debe ser posterior al inicio", 422)
-        rows = self.repo.list(self.actor, offset, limit, start, end, q, status, priority, category)
+        rows = self.repo.list(self.actor, filters)
         return [present(row) for row in rows]
 
     def validate_relations(self, values, owner, existing=None):

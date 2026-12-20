@@ -141,7 +141,8 @@ def _mapped(db, actor, ident, model):
     return ident if existing and existing.owner_id == actor.id else str(uuid5(UUID(actor.id), ident))
 
 
-def _restore_resource(db, actor, kind, ident, body, bundle):
+def _restore_resource(db, actor, kind, record, bundle):
+    ident, body = record
     spec = RESOURCES[kind]
     target = _mapped(db, actor, ident, spec.model)
     if db.get(spec.model, target):
@@ -170,8 +171,8 @@ def _restore_resource(db, actor, kind, ident, body, bundle):
 def _restore_resources(db, actor, validated, bundle):
     count = 0
     for kind in sorted(validated, key=lambda k: (k != "routine", k == "workouts")):
-        for ident, body in validated[kind]:
-            count += _restore_resource(db, actor, kind, ident, body, bundle)
+        for record in validated[kind]:
+            count += _restore_resource(db, actor, kind, record, bundle)
     return count
 
 

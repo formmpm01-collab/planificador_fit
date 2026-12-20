@@ -11,7 +11,7 @@ function dateBadge(value) {
     ...options, day:'numeric', month:'short', year:'numeric', weekday:'short'
   }).formatToParts(instant).map(part => [part.type, part.value]));
   const label = new Intl.DateTimeFormat('es-ES', {...options, dateStyle:'full'}).format(instant);
-  return `<time class="workout-date" datetime="${esc(value)}" aria-label="${esc(label)}"><span>${esc(parts.weekday)}</span><strong>${esc(parts.day)}</strong><small>${esc(parts.month)} ${esc(parts.year)}</small></time>`;
+  return `<time class="workout-date" datetime="${esc(value)}" ><span class="visually-hidden">${esc(label)}</span><span aria-hidden="true">${esc(parts.weekday)}</span><strong aria-hidden="true">${esc(parts.day)}</strong><small aria-hidden="true">${esc(parts.month)} ${esc(parts.year)}</small></time>`;
 }
 
 export function trainingOverview(launch, stats) {

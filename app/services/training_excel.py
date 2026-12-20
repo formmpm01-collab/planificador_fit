@@ -1,5 +1,6 @@
 """Read literal training inputs only; never evaluate workbook formulas or VBA."""
 
+from dataclasses import dataclass
 import hashlib
 import json
 import re
@@ -84,9 +85,9 @@ def _planned_exercise(first, cells, details):
 
 class _SheetPreview:
     """Parsing state for one sheet, kept separate from workbook and database orchestration."""
-    def __init__(self, sheet, day, count, errors, warnings, sessions):
+    def __init__(self, sheet, day, count, output):
         self.sheet, self.day, self.count = sheet, day, count
-        self.errors, self.warnings, self.sessions = errors, warnings, sessions
+        self.errors, self.warnings, self.sessions = output
         self.plans, self.seen_sessions, self.seen_exercises = {}, set(), set()
         self.current, self.pairs = None, []
 
@@ -163,7 +164,7 @@ def training_log_preview(book):
         if day in days:
             errors.append({"sheet": sheet.title, "row": 1, "message": "Hay dos hojas con el mismo día"})
             continue
-        parser = _SheetPreview(sheet, day, count, errors, warnings, sessions)
+        parser = _SheetPreview(sheet, day, count, (errors, warnings, sessions))
         days[day] = parser.plans
         parser.read()
         count = parser.count
@@ -206,7 +207,17 @@ def _import_sessions(db, actor, sessions, title, routine_id):
     return identifiers
 
 
-def import_training_log(db, actor, content, title, week_start, key, parsed, day_mapping=None):
+@dataclass(frozen=True)
+class TrainingImport:
+    title: str
+    week_start: date
+    key: str
+    day_mapping: str | None = None
+
+
+def import_training_log(db, actor, content, options: TrainingImport, parsed):
+    title, week_start = options.title, options.week_start
+    key, day_mapping = options.key, options.day_mapping
     if not parsed['valid']:
         raise DomainError("Corrige los errores antes de importar", 422, details=parsed['errors'])
     if week_start.weekday():

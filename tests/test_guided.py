@@ -16,7 +16,7 @@ def test_guided_session_resume_finish_and_privacy(client, users):
     assert draft['data']['exercises'][0]['set_details'][0]['reps'] is None
     assert client.post(url, headers=h, json=body).json()['id'] == ident
     assert client.get(url, headers=users[1]['headers']).status_code == 404
-    assert client.post('/api/training-sessions/' + str(uuid4()), headers=users[1]['headers'], json=body).status_code == 403
+    assert client.post('/api/training-sessions/' + str(uuid4()), headers=users[1]['headers'], json=body).status_code == 404
     draft['data']['exercises'][0]['set_details'] = [{'duration_seconds': 45, 'reps': None, 'weight_kg': None}]
     saved = client.put(url, headers={**h, 'If-Match': '1'}, json=draft['data'])
     assert saved.status_code == 200, saved.text

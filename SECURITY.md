@@ -38,3 +38,21 @@ Las copias cifradas son binarias aunque su cabecera contenga LF. `.gitattributes
 La revisión independiente de lógica detectó cinco defectos no cubiertos por la suite anterior. Se han añadido regresiones y corregido el consumo atómico de recuperación, la revocación de enlaces tras cambiar la contraseña, la normalización indebida de secretos, la validación de configuración y las recurrencias capaces de bloquear la agenda. Los casos de uso de credenciales se separan de HTTP. Véanse [cambios y límites](docs/CORRECCIONES_SEGURIDAD_1.7.5.md) y [validación por plataforma](docs/VALIDACION_1.7.5.md).
 
 El mapeo histórico de esta página usa OWASP Top 10:2021. Para las nuevas evidencias se referencia [Top 10:2025](https://top10.owasp.org/) y [ASVS 5.0.0](https://asvs.owasp.org/). No existe todavía una declaración de nivel ASVS: siguen pendientes la matriz completa de requisitos y las verificaciones operativas y físicas aplicables. La ejecución satisfactoria de analizadores no basta para demostrar ausencia de defectos de lógica.
+
+## Revisión 1.8.3
+
+La [matriz de seguimiento ASVS](docs/ASVS_5.0.0.csv) incluye los 345 identificadores, niveles y secciones de [OWASP ASVS 5.0.0](https://github.com/OWASP/ASVS/blob/v5.0.0/5.0/docs_en/OWASP_Application_Security_Verification_Standard_5.0.0_en.csv). Los identificadores y las secciones proceden del proyecto OWASP ASVS, bajo [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). La matriz adaptada se distribuye con esa misma licencia. Para consultar el texto íntegro de un requisito, buscar su identificador en el CSV original.
+
+- **Parcial** indica una prueba o implementación identificada que cubre parte del requisito. La referencia orienta la revisión y no acredita un nivel.
+- **Pendiente** indica que falta revisar aplicabilidad, completar evidencia o cubrir el control señalado.
+- **No aplica** identifica protocolos ausentes de esta arquitectura. Revisar esta decisión si cambia el producto.
+
+### Reglas comprobables
+
+Las operaciones privadas exigen una sesión vigente. La identidad procede del servidor y no se admite seleccionar la cuenta en los filtros. En recursos personales, leer, modificar, borrar o consultar el historial de un identificador ajeno devuelve el mismo 404 que un identificador inexistente. Esto también se aplica a la compra y restauración de artículos. Se conservan las respuestas 401 para autenticación, 403 para controles de origen, CSRF o funciones exclusivas del modo local y 409 para conflictos de versión en registros propios.
+
+Los [filtros](app/schemas/filters.py) limitan las páginas a 200 elementos y rechazan campos desconocidos. Las importaciones usan modelos de formulario cerrados. Los errores de validación rechazan el conjunto antes de aplicar cambios. Las [pruebas de recursos](tests/test_resource_journeys.py) comparan también el contenido de las respuestas de error de tareas y compra.
+
+El límite local admite 20 intentos por dirección en una ventana de 60 segundos en los puntos sujetos a control de [la política HTTP](app/core/http_policy.py). El [almacén](app/core/rate_limit.py) comparte el contador entre procesos de una máquina, conserva claves derivadas y rechaza solicitudes si no puede aplicar el límite. La prueba local no demuestra límites globales en un despliegue distribuido. Si se replica el servicio, se necesita una política compartida y verificar cómo se obtiene la dirección detrás del proxy.
+
+La revisión local no incluye servicios públicos TLS ni permite declarar un nivel ASVS. Entre las cuestiones aún abiertas están V6.2.4 (contraste de contraseñas nuevas con una lista de contraseñas frecuentes) y V15.1.1 (acordar los plazos de mantenimiento por riesgo). Véase [validación 1.8.3](docs/VALIDACION_1.8.3.md).

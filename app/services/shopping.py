@@ -7,11 +7,9 @@ from app.services.resources import present
 
 
 def _item(db, actor, ident):
-    item = db.get(m.ShoppingItem, ident)
+    item = db.scalar(select(m.ShoppingItem).filter_by(id=ident, owner_id=actor.id))
     if not item:
         raise DomainError("Artículo no encontrado", 404, "not_found")
-    if item.owner_id != actor.id:
-        raise DomainError("No tienes acceso a esta lista", 403, "forbidden")
     return item
 
 
@@ -25,7 +23,8 @@ def _version(value):
         raise DomainError("If-Match debe contener la versión del artículo", 422, "validation") from None
 
 
-def _mutate(db, actor, ident, if_match, from_status, to_status):
+def _mutate(db, actor, ident, if_match, to_status):
+    from_status = "pending" if to_status == "purchased" else "purchased"
     item = _item(db, actor, ident)
     version = _version(if_match)
     if item.status != from_status:
@@ -54,7 +53,7 @@ def _mutate(db, actor, ident, if_match, from_status, to_status):
 
 
 def purchase(db, actor, ident, if_match):
-    item = _mutate(db, actor, ident, if_match, "pending", "purchased")
+    item = _mutate(db, actor, ident, if_match, "purchased")
     db.add(
         m.ShoppingPurchase(
             owner_id=actor.id,
@@ -73,7 +72,7 @@ def purchase(db, actor, ident, if_match):
 
 
 def restore(db, actor, ident, if_match):
-    item = _mutate(db, actor, ident, if_match, "purchased", "pending")
+    item = _mutate(db, actor, ident, if_match, "pending")
     _audit(db, actor, item, "restore")
     db.commit()
     return present(item)
@@ -93,21 +92,21 @@ def _audit(db, actor, item, action):
     )
 
 
-def history(db, actor, offset=0, limit=50, q=None, category=None, start=None, end=None):
+def history(db, actor, filters):
     query = select(m.ShoppingPurchase).where(m.ShoppingPurchase.owner_id == actor.id)
-    if start and end and end < start:
+    if filters.start and filters.end and filters.end < filters.start:
         raise DomainError('La fecha final debe ser posterior al inicio', 422)
-    if q:
-        query = query.where(m.ShoppingPurchase.title.icontains(q, autoescape=True))
-    if category:
-        query = query.where(m.ShoppingPurchase.category == category)
-    if start:
-        query = query.where(m.ShoppingPurchase.purchased_at >= day_bounds(start, actor.timezone)[0])
-    if end:
-        query = query.where(m.ShoppingPurchase.purchased_at < day_bounds(end, actor.timezone)[1])
+    if filters.q:
+        query = query.where(m.ShoppingPurchase.title.icontains(filters.q, autoescape=True))
+    if filters.category:
+        query = query.where(m.ShoppingPurchase.category == filters.category)
+    if filters.start:
+        query = query.where(m.ShoppingPurchase.purchased_at >= day_bounds(filters.start, actor.timezone)[0])
+    if filters.end:
+        query = query.where(m.ShoppingPurchase.purchased_at < day_bounds(filters.end, actor.timezone)[1])
     rows = db.scalars(
         query.order_by(m.ShoppingPurchase.purchased_at.desc(), m.ShoppingPurchase.id)
-        .offset(offset)
-        .limit(limit)
+        .offset(filters.offset)
+        .limit(filters.limit)
     ).all()
     return [present(row) for row in rows]

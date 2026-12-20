@@ -8,13 +8,12 @@ from app.domain.errors import DomainError
 from app.services.resources import present
 
 
-def _recurring_items(row, data, start, end, lo, hi, budget):
+def _recurring_items(row, data, bounds, budget):
+    lower, upper = bounds
     first = (aware(row.start_at).astimezone(ZoneInfo(row.timezone)) if row.start_at
              else datetime.combine(row.start_date, time.min))
     duration = (aware(row.end_at) - aware(row.start_at) if row.start_at
                 else timedelta(days=(row.end_date - row.start_date).days))
-    lower = lo if row.start_at else datetime.combine(start, time.min)
-    upper = hi if row.start_at else datetime.combine(end + timedelta(days=1), time.min)
     try:
         rules = bounded_recurrence(row.recurrence, first, upper, budget)
         for occurrence in rules.xafter(lower - duration, count=1000, inc=True):
@@ -61,7 +60,9 @@ def agenda(db, actor, start, end):
     for row in visible:
         data = present(row)
         if row.recurrence:
-            output.extend(_recurring_items(row, data, start, end, lo, hi, budget))
+            bounds = (lo, hi) if row.start_at else (datetime.combine(start, time.min),
+                                                   datetime.combine(end + timedelta(days=1), time.min))
+            output.extend(_recurring_items(row, data, bounds, budget))
         elif _overlaps(row, start, end, lo, hi):
             output.append(data)
         if len(output) > 1000:

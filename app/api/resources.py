@@ -1,3 +1,5 @@
+from typing import Annotated
+from app.schemas.filters import HistoryFilters, ResourceFilters
 from datetime import date as Date
 from fastapi import APIRouter, Query, Header
 from app.api.deps import DB, Actor
@@ -62,17 +64,8 @@ def export_shopping(db: DB, actor: Actor):
 
 
 @router.get("/shopping/history", tags=["Lista de la compra"])
-def shopping_history_endpoint(
-    db: DB,
-    actor: Actor,
-    offset: int = Query(0, ge=0),
-    limit: int = Query(50, ge=1, le=200),
-    q: str | None = Query(None, max_length=160),
-    category: str | None = Query(None, max_length=80),
-    start: Date | None = None,
-    end: Date | None = None,
-):
-    return {"items": shopping_history(db, actor, offset, limit, q, category, start, end), "offset": offset, "limit": limit}
+def shopping_history_endpoint(db: DB, actor: Actor, filters: Annotated[HistoryFilters, Query()]):
+    return {"items": shopping_history(db, actor, filters), "offset": filters.offset, "limit": filters.limit}
 
 
 @router.post("/shopping/{ident}/purchase", tags=["Lista de la compra"])
@@ -105,25 +98,11 @@ def change_task(ident: str, body: TaskBoardChange, db: DB, actor: Actor, if_matc
 
 
 def register_resource(kind, spec):
-    def listing(
-        db: DB,
-        actor: Actor,
-        owner_id: str | None = None,
-        offset: int = Query(0, ge=0),
-        limit: int = Query(50, ge=1, le=200),
-        start: Date | None = None,
-        end: Date | None = None,
-        q: str | None = Query(None, max_length=160),
-        status: str | None = Query(None, max_length=20),
-        priority: str | None = Query(None, max_length=10),
-        category: str | None = Query(None, max_length=80),
-    ):
-        if owner_id:
-            raise DomainError("Los registros siempre pertenecen a tu cuenta", 422, "personal_only")
+    def listing(db: DB, actor: Actor, filters: Annotated[ResourceFilters, Query()]):
         return {
-            "items": ResourceService(db, actor, kind).list(offset, limit, start, end, q, status, priority, category),
-            "offset": offset,
-            "limit": limit,
+            "items": ResourceService(db, actor, kind).list(filters),
+            "offset": filters.offset,
+            "limit": filters.limit,
         }
 
     def creating(body, db: DB, actor: Actor, owner_id: str | None = None):

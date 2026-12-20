@@ -144,7 +144,7 @@
 }
 .task-view-controls button[aria-pressed="true"] {
     background: var(--primary);
-    color: rgb(255, 255, 255);
+    color: var(--surface);
 }
 .task-list-view .task-board {
     display: block;

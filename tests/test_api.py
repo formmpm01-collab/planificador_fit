@@ -71,7 +71,7 @@ def test_isolation_versions_and_validation(client, users):
     r = client.post("/api/tasks", headers=h, json={"title": "Comprar fruta", "priority": "high"})
     assert r.status_code == 201, r.text
     row = r.json()
-    assert client.get("/api/tasks/" + row["id"], headers=users[1]["headers"]).status_code == 403
+    assert client.get("/api/tasks/" + row["id"], headers=users[1]["headers"]).status_code == 404
     assert client.get("/api/tasks", headers=users[1]["headers"]).json()["items"] == []
     path = "/api/tasks/" + row["id"]
     assert (
@@ -306,7 +306,7 @@ def test_calendar_is_private_and_rejects_sharing(client, users):
         headers=first["headers"],
         json={"title": "Cita privada", "start_date": "2026-09-21", "end_date": "2026-09-22"},
     ).json()
-    assert client.get("/api/calendar/" + event["id"], headers=second["headers"]).status_code == 403
+    assert client.get("/api/calendar/" + event["id"], headers=second["headers"]).status_code == 404
     assert client.post(
         "/api/calendar",
         headers=first["headers"],
@@ -416,7 +416,7 @@ def test_shopping_rejects_unknown_fields_and_invalid_purchases(client, users):
             f"/api/shopping/{item['id']}/purchase",
             headers=users[1]["headers"],
         ).status_code
-        == 403
+        == 404
     )
     assert client.post(f"/api/shopping/{item['id']}/purchase", headers=headers).status_code == 422
 
