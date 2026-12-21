@@ -40,6 +40,35 @@ Calendar, ni un scheduler APScheduler operativo.
 
 ## Cómo instalar y ejecutar el código
 
+### Acceso rápido en Mac para grabar el TFM
+
+Si ya tienes el proyecto en tu carpeta personal, el entorno `.venv` preparado
+y Chromium instalado para Playwright, abre una ventana nueva de Terminal y ejecuta
+estas dos líneas para usar el perfil con dos meses de actividad.
+
+```sh
+cd ~/planificador_fit
+.venv/bin/python scripts/run_functional_qa.py
+```
+
+1. Espera al final de las pruebas automáticas. Busca la línea que empieza por
+   `{"origin":` y copia la dirección completa que aparece entre comillas.
+   El puerto cambia en cada arranque. Las direcciones de informes anteriores
+   dejan de funcionar al detener su servidor.
+2. En Chrome o Safari abre una ventana privada con **⌘⇧N**, pulsa **⌘L**,
+   pega la dirección y pulsa Intro. Usa `pruebas.fitlife@example.com` y
+   `FitLife-Pruebas-2026!`. El ejecutable de escritorio y la demo rápida
+   usan bases de datos independientes.
+3. En Plan consulta Historial. Los datos de entrenamiento y nutrición van
+   del 13 de octubre al 12 de diciembre de 2026. Si Hoy aparece vacío, consulta
+   esas fechas. Para mostrar actividad del día, usa la [demo rápida](#2-probar-con-datos-ficticios).
+4. Mantén la ventana de Terminal abierta durante la grabación. Para detener
+   el servidor, vuelve a esa ventana y pulsa **Ctrl+C**. Cada ejecución crea
+   un perfil nuevo, así que configura Groq en la sesión que vayas a grabar.
+
+Si falta Chromium, ejecuta `.venv/bin/python -m playwright install chromium`
+y repite el arranque. Si falta `.venv/bin/python`, sigue la instalación inicial.
+
 ### Requisitos
 
 - Git para obtener el repositorio.
@@ -50,6 +79,13 @@ Calendar, ni un scheduler APScheduler operativo.
 
 Comprobar `git --version` y `uv --version`. Los comandos siguientes se ejecutan
 desde la raíz del proyecto y no requieren activar manualmente el entorno virtual.
+
+En macOS, si Terminal muestra `zsh: command not found: uv`, comprueba primero
+`.venv/bin/python --version`. Si devuelve Python 3.14 y el entorno ya tiene las
+dependencias del proyecto, puedes arrancar las demos con los comandos directos
+de abajo. Para una instalación nueva, usa `brew install uv` si tienes Homebrew,
+o sigue la [instalación oficial de uv](https://docs.astral.sh/uv/getting-started/installation/).
+Comprueba `uv --version` antes de ejecutar `uv sync --frozen`.
 
 ### 1. Obtener e instalar el proyecto
 
@@ -65,12 +101,17 @@ El comando crea `.venv` y utiliza las versiones bloqueadas.
 
 ### 2. Probar con datos ficticios
 
+Esta es la opción más rápida para mostrar FitLife. En macOS o Linux, desde la
+raíz del repositorio y con `.venv` preparado:
+
 ```sh
-uv run --frozen python scripts/run_tfm_demo.py
+.venv/bin/python scripts/run_tfm_demo.py
 ```
 
-Abrir en una **ventana privada** la dirección `http://127.0.0.1:PUERTO` que imprime
-el terminal. El puerto se elige automáticamente; no tiene por qué ser 8000.
+Si usas `uv`, el comando equivalente es `uv run --frozen python scripts/run_tfm_demo.py`.
+Espera a que Terminal muestre `Demo temporal:`. Copia la URL completa que aparece
+después, incluido el puerto, y pégala en la barra de direcciones de una ventana
+privada de Safari o Chrome en el mismo Mac. Mantén abierto el terminal.
 
 - Correo ficticio: `demo.tfm@example.com`.
 - Contraseña ficticia: `FitLife-TFM-2026!`.
@@ -83,23 +124,41 @@ datos reales ni reutilizar esa contraseña.
 Para comprobar automáticamente su arranque, datos y cierre:
 
 ```sh
-uv run --frozen python scripts/run_tfm_demo.py --check
+.venv/bin/python scripts/run_tfm_demo.py --check
 ```
+
+Con uv en cualquier plataforma, usa `uv run --frozen python scripts/run_tfm_demo.py --check`.
 
 ### Escenario de pruebas con dos meses de actividad
 
-Para evaluar un perfil poblado y generar evidencias en navegador:
+Para usar el perfil completo en macOS o Linux con `.venv` preparado, ejecuta:
+
+```sh
+.venv/bin/python -m playwright install chromium
+.venv/bin/python scripts/run_functional_qa.py
+```
+
+Si usas `uv`, los comandos equivalentes son:
 
 ```sh
 uv run --frozen playwright install chromium
 uv run --frozen python scripts/run_functional_qa.py
 ```
 
-Crea una base ficticia independiente, 27 entrenamientos, 183 comidas históricas,
-rutinas, dietas, tareas, compra y agenda. Imprime la URL y credenciales de prueba;
-no abre tu perfil personal. Consulta el [listado de pruebas y sus límites](docs/PRUEBAS_FUNCIONALES_20261213.md).
-Con `--check`, el proceso termina tras las comprobaciones y deja el informe
-en `artifacts/quality/functional-*/report.json`. Esta prueba necesita Chromium.
+Crea una base ficticia independiente con 27 entrenamientos, 183 comidas históricas,
+rutinas, dietas, tareas, compra y agenda. El script ejecuta primero varias
+comprobaciones en Chromium. Espera a que aparezca la línea que contiene
+`"origin"`, copia solo la URL `http://127.0.0.1:…` y ábrela en la barra de
+direcciones de una ventana privada de Safari o Chrome en el mismo equipo.
+
+- Correo ficticio: `pruebas.fitlife@example.com`.
+- Contraseña ficticia: `FitLife-Pruebas-2026!`.
+
+Para entrar en la aplicación, ejecuta el comando anterior sin `--check` y deja
+el terminal abierto. Si vuelve el prompt antes de que aparezca `"origin"`,
+revisa el último error del terminal. `--check` sirve para ejecutar las
+comprobaciones, guardar el informe en `artifacts/quality/functional-*/report.json`
+y cerrar el servidor. [Datos y alcance del escenario](docs/PRUEBAS_FUNCIONALES_20261213.md).
 
 ### 3. Desarrollo local con persistencia
 
