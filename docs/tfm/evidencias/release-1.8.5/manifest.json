@@ -1,0 +1,26 @@
+{
+  "version": "1.8.5",
+  "sha256": {
+    "dist/android-release/FitLife.apk": "65ea0a5c5716b55919105ae8d2a70b80bea5023d65e34899c37ea752642faf0a",
+    "dist/android-release/FitLife.aab": "b4f5b5ed40ad50f7e7844a238f26827a43363e329d68b7045cf3f18a655d7798",
+    "dist/ios-source/FitLife-iOS-source.zip": "23439e33e2cb6835a3b26014fa617bbbc91124ba1fd61d97b1e479e134016d02",
+    "dist/ios-simulator/FitLife-iOS-1.8.5-simulador.zip": "479875ea9b4ae268e259f22274800e8ccf1fc941ee9c0e4c89cdbb216bcd4f6d",
+    "dist/FitLife.app/Contents/MacOS/FitLife": "4f81b9edb20de67808fc145205d0a1cbfced7f0392435c9ace83173e87ca3cf1",
+    "ios-offline/build/fitlife_mobile/ios/xcode/build/Debug-iphonesimulator/FitLife.app/FitLife": "a6cdc6158534e32578cb05bf1e1e6271ef5d45ba5c8dcb231cdf4df9fdc6b7c5"
+  },
+  "assets_compared": [
+    "app/static/js/navigation.js",
+    "app/static/js/resource-page.js",
+    "app/static/js/organization-view.js",
+    "app/static/js/icons.js",
+    "app/static/css/components/09-progress.css",
+    "app/static/css/components/10-plan-navigation.css",
+    "app/static/css/components/11-personal-tools.css",
+    "app/static/css/components/13-plan-mobile.css",
+    "app/static/css/components/18-daily-tools.css",
+    "app/static/css/components/26-organization.css",
+    "app/static/css/app.css",
+    "app/static/service-worker.js",
+    "app/templates/index.html"
+  ]
+}

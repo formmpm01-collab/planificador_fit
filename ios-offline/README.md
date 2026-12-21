@@ -1,6 +1,6 @@
-# FitLife para iOS: compilación experimental 1.8.3
+# FitLife para iOS: compilación experimental 1.8.5
 
-**Fuentes vigentes 1.8.3, Android código 32 (13/12/2026).** El asistente admite tres respuestas totales por cuenta y una conexión compartida solo en el servidor que la configure. Nunca empaquetar la clave del servidor. El uso local no requiere despliegue. [Instalación y validación actuales](../docs/VALIDACION_1.8.3.md). Las evidencias de versiones anteriores se conservan como históricas; la aceptación física y la firma de iPhone siguen pendientes.
+**Fuentes vigentes 1.8.5, Android código 34 (21/12/2026).** El asistente admite tres respuestas totales por cuenta y una conexión compartida solo en el servidor que la configure. Nunca empaquetar la clave del servidor. El uso local no requiere despliegue. [Instalación y validación actuales](../docs/VALIDACION_1.8.5.md). Las evidencias de versiones anteriores se conservan como históricas; la aceptación física y la firma de iPhone siguen pendientes.
 
 
 **Histórico 1.7.6, Android código 25 (12/12/2026).** SPA y CSS modularizados desde una única fuente compartida, conservando diseño, firma e identificadores. [Arquitectura frontend](../docs/FRONTEND.md) y [validación de entrega](../docs/VALIDACION_1.7.6.md). Las versiones anteriores son históricas. El paquete iOS de simulador no se instala en un iPhone; la firma y aceptación física siguen pendientes.
@@ -9,7 +9,7 @@
 
 **Actualización 06/12/2026 — versión histórica 1.2.0 (Android código 10).** Se han regenerado y compilado los recursos compartidos de tiempo y asistente Groq opcionales. [Validación actual](../docs/VALIDACION_1.2.0.md) y [configuración de proveedores](../docs/INTEGRACIONES_EXTERNAS.md). Los apartados 1.1.1 siguientes son históricos; sus cifras y hashes no identifican los paquetes nuevos. No hay IPA firmado instalable ni aceptación física.
 
-La aplicación reutiliza la SPA, FastAPI, SQLite y las migraciones Python 3.14 dentro del dispositivo. No usa un servidor remoto ni requiere Node.js. El contenedor Toga abre el servidor privado en loopback. Versión preparada: 1.8.3; identificador de proyecto `com.fitlife.offline.fitlife-mobile`.
+La aplicación reutiliza la SPA, FastAPI, SQLite y las migraciones Python 3.14 dentro del dispositivo. No usa un servidor remoto ni requiere Node.js. El contenedor Toga abre el servidor privado en loopback. Versión preparada: 1.8.5; identificador de proyecto `com.fitlife.offline.fitlife-mobile`.
 
 ## Histórico: validación 1.2.0 del 06/12/2026
 

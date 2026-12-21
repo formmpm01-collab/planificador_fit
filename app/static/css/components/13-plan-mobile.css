@@ -1,13 +1,22 @@
-.plan-area-links {
-    display: flex;
-    flex: 1 1 0%;
-    gap: 6px;
-}
 .mobile-plan-picker {
     display: none;
 }
-.advanced-tools>.heading-actions {
-    margin: 8px 0px 12px;
+@media (max-width: 900px) {
+    .plan-navigation {
+        display: block;
+        width: 100%;
+        border: 0;
+        padding: 0;
+        background: transparent;
+    }
+    .plan-area-links, .plan-navigation .workspace-tabs { display: none; }
+    .mobile-plan-picker { display: block; }
+    .mobile-plan-picker select {
+        min-height: 48px;
+        border-radius: 12px;
+        font-size: 16px;
+        font-weight: 650;
+    }
 }
 @media (max-width: 700px) {
     .plan-workspace .page-heading {
@@ -34,39 +43,6 @@
         color: var(--primary);
         box-shadow: none;
     }
-    .plan-navigation {
-        display: block;
-        padding: 0px;
-        border: 0px;
-        background: none;
-        margin: 0px 0px 12px;
-    }
-    .plan-area-links {
-        display: none;
-    }
-    .mobile-plan-picker {
-        display: block;
-        margin: 0px;
-    }
-    .mobile-plan-picker select {
-        min-height: 48px;
-        border-radius: 14px;
-        font-weight: 650;
-        font-size: 16px;
-    }
-    .plan-workspace .workspace-tabs {
-        display: grid;
-        grid-template-columns: repeat(3, minmax(0px, 1fr));
-        width: 100%;
-        padding: 4px;
-        gap: 3px;
-        margin: 0px 0px 16px;
-    }
-    .plan-workspace .workspace-tabs button {
-        min-height: 44px;
-        padding: 8px 4px;
-        font-size: 12px;
-    }
     .plan-workspace .guided-intro {
         margin: 0px 0px 16px;
         padding: 20px;
@@ -82,11 +58,5 @@
     .plan-workspace .guided-intro>.btn-primary {
         display: block;
         min-height: 48px;
-    }
-    .plan-workspace .advanced-tools {
-        margin: 0px 0px 12px;
-    }
-    .plan-workspace .advanced-tools>summary {
-        min-height: 44px;
     }
 }

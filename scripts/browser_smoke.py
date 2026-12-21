@@ -565,6 +565,7 @@ def main():
                     page.locator('#editor-form [type=submit]').click()
                     expect(page.locator('#toast')).to_have_text('Lista guardada como favorita')
                     page.locator('[data-purchase]').click()
+                    expect(page.locator("#shopping-history-grid h3")).to_have_text("Tomates")
                     page.locator('.shopping-history > summary').click()
                     expect(page.locator("#main").get_by_text("Comprado", exact=True)).to_be_visible()
                     page.locator('.shopping-tools > summary').click()

@@ -72,11 +72,6 @@
     outline: 2px solid var(--primary);
     outline-offset: 3px;
 }
-.excel-tools {
-    border: 1px solid var(--line);
-    border-radius: 14px;
-    padding: 0px 16px;
-}
 .excel-tools .excel-card {
     box-shadow: none;
     border: 0px;

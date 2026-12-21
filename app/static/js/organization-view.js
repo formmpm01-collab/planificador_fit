@@ -1,3 +1,4 @@
+import {icon} from './icons.js';
 import {esc} from './forms.js';
 import {dateLabel, hour, empty, heading} from './ui.js';
 
@@ -33,10 +34,17 @@ export function organizationView(result, selected, today, tabs) {
       <button class="btn btn-primary" data-org-add="tasks" aria-label="Añadir tarea">＋ Tarea</button>
       <button class="btn btn-light" data-org-add="reminders" aria-label="Añadir recordatorio">＋ Recordatorio</button>
       <button class="btn btn-light" data-org-add="calendar" aria-label="Añadir evento">＋ Evento</button></div>`)}${tabs}<div class="organizer-toolbar">
-      <label>Desde el día<input type="date" class="form-control" id="organizer-date" value="${esc(selected)}" required></label>
+      <label>${icon('plan')}Desde el día<input type="date" class="form-control" id="organizer-date" value="${esc(selected)}" required></label>
       <button class="btn btn-light" id="organizer-today">Ir a hoy</button>
-      <button class="btn btn-light" id="organizer-refresh">Actualizar</button>
-      <p>Una tarea es algo por hacer; un recordatorio te avisa; un evento reserva tiempo.</p></div>${result.truncated?`<p class="error" role="status">Hay más registros de los que caben aquí. Usa «Gestionar por tipo» para consultar todos.</p>`:''}<div class="organizer-days">${result.days.map((row,index)=>dayPanel(row,index,selected,today)).join('')}</div>
+      <button class="btn btn-light" id="organizer-refresh">${icon('refresh')}Actualizar</button>
+      <details class="organizer-help">
+        <summary>${icon('help')}¿Qué elijo?${icon('chevron')}</summary>
+        <dl>
+          <div><dt>Tarea</dt><dd>Algo que puedes marcar como hecho.</dd></div>
+          <div><dt>Recordatorio</dt><dd>Un aviso para una hora concreta.</dd></div>
+          <div><dt>Evento</dt><dd>Una cita que ocupa tiempo en tu agenda.</dd></div>
+        </dl>
+      </details></div>${result.truncated?`<p class="error" role="status">Hay más registros de los que caben aquí. Usa «Gestionar por tipo» para consultar todos.</p>`:''}<div class="organizer-days">${result.days.map((row,index)=>dayPanel(row,index,selected,today)).join('')}</div>
       <div class="organizer-backlogs">${backlog(selected===today?'Tareas vencidas':'Tareas anteriores a esta fecha',result.overdue)}${backlog('Tareas sin fecha',result.undated)}</div>
       <p class="field-help">Los avisos web requieren la aplicación abierta. Editar o eliminar un evento recurrente afecta a toda su serie.</p></div>`;
 }

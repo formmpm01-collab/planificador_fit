@@ -3,7 +3,7 @@ import {trainingOverview, trainingHistoryHeading, trainingRecordCount} from './t
 import {api} from './api.js';
 import {dateToday} from './forms.js';
 import {$, heading, panel, empty, metric, number} from './ui.js';
-import {titles} from './navigation.js';
+import {titles, toolSummary} from './navigation.js';
 import {recordCard, createLabel} from './resource-cards.js';
 import {guidedIntro} from './guided.js';
 import {excelImportCard} from './excel.js';
@@ -46,8 +46,8 @@ export function createResourcePage({
       workspaceTabs(kind) + launch + (kind === 'nutrition' ?
         `<div class="history-controls"><button type="button" class="btn btn-light" id="meals-today">Hoy</button><button type="button" class="btn btn-light" id="meals-history">Ver historial</button><button type="button" class="btn btn-light" id="use-favorite">☆ Favoritos</button><span>${state.filters.start === dateToday() && state.filters.end === dateToday() ? 'Comidas de hoy' : 'Historial de comidas'}</span></div>` :
         '') + `<div class="resource-tools">` + planTools(kind) + (excelImportCard(kind) ?
-        `<details class="excel-tools secondary-section"><summary>Importar o descargar Excel</summary>${excelImportCard(kind)}</details>` :
-        '') + filterBar(kind) + '</div>';
+        `<details class="excel-tools">${toolSummary('sheet', 'Importar o descargar Excel', 'Excel')}${excelImportCard(kind)}</details>` :
+        '') + filterBar(kind, true) + '</div>';
     if (kind === 'progress') {
       const stats = await api('/progress/stats');
       html +=

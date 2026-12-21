@@ -12,7 +12,7 @@ Android e iOS. Las versiones autónomas ejecutan el servidor en el propio
 dispositivo y conservan sus datos localmente. **Para instalarla y probarla no
 necesitas desplegar nada, contratar alojamiento ni configurar servicios cloud.**
 
-Versión de las fuentes: **1.8.3**. Los proveedores de tiempo e IA son opcionales;
+Versión de las fuentes: **[1.8.5](docs/VALIDACION_1.8.5.md)**. Los proveedores de tiempo e IA son opcionales;
 las funciones manuales siguen disponibles sin ellos. FitLife es para usuarios
 finales: no tiene entrenadores, roles ni panel de administración.
 

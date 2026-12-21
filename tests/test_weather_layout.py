@@ -3,7 +3,7 @@ from pathlib import Path
 
 def test_entrypoint_versions_styles_and_stylesheets_revalidate(client):
     page = client.get('/').text
-    assert 'app.css?v=20261213-release183c' in page
+    assert 'app.css?v=20261221-release185' in page
     response = client.get('/static/css/app.css')
     assert response.headers['cache-control'] == 'no-cache'
 
