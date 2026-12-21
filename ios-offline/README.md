@@ -1,6 +1,6 @@
 # FitLife para iOS: compilación experimental 1.8.5
 
-**Fuentes vigentes 1.8.5, Android código 34 (21/12/2026).** El asistente admite tres respuestas totales por cuenta y una conexión compartida solo en el servidor que la configure. Nunca empaquetar la clave del servidor. El uso local no requiere despliegue. [Instalación y validación actuales](../docs/VALIDACION_1.8.5.md). Las evidencias de versiones anteriores se conservan como históricas; la aceptación física y la firma de iPhone siguen pendientes.
+**Fuentes y compilación de simulador iOS 1.8.5 (21/12/2026).** El asistente admite tres respuestas totales por cuenta. La conexión compartida se configura en el servidor. El uso local funciona sin despliegue. La firma para iPhone y la aceptación física siguen pendientes. [Validación de esta versión](../docs/VALIDACION_1.8.5.md).
 
 
 **Histórico 1.7.6, Android código 25 (12/12/2026).** SPA y CSS modularizados desde una única fuente compartida, conservando diseño, firma e identificadores. [Arquitectura frontend](../docs/FRONTEND.md) y [validación de entrega](../docs/VALIDACION_1.7.6.md). Las versiones anteriores son históricas. El paquete iOS de simulador no se instala en un iPhone; la firma y aceptación física siguen pendientes.

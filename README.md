@@ -12,9 +12,11 @@ Android e iOS. Las versiones autónomas ejecutan el servidor en el propio
 dispositivo y conservan sus datos localmente. **Para instalarla y probarla no
 necesitas desplegar nada, contratar alojamiento ni configurar servicios cloud.**
 
-Versión de las fuentes: **[1.8.5](docs/VALIDACION_1.8.5.md)**. Los proveedores de tiempo e IA son opcionales;
-las funciones manuales siguen disponibles sin ellos. FitLife es para usuarios
-finales: no tiene entrenadores, roles ni panel de administración.
+Versión de las fuentes **[1.8.5](docs/VALIDACION_1.8.5.md)**. El tiempo y el
+asistente de IA son opcionales. FitLife está pensado para uso individual.
+
+Para la evaluación, consulta la [demo con cuenta ficticia](#2-probar-con-datos-ficticios)
+y el [estado de la entrega del TFM](#documentación-del-proyecto-y-tfm).
 
 ## Stack tecnológico
 
@@ -61,7 +63,7 @@ Si el repositorio es privado, necesitas una cuenta con acceso. Si ya lo tienes,
 actualiza tu copia conservando tus cambios locales y ejecuta `uv sync --frozen`.
 El comando crea `.venv` y utiliza las versiones bloqueadas.
 
-### 2. Probar con datos ficticios: opción recomendada para evaluar
+### 2. Probar con datos ficticios
 
 ```sh
 uv run --frozen python scripts/run_tfm_demo.py
@@ -89,14 +91,15 @@ uv run --frozen python scripts/run_tfm_demo.py --check
 Para evaluar un perfil poblado y generar evidencias en navegador:
 
 ```sh
-uv run playwright install chromium
-uv run python scripts/run_functional_qa.py
+uv run --frozen playwright install chromium
+uv run --frozen python scripts/run_functional_qa.py
 ```
 
 Crea una base ficticia independiente, 27 entrenamientos, 183 comidas históricas,
 rutinas, dietas, tareas, compra y agenda. Imprime la URL y credenciales de prueba;
 no abre tu perfil personal. Consulta el [listado de pruebas y sus límites](docs/PRUEBAS_FUNCIONALES_20261213.md).
-Esta prueba automatizada necesita Chromium; no requiere Node.js.
+Con `--check`, el proceso termina tras las comprobaciones y deja el informe
+en `artifacts/quality/functional-*/report.json`. Esta prueba necesita Chromium.
 
 ### 3. Desarrollo local con persistencia
 
@@ -188,9 +191,9 @@ se organizan por componentes. [Arquitectura frontend](docs/FRONTEND.md).
 | Área | Qué permite hacer |
 |---|---|
 | **Hoy** | Ver entrenamiento previsto, alimentación, tareas próximas, hábitos, agenda, progreso semanal y aviso de compra pendiente |
-| **Entrenamiento** | Crear/importar rutinas, iniciar una sesión guiada ejercicio a ejercicio, registrar pesos, repeticiones y tiempos por serie, usar descansos con alarma y revisar histórico, peso con ejes/objetivo y gráficos de sesiones y volumen de los últimos 28 días |
+| **Entrenamiento** | Abrir Plan en Evolución, consultar el peso y los gráficos de sesiones y volumen de los últimos 28 días, crear o importar rutinas, seguir sesiones guiadas con descansos y registrar pesos, repeticiones y tiempos por serie |
 | **Nutrición** | Crear/importar dietas semanales, gestionar alimentos y objetivos, registrar comidas con cantidades reales y consultar calorías, macros e histórico |
-| **Organización diaria** | Vista conjunta por fechas de tareas, recordatorios y eventos; acceso a vencidas/sin fecha, calendario mensual y lista/tablero |
+| **Organización diaria** | Abrir Mi día para ver tareas, recordatorios y eventos por fecha, consultar pendientes vencidos o sin fecha y acceder al calendario mensual o a la lista y el tablero de tareas |
 | **Tareas** | Crear, editar, priorizar y completar tareas en lista o tablero Kanban, con arrastre y alternativa mediante selector |
 | **Compra** | Organizar artículos por supermercado, marcar compras, consultar histórico, descargar la lista y crear recordatorios |
 | **Agenda y recordatorios** | Gestionar eventos puntuales, recurrentes y de día completo, vista mensual y próximos pendientes según la zona horaria |
@@ -206,9 +209,10 @@ siempre se acompañan de cifras o etiquetas.
 
 Los planes no cuentan como actividad realizada: el entrenamiento se registra al
 finalizar y las comidas de una dieta se confirman con sus cantidades reales.
-Los recordatorios y el audio requieren la app abierta; no se promete ejecución
-con el navegador cerrado. Cada instalación autónoma conserva datos independientes:
-no existe sincronización automática entre dispositivos.
+Los avisos web y el audio de descansos requieren la app abierta. Android puede
+entregar avisos del sistema para recordatorios ya programados si el usuario
+concede el permiso correspondiente. Cada instalación autónoma conserva sus
+propios datos. Para trasladarlos se puede usar una copia portable cifrada.
 
 ### Excel y escenarios de prueba
 
@@ -223,7 +227,7 @@ El ZIP de distribución se genera desde esas muestras, sin mantener una segunda
 copia en Git:
 
 ```sh
-uv run python scripts/package_samples.py
+uv run --frozen python scripts/package_samples.py
 ```
 
 Se guarda en `artifacts/FitLife-Pruebas-5-Usuarios-20261125.zip`, junto a su SHA-256.
@@ -263,7 +267,7 @@ inspiran en OWASP ASVS/MASVS; no constituyen una certificación. [SECURITY.md](S
 Con las dependencias instaladas:
 
 ```sh
-uv run --frozen playwright install --with-deps chromium
+uv run --frozen playwright install chromium
 uv run --frozen ruff check app tests scripts
 uv run --frozen ruff check --select C901,B006,B012,B018,B904,C4 app
 uv run --frozen bandit -q -r app -x app/static
@@ -273,40 +277,42 @@ uv run --frozen python scripts/browser_smoke.py
 uv run --frozen python scripts/mutation_training.py
 ```
 
-Sin `--run-e2e` se omiten los casos de navegador/sistema. La mutación solo cubre
+En Linux, si faltan bibliotecas del sistema, instala Chromium con
+`uv run --frozen playwright install --with-deps chromium`.
+Sin `--run-e2e` se omiten los casos de navegador y los de `tests/system`.
+La mutación solo cubre
 cinco variantes de una regla de volumen, no toda la aplicación. PostgreSQL se
 prueba mediante `TEST_DATABASE_URL` en una base **desechable**: las fixtures borran
 sus tablas. Los resultados locales no demuestran que GitHub Actions haya pasado.
 
-[Instalación limpia y comprobaciones de 1.7.7](docs/VALIDACION_1.7.7.md).
-Los informes históricos conservan su versión y fecha; no identifican los
-binarios actuales ni acreditan dispositivos físicos.
+[Validación de 1.8.5](docs/VALIDACION_1.8.5.md) y
+[manifiesto SHA-256 de los paquetes](docs/tfm/evidencias/release-1.8.5/manifest.json).
+La [instalación limpia de 1.7.7](docs/VALIDACION_1.7.7.md) documenta esa versión.
 
 ## Documentación del proyecto y TFM
 
-- [Guía funcional](docs/FUNCIONALIDADES.md).
-- [Reglas para contribuir](agents.md) y [especificación reproducible](prompt.md).
-- [Documentación del TFM](docs/tfm/README.md): memoria, arquitectura, decisiones,
-  uso de IA y evidencias.
-- [Presentación académica](docs/tfm/presentacion/FitLife_TFM_Defensa_2026.pptx) y
-  [guía de defensa](docs/tfm/presentacion/GUIA_PRESENTACION.md).
-- [Entrega académica pendiente](docs/tfm/ENTREGA.md): vídeo propio, acceso del
-  evaluador y formulario del campus; no confundir preparación con entrega.
+| Material de la convocatoria | Ubicación y estado |
+|---|---|
+| Documentación técnica | Este README cubre descripción, stack, instalación, estructura, funcionalidades y credenciales ficticias. La [documentación del TFM](docs/tfm/README.md) enlaza la memoria, los requisitos, las decisiones, el uso de IA y las evidencias. |
+| Código fuente | [Repositorio en GitHub](https://github.com/formmpm01-collab/planificador_fit). Pendiente de confirmar el commit de entrega y el acceso del evaluador. Si la entrega se hace en privado, la convocatoria exige justificarlo y conceder acceso al revisor indicado. |
+| Acceso al producto y despliegue | La [demo local](#2-probar-con-datos-ficticios) funciona con la cuenta ficticia. El despliegue público es recomendado y queda pendiente de verificación. [Preparación del despliegue](docs/DESPLIEGUE_RENDER_SUPABASE.md). |
+| Presentación | [PowerPoint adjunto](docs/tfm/presentacion/FitLife_TFM_Defensa_2026.pptx) y [guía de defensa](docs/tfm/presentacion/GUIA_PRESENTACION.md). El contenido refleja la revisión 1.2.0 y queda pendiente de alinear con 1.8.5 para la defensa. |
+| Vídeo de defensa | Pendiente de grabar con explicación propia y captura de pantalla, publicar con acceso público y añadir aquí su URL. [Guion del vídeo](docs/tfm/DEMO_Y_VIDEO.md). |
+| Formulario del campus | Pendiente de envío. [Ficha y pasos de entrega](docs/tfm/ENTREGA.md). |
 
-## Proyectos para iOS y Android
+[Guía funcional](docs/FUNCIONALIDADES.md), [reglas para contribuir](agents.md) y
+[especificación reproducible](prompt.md).
 
-**También hemos desarrollado proyectos nativos para iOS y Android**, que
-reutilizan el backend Python y la interfaz de FitLife y funcionan con datos
-locales sin necesitar un despliegue web.
+## Paquetes de escritorio, Android e iOS
 
-- **Android:** proyecto en `android-offline/`, WebView con Python integrado y APK
-  privado firmado. [Instalación, compilación y límites](android-offline/README.md).
-  Las actualizaciones deben conservar firma e identificador y hacerse sin borrar
-  los datos. La aceptación en teléfono físico sigue pendiente.
-- **iOS:** proyecto en `ios-offline/`, construido con Toga/Briefcase y WKWebView.
-  [Compilación y estado](ios-offline/README.md). Hay compilación para simulador;
-  un iPhone requiere certificados, perfil y firma válidos. **No se entrega un
-  IPA instalable sin esa firma ni se presenta el simulador como un dispositivo físico.**
+Los proyectos nativos reutilizan el backend y la SPA. El estado de la versión
+1.8.5 se recoge en el [informe de validación](docs/VALIDACION_1.8.5.md).
 
-Los paquetes se construyen desde las mismas fuentes; no incluyen claves de
-proveedores ni datos de usuarios. [Criterios de entrega móvil](mobile-release/README.md).
+| Plataforma | Paquete y alcance documentado |
+|---|---|
+| Escritorio | `dist/FitLife.app` en macOS, con pruebas locales de alta, reinicio, recuperación y borrado en un perfil aislado. Aceptación nativa pendiente en Windows y Linux. |
+| Android | APK firmado `dist/android-release/FitLife.apk` y AAB, código 34. Actualización y persistencia comprobadas en emulador. Recorrido visual nativo y teléfono físico pendientes. [Guía Android](android-offline/README.md). |
+| iOS | `dist/ios-simulator/FitLife-iOS-1.8.5-simulador.zip`. Actualización y persistencia comprobadas en simulador. Recorrido visual nativo y teléfono físico pendientes. La instalación en iPhone requiere certificado, perfil y firma válidos. [Guía iOS](ios-offline/README.md). |
+
+Los paquetes de `dist/` se generan localmente. Las instrucciones de compilación,
+firma y aceptación están en la [guía de entrega móvil](mobile-release/README.md).

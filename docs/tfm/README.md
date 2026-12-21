@@ -1,37 +1,37 @@
 # FitLife: entrega del Proyecto Final de Máster
 
-> Revisión vigente del 06/12/2026: FitLife 1.2.0. [Catálogo funcional](../FUNCIONALIDADES.md), [APIs opcionales](../INTEGRACIONES_EXTERNAS.md) y [aceptación de escritorio con cinco perfiles](../PRUEBAS_ESCRITORIO_20261206.md). Las evidencias de noviembre conservan su fecha histórica.
+> Versión del código y los paquetes revisados para el README del TFM, **[FitLife 1.8.5](../VALIDACION_1.8.5.md)**. [Catálogo funcional](../FUNCIONALIDADES.md), [APIs opcionales](../INTEGRACIONES_EXTERNAS.md) y [aceptación de escritorio con cinco perfiles del 06/12/2026](../PRUEBAS_ESCRITORIO_20261206.md).
 
 **Título:** FitLife: desarrollo asistido por IA de una aplicación personal multiplataforma con almacenamiento local y validación automatizada.
 
-Revisión del **06/12/2026**, versión de producto 1.2.0. La preparación técnica y documental está disponible; **la entrega académica no está completada**: faltan explicación personal/vídeo, acceso del revisor y formulario del campus. No se presenta como producto certificado ni universalmente aceptado.
+El README cubre los seis apartados del punto 1 de la convocatoria. Para cerrar la entrega académica quedan el vídeo con explicación propia y captura de pantalla, la publicación del commit definitivo con acceso para el revisor y el formulario del campus. [Ficha de entrega](ENTREGA.md).
 
-## Material vigente
+## Material de evaluación
 
 | Material | Ubicación | Estado |
 |---|---|---|
 | README exigido | [README principal](../../README.md) | Descripción, stack, ejecución, estructura, funciones y credenciales ficticias |
-| Memoria | [MEMORIA.md](MEMORIA.md) | Actualizada al alcance 1.2.0 |
+| Memoria | [MEMORIA.md](MEMORIA.md) | Base 1.2.0 con ampliaciones fechadas. Los cambios de 1.8.5 están en su informe de versión. |
 | Requisitos y aceptación | [REQUISITOS.md](REQUISITOS.md) | Trazabilidad de producto y convocatoria |
 | Arquitectura | [DECISIONES.md](DECISIONES.md) | Alternativas, costes y deuda residual |
 | Trabajo asistido por IA | [DESARROLLO_CON_IA.md](DESARROLLO_CON_IA.md) | Casos concretos y límites de TDD/autoría |
 | Reflexión personal | [REFLEXION_PERSONAL.md](REFLEXION_PERSONAL.md) | Aprendizaje aportado por el alumno y preguntas de ensayo |
-| Pruebas | [CALIDAD.md](CALIDAD.md) | 236 casos, 87,07 % Python; integración PostgreSQL separada |
-| Plataformas y seguridad | [Aceptación escritorio](../PRUEBAS_ESCRITORIO_20261206.md) | Hashes y alcance nativo de macOS, Android e iOS |
-| Presentación | [PowerPoint de defensa](presentacion/FitLife_TFM_Defensa_2026.pptx) | 21 diapositivas académicas, estilo uniforme y sin transiciones ni animaciones; adjunto al código |
+| Pruebas | [CALIDAD.md](CALIDAD.md) | Estrategia y resultados históricos por fecha y versión |
+| Plataformas y seguridad | [Validación 1.8.5](../VALIDACION_1.8.5.md) | Alcance y [hashes de los paquetes](evidencias/release-1.8.5/manifest.json) para macOS, Android e iOS |
+| Presentación | [PowerPoint de defensa](presentacion/FitLife_TFM_Defensa_2026.pptx) | 21 diapositivas adjuntas al código. La defensa de 1.8.5 requiere actualizar el proveedor del tiempo, las cifras de pruebas y el estado por plataforma. |
 | Demo y vídeo | [DEMO_Y_VIDEO.md](DEMO_Y_VIDEO.md) | Demo aislada y guion; grabación personal pendiente |
-| Verificación documental | [VALIDACION.md](VALIDACION.md) | Estado actual y evidencias fechadas |
+| Verificación documental | [VALIDACION.md](VALIDACION.md) | Cotejo del README de 1.8.5 con la convocatoria y comprobaciones del 21/12/2026 |
 | Entrega | [ENTREGA.md](ENTREGA.md) | Ficha, pasos pendientes y acceso privado propuesto |
 
 ## Interpretación de la convocatoria
 
-Las dos páginas de `Documentacion-TFM.pdf`, aportadas por el alumno y contrastadas de nuevo el 22/11, exigen README, código en GitHub, cuenta de prueba si hay login, slides y vídeo con explicación propia y pantalla. La cámara del rostro es opcional. El despliegue se recomienda cuando sea posible. No fija duración del vídeo ni extensión de memoria, ni exige un LLM dentro del producto.
+Las dos páginas de `Documentacion-TFM.pdf`, contrastadas el 21/12/2026, exigen README, código en GitHub, cuenta de prueba si hay login, slides y vídeo con explicación propia y captura de pantalla. La cámara del rostro es opcional. El despliegue se recomienda cuando sea posible. El temario recoge el plazo de cada edición. [Identificación del PDF revisado](evidencias/convocatoria.json).
 
 El repositorio privado requiere justificación y acceso del revisor indicado. El conector devuelve 404; acceso y Actions remotos no están verificados. No se han cambiado permisos ni publicado material. El PDF original no se redistribuye.
 
 ## Alcance de defensa y evidencia
 
-La demo principal es de escritorio/navegador local con datos ficticios. macOS tiene ejecutable probado; Android distingue actualización release firmada y recorridos debug en emulador; iOS tiene pruebas de backend real en simulador y build ARM64 sin firma. Faltan teléfono físico, aceptación completa de documentos/avisos iOS y ejecución nativa Windows/Linux. Un simulador no es una app instalable en iPhone.
+La demo principal se ejecuta en el navegador local con datos ficticios. En 1.8.5 se probó el paquete de macOS y se verificó la actualización con persistencia en emulador Android y simulador iOS. Quedan pendientes el recorrido visual móvil dentro de los contenedores, los teléfonos físicos y la aceptación nativa en Windows y Linux. Para instalar en iPhone se necesitan certificado, perfil y firma válidos.
 
 [Evidencias 1.1.1](evidencias/cierre-1.1.1/) conserva la validación de producto del 21/11 y los hashes. [Evidencias de entrega del 22/11](evidencias/entrega-20261122/) registra la repetición de tests y actualización de slides. Las líneas base [calidad](evidencias/calidad/) y [refactor](evidencias/refactor/) se conservan como historia y no sustituyen el estado actual.
 
@@ -39,7 +39,7 @@ Estos límites no eliminan plataformas. Los futuros cambios de código compartid
 
 Para ensayar la defensa, consultar [la guía de la presentación](presentacion/GUIA_PRESENTACION.md). Toda la información aparece directamente, sin efectos ni pasos de revelado.
 
-La revisión actual de escritorio, la corrección del checkout Windows y las 236 pruebas están en [evidencias del 06/12](evidencias/escritorio-20261206/). Los informes anteriores conservan sus propios binarios, cifras y fechas.
+La revisión de escritorio del 06/12, la corrección del checkout Windows y las 236 pruebas de aquella versión están en [sus evidencias](evidencias/escritorio-20261206/).
 
 
 ## Ampliación del producto 07/12/2026 — 1.3.0

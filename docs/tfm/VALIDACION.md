@@ -1,6 +1,28 @@
 # Validación de la preparación del TFM
 
-Revisión del **06/12/2026**, FitLife 1.2.0. [Informe detallado de escritorio](../PRUEBAS_ESCRITORIO_20261206.md) y [evidencias actuales](evidencias/escritorio-20261206/). Los informes de noviembre mantienen su fecha histórica.
+## Revisión del README del 21/12/2026
+
+Se cotejaron las dos páginas de la convocatoria identificada en el [registro del PDF](evidencias/convocatoria.json) con el [README de FitLife 1.8.5](../../README.md).
+
+| Punto de la convocatoria | Comprobación |
+|---|---|
+| 1.a–1.b Descripción y stack | El README explica el propósito, el alcance personal, las plataformas y las tecnologías por capa. |
+| 1.c Instalación y ejecución | Se ejecutaron `uv sync --frozen` desde una copia limpia, las migraciones SQLite y el arranque de la demo. También se completaron el escenario ficticio de dos meses y el recorrido general en Chromium. |
+| 1.d–1.e Estructura y funcionalidades | El árbol coincide con las carpetas del repositorio. La tabla describe Hoy, Plan, Organización y Ajustes, con enlaces a arquitectura y alcance funcional. |
+| 1.f Usuario y contraseña de prueba | La demo creó la cuenta ficticia, aceptó las credenciales del README y eliminó su directorio temporal al cerrar. |
+| 2 Código fuente en GitHub | El README enlaza el repositorio. La consulta del conector devolvió 404 y queda por confirmar el acceso del evaluador al commit de entrega. |
+| 3 Despliegue o publicación | El acceso local está verificado. El README enlaza la guía de despliegue. La URL pública queda pendiente de verificación. |
+| 4 Presentación | El PowerPoint adjunto contiene 21 diapositivas. La 6 cita Open-Meteo, las 13 y 19 recogen las cifras de pruebas del 06/12 y la 18 identifica los paquetes 1.2.0. Queda pendiente alinear ese contenido con la versión de defensa. |
+| 5 Vídeo | Pendiente la explicación propia con captura de pantalla, su publicación y el enlace público en el README. |
+| Formulario del campus | Pendiente de envío. [Ficha de entrega](ENTREGA.md). |
+
+La suite completa local con SQLite, navegador y pruebas de sistema pasó **406 pruebas**, con **87,97 %** de cobertura de líneas Python. La ejecución separada de integración en PostgreSQL desechable pasó **130 pruebas**. Pasaron las migraciones y su comprobación de esquema en ambas bases, Ruff y Bandit. pip-audit no notificó vulnerabilidades conocidas en el entorno inspeccionado.
+
+Se verificaron los seis archivos del [manifiesto SHA-256 de 1.8.5](evidencias/release-1.8.5/manifest.json). El [informe de la versión](../VALIDACION_1.8.5.md) recoge por separado macOS, emulador Android y simulador iOS, con sus límites de aceptación. Esta revisión documental reutiliza esos paquetes.
+
+## Revisión histórica del 06/12/2026
+
+FitLife 1.2.0. [Informe detallado de escritorio](../PRUEBAS_ESCRITORIO_20261206.md) y [evidencias de aquella revisión](evidencias/escritorio-20261206/).
 
 | Comprobación | Estado y procedencia |
 |---|---|

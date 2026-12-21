@@ -1,10 +1,11 @@
 # Cierre y ficha de entrega
 
-Revisión del 06/12/2026. FitLife 1.2.0; documentación y slides actualizadas. La entrega académica permanece pendiente del vídeo, acceso del revisor y envío del formulario.
+Ficha de entrega para [FitLife 1.8.5](../VALIDACION_1.8.5.md). El [README principal](../../README.md#documentación-del-proyecto-y-tfm) reúne el acceso local y los materiales de evaluación. Quedan pendientes el vídeo, el acceso del revisor y el envío del formulario.
 
 ## Pendientes obligatorios del alumno
 
 - [ ] Revisar la memoria y explicar las decisiones con palabras propias. Completar la reflexión personal sin atribuirse tareas no realizadas.
+- [ ] Alinear la presentación con la versión que se vaya a defender. El PowerPoint adjunto conserva el proveedor meteorológico, las cifras de pruebas y la validación por plataforma de 1.2.0.
 - [ ] Confirmar la fecha de la convocatoria en el campus. El PDF no proporciona una fecha concreta.
 - [ ] Subir los cambios del repositorio, incluida la presentación adjunta, y anotar el commit final.
 - [ ] Confirmar que el evaluador puede acceder al repositorio. El conector consultado el 22/11 devuelve 404, lo que no permite inferir su visibilidad.
@@ -21,12 +22,12 @@ Revisión del 06/12/2026. FitLife 1.2.0; documentación y slides actualizadas. L
 | Nombre completo | Completar personalmente en el campus |
 | Email de matrícula | Completar personalmente; no añadirlo al repositorio público |
 | Repositorio | `https://github.com/formmpm01-collab/planificador_fit` — confirmar acceso |
-| Despliegue/publicación, si existe | Sin URL cloud. Ejecución local reproducible con `scripts/run_tfm_demo.py`; confirmar con tutor si necesita otro acceso |
+| Despliegue/publicación, si existe | Acceso local reproducible con `scripts/run_tfm_demo.py`. [Guía de despliegue](../DESPLIEGUE_RENDER_SUPABASE.md). Indicar la URL HTTPS cuando esté publicada y verificada. |
 | Slides | Documento adjunto `docs/tfm/presentacion/FitLife_TFM_Defensa_2026.pptx`; después del push usar el enlace del archivo en GitHub accesible al revisor |
 | Vídeo | Pendiente de grabar y publicar; sustituir este estado por la URL real |
 | Usuario de prueba | `demo.tfm@example.com`, únicamente en el modo demo TFM |
 | Contraseña de prueba | `FitLife-TFM-2026!`, únicamente para los datos ficticios temporales |
-| Código revisado | Base `2f43e38` más cambios locales de pruebas, atributos Git y documentos del 06/12; no acredita publicación ni CI remota |
+| Código revisado | [Alcance de FitLife 1.8.5](../VALIDACION_1.8.5.md) y [manifiesto de paquetes](evidencias/release-1.8.5/manifest.json) |
 | Commit de entrega | Añadir el commit que incluya esta revisión documental después de publicarlo |
 
 ## Justificación propuesta de repositorio privado
@@ -53,7 +54,7 @@ Es un borrador a revisar por el alumno, **no una exención concedida por BigScho
 2. Publicar el vídeo con acceso público según el PDF. Abrir su enlace sin sesión; sustituir el estado pendiente del README y de esta ficha por la URL real.
 3. Revisar el diff y los archivos de entrega, publicar el commit definitivo y comprobar acceso de lectura del evaluador. El 404 del conector no demuestra que el repositorio no exista ni sustituye comprobar permisos.
 4. Abrir Actions para ese commit, revisar los resultados y conservar sus enlaces reales. Confirmar revocación de la antigua credencial GitHub.
-5. Copiar los datos de esta ficha en el formulario del campus y enviar personalmente. El PDF no fija una duración del vídeo ni una fecha concreta: comprobar la de tu edición en el campus.
+5. Copiar los datos de esta ficha en el formulario del campus y enviar personalmente. Consultar el plazo en el temario de la edición. El PDF indica que se puede enviar después del plazo, con posibles cambios en los tiempos de corrección.
 
 No se ha grabado una defensa, invitado a terceros, cambiado la visibilidad, hecho push ni enviado el formulario en nombre del alumno.
 
@@ -63,8 +64,8 @@ Revisar `git status` y el diff, añadir exclusivamente los archivos previstos, c
 
 Los documentos adjuntos al código se pueden versionar. No redistribuir el PDF del curso sin autorización. Los paquetes de `dist/` y los logs de `artifacts/` están ignorados: las slides y evidencias seleccionadas se conservan en `docs/tfm/` para que la entrega no dependa de esos directorios locales.
 
-## Actualización de materiales 06/12/2026
+## Revisión histórica de materiales del 06/12/2026
 
 Entregar la versión actual del README, memoria, requisitos, decisiones y calidad, junto a la presentación de 21 diapositivas y las evidencias de escritorio. Incluir `docs/FUNCIONALIDADES.md`, `docs/INTEGRACIONES_EXTERNAS.md`, `docs/PRUEBAS_ESCRITORIO_20261206.md`, pruebas nuevas, los cinco escenarios y su manifest. Los binarios están fuera de Git; conservar su hash y facilitar por un medio privado el que deba evaluar el tutor. No incluir secretos ni perfiles reales.
 
-Cifras actuales: 236 casos, 87,07 % Python y 107 casos repetidos en PostgreSQL. Las pruebas de móvil son las previas de 1.2.0 y se validarán después. Siguen pendientes vídeo, acceso del revisor, Actions remotas y envío del formulario; esta revisión técnica no equivale a entrega académica.
+Cifras de aquella revisión: 236 casos, 87,07 % Python y 107 casos repetidos en PostgreSQL. Los resultados de la versión posterior están en el [informe de 1.8.5](../VALIDACION_1.8.5.md).
