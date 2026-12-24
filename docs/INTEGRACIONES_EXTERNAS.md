@@ -1,10 +1,10 @@
-# Servicios externos opcionales — FitLife 1.3.1
+# Servicios externos opcionales de FitLife 1.8.5
 
-Revisión: 07/12/2026. La gestión personal funciona sin proveedores. Las nuevas consultas requieren Internet y se realizan desde Python, también en las apps autónomas. Después de elegir municipio, abrir Hoy consulta su previsión; la IA siempre necesita consentimiento de envío.
+Revisión del 24/12/2026. La gestión personal funciona sin proveedores. Las nuevas consultas requieren Internet y se realizan desde Python, también en las apps autónomas. Después de elegir municipio, abrir Hoy consulta su previsión; la IA siempre necesita consentimiento de envío.
 
-## Tiempo AEMET y ubicación opcional (1.3.0)
+## Previsión de AEMET y ubicación opcional
 
-Al registrarse se ofrece elegir municipio, mediante búsqueda manual o un botón que pide permiso de ubicación al SO. Rechazar el permiso permite continuar con la búsqueda manual o sin municipio. La tarjeta permanece arriba de Hoy: si no hay selección invita a elegirla; si hay, consulta automáticamente la previsión. Permite cambiar o quitar el municipio. No requiere clave AEMET ni facturación.
+Al registrarse se ofrece elegir municipio, mediante búsqueda manual o un botón que pide permiso de ubicación al SO. Rechazar el permiso permite continuar con la búsqueda manual o sin municipio. La cabecera de Hoy muestra la previsión automáticamente si hay un municipio guardado. En otro caso permite elegirlo. Permite cambiar o quitar el municipio. No requiere clave AEMET ni facturación.
 
 El catálogo local contiene 8.124 municipios y 52 provincias, obtenido del selector público de AEMET. El navegador no envía búsquedas a terceros. `GET /api/weather/municipalities?q=...` es público, limitado a 20 resultados. `POST /api/weather/locate` admite únicamente coordenadas finitas y consulta el destino fijo HTTPS de IGN CartoCiudad. Redondea a dos decimales antes de enviar (~1 km); descarta dirección y coordenadas devueltas. Nunca se persiste ni registra GPS. Este uso es voluntario y requiere Internet; la búsqueda manual evita compartir coordenadas.
 
@@ -12,7 +12,7 @@ El catálogo local contiene 8.124 municipios y 52 provincias, obtenido del selec
 
 Python obtiene XML públicos de destinos fijos AEMET: `https://www.aemet.es/xml/municipios/localidad_{codigo}.xml` y `https://www.aemet.es/xml/municipios_h/localidad_h_{codigo}.xml`. TLS validado, sin proxies de entorno ni redirecciones, timeout cinco segundos y máximo 512 KiB por XML. IGN usa `https://www.cartociudad.es/geocoder/api/geocoder/reverseGeocode`, máximo 64 KiB, TLS con certifi. Los XML se analizan con defusedxml, rechazando DTD/entidades, IDs ajenos, fechas y valores inválidos. Las llamadas no mantienen abierta la transacción SQL.
 
-La respuesta contiene municipio, zona, `issued_at` de AEMET, `retrieved_at` UTC, `forecast_at` opcional y hasta siete días y doce horas. La tarjeta compacta ocupa menos de 190 px cerrada en los tamaños probados; «Ver previsión» despliega cinco días. La temperatura horaria es **predicción**, nunca observación actual; sin horario válido se muestra máxima prevista. El día se calcula en la zona del municipio (Canarias: Atlantic/Canary). La probabilidad diaria usa el máximo de los periodos disponibles y no se presenta como lluvia instantánea. Si el horario no está disponible se conserva la previsión diaria. Un fallo completo devuelve 503 sanitizado sin bloquear Hoy.
+La respuesta contiene municipio, zona, `issued_at` de AEMET, `retrieved_at` UTC, `forecast_at` opcional y hasta siete días y doce horas. El control de la cabecera muestra municipio y temperatura. Al abrirlo se despliegan cinco días. La temperatura horaria es **predicción**, nunca observación actual; sin horario válido se muestra máxima prevista. El día se calcula en la zona del municipio (Canarias: Atlantic/Canary). La probabilidad diaria usa el máximo de los periodos disponibles y no se presenta como lluvia instantánea. Si el horario no está disponible se conserva la previsión diaria. Un fallo completo devuelve 503 sanitizado sin bloquear Hoy.
 
 Caché por proceso, máximo 64 municipios y 30 minutos, invalidada al cambiar el día local; conserva fecha de elaboración. No cachear la API en el navegador ni incluirla en snapshots offline. `EXTERNAL_WEATHER_ENABLED=false` evita consultar AEMET. Solo se transmite el código público del municipio a AEMET; el proveedor ve la IP de salida. No se transmiten registros de salud.
 
@@ -20,12 +20,12 @@ Fuentes oficiales: [predicción municipal y XML AEMET](https://www.aemet.es/es/e
 
 ## Tres respuestas de IA por cuenta
 
-El usuario eligió mantener coste cero con una alternativa a Google. Las [condiciones de Google](https://aistudio.google.com/docs/terms) exigen servicios de pago para clientes de su API ofrecidos a usuarios en el EEE. Se integra **Groq**, utilizando un proyecto del plan gratuito y el modelo `openai/gpt-oss-20b`, disponible en sus [límites documentados](https://console.groq.com/docs/rate-limits) en la fecha de revisión. Disponibilidad y condiciones pueden cambiar.
+FitLife usa **Groq** con el modelo `openai/gpt-oss-20b`. Antes de configurarlo, comprueba los [límites del proveedor](https://console.groq.com/docs/rate-limits) en tu proyecto gratuito. La disponibilidad y las condiciones pueden cambiar.
 
 Configuración personal, válida en escritorio, Android e iOS:
 
 1. Crear una clave en [Groq Console](https://console.groq.com/keys), manteniendo el proyecto gratuito y sin activar facturación.
-2. En Hoy → Asistente FitLife → Conectar o gestionar Groq, introducir clave, contraseña actual de FitLife y confirmación de plan gratuito.
+2. En **Hoy → Abrir asistente → Conectar o gestionar Groq**, introducir la clave y la contraseña actual de FitLife, confirmar el plan gratuito y pulsar **Guardar clave**.
 3. Escribir una pregunta general de 3 a 1.000 caracteres y aceptar expresamente su envío. La interfaz muestra respuestas guardadas y cuota restante.
 
 Una instalación de servidor puede usar `GROQ_API_KEY` junto con `GROQ_FREE_PLAN_CONFIRMED=true`. Una clave personal tiene preferencia. Retirarla permite volver a una clave del servidor si existe. Dejar ambas opciones vacías mantiene el asistente desactivado. No empaquetar `.env` ni claves en instaladores ni pegarlas en chats.
@@ -81,6 +81,6 @@ Migración meteorológica 1.3.0: `b130f6e8d502`, posterior a `a120e6d9c401` (cuo
 
 Pruebas automatizadas con proveedores simulados en `tests/test_weather_api.py`, `tests/test_assistant.py` y `tests/e2e/test_external_services.py`: cifrado, exclusión de backup, aislamiento, cuota, carrera por la última plaza, idempotencia, desconexión, respuesta externa inválida, validación, consentimiento y UI móvil/escritorio en ambos temas. Ninguna clave es necesaria en CI.
 
-La consulta real de AEMET se comprobó desde Python y desde los backend empaquetados de macOS e iOS simulador. Android verificó la UI real del WebView y admite error controlado con red no disponible. **La respuesta real de Groq queda pendiente de una clave gratuita configurada**; las pruebas simuladas no acreditan credenciales ni disponibilidad del modelo para una cuenta concreta. [Resultados por plataforma y hashes](VALIDACION_1.3.1.md).
+En la revisión de 1.3.1 se comprobó la consulta real de AEMET desde Python y desde los backend empaquetados de macOS e iOS simulador. Android verificó la UI real del WebView y admite error controlado con red no disponible. **La respuesta real de Groq queda pendiente de una clave gratuita configurada**; las pruebas simuladas no acreditan credenciales ni disponibilidad del modelo para una cuenta concreta. [Resultados por plataforma y hashes](VALIDACION_1.3.1.md).
 
 Histórico visual 1.2.1: tarjetas compactas, previsión diaria visual y asistente con conexión plegada, sugerencias sin envío y compositor. Se conservan contratos, consentimiento, privacidad y cuota. [Validación histórica](VALIDACION_1.2.1.md).

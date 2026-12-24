@@ -1,6 +1,6 @@
 # Validación de la preparación del TFM
 
-## Revisión del README del 21/12/2026
+## Revisión del README y de la entrega del 24/12/2026
 
 Se cotejaron las dos páginas de la convocatoria identificada en el [registro del PDF](evidencias/convocatoria.json) con el [README de FitLife 1.8.5](../../README.md).
 
@@ -10,15 +10,32 @@ Se cotejaron las dos páginas de la convocatoria identificada en el [registro de
 | 1.c Instalación y ejecución | Se ejecutaron `uv sync --frozen` desde una copia limpia, las migraciones SQLite y el arranque de la demo. También se completaron el escenario ficticio de dos meses y el recorrido general en Chromium. |
 | 1.d–1.e Estructura y funcionalidades | El árbol coincide con las carpetas del repositorio. La tabla describe Hoy, Plan, Organización y Ajustes, con enlaces a arquitectura y alcance funcional. |
 | 1.f Usuario y contraseña de prueba | La demo creó la cuenta ficticia, aceptó las credenciales del README y eliminó su directorio temporal al cerrar. |
-| 2 Código fuente en GitHub | El README enlaza el repositorio. La consulta del conector devolvió 404 y queda por confirmar el acceso del evaluador al commit de entrega. |
+| 2 Código fuente en GitHub | Repositorio privado confirmado con la cuenta propietaria. El 24/12 no figuraban colaboradores adicionales ni invitaciones pendientes. Falta justificar la privacidad y dar acceso al evaluador. |
 | 3 Despliegue o publicación | El acceso local está verificado. El README enlaza la guía de despliegue. La URL pública queda pendiente de verificación. |
-| 4 Presentación | El PowerPoint adjunto contiene 21 diapositivas. La 6 cita Open-Meteo, las 13 y 19 recogen las cifras de pruebas del 06/12 y la 18 identifica los paquetes 1.2.0. Queda pendiente alinear ese contenido con la versión de defensa. |
+| 4 Presentación | [PowerPoint de 1.8.5](presentacion/FitLife_TFM_Defensa_2026.pptx) adjunto al código. Incluye 21 diapositivas con notas, AEMET y Groq, cifras de pruebas y estado por plataforma. |
 | 5 Vídeo | Pendiente la explicación propia con captura de pantalla, su publicación y el enlace público en el README. |
 | Formulario del campus | Pendiente de envío. [Ficha de entrega](ENTREGA.md). |
 
-La suite completa local con SQLite, navegador y pruebas de sistema pasó **406 pruebas**, con **87,97 %** de cobertura de líneas Python. La ejecución separada de integración en PostgreSQL desechable pasó **130 pruebas**. Pasaron las migraciones y su comprobación de esquema en ambas bases, Ruff y Bandit. pip-audit no notificó vulnerabilidades conocidas en el entorno inspeccionado.
+En una copia limpia de los archivos versionados con los cambios de esta revisión, `uv sync --frozen` preparó el entorno. La [suite completa local](evidencias/validacion-1.8.5.json) con SQLite, Chromium y pruebas de sistema pasó **406 pruebas**, con **87,97 %** de cobertura de líneas Python. La ejecución separada de integración en PostgreSQL desechable pasó **130 pruebas**. Pasaron las migraciones y su comprobación de esquema en ambas bases, Ruff y Bandit. pip-audit no notificó vulnerabilidades conocidas en el entorno inspeccionado.
 
-Se verificaron los seis archivos del [manifiesto SHA-256 de 1.8.5](evidencias/release-1.8.5/manifest.json). El [informe de la versión](../VALIDACION_1.8.5.md) recoge por separado macOS, emulador Android y simulador iOS, con sus límites de aceptación. Esta revisión documental reutiliza esos paquetes.
+Se verificaron los seis archivos del [manifiesto SHA-256 de 1.8.5](evidencias/release-1.8.5/manifest.json). El [informe de la versión](../VALIDACION_1.8.5.md) recoge por separado macOS, emulador Android y simulador iOS, con sus límites de aceptación. La documentación y los scripts de QA mantienen las fuentes y los recursos de esos paquetes. En el Mac de la defensa se verificó la reapertura del perfil ficticio de grabación. La cuenta temporal del evaluador se comprobó por separado.
+
+### Presentación y evidencias
+
+La presentación que acompaña al código tiene SHA-256 `d0f0524655a26836521f7b5f1ac5f082f82e379646e049d2482927dd90f4b444`. Se renderizaron las 21 páginas y se comprobaron las notas y las diez tablas editables con Artifact Tool. La revisión no incluyó una proyección en Microsoft PowerPoint.
+
+El [informe local](evidencias/validacion-1.8.5.json) identifica la base `a1be92a` y los cambios de trabajo. Los hashes de los ficheros de ejecución corresponden a resultados locales en `artifacts/quality/entrega-tfm-20261224/`, fuera de Git. Para repetir las pruebas, sigue los [comandos de calidad](CALIDAD.md#reproducción).
+
+Al preparar la entrega se sustituyeron las rutas personales de tres informes históricos por rutas relativas. El [manifiesto de 1.7.6](evidencias/release-1.7.6/manifest.json) conserva el hash anterior del registro CSS y el del archivo anonimizado. Los hashes de los binarios no cambiaron.
+
+## Comprobaciones remotas previas a la entrega
+
+| Commit | Ejecución verificada en GitHub | Alcance |
+|---|---|---|
+| `3b2f58c` | [Validación](https://github.com/formmpm01-collab/planificador_fit/actions/runs/50888817436) y [compatibilidad](https://github.com/formmpm01-collab/planificador_fit/actions/runs/50888817733) correctas | Validación en Ubuntu y pruebas de Python y SQLite también en Windows y macOS |
+| `eb7062b` | [Construcción nativa](https://github.com/formmpm01-collab/planificador_fit/actions/runs/50887654126) correcta | Paquetes compilados en los tres sistemas. Quedan pendientes los recorridos interactivos de Windows y Linux |
+
+El cambio de documentación `a1be92a` se publicó con `[skip ci]`. Para el commit que se entregue, revisa [las ejecuciones de Actions](https://github.com/formmpm01-collab/planificador_fit/actions) filtrando por su identificador. Los resultados de la tabla pertenecen a los commits indicados.
 
 ## Revisión histórica del 06/12/2026
 

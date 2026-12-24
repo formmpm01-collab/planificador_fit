@@ -157,7 +157,7 @@ def main():
                 browser.close()
             report['isolation'] = True
             (output / 'report.json').write_text(json.dumps(report, indent=2, ensure_ascii=False))
-            print(json.dumps({'origin': origin, 'email': EMAIL, 'password': PASSWORD,
+            print(json.dumps({'origin': origin, 'email': EMAIL,
                               'report': str(output / 'report.json')}, ensure_ascii=False), flush=True)
         if not args.check:
             thread.join()

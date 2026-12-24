@@ -60,9 +60,9 @@
 
 **Coste:** no hay panel remoto, alertas externas automáticas ni toda la telemetría de Sentry. La selección se documenta como adaptación del concepto de observabilidad, no como cumplimiento de todas las herramientas del temario.
 
-## ADR-08: APIs voluntarias y coste controlado (06/12/2026)
+## ADR-08. Servicios externos opcionales en 1.8.5
 
-**Decisión:** Open-Meteo para previsión manual de ciudad y Groq gratuito para cinco respuestas generales por cuenta e instalación. El usuario descartó Google al conocer la exigencia de servicios de pago para clientes del EEE. El backend usa HTTPS de la biblioteca estándar, sin SDK adicional, con destinos fijos, límites de tiempo/tamaño y transacciones cerradas antes de llamar.
+AEMET ofrece la previsión que se consulta al escoger municipio. La búsqueda manual funciona con el catálogo local. IGN recibe coordenadas aproximadas únicamente si el usuario lo autoriza. El asistente usa Groq con confirmación del plan gratuito y tres respuestas totales por cuenta e instalación. Python limita los destinos HTTPS, el tiempo y el tamaño de respuesta. El servicio cierra la transacción antes de contactar con el proveedor.
 
 **Motivo:** demostrar integración HTTP externa manteniendo la gestión manual sin conexión. No se envían automáticamente registros de salud, no se usan herramientas del modelo y las respuestas se representan como texto.
 

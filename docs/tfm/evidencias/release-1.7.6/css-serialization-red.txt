@@ -5,12 +5,12 @@ ______ test_component_styles_do_not_contain_empty_serialized_declarations ______
     def test_component_styles_do_not_contain_empty_serialized_declarations():
         for path in (ROOT/'app/static/css/components').glob('*.css'):
 >           assert not re.search(r'(?<!-)\b[a-z-]+\s*:\s*;',path.read_text()),str(path)
-E           AssertionError: /Users/manuelperladomaldonado/planificador_fit/app/static/css/components/05-task-board.css
+E           AssertionError: app/static/css/components/05-task-board.css
 E           assert not <re.Match object; span=(584, 605), match='border-right-color: ;'>
 E            +  where <re.Match object; span=(584, 605), match='border-right-color: ;'> = <function search at 0x10664d640>('(?<!-)\\b[a-z-]+\\s*:\\s*;', '.task-board-intro h2 {\n    font-size: 22px;\n    margin: 0px 0px 8px;\n}\n.task-board-intro p {\n    color: var(--mu...n    margin-top: 16px;\n}\n.excel-guide h3,\n.excel-step-title {\n    font-size: 16px;\n    margin: 0px 0px 10px;\n}\n')
 E            +    where <function search at 0x10664d640> = re.search
 E            +    and   '.task-board-intro h2 {\n    font-size: 22px;\n    margin: 0px 0px 8px;\n}\n.task-board-intro p {\n    color: var(--mu...n    margin-top: 16px;\n}\n.excel-guide h3,\n.excel-step-title {\n    font-size: 16px;\n    margin: 0px 0px 10px;\n}\n' = read_text()
-E            +      where read_text = PosixPath('/Users/manuelperladomaldonado/planificador_fit/app/static/css/components/05-task-board.css').read_text
+E            +      where read_text = PosixPath('app/static/css/components/05-task-board.css').read_text
 
 tests/test_frontend_structure.py:50: AssertionError
 =========================== short test summary info ============================

@@ -15,8 +15,12 @@ necesitas desplegar nada, contratar alojamiento ni configurar servicios cloud.**
 Versión de las fuentes **[1.8.5](docs/VALIDACION_1.8.5.md)**. El tiempo y el
 asistente de IA son opcionales. FitLife está pensado para uso individual.
 
-Para la evaluación, consulta la [demo con cuenta ficticia](#2-probar-con-datos-ficticios)
-y el [estado de la entrega del TFM](#documentación-del-proyecto-y-tfm).
+| Objetivo | Cómo empezar |
+|---|---|
+| Evaluar FitLife desde una copia nueva | [Instalar las dependencias](#1-obtener-e-instalar-el-proyecto) y [abrir la aplicación con datos ficticios](#2-probar-con-datos-ficticios). El lanzador crea una cuenta temporal. |
+| Usar la ventana nativa y conservar los cambios | [Abrir la aplicación de escritorio](#4-aplicación-autónoma-de-escritorio) y crear una cuenta. |
+| Explorar dos meses de actividad | [Ejecutar el escenario completo](#escenario-de-pruebas-con-dos-meses-de-actividad) con Chromium. |
+| Preparar la defensa | [Guion de 20 minutos en macOS](docs/tfm/DEMO_Y_VIDEO.md), [presentación](docs/tfm/presentacion/FitLife_TFM_Defensa_2026.pptx) y [estado de la entrega](#documentación-del-proyecto-y-tfm). |
 
 ## Stack tecnológico
 
@@ -40,35 +44,6 @@ Calendar, ni un scheduler APScheduler operativo.
 
 ## Cómo instalar y ejecutar el código
 
-### Acceso rápido en Mac para grabar el TFM
-
-Si ya tienes el proyecto en tu carpeta personal, el entorno `.venv` preparado
-y Chromium instalado para Playwright, abre una ventana nueva de Terminal y ejecuta
-estas dos líneas para usar el perfil con dos meses de actividad.
-
-```sh
-cd ~/planificador_fit
-.venv/bin/python scripts/run_functional_qa.py
-```
-
-1. Espera al final de las pruebas automáticas. Busca la línea que empieza por
-   `{"origin":` y copia la dirección completa que aparece entre comillas.
-   El puerto cambia en cada arranque. Las direcciones de informes anteriores
-   dejan de funcionar al detener su servidor.
-2. En Chrome o Safari abre una ventana privada con **⌘⇧N**, pulsa **⌘L**,
-   pega la dirección y pulsa Intro. Usa `pruebas.fitlife@example.com` y
-   `FitLife-Pruebas-2026!`. El ejecutable de escritorio y la demo rápida
-   usan bases de datos independientes.
-3. En Plan consulta Historial. Los datos de entrenamiento y nutrición van
-   del 13 de octubre al 12 de diciembre de 2026. Si Hoy aparece vacío, consulta
-   esas fechas. Para mostrar actividad del día, usa la [demo rápida](#2-probar-con-datos-ficticios).
-4. Mantén la ventana de Terminal abierta durante la grabación. Para detener
-   el servidor, vuelve a esa ventana y pulsa **Ctrl+C**. Cada ejecución crea
-   un perfil nuevo, así que configura Groq en la sesión que vayas a grabar.
-
-Si falta Chromium, ejecuta `.venv/bin/python -m playwright install chromium`
-y repite el arranque. Si falta `.venv/bin/python`, sigue la instalación inicial.
-
 ### Requisitos
 
 - Git para obtener el repositorio.
@@ -77,17 +52,24 @@ y repite el arranque. Si falta `.venv/bin/python`, sigue la instalación inicial
 - Python **3.14.x**: el proyecto admite `>=3.14,<3.15`. Si falta, instalarlo con
   `uv python install 3.14`.
 
-Comprobar `git --version` y `uv --version`. Los comandos siguientes se ejecutan
-desde la raíz del proyecto y no requieren activar manualmente el entorno virtual.
+Comprueba `git --version` y `uv --version` en Terminal o PowerShell. No hace falta
+activar manualmente el entorno virtual.
 
-En macOS, si Terminal muestra `zsh: command not found: uv`, comprueba primero
-`.venv/bin/python --version`. Si devuelve Python 3.14 y el entorno ya tiene las
-dependencias del proyecto, puedes arrancar las demos con los comandos directos
-de abajo. Para una instalación nueva, usa `brew install uv` si tienes Homebrew,
-o sigue la [instalación oficial de uv](https://docs.astral.sh/uv/getting-started/installation/).
-Comprueba `uv --version` antes de ejecutar `uv sync --frozen`.
+Si en macOS aparece `zsh: command not found: uv`, elige el caso que corresponda.
+
+- **Instalación nueva.** Con Homebrew, ejecuta `brew install uv`. Sin Homebrew,
+  sigue la [instalación oficial](https://docs.astral.sh/uv/getting-started/installation/).
+  Abre otra ventana de Terminal y confirma que `uv --version` devuelve una versión.
+- **Proyecto ya instalado.** Desde la carpeta del proyecto, ejecuta
+  `.venv/bin/python --version`. Si devuelve Python 3.14 y las dependencias ya
+  están instaladas, puedes usar los comandos directos de los apartados 2 y 4.
 
 ### 1. Obtener e instalar el proyecto
+
+El repositorio es privado. Para clonarlo, necesitas una cuenta de GitHub con
+acceso y tener Git autenticado en ese equipo. Si ya tienes una copia, entra en
+su carpeta y ejecuta solo `uv sync --frozen`. Para escritorio, instala también
+los extras del [apartado 4](#4-aplicación-autónoma-de-escritorio).
 
 ```sh
 git clone https://github.com/formmpm01-collab/planificador_fit.git
@@ -95,39 +77,43 @@ cd planificador_fit
 uv sync --frozen
 ```
 
-Si el repositorio es privado, necesitas una cuenta con acceso. Si ya lo tienes,
-actualiza tu copia conservando tus cambios locales y ejecuta `uv sync --frozen`.
-El comando crea `.venv` y utiliza las versiones bloqueadas.
+El último comando crea `.venv` e instala las versiones de `uv.lock`. Ejecuta
+el resto de los comandos desde la carpeta `planificador_fit`.
 
 ### 2. Probar con datos ficticios
 
-Esta es la opción más rápida para mostrar FitLife. En macOS o Linux, desde la
-raíz del repositorio y con `.venv` preparado:
+El evaluador puede abrir la aplicación web de FitLife en el mismo ordenador.
+El lanzador usa el backend y la interfaz del proyecto con una base temporal.
+Usa el mismo comando en macOS, Linux y Windows después de la instalación.
 
 ```sh
-.venv/bin/python scripts/run_tfm_demo.py
+uv run --frozen python scripts/run_tfm_demo.py
 ```
 
-Si usas `uv`, el comando equivalente es `uv run --frozen python scripts/run_tfm_demo.py`.
-Espera a que Terminal muestre `Demo temporal:`. Copia la URL completa que aparece
-después, incluido el puerto, y pégala en la barra de direcciones de una ventana
-privada de Safari o Chrome en el mismo Mac. Mantén abierto el terminal.
+Si el entorno ya está preparado y `uv` no está en el PATH, ejecuta solo el
+comando que corresponda a tu terminal.
 
-- Correo ficticio: `demo.tfm@example.com`.
-- Contraseña ficticia: `FitLife-TFM-2026!`.
+| Terminal | Comando directo |
+|---|---|
+| macOS o Linux | `.venv/bin/python scripts/run_tfm_demo.py` |
+| PowerShell en Windows | `.\.venv\Scripts\python.exe scripts\run_tfm_demo.py` |
+
+Espera a que aparezca `Demo temporal:`. Copia la URL completa que sigue,
+incluido el puerto. Pégala en la barra de direcciones de una ventana privada
+del navegador en ese mismo equipo. Deja el terminal abierto durante la prueba.
+La dirección cambia en cada arranque.
+
+- Correo ficticio de evaluación **`demo.tfm@example.com`**
+- Contraseña ficticia **`FitLife-TFM-2026!`**
 
 La demo prepara migraciones, una cuenta, rutinas, dieta, entrenamientos, tareas,
 compra y agenda en una base temporal independiente. **Ctrl+C** detiene el servidor
 y elimina esa demo en un cierre normal. No abre tu base personal. No introducir
 datos reales ni reutilizar esa contraseña.
 
-Para comprobar automáticamente su arranque, datos y cierre:
-
-```sh
-.venv/bin/python scripts/run_tfm_demo.py --check
-```
-
-Con uv en cualquier plataforma, usa `uv run --frozen python scripts/run_tfm_demo.py --check`.
+Para comprobar el acceso y cerrar automáticamente, ejecuta
+`uv run --frozen python scripts/run_tfm_demo.py --check`. Omite `--check` si
+quieres entrar desde el navegador.
 
 ### Escenario de pruebas con dos meses de actividad
 
@@ -149,13 +135,16 @@ Crea una base ficticia independiente con 27 entrenamientos, 183 comidas históri
 rutinas, dietas, tareas, compra y agenda. El script ejecuta primero varias
 comprobaciones en Chromium. Espera a que aparezca la línea que contiene
 `"origin"`, copia solo la URL `http://127.0.0.1:…` y ábrela en la barra de
-direcciones de una ventana privada de Safari o Chrome en el mismo equipo.
+direcciones de una ventana privada del navegador en el mismo equipo. En Mac,
+pulsa **⌘⇧N** en Safari o Chrome y después **⌘L**. En **Plan → Historial** consulta
+del **13/10/2026 al 12/12/2026**. Las fechas son fijas, por eso Hoy puede aparecer vacío.
 
 - Correo ficticio: `pruebas.fitlife@example.com`.
 - Contraseña ficticia: `FitLife-Pruebas-2026!`.
 
-Para entrar en la aplicación, ejecuta el comando anterior sin `--check` y deja
-el terminal abierto. Si vuelve el prompt antes de que aparezca `"origin"`,
+Cada ejecución crea un perfil nuevo. Deja el terminal abierto y usa **Ctrl+C**
+para detenerlo. Los datos ficticios se conservan en `.cache/functional-qa/`.
+Si vuelve el prompt antes de que aparezca `"origin"`,
 revisa el último error del terminal. `--check` sirve para ejecutar las
 comprobaciones, guardar el informe en `artifacts/quality/functional-*/report.json`
 y cerrar el servidor. [Datos y alcance del escenario](docs/PRUEBAS_FUNCIONALES_20261213.md).
@@ -182,6 +171,10 @@ Si 8000 está ocupado, utiliza `--port 8001` y ajusta `PUBLIC_URL` en tu `.env` 
 
 ### 4. Aplicación autónoma de escritorio
 
+La ventana de escritorio usa un perfil persistente. Las cuentas de los dos
+lanzadores anteriores solo existen en sus respectivas bases de datos.
+Ejecuta estos dos comandos desde la raíz en el ordenador de destino.
+
 ```sh
 uv sync --frozen --extra desktop --group desktop-build
 uv run --frozen python -m app.desktop
@@ -189,11 +182,20 @@ uv run --frozen python -m app.desktop
 
 Abre una ventana nativa, inicia FastAPI en un puerto loopback y conserva los datos
 en un vault cifrado fuera del ejecutable. No necesitas escribir una URL. Para
-probar sin tocar tu perfil, indicar una **carpeta nueva**:
+probar con un perfil separado, cierra la ventana y usa una carpeta de prueba.
+En el primer inicio crea tu propia cuenta. Al repetir el comando, FitLife
+conserva esa cuenta.
 
 ```sh
-uv run --frozen python -m app.desktop --data-dir RUTA_A_CARPETA_DE_PRUEBA
+uv run --frozen python -m app.desktop --data-dir .cache/escritorio-prueba
 ```
+
+En un Mac con las dependencias de escritorio ya instaladas, también puedes
+usar `.venv/bin/python -m app.desktop`. Comprueba el módulo de escritorio con
+`.venv/bin/python -c "import webview"`. Si ya has construido `dist/FitLife.app`,
+abre ese archivo desde Finder. Para grabar con el perfil local de **Alex TFM**
+usa el [comando específico de la grabación](docs/tfm/DEMO_Y_VIDEO.md).
+La aplicación compilada y ese perfil se guardan fuera de Git.
 
 | SO | Datos predeterminados | Custodia de claves |
 |---|---|---|
@@ -212,8 +214,7 @@ Para construir un ejecutable en el SO de destino:
 uv run --frozen python scripts/build_desktop.py
 ```
 
-Genera `dist/FitLife.app` en macOS y `dist/FitLife/` en Windows/Linux. Cada SO
-requiere su propia compilación; no existe un único ejecutable universal.
+Genera `dist/FitLife.app` en macOS y `dist/FitLife/` en Windows/Linux. Cada paquete se construye en el sistema operativo de destino.
 
 ## Estructuración del código
 
@@ -342,7 +343,7 @@ Sin `--run-e2e` se omiten los casos de navegador y los de `tests/system`.
 La mutación solo cubre
 cinco variantes de una regla de volumen, no toda la aplicación. PostgreSQL se
 prueba mediante `TEST_DATABASE_URL` en una base **desechable**: las fixtures borran
-sus tablas. Los resultados locales no demuestran que GitHub Actions haya pasado.
+sus tablas. Consulta [los resultados y su alcance](docs/tfm/VALIDACION.md) y comprueba las ejecuciones de GitHub Actions del commit que vayas a entregar.
 
 [Validación de 1.8.5](docs/VALIDACION_1.8.5.md) y
 [manifiesto SHA-256 de los paquetes](docs/tfm/evidencias/release-1.8.5/manifest.json).
@@ -353,10 +354,10 @@ La [instalación limpia de 1.7.7](docs/VALIDACION_1.7.7.md) documenta esa versi�
 | Material de la convocatoria | Ubicación y estado |
 |---|---|
 | Documentación técnica | Este README cubre descripción, stack, instalación, estructura, funcionalidades y credenciales ficticias. La [documentación del TFM](docs/tfm/README.md) enlaza la memoria, los requisitos, las decisiones, el uso de IA y las evidencias. |
-| Código fuente | [Repositorio en GitHub](https://github.com/formmpm01-collab/planificador_fit). Pendiente de confirmar el commit de entrega y el acceso del evaluador. Si la entrega se hace en privado, la convocatoria exige justificarlo y conceder acceso al revisor indicado. |
+| Código fuente | [Repositorio en GitHub](https://github.com/formmpm01-collab/planificador_fit). El repositorio es privado. Quedan pendientes la justificación, el acceso del revisor y la identificación del commit de entrega. |
 | Acceso al producto y despliegue | La [demo local](#2-probar-con-datos-ficticios) funciona con la cuenta ficticia. El despliegue público es recomendado y queda pendiente de verificación. [Preparación del despliegue](docs/DESPLIEGUE_RENDER_SUPABASE.md). |
-| Presentación | [PowerPoint adjunto](docs/tfm/presentacion/FitLife_TFM_Defensa_2026.pptx) y [guía de defensa](docs/tfm/presentacion/GUIA_PRESENTACION.md). El contenido refleja la revisión 1.2.0 y queda pendiente de alinear con 1.8.5 para la defensa. |
-| Vídeo de defensa | Pendiente de grabar con explicación propia y captura de pantalla, publicar con acceso público y añadir aquí su URL. [Guion del vídeo](docs/tfm/DEMO_Y_VIDEO.md). |
+| Presentación | [PowerPoint adjunto](docs/tfm/presentacion/FitLife_TFM_Defensa_2026.pptx) y [guía de defensa](docs/tfm/presentacion/GUIA_PRESENTACION.md). Las 21 diapositivas corresponden a FitLife 1.8.5. |
+| Vídeo de defensa | Pendiente de grabar con explicación propia y captura de pantalla, publicar con acceso público y añadir aquí su URL. [Guion de 20 minutos en FitLife para macOS](docs/tfm/DEMO_Y_VIDEO.md). |
 | Formulario del campus | Pendiente de envío. [Ficha y pasos de entrega](docs/tfm/ENTREGA.md). |
 
 [Guía funcional](docs/FUNCIONALIDADES.md), [reglas para contribuir](agents.md) y

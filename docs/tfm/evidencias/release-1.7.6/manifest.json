@@ -632,10 +632,17 @@
     "execution_date": "2026-12-12",
     "version": "1.7.6"
   },
+  "redaction": {
+    "date": "2026-12-24",
+    "change": "Rutas de usuario sustituidas por rutas relativas. Se conserva el hash original del informe antes de anonimizarlo.",
+    "original_sha256": {
+      "css-serialization-red.txt": "3218229c2ea747174f3c41a8d517040cf796d601e510ce667b66478f94dfed99"
+    }
+  },
   "evidence_sha256": {
     "source-parity.json": "8803cb59514c850a290512acde46fa0f3156d56bb5f8c492f4d50812ef56f2be",
     "android-release.json": "074c1a128e507df4d41474db37defd8454e5d39581aa8e84d25d3ab3550650ce",
-    "css-serialization-red.txt": "3218229c2ea747174f3c41a8d517040cf796d601e510ce667b66478f94dfed99",
+    "css-serialization-red.txt": "7358519f6f76725380fb7f604e03a8f3decd72e5a3d21c210cf0f909eebbe72e",
     "after-tasks-dark-390.png": "982e0d417f3b0015f486ceef6ea67b7579dab620ea35fd3f9528b42d4a0a75ed",
     "dependencies.json": "b707461ecb68a89350b901b2818ddde637c4334d0d3ecd2017902dd702f2fa2a",
     "coverage-summary.json": "c77ed1dfdbb8bcc7687354f6d1f3cce5694f494349d58654b078e4b5db8ade80",

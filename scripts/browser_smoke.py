@@ -12,6 +12,7 @@ from playwright.sync_api import sync_playwright, expect
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 BASE = "http://127.0.0.1:8766"
+BROWSER_QA_EMAIL = "alex-browser@example.com"
 ARTIFACTS = ROOT / "artifacts"
 ARTIFACTS.mkdir(exist_ok=True)
 
@@ -421,7 +422,7 @@ def main():
                     page.goto(BASE)
                     page.get_by_role("button", name="Crear una cuenta").click()
                     page.get_by_label("Tu nombre", exact=True).fill("Alex Martín")
-                    page.locator("#auth-email").fill("form.mpm.01@gmail.com")
+                    page.locator("#auth-email").fill(BROWSER_QA_EMAIL)
                     page.get_by_label("Contraseña", exact=True).fill("strong-browser-password")
                     page.get_by_role("button", name="Crear mi cuenta").click()
                     expect(page.get_by_role("heading", name="Hola, Alex")).to_be_visible()
@@ -449,7 +450,7 @@ def main():
                     page.locator('[name="confirm-password"]').fill("changed-browser-password")
                     page.get_by_role("button", name="Cambiar contraseña").click()
                     expect(page.get_by_role("heading", name="Qué bien verte de nuevo")).to_be_visible()
-                    page.locator("#auth-email").fill("form.mpm.01@gmail.com")
+                    page.locator("#auth-email").fill(BROWSER_QA_EMAIL)
                     page.get_by_label("Contraseña", exact=True).fill("changed-browser-password")
                     page.get_by_role("button", name="Entrar en FitLife").click()
                     page.goto(BASE + "#summary")
@@ -813,13 +814,13 @@ def main():
                     expect(page.locator('#main')).to_be_empty()
                     expect(page.get_by_role("heading", name="Qué bien verte de nuevo")).to_be_visible()
                     page.get_by_role("button", name="He olvidado mi contraseña").click()
-                    page.locator("#reset-email").fill("form.mpm.01@gmail.com")
+                    page.locator("#reset-email").fill(BROWSER_QA_EMAIL)
                     page.get_by_role("button", name="Enviar instrucciones").click()
                     expect(page.get_by_role("heading", name="Crea una nueva contraseña")).to_be_visible()
                     page.get_by_label("Nueva contraseña", exact=True).fill("new-strong-browser-password")
                     page.get_by_role("button", name="Guardar nueva contraseña").click()
                     expect(page.get_by_role("heading", name="Contraseña actualizada")).to_be_visible()
-                    page.locator("#auth-email").fill("form.mpm.01@gmail.com")
+                    page.locator("#auth-email").fill(BROWSER_QA_EMAIL)
                     page.get_by_label("Contraseña", exact=True).fill("new-strong-browser-password")
                     page.get_by_role("button", name="Entrar en FitLife").click()
                     expect(page.get_by_role("heading", name="Hola, Alex")).to_be_visible()
