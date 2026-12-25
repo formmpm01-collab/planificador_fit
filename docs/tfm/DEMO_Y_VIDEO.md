@@ -35,7 +35,7 @@ Las acciones de ensayo se conservan al cerrar y volver a abrir FitLife. Para ver
 | 12:45–14:00 | Organización → Compra → Hoy | Marcar la avena y comprobar que el contador baja de **2 a 1** |
 | 14:00–15:40 | Hoy → Asistente, o Excel | Mostrar consentimiento y una respuesta real si hay conexión, o previsualizar una rutina Excel |
 | 15:40–17:00 | Ajustes → Mis datos | Enseñar la copia portable y el resumen sin conexión |
-| 17:00–19:00 | Arquitectura, una prueba y validación | Explicar un contrato, el uso de IA en el desarrollo y la evidencia por plataforma |
+| 17:00–19:00 | Arquitectura, una prueba y GitHub Actions | Explicar el uso de IA y mostrar la validación y la compatibilidad por sistema |
 | 19:00–20:00 | Hoy | Cerrar con el aprendizaje personal y el siguiente paso |
 
 Los bloques incluyen pausas para hacer clic y dejar leer los resultados. El texto entre comillas es una base para explicar el proyecto con tus propias palabras.
@@ -134,13 +134,17 @@ Abre **Ajustes → Mis datos**. Señala **Crear copia cifrada**, **Restaurar dat
 
 ### 17:00–19:00 · Arquitectura, uso de IA y pruebas
 
-Muestra la diapositiva **3. Arquitectura y decisiones tecnológicas** del PowerPoint del repositorio, que corresponde a la página 4, o el [árbol y stack del README](../../README.md#stack-tecnológico). Después abre la prueba [`test_guided_session_resume_finish_and_privacy`](../../tests/test_guided.py) y el [informe de validación](VALIDACION.md). Reserva unos 40 segundos para cada parte.
+Antes de grabar, deja abiertas las dos ejecuciones de **GitHub Actions** con tu sesión de GitHub iniciada. Evita mostrar el acceso, la configuración de la cuenta y las variables de entorno.
+
+1. **17:00–17:40.** Muestra la página 4 del PowerPoint o el [stack del README](../../README.md#stack-tecnológico).
+2. **17:40–18:20.** Abre [`test_guided_session_resume_finish_and_privacy`](../../tests/test_guided.py) y señala la comprobación que evita duplicar el entrenamiento.
+3. **18:20–19:00.** En [FitLife validation](https://github.com/formmpm01-collab/planificador_fit/actions/runs/51765652393), enseña el commit `aefeb6d` y el resumen **FitLife**. Cambia a [Desktop compatibility](https://github.com/formmpm01-collab/planificador_fit/actions/runs/51765652383) para enseñar las tres filas por sistema. Vuelve a la app antes del cierre.
 
 > «FitLife usa una SPA en HTML, CSS y JavaScript, con FastAPI en Python 3.14. Los contratos HTTP validan las entradas. Los servicios aplican reglas como cerrar una sesión o calcular los totales y SQLAlchemy gestiona la persistencia. Esta aplicación de escritorio usa SQLite y Alembic aplica las migraciones al abrir el perfil. Elegí este núcleo compartido para reutilizar las mismas reglas en macOS, Android e iOS. Los adaptadores nativos cubren servicios del sistema, como documentos y notificaciones, y requieren pruebas específicas.
 >
 > En el desarrollo usé asistencia de IA para avanzar sobre requisitos que tenía que poder comprobar. Un ejemplo es la finalización del entrenamiento. La regla es que un borrador conserva el avance y que un reintento de la misma finalización devuelve el mismo resultado. Aquí se comprueba que aparece un solo entrenamiento y que otra cuenta queda aislada. Para mí, poder explicar y verificar esta regla es tan importante como tener una interfaz que funcione.
 >
-> En la revisión local de 1.8.5 quedaron registradas 406 pruebas y una cobertura del 87,97 por ciento de líneas Python. Se repitieron 130 casos de integración en PostgreSQL desechable. La validación también distingue el paquete macOS, el emulador Android y el simulador iOS. La aceptación en teléfonos físicos y la firma para instalar en iPhone quedan pendientes».
+> Esta es la ejecución de GitHub Actions de la versión que estoy enseñando. Pasaron 406 pruebas. De ellas, 130 se repitieron en PostgreSQL para comprobar que las mismas reglas funcionan con otra base de datos. Aquí se ve el segundo flujo, que ejecuta las pruebas de Python y SQLite en Ubuntu, Windows y macOS. La ventana que acabamos de usar es la de mi Mac. Para Android e iOS tengo pruebas en emulador y simulador, y queda pendiente la validación en teléfonos físicos».
 
 ### 19:00–20:00 · Cierre
 

@@ -22,20 +22,34 @@ Se verificaron los seis archivos del [manifiesto SHA-256 de 1.8.5](evidencias/re
 
 ### Presentación y evidencias
 
-La presentación que acompaña al código tiene SHA-256 `d0f0524655a26836521f7b5f1ac5f082f82e379646e049d2482927dd90f4b444`. Se renderizaron las 21 páginas y se comprobaron las notas y las diez tablas editables con Artifact Tool. Microsoft PowerPoint para Mac abrió una copia con el mismo hash y reconoció las 21 diapositivas.
+La presentación que acompaña al código tiene SHA-256 `d0f0524655a26836521f7b5f1ac5f082f82e379646e049d2482927dd90f4b444`. Se renderizaron las 21 páginas y se comprobaron las notas y las diez tablas editables con Artifact Tool. Microsoft PowerPoint para Mac abrió una copia con el mismo hash y reconoció las 21 diapositivas. En la vista previa de macOS se encontraron las diez tablas y los 358 fragmentos de texto de las diapositivas, normalizados para comparar letras y cifras.
 
 El [informe local](evidencias/validacion-1.8.5.json) identifica la base `a1be92a` y los cambios de trabajo. Los hashes de los ficheros de ejecución corresponden a resultados locales en `artifacts/quality/entrega-tfm-20261224/`, fuera de Git. Para repetir las pruebas, sigue los [comandos de calidad](CALIDAD.md#reproducción).
 
 Al preparar la entrega se sustituyeron las rutas personales de tres informes históricos por rutas relativas. El [manifiesto de 1.7.6](evidencias/release-1.7.6/manifest.json) conserva el hash anterior del registro CSS y el del archivo anonimizado. Los hashes de los binarios no cambiaron.
 
-## Comprobación desde GitHub y revisión de Actions del 25/12/2026
+## Clon del repositorio y GitHub Actions del 25/12/2026
 
 Se clonó `0e31f36` desde el repositorio privado con `core.autocrlf=true`. Los 930 archivos versionados coincidieron byte por byte con los originales. Pasaron 11 pruebas de integridad y restauración de muestras. En macOS se comprobó el inicio de sesión del evaluador con Chromium, el registro en un servidor local persistente y el arranque de escritorio desde las fuentes.
 
 Se construyó una copia temporal de FitLife.app desde ese clon. Con datos aislados se verificaron el alta, la persistencia tras reiniciar, la recuperación sin conexión y el borrado de la cuenta mediante la API del ejecutable. El SHA-256 del ejecutable de prueba fue `706490295464fbe5b85b3b0546dce8414908f88212121987d196d555f58226a9`. El paquete de la defensa se conservó intacto.
 
+Al actualizar el clon a `aefeb6d` se volvieron a comparar los 930 archivos. La suite local pasó 406 casos con el 87,97 % de cobertura de líneas Python, más la repetición de 130 integraciones en PostgreSQL 17. Pasaron las migraciones de PostgreSQL, Ruff, Bandit, pip-audit, cinco mutaciones de la regla de volumen y el recorrido de navegador.
+
+La [validación en GitHub Actions](https://github.com/formmpm01-collab/planificador_fit/actions/runs/51765652393) y la [compatibilidad en Ubuntu, Windows y macOS](https://github.com/formmpm01-collab/planificador_fit/actions/runs/51765652383) corresponden a la subida de `aefeb6d`. El [informe de las cuatro ejecuciones](evidencias/actions-aefeb6d.json) reúne también los resultados de la solicitud de cambios. Cada entrada identifica su evento, sus trabajos y los enlaces a GitHub.
+
+En cada sistema, el trabajo de compatibilidad pasó 273 casos, incluida la [prueba del servidor temporal y de las credenciales de evaluación](../../tests/test_tfm_demo.py). Los 133 casos que se omiten en ese trabajo requieren `--run-e2e` y pertenecen a la fase de navegador y sistema del flujo completo en Ubuntu. Repetir el mismo caso en varios sistemas o bases de datos no aumenta el total de pruebas distintas.
+
+### Ensayo del guion fuera del día de preparación
+
+Se abrió el ejecutable de defensa de macOS identificado en el [manifiesto de 1.8.5](evidencias/release-1.8.5/manifest.json) con una carpeta temporal. Se crearon datos ficticios del día 24 y se siguió el guion el día 25 desde WebKit conectado al servidor del ejecutable. Se comprobó el control del descanso, el entrenamiento de 320 kg, el registro de 400 kcal, la agenda por fecha, la prioridad de la tarea, el cambio de dos artículos a uno, la previsualización de Excel y la persistencia tras recargar. Se abrió el asistente sin enviar una consulta a Groq. La automatización manejó WebKit y dejó intacto el perfil de grabación. Queda el ensayo personal del sonido y los controles de la ventana nativa.
+
+### Historial de ejecuciones
+
 | Commit | Ejecución verificada en GitHub | Alcance |
 |---|---|---|
+| `aefeb6d` | [Validación](https://github.com/formmpm01-collab/planificador_fit/actions/runs/51765652393) y [compatibilidad](https://github.com/formmpm01-collab/planificador_fit/actions/runs/51765652383) de la rama correctas | 406 pruebas superadas y 130 repetidas en PostgreSQL. Cobertura del 88,00 % en la fase SQLite. Cinco mutaciones detectadas y recorrido de navegador correcto. |
+| `aefeb6d` | [Validación](https://github.com/formmpm01-collab/planificador_fit/actions/runs/51765657047) y [compatibilidad](https://github.com/formmpm01-collab/planificador_fit/actions/runs/51765656978) de la solicitud de cambios correctas | Mismos recuentos en la segunda ejecución. Los ocho trabajos de ambos eventos terminaron correctamente. |
 | `0e31f36` | [Compatibilidad](https://github.com/formmpm01-collab/planificador_fit/actions/runs/51585321772) correcta | Python y SQLite en Ubuntu, Windows y macOS. El recorrido interactivo nativo de Windows y Linux sigue pendiente. |
 | `0e31f36` | [Validación de la rama](https://github.com/formmpm01-collab/planificador_fit/actions/runs/51585267634) y [de la solicitud de cambios](https://github.com/formmpm01-collab/planificador_fit/actions/runs/51585321795) fallidas en la subida final | En las dos ejecuciones pasaron 406 pruebas y se repitieron 130 en PostgreSQL. GitHub rechazó la subida de archivos por falta de cuota. |
 | `3b2f58c` | [Validación](https://github.com/formmpm01-collab/planificador_fit/actions/runs/50888817436) y [compatibilidad](https://github.com/formmpm01-collab/planificador_fit/actions/runs/50888817733) correctas | Validación en Ubuntu y pruebas de Python y SQLite también en Windows y macOS |

@@ -84,6 +84,12 @@ Cada ID tiene un nivel exclusivo. Seguridad, observabilidad, contratos, accesibi
 
 Las pruebas de navegador cubren ambos temas, tamaños de móvil y escritorio, teclado, importación de Excel, recuperación y copias cifradas. Los casos con pantallas táctiles simuladas y datos ficticios permiten repetir el recorrido. La evaluación de accesibilidad con lectores en teléfonos físicos sigue pendiente.
 
+### Integración continua en GitHub Actions
+
+Cada subida a una rama y cada propuesta de cambios ejecutan dos flujos. Para el commit `aefeb6d`, [FitLife validation](https://github.com/formmpm01-collab/planificador_fit/actions/runs/51765652393) separa las pruebas con SQLite de los recorridos de navegador y sistema. El informe reúne ambos lotes por identificador y excluye del total los casos repetidos en PostgreSQL. La cobertura de Actions se calcula en la primera fase. La medición local del 87,97 % abarca la suite completa.
+
+[Desktop compatibility](https://github.com/formmpm01-collab/planificador_fit/actions/runs/51765652383) ejecuta las pruebas de Python y SQLite en Ubuntu, Windows y macOS. El [registro de GitHub Actions](evidencias/actions-aefeb6d.json) conserva el commit, los enlaces, los resultados y las fechas de los trabajos. La tabla siguiente distingue estas pruebas de las realizadas con cada paquete nativo.
+
 | Plataforma | Evidencia de FitLife 1.8.5 | Pendiente |
 |---|---|---|
 | macOS ARM64 | Alta, reinicio, recuperación y borrado en un perfil aislado. Acceso y persistencia de los datos de grabación en FitLife.app | Notarización y otras versiones del sistema |

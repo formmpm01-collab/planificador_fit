@@ -15,6 +15,8 @@ necesitas desplegar nada, contratar alojamiento ni configurar servicios cloud.**
 Versión de las fuentes **[1.8.5](docs/VALIDACION_1.8.5.md)**. El tiempo y el
 asistente de IA son opcionales. FitLife está pensado para uso individual.
 
+**GitHub Actions del TFM** · [Validación completa](https://github.com/formmpm01-collab/planificador_fit/actions/runs/51765652393) · [Ubuntu, Windows y macOS](https://github.com/formmpm01-collab/planificador_fit/actions/runs/51765652383) · [Informe de la revisión `aefeb6d`](docs/tfm/evidencias/actions-aefeb6d.json)
+
 | Objetivo | Cómo empezar |
 |---|---|
 | Evaluar FitLife desde una copia nueva | [Instalar las dependencias](#1-obtener-e-instalar-el-proyecto) y [abrir la aplicación con datos ficticios](#2-probar-con-datos-ficticios). El lanzador crea una cuenta temporal. |
@@ -343,7 +345,23 @@ Sin `--run-e2e` se omiten los casos de navegador y los de `tests/system`.
 La mutación solo cubre
 cinco variantes de una regla de volumen, no toda la aplicación. PostgreSQL se
 prueba mediante `TEST_DATABASE_URL` en una base **desechable**: las fixtures borran
-sus tablas. Consulta [los resultados y su alcance](docs/tfm/VALIDACION.md) y comprueba las ejecuciones de GitHub Actions del commit que vayas a entregar.
+sus tablas. Consulta [los resultados y su alcance](docs/tfm/VALIDACION.md).
+
+### GitHub Actions
+
+En [FitLife validation](https://github.com/formmpm01-collab/planificador_fit/actions/workflows/test.yml)
+abre una ejecución y busca **FitLife** en el resumen. Allí figuran el total de
+pruebas, las integraciones repetidas en PostgreSQL, la cobertura de la fase
+SQLite y las mutaciones detectadas. En el trabajo **test** puedes desplegar
+los pasos de migración, seguridad y navegador.
+
+[Desktop compatibility](https://github.com/formmpm01-collab/planificador_fit/actions/workflows/desktop-compatibility.yml)
+ejecuta las pruebas con Python y SQLite y el análisis de Ruff en Ubuntu, Windows
+y macOS. La [prueba del lanzador](tests/test_tfm_demo.py) abre el servidor con
+`--check`, verifica la cuenta ficticia y comprueba que al cerrar se elimina la
+base temporal y se conserva la existente. El recorrido de la ventana nativa se
+verifica por separado. Ambos historiales requieren acceso al repositorio privado.
+Para revisar una entrega concreta, comprueba el identificador del commit.
 
 [Validación de 1.8.5](docs/VALIDACION_1.8.5.md) y
 [manifiesto SHA-256 de los paquetes](docs/tfm/evidencias/release-1.8.5/manifest.json).

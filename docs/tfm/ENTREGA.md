@@ -7,6 +7,7 @@ Ficha de entrega para [FitLife 1.8.5](../VALIDACION_1.8.5.md). El [README princi
 - [x] Cotejar los seis apartados del README con la convocatoria y comprobar el acceso de prueba.
 - [x] Actualizar las 21 diapositivas y la memoria para FitLife 1.8.5.
 - [x] Repetir las pruebas locales y comprobar los paquetes contra su manifiesto. [Resultados](VALIDACION.md).
+- [x] Enlazar [GitHub Actions](../../README.md#github-actions) desde el README, la memoria y el guion. Guardar el [registro de las ejecuciones](evidencias/actions-aefeb6d.json) de la revisión técnica.
 - [ ] Revisar la memoria y preparar la reflexión personal con ejemplos propios.
 - [ ] Confirmar en el temario del campus la fecha de esta convocatoria.
 - [ ] Cerrar la revisión de GitHub, anotar el commit de entrega y guardar los enlaces de sus ejecuciones de Actions.
@@ -43,7 +44,7 @@ Revisa que la justificación refleje tu situación. La convocatoria prioriza el 
 |---|---|---|
 | Antes de compartir | Confirmar la revocación de la credencial antigua de GitHub | Retirada de la URL local. Revocación pendiente de verificar |
 | Antes de demostrar | Ensayar en FitLife.app con Alex TFM y comprobar el audio | Perfil de macOS comprobado, ensayo personal pendiente |
-| Antes de entregar | CI SQLite/PostgreSQL, migraciones, linter, análisis y navegador | Evidencia local disponible; ejecución remota final pendiente |
+| Antes de entregar | SQLite, PostgreSQL, migraciones, análisis y navegador | [Revisión técnica](VALIDACION.md) documentada. Confirmar las ejecuciones del commit que se envíe |
 | Antes de afirmar soporte | Windows/Linux y teléfonos físicos | Pendientes de ejecución nativa |
 | Implementado y probado | Vault/llavero, recuperación autónoma y borrado de históricos internos | Cerrados en el alcance 1.1.1; aceptación física y Windows/Linux pendientes |
 | Antes de afirmar paridad iOS | Documentos, exportaciones, avisos y flujos táctiles | Adaptadores compilados; aceptación completa pendiente |

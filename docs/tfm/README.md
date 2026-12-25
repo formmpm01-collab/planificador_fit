@@ -17,10 +17,11 @@ El README cubre los seis apartados del punto 1 de la convocatoria. Para cerrar l
 | Trabajo asistido por IA | [DESARROLLO_CON_IA.md](DESARROLLO_CON_IA.md) | Casos concretos y límites de TDD/autoría |
 | Reflexión personal | [REFLEXION_PERSONAL.md](REFLEXION_PERSONAL.md) | Aprendizaje aportado por el alumno y preguntas de ensayo |
 | Pruebas | [CALIDAD.md](CALIDAD.md) | 406 casos locales, 130 repetidos con PostgreSQL y evidencias históricas |
+| GitHub Actions | [Validación](https://github.com/formmpm01-collab/planificador_fit/actions/runs/51765652393) y [compatibilidad](https://github.com/formmpm01-collab/planificador_fit/actions/runs/51765652383) | [Resultados de la rama y de la propuesta de cambios](evidencias/actions-aefeb6d.json) para `aefeb6d` |
 | Plataformas y seguridad | [Validación 1.8.5](../VALIDACION_1.8.5.md) | Alcance y [hashes de los paquetes](evidencias/release-1.8.5/manifest.json) para macOS, Android e iOS |
 | Presentación | [PowerPoint de defensa](presentacion/FitLife_TFM_Defensa_2026.pptx) | 21 diapositivas de 1.8.5 con notas, [guía](presentacion/GUIA_PRESENTACION.md) y resultados por plataforma. |
 | Vídeo de defensa | [Guion de 20 minutos](DEMO_Y_VIDEO.md) | Recorrido en la aplicación de escritorio macOS con Alex TFM y texto por pantalla. Grabación personal pendiente. |
-| Verificación documental | [VALIDACION.md](VALIDACION.md) | Cotejo del README de 1.8.5 con la convocatoria y comprobaciones del 24/12/2026 |
+| Verificación documental | [VALIDACION.md](VALIDACION.md) | Cotejo del README de 1.8.5 con la convocatoria y comprobaciones del 24 y 25/12/2026 |
 | Entrega | [ENTREGA.md](ENTREGA.md) | Ficha, pasos pendientes y acceso privado propuesto |
 
 ## Interpretación de la convocatoria
