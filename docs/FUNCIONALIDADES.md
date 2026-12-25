@@ -1,6 +1,6 @@
-# Guía funcional de FitLife 1.7.4
+# Guía funcional de FitLife 1.8.5
 
-Revisión: 09/12/2026. Aplicación personal, sin entrenadores, administración ni datos compartidos. Cada instalación conserva sus propios datos. El [README](../README.md) explica instalación y arranque; [la aceptación de escritorio](PRUEBAS_ESCRITORIO_20261206.md) distingue lo probado de lo pendiente.
+Revisión del 24/12/2026. Aplicación personal, sin entrenadores, administración ni datos compartidos. Cada instalación conserva sus propios datos. El [README](../README.md) explica instalación y arranque; [la validación por plataforma](VALIDACION_1.8.5.md) distingue lo probado de lo pendiente.
 
 ## Hoy
 
@@ -8,10 +8,12 @@ Revisión: 09/12/2026. Aplicación personal, sin entrenadores, administración n
 - Consumos nutricionales registrados y objetivos diarios. Un plan previsto no suma consumo.
 - Tareas pendientes/en curso y recordatorios activos de hoy y dos días más, según la zona del perfil. Completadas y avisos desactivados no aparecen como pendientes.
 - Acceso a editar hábitos, registrar medidas y continuar con los planes.
-- Tarjeta AEMET permanente arriba de Hoy: previsión horaria compacta y cinco días al desplegar, stickers SVG locales de tamaño acotado y estilo azul/índigo. Alta con ubicación opcional o búsqueda entre 8.124 municipios; se guarda solo el municipio. Cambio/borrado desde la tarjeta, selección privada por cuenta, caché de 30 minutos y fallo controlado. Sin clave AEMET; consulta automática tras elegir municipio.
+- La cabecera muestra el municipio y la temperatura prevista por AEMET. Al desplegarla se ven cinco días. El municipio se puede elegir en el alta o en Hoy, a mano o con permiso de ubicación. La aplicación guarda solo el municipio y consulta la previsión automáticamente al elegirlo.
 - Asistente general Groq: clave gratuita opcional, consentimiento por pregunta y tres respuestas totales por cuenta en esa instalación. No accede a tus registros ni realiza acciones. No equivale a IA local. [Configuración y privacidad](INTEGRACIONES_EXTERNAS.md).
 
 ## Plan
+
+Plan abre en **Entrenamiento → Evolución**. Desde la misma barra se puede cambiar de área o pasar a Rutinas e Historial. En móvil se usa **Sección del plan**. Los gráficos muestran hasta 365 mediciones de peso y la actividad de los últimos 28 días locales en cuatro bloques de siete días.
 
 | Sección | Qué permite hacer | Regla que conviene conocer |
 |---|---|---|
@@ -22,14 +24,16 @@ Revisión: 09/12/2026. Aplicación personal, sin entrenadores, administración n
 | Evolución | Registrar medidas y consultar progreso corporal y de ejercicios | Las sesiones sin fecha no entran en resúmenes temporales |
 | Nutrición, diario | Registrar alimentos y gramos; consultar energía y macros | Los valores base son por 100 g y los totales se recalculan |
 | Plan semanal de alimentación | Crear/importar dieta y registrar una de sus comidas con cantidades editadas | El consumo conserva una instantánea independiente del plan |
-| Agenda | Eventos puntuales, recurrentes y de día completo; vistas mensual y diaria | Respeta la zona del evento; no sincroniza Google Calendar |
 | Más opciones | Alimentos propios, objetivos diarios, preferencias/intolerancias, limitaciones, favoritos y copia semanal | Las restricciones son declaradas; no se prescribe una dieta o tratamiento |
 
-Los libros de rutina/dieta se descargan desde sus importadores, se rellenan y se previsualizan antes de confirmar. El histórico por series admite `.xlsx` y `.xlsm` sin VBA, conserva pendientes e ignora fórmulas de resumen sin ejecutarlas. Se rechazan fórmulas en las entradas, macros, archivos grandes y filas inválidas. Hasta 500 filas y 2 MB. La rutina y sesiones del libro por series se guardan atómicamente y con idempotencia. [Formatos e instrucciones](../README.md#importar-dietas-y-rutinas-desde-excel).
+Los libros de rutina/dieta se descargan desde sus importadores, se rellenan y se previsualizan antes de confirmar. El histórico por series admite `.xlsx` y `.xlsm` sin VBA, conserva pendientes e ignora fórmulas de resumen sin ejecutarlas. Se rechazan fórmulas en las entradas, macros, archivos grandes y filas inválidas. Hasta 500 filas y 2 MB. La rutina y sesiones del libro por series se guardan atómicamente y con idempotencia. [Formatos e instrucciones](../README.md#excel-y-escenarios-de-prueba).
 
 ## Organización
 
-- **Tareas:** tablero Pendientes, En curso y Completadas; prioridad alta/media/baja, vencimiento, filtros y paginación por columna. Arrastre con ratón, asa táctil y selector accesible. Los cambios usan PATCH e If-Match; un conflicto o fallo de red no confirma un movimiento inexistente.
+**Mi día** agrupa tareas, recordatorios y eventos desde la fecha elegida. También muestra las tareas vencidas y sin fecha. En **Gestionar por tipo** se accede a Tareas, Calendario y Recordatorios. Compra tiene su propia sección.
+
+- **Calendario** con vistas diaria y mensual, eventos puntuales, de día completo y recurrentes en su zona horaria.
+- **Tareas** en lista o tablero con las columnas Pendientes, En curso y Completadas; prioridad alta/media/baja, vencimiento, filtros y paginación por columna. Arrastre con ratón, asa táctil y selector accesible. Los cambios usan PATCH e If-Match; un conflicto o fallo de red no confirma un movimiento inexistente.
 - **Compra:** artículos, cantidades, categorías y supermercado escrito por el usuario; agrupación de pendientes, listas favoritas, descarga TXT y acceso directo a crear un recordatorio. Marcar comprado conserva un histórico con la tienda del momento.
 - **Recordatorios:** crear, editar, activar/desactivar y repetir avisos. En navegador requieren FitLife abierto. Los avisos nativos tienen su propia aceptación por plataforma; no se confunden con el temporizador web.
 
@@ -52,7 +56,9 @@ Escritorio conserva navegación lateral. Android/iOS y navegador móvil utilizan
 
 No hay sincronización entre instalaciones, pagos, catálogo alimentario externo, generación automática de planes por IA, integración Google ni aplicación de entrenadores. No se garantiza compatibilidad universal, certificación OWASP o accesibilidad WCAG integral. La consulta real de Groq necesita una clave propia y sigue pendiente de aceptación. [Seguridad y límites](../SECURITY.md).
 
-Revisión visual 1.2.1: tarjetas compactas, previsión diaria visual y asistente con conexión plegada, sugerencias sin envío y compositor. Se conservan contratos, consentimiento, privacidad y cuota. [Validación actual](VALIDACION_1.2.1.md).
+## Historial de cambios de la interfaz
+
+Revisión visual 1.2.1: tarjetas compactas, previsión diaria visual y asistente con conexión plegada, sugerencias sin envío y compositor. Se conservan contratos, consentimiento, privacidad y cuota. [Validación de 1.2.1](VALIDACION_1.2.1.md).
 
 
 ## Navegación diaria simplificada (1.4.0)

@@ -2,8 +2,17 @@
 __pycache__/
 *.py[cod]
 .env
+.env.*
+!.env.example
 *.db
 *.db-*
+*.sqlite
+*.sqlite-*
+*.sqlite3
+*.sqlite3-*
+/backups/
+*.fitlife
+!/outputs/pruebas-fitlife-20261125/*/04_ESCENARIO_COMPLETO.fitlife
 .pytest_cache/
 .ruff_cache/
 .coverage
@@ -25,8 +34,15 @@ dist/
 /ios-offline/dist/
 *.jks
 *.keystore
+*.key
+*.pem
+*.p8
 *.p12
+*.pfx
 *.mobileprovision
+*.ipa
+*.apk
+*.aab
 /mobile-release/private/
 
 /.private/

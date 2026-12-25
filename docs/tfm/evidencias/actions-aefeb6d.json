@@ -1,0 +1,148 @@
+{
+  "repository": "formmpm01-collab/planificador_fit",
+  "commit": "aefeb6d73c44f8cfc1a6b37b6fd919d2e895c8e3",
+  "workflows": [
+    {
+      "id": 51765652383,
+      "name": "Desktop compatibility",
+      "event": "push",
+      "run_attempt": 1,
+      "conclusion": "success",
+      "html_url": "https://github.com/formmpm01-collab/planificador_fit/actions/runs/51765652383",
+      "run_started_at": "2026-12-25T09:49:04Z",
+      "jobs": [
+        {
+          "name": "Python and SQLite (macos-latest)",
+          "html_url": "https://github.com/formmpm01-collab/planificador_fit/actions/runs/51765652383/job/160030846631",
+          "conclusion": "success",
+          "completed_at": "2026-12-25T09:50:16Z",
+          "pytest_passed": 273,
+          "pytest_skipped": 133
+        },
+        {
+          "name": "Python and SQLite (ubuntu-latest)",
+          "html_url": "https://github.com/formmpm01-collab/planificador_fit/actions/runs/51765652383/job/160030846669",
+          "conclusion": "success",
+          "completed_at": "2026-12-25T09:51:05Z",
+          "pytest_passed": 273,
+          "pytest_skipped": 133
+        },
+        {
+          "name": "Python and SQLite (windows-latest)",
+          "html_url": "https://github.com/formmpm01-collab/planificador_fit/actions/runs/51765652383/job/160030846280",
+          "conclusion": "success",
+          "completed_at": "2026-12-25T10:01:26Z",
+          "pytest_passed": 273,
+          "pytest_skipped": 133
+        }
+      ]
+    },
+    {
+      "id": 51765652393,
+      "name": "FitLife validation",
+      "event": "push",
+      "run_attempt": 1,
+      "conclusion": "success",
+      "html_url": "https://github.com/formmpm01-collab/planificador_fit/actions/runs/51765652393",
+      "run_started_at": "2026-12-25T09:49:04Z",
+      "jobs": [
+        {
+          "name": "test",
+          "html_url": "https://github.com/formmpm01-collab/planificador_fit/actions/runs/51765652393/job/160030846314",
+          "conclusion": "success",
+          "completed_at": "2026-12-25T10:08:15Z"
+        }
+      ],
+      "tests": {
+        "total": 406,
+        "passed": 406,
+        "failed": 0,
+        "skipped": 0,
+        "not_run": 0,
+        "levels": {
+          "component": 92,
+          "integration": 130,
+          "e2e": 131,
+          "system": 4,
+          "unit": 49
+        }
+      },
+      "postgres_repeated": 130,
+      "python_coverage_sqlite_percent": 88.0,
+      "mutations_detected": 5,
+      "browser_smoke": true,
+      "summary_published": true
+    },
+    {
+      "id": 51765656978,
+      "name": "Desktop compatibility",
+      "event": "pull_request",
+      "run_attempt": 1,
+      "conclusion": "success",
+      "html_url": "https://github.com/formmpm01-collab/planificador_fit/actions/runs/51765656978",
+      "run_started_at": "2026-12-25T09:49:07Z",
+      "jobs": [
+        {
+          "name": "Python and SQLite (macos-latest)",
+          "html_url": "https://github.com/formmpm01-collab/planificador_fit/actions/runs/51765656978/job/160030860903",
+          "conclusion": "success",
+          "completed_at": "2026-12-25T09:50:07Z",
+          "pytest_passed": 273,
+          "pytest_skipped": 133
+        },
+        {
+          "name": "Python and SQLite (ubuntu-latest)",
+          "html_url": "https://github.com/formmpm01-collab/planificador_fit/actions/runs/51765656978/job/160030860910",
+          "conclusion": "success",
+          "completed_at": "2026-12-25T09:51:21Z",
+          "pytest_passed": 273,
+          "pytest_skipped": 133
+        },
+        {
+          "name": "Python and SQLite (windows-latest)",
+          "html_url": "https://github.com/formmpm01-collab/planificador_fit/actions/runs/51765656978/job/160030860632",
+          "conclusion": "success",
+          "completed_at": "2026-12-25T09:57:30Z",
+          "pytest_passed": 273,
+          "pytest_skipped": 133
+        }
+      ]
+    },
+    {
+      "id": 51765657047,
+      "name": "FitLife validation",
+      "event": "pull_request",
+      "run_attempt": 1,
+      "conclusion": "success",
+      "html_url": "https://github.com/formmpm01-collab/planificador_fit/actions/runs/51765657047",
+      "run_started_at": "2026-12-25T09:49:07Z",
+      "jobs": [
+        {
+          "name": "test",
+          "html_url": "https://github.com/formmpm01-collab/planificador_fit/actions/runs/51765657047/job/160030861009",
+          "conclusion": "success",
+          "completed_at": "2026-12-25T10:08:23Z"
+        }
+      ],
+      "tests": {
+        "total": 406,
+        "passed": 406,
+        "failed": 0,
+        "skipped": 0,
+        "not_run": 0,
+        "levels": {
+          "component": 92,
+          "integration": 130,
+          "e2e": 131,
+          "system": 4,
+          "unit": 49
+        }
+      },
+      "postgres_repeated": 130,
+      "python_coverage_sqlite_percent": 88.0,
+      "mutations_detected": 5,
+      "browser_smoke": true,
+      "summary_published": true
+    }
+  ]
+}

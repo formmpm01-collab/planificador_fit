@@ -77,3 +77,7 @@ La revisión de navegador detectó además un campo de correo oculto pero obliga
 El promotor pidió integrar meteorología y cinco preguntas gratuitas a la IA de Google. Al revisar las condiciones del EEE, eligió otra alternativa para conservar coste cero. Se implementaron Open-Meteo y Groq opcionales, con privacidad, validación, cuota e idempotencia; las pruebas primero reprodujeron la ausencia de los módulos. Esto es IA como función de producto y se distingue de la IA usada para desarrollar.
 
 Después pidió repetir la aplicación con los cinco perfiles publicados, empezando por escritorio. Se añadieron pruebas reproducibles contra archivos reales y el ejecutable macOS, con datos temporales e informes diferenciados de la UI en navegador. No se atribuye esta dirección técnica a experiencias personales no aportadas por el alumno. [Resultados y límites](../PRUEBAS_ESCRITORIO_20261206.md).
+
+## Evolución hasta 1.8.5
+
+La configuración actual usa AEMET y, con permiso, IGN. FitLife limita las consultas a Groq a tres respuestas por cuenta e instalación. El [contrato actual](../INTEGRACIONES_EXTERNAS.md) y las pruebas de aislamiento, cuota y reintentos permiten contrastar las decisiones posteriores con la primera implementación. Los resultados de la [validación](VALIDACION.md) indican qué se probó con proveedores simulados.

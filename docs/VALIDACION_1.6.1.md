@@ -1,6 +1,6 @@
 # FitLife 1.6.1 — colores originales y portada adaptable
 
-08/12/2026. Android código 18. Cambios locales, sin push ni publicación. [Hashes y evidencias](tfm/evidencias/release-1.6.1/manifest.json).
+08/12/2026. Android código 18. El manifiesto de esta revisión histórica no se incluyó en Git. El [manifiesto de 1.8.5](tfm/evidencias/release-1.8.5/manifest.json) identifica exclusivamente los paquetes de esa versión.
 
 ## Cambios
 
@@ -12,7 +12,7 @@ Los listados largos desplazan internamente cuando no caben. En móvil se conserv
 
 ## Validación
 
-Las pruebas nuevas fallaron antes del cambio y comprueban paleta original, ancho/alto efectivo, ausencia de scroll de página en escritorio, ejercicios e indicadores visibles y ausencia del acordeón de ejercicios. Se conservan pruebas de rutina/inicio/continuación, tareas, nutrición, chat, aislamiento y seguridad. La suite, cobertura, Ruff, C901 sobre app, Bandit, pip-audit y browser smoke constan en el manifest. La auditoría no encuentra vulnerabilidades conocidas en esta revisión; no equivale a certificación de seguridad. Alembic no detecta cambios de esquema. No hay migración nueva; no se atribuye ejecución nueva de PostgreSQL ni GitHub Actions remoto.
+Las pruebas nuevas fallaron antes del cambio y comprueban paleta original, ancho/alto efectivo, ausencia de scroll de página en escritorio, ejercicios e indicadores visibles y ausencia del acordeón de ejercicios. Se conservan pruebas de rutina/inicio/continuación, tareas, nutrición, chat, aislamiento y seguridad. La suite, cobertura, Ruff, C901 sobre app, Bandit, pip-audit y browser smoke se revisaron en local. La auditoría no encuentra vulnerabilidades conocidas en esta revisión; no equivale a certificación de seguridad. Alembic no detecta cambios de esquema. No hay migración nueva; no se atribuye ejecución nueva de PostgreSQL ni GitHub Actions remoto.
 
 | Plataforma | Comprobado | Pendiente |
 |---|---|---|

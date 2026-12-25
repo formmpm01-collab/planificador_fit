@@ -1,48 +1,43 @@
-# Presentación académica de FitLife 1.2.0
+# Defensa de FitLife 1.8.5
 
-La versión vigente es [FitLife_TFM_Defensa_2026.pptx](FitLife_TFM_Defensa_2026.pptx): **21 diapositivas estáticas**. Conserva fondo blanco, títulos azul oscuro, Arial y jerarquía uniforme. No contiene transiciones, animaciones, audio ni avance automático. Incluye diagramas y tablas editables, con notas de procedencia.
+El [PowerPoint de la defensa](FitLife_TFM_Defensa_2026.pptx) incluye 21 diapositivas estáticas con notas del presentador. Avanza manualmente. Para el vídeo de 20 minutos, sigue el [guion en la aplicación de macOS](../DEMO_Y_VIDEO.md). Las diapositivas sirven de apoyo durante la explicación y como material de consulta para el evaluador.
 
-## Estructura
+## Qué mostrar durante la grabación
 
-1. Portada y definición del trabajo.
-2. Problema, objetivos y alcance actualizado.
-3. Metodología y uso de IA, con límites del TDD documentado.
-4. Arquitectura y decisiones tecnológicas.
-5. Modelo funcional y consistencia.
-6. Servicios externos opcionales: tiempo y cinco respuestas Groq.
-7. Secuencia de creación de una tarea.
-8. Secuencia de dieta y registro de comida.
-9. Secuencia de inicio y guardado de entrenamiento.
-10. Secuencia de finalización y consulta del histórico.
-11. Importación Excel y copias portables.
-12. Seguridad y privacidad.
-13. Estrategia: 236 pruebas y 87,07 % Python.
-14. Reglas unitarias y concurrencia de API.
-15. E2E, cinco perfiles y accesibilidad seleccionada.
-16. Calidad, refactorización y deuda.
-17. Observabilidad y medición local histórica.
-18. Validación por plataforma y pendientes.
-19. Resultados, limitaciones y reflexión del alumno.
-20. Reproducción y materiales de entrega.
-21. Referencias y documentación de apoyo.
+| Minuto | Página del PowerPoint | Qué explicar en pantalla |
+|---|---|---|
+| 00:00 | 1, opcional | Presenta el problema y pasa a la ventana de FitLife con Alex TFM. |
+| 03:00–10:10 | 5 y 8–10, si necesitas detallar el flujo | Diferencia entre el plan, el borrador y la actividad guardada. Enseña las series y el registro de gramos en la app. |
+| 14:00–15:40 | 6 | AEMET ofrece cinco días de previsión. IGN solo recibe ubicación aproximada con permiso. FitLife limita Groq a tres respuestas totales por cuenta e instalación. |
+| 17:00–19:00 | 4, 13 y 18 | Explica el núcleo compartido, enseña la [prueba del diario](../../../tests/test_guided.py) y distingue las pruebas de navegador de las nativas. |
+| 19:00–20:00 | 19, opcional | Vuelve a Hoy, resume lo registrado y explica con tus palabras una decisión y un aprendizaje. |
 
-## Peticiones y diagramas
+La página es el número del pie de cada diapositiva. La portada ocupa la página 1. La captura de la página 15 corresponde a Alex Pruebas en Chromium. El vídeo usa el perfil persistente Alex TFM en FitLife.app y la cuenta de evaluación del [README](../../../README.md#2-probar-con-datos-ficticios) se crea al iniciar el servidor temporal.
 
-Las diapositivas 7–10 separan SPA/WebView, FastAPI/servicios y base de datos/auditoría. Muestran rutas, datos, commits y respuestas:
+## Índice de las diapositivas
 
-- Alta de tarea: `POST /api/tasks`, 201 y posterior refresco del tablero. El alta no exige If-Match.
-- Dieta: `POST /api/diet`, 201 con totales previstos. Consumo: `POST /api/diary/meals`, 200 e Idempotency-Key. El plan no suma consumo automáticamente.
-- Entrenamiento: `POST /api/training-sessions/{uuid}`, después PUT con If-Match. El borrador conserva pendientes sin sumar actividad.
-- Finalización: POST a `.../{uuid}/finish`, misma transacción de cierre, entrenamiento y auditoría; repetir devuelve el resultado. La evolución consulta `/api/workouts?limit=200`.
+| Páginas | Contenido |
+|---|---|
+| 1–3 | Propósito, alcance y metodología de desarrollo asistido por IA |
+| 4–6 | Arquitectura, consistencia de los datos y servicios opcionales |
+| 7–10 | Secuencias de creación de tareas, registro de comidas e inicio, guardado y finalización de entrenamientos |
+| 11–12 | Validación de Excel, copias portables, aislamiento y recuperación |
+| 13–17 | Estrategia de pruebas, ejemplos, interfaz, deuda y observabilidad |
+| 18–21 | Evidencias por plataforma, límites, reflexión, ejecución desde fuentes y referencias |
 
-La diapositiva 6 añade la consulta manual `GET /api/weather` y `POST /api/assistant/questions`: ciudad/caché, consentimiento, reserva de cuota y llamada HTTPS sin una transacción abierta. Groq recibe la pregunta, sin adjuntar los datos del perfil. Sin clave, el asistente queda desactivado; la respuesta real está pendiente de credenciales.
+## Cómo explicar las peticiones
 
-Son diagramas explicativos del código, no capturas de tráfico completas. Las notas y [los contratos](../../INTEGRACIONES_EXTERNAS.md) detallan errores, reintentos y límites.
+- La creación de una tarea con `POST /api/tasks` devuelve 201. Para cambiar el estado se envía `PATCH` con `If-Match`. Un conflicto conserva los datos y devuelve 409.
+- `POST /api/diet` guarda el plan. Solo al confirmar `POST /api/diary/meals` se registra consumo. Una repetición con la misma clave y los mismos datos devuelve el resultado previo.
+- `POST /api/training-sessions/{uuid}` inicia un borrador y `PUT` con `If-Match` guarda el avance. El cierre en `.../{uuid}/finish` registra el entrenamiento y su auditoría en una sola transacción. La consulta `GET /api/workouts?limit=200` permite comparar ejercicios.
+- El tiempo se consulta automáticamente tras elegir municipio. Antes de enviar una pregunta a Groq, FitLife pide consentimiento y reserva cuota. Las pruebas automatizadas simulan al proveedor. [Contratos de integración](../../INTEGRACIONES_EXTERNAS.md).
 
-## Alcance de las cifras y ensayo
+El ejemplo de volumen de la página 14 suma 300 kg con dos series de prueba. En el recorrido del vídeo se emplean otras cargas y se obtienen 320 kg. Cada cálculo usa únicamente los pares completos de peso y repeticiones.
 
-Las 236 pruebas incluyen 48 unitarias, 61 de componentes, 107 de integración, cuatro de sistema y 16 E2E. Los 107 casos repetidos en PostgreSQL no se suman de nuevo. Los cinco escenarios son sintéticos; no representan una investigación con usuarios reales. La UI de escritorio se automatiza en Chromium conectado al backend del ejecutable macOS, no en los controles de su ventana pywebview.
+## Alcance de las cifras y de la revisión
 
-La medición de rendimiento mantiene su fecha de noviembre; no es una nueva prueba de carga. Las evidencias móviles son anteriores a esta aceptación de escritorio y se validarán después. No se acredita CI remota, certificación OWASP o compatibilidad universal.
+Las [406 pruebas locales](../evidencias/validacion-1.8.5.json) incluyen 49 unitarias, 92 de componentes, 130 de integración, cuatro de sistema y 131 de extremo a extremo. Las 130 repetidas en PostgreSQL ya están incluidas. La cobertura de líneas Python es del 87,97 %. La medición de latencia de la página 17 corresponde al ensayo local del 24/12/2026 con datos ficticios. [Método de reproducción](../CALIDAD.md).
 
-Abrir en PowerPoint o lector compatible, revisar en modo Presentación y avanzar manualmente. La revisión local renderiza las 21 diapositivas, valida estructura, geometría, notas, fuentes y ausencia de transiciones/animaciones y comprueba una exportación PDF mediante LibreOffice. No se afirma una apertura interactiva en PowerPoint. [Manifest actual y SHA-256](../evidencias/escritorio-20261206/manifest.json).
+El [informe de 1.8.5](../../VALIDACION_1.8.5.md) identifica la aplicación macOS, el APK de Android probado en emulador y el paquete de iOS para simulador. Faltan la aceptación física, el recorrido visual móvil completo, la firma para iPhone y la prueba interactiva de la ventana y el llavero en Windows y Linux.
+
+La revisión del archivo incluyó la apertura y el renderizado con Artifact Tool, la lectura de las notas y el guardado y reapertura de una copia de prueba con cambios en las diez tablas editables. Antes de exponer, comprueba la proyección en el equipo que usarás para grabar.
