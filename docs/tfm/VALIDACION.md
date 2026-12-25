@@ -22,18 +22,26 @@ Se verificaron los seis archivos del [manifiesto SHA-256 de 1.8.5](evidencias/re
 
 ### Presentación y evidencias
 
-La presentación que acompaña al código tiene SHA-256 `d0f0524655a26836521f7b5f1ac5f082f82e379646e049d2482927dd90f4b444`. Se renderizaron las 21 páginas y se comprobaron las notas y las diez tablas editables con Artifact Tool. La revisión no incluyó una proyección en Microsoft PowerPoint.
+La presentación que acompaña al código tiene SHA-256 `d0f0524655a26836521f7b5f1ac5f082f82e379646e049d2482927dd90f4b444`. Se renderizaron las 21 páginas y se comprobaron las notas y las diez tablas editables con Artifact Tool. Microsoft PowerPoint para Mac abrió una copia con el mismo hash y reconoció las 21 diapositivas.
 
 El [informe local](evidencias/validacion-1.8.5.json) identifica la base `a1be92a` y los cambios de trabajo. Los hashes de los ficheros de ejecución corresponden a resultados locales en `artifacts/quality/entrega-tfm-20261224/`, fuera de Git. Para repetir las pruebas, sigue los [comandos de calidad](CALIDAD.md#reproducción).
 
 Al preparar la entrega se sustituyeron las rutas personales de tres informes históricos por rutas relativas. El [manifiesto de 1.7.6](evidencias/release-1.7.6/manifest.json) conserva el hash anterior del registro CSS y el del archivo anonimizado. Los hashes de los binarios no cambiaron.
 
-## Comprobaciones remotas previas a la entrega
+## Comprobación desde GitHub y revisión de Actions del 25/12/2026
+
+Se clonó `0e31f36` desde el repositorio privado con `core.autocrlf=true`. Los 930 archivos versionados coincidieron byte por byte con los originales. Pasaron 11 pruebas de integridad y restauración de muestras. En macOS se comprobó el inicio de sesión del evaluador con Chromium, el registro en un servidor local persistente y el arranque de escritorio desde las fuentes.
+
+Se construyó una copia temporal de FitLife.app desde ese clon. Con datos aislados se verificaron el alta, la persistencia tras reiniciar, la recuperación sin conexión y el borrado de la cuenta mediante la API del ejecutable. El SHA-256 del ejecutable de prueba fue `706490295464fbe5b85b3b0546dce8414908f88212121987d196d555f58226a9`. El paquete de la defensa se conservó intacto.
 
 | Commit | Ejecución verificada en GitHub | Alcance |
 |---|---|---|
+| `0e31f36` | [Compatibilidad](https://github.com/formmpm01-collab/planificador_fit/actions/runs/51585321772) correcta | Python y SQLite en Ubuntu, Windows y macOS. El recorrido interactivo nativo de Windows y Linux sigue pendiente. |
+| `0e31f36` | [Validación de la rama](https://github.com/formmpm01-collab/planificador_fit/actions/runs/51585267634) y [de la solicitud de cambios](https://github.com/formmpm01-collab/planificador_fit/actions/runs/51585321795) fallidas en la subida final | En las dos ejecuciones pasaron 406 pruebas y se repitieron 130 en PostgreSQL. GitHub rechazó la subida de archivos por falta de cuota. |
 | `3b2f58c` | [Validación](https://github.com/formmpm01-collab/planificador_fit/actions/runs/50888817436) y [compatibilidad](https://github.com/formmpm01-collab/planificador_fit/actions/runs/50888817733) correctas | Validación en Ubuntu y pruebas de Python y SQLite también en Windows y macOS |
 | `eb7062b` | [Construcción nativa](https://github.com/formmpm01-collab/planificador_fit/actions/runs/50887654126) correcta | Paquetes compilados en los tres sistemas. Quedan pendientes los recorridos interactivos de Windows y Linux |
+
+Tras el fallo de cuota, el [flujo de validación](../../.github/workflows/test.yml) mantiene las mismas comprobaciones. Cuando pasan, el resumen de Actions incluye las pruebas, las integraciones repetidas, la cobertura de la fase SQLite y las mutaciones. Las capturas y los informes de diagnóstico se intentan subir solo si hay un fallo y se conservan siete días. La cobertura local incluye también la ejecución de navegador y sistema.
 
 El cambio de documentación `a1be92a` se publicó con `[skip ci]`. Para el commit que se entregue, revisa [las ejecuciones de Actions](https://github.com/formmpm01-collab/planificador_fit/actions) filtrando por su identificador. Los resultados de la tabla pertenecen a los commits indicados.
 

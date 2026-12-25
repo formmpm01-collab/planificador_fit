@@ -36,8 +36,23 @@ jobs:
       - run: uv run python scripts/mutation_training.py
       - run: uv run python scripts/browser_smoke.py
       - run: uv run python scripts/quality_report.py --junit artifacts/quality/sqlite.xml artifacts/quality/e2e-system.xml --postgres artifacts/quality/postgres.xml
+      - name: Resumen de la validación
+        run: |
+          uv run --frozen python - <<'PY' >> "$GITHUB_STEP_SUMMARY"
+          import json
+          from pathlib import Path
+
+          report = json.loads(Path("artifacts/quality/report.json").read_text())
+          mutations = report["mutations"]
+          print("### FitLife")
+          print(f"- Pruebas superadas, incluido el navegador — {report['passed']}/{report['total']}")
+          print(f"- Integraciones repetidas en PostgreSQL — {report['postgres_integration']['passed']}")
+          print(f"- Cobertura de líneas Python en la fase SQLite — {report['coverage']['percent_covered']:.2f} %")
+          print(f"- Mutaciones detectadas en el cálculo de volumen — {mutations['killed']}/{mutations['total']}")
+          PY
       - uses: actions/upload-artifact@v4
-        if: always()
+        if: failure()
         with:
           name: browser-screenshots
           path: artifacts/
+          retention-days: 7
