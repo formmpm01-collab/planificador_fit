@@ -42,6 +42,18 @@ def opened(folder, sentinel):
             process.wait(15)
 
 
+def test_first_visit_prompts_for_login_and_keeps_real_warnings(tmp_path):
+    with opened(tmp_path, tmp_path / 'other.db') as client:
+        assert client.get('/').is_success
+        assert client.post('/api/auth/refresh').status_code == 401
+        assert client.get('/api/tasks').status_code == 401
+        assert client.get('/health/ready').is_success
+    output = (tmp_path / 'salida.txt').read_text(encoding='utf-8')
+    assert 'Inicia sesión en el navegador o crea tu cuenta.' in output
+    assert '/api/auth/refresh' not in output
+    assert '/api/tasks' in output
+
+
 def test_local_registration_isolated_and_persistent(tmp_path):
     sentinel = tmp_path / 'original.db'
     sentinel.write_bytes(b'NO CAMBIAR')

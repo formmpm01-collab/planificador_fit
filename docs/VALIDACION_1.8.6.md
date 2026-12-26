@@ -6,6 +6,8 @@
 
 Se abrió una copia limpia con `uv run --frozen --no-dev python iniciar.py`. El proceso prepara las migraciones, elige un puerto de 127.0.0.1 e indica la dirección de la aplicación. La primera entrada de Alex requiere la contraseña facilitada por el autor. Se comprobó el rechazo de una contraseña errónea y la creación de otra cuenta aislada. Tras reiniciar se conservaron los cambios, incluida la retirada de una tarea.
 
+En Chromium y WebKit se comprobó la primera visita sin sesión y la recarga después de entrar. La petición de renovación devuelve 401 cuando falta la sesión y 200 al renovarla. El lanzador web muestra una indicación de acceso en la primera visita. Los demás avisos, las comprobaciones de autenticación y los registros del servidor se mantienen. El lanzador `iniciar.py` es exclusivo del arranque desde el repositorio y queda fuera de los paquetes autónomos.
+
 El archivo `scripts/alex-tfm.fitlife` contiene una copia cifrada de datos ficticios. El primer acceso correcto ajusta las fechas al día local de Madrid, valida los datos y crea la cuenta con el historial en la misma transacción. Incluye 33 entrenamientos, 276 comidas y 20 mediciones. La aplicación conserva los cambios posteriores. Cada copia del proyecto tiene una base local independiente. Las conexiones externas y las respuestas del asistente quedan fuera de la copia.
 
 ## Recorridos comprobados

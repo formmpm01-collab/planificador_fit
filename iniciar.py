@@ -18,6 +18,23 @@ from app.desktop import reserve_loopback_port
 ROOT = Path(__file__).resolve().parent
 
 
+class LocalConsole(logging.Formatter):
+    """Explica la primera visita sin cambiar la autenticación ni los registros del servidor."""
+
+    def format(self, record):
+        message = super().format(record)
+        if record.name == 'fitlife' and record.levelno == logging.WARNING:
+            try:
+                event = json.loads(message)
+            except json.JSONDecodeError:
+                return message
+            if (isinstance(event, dict) and event.get('event') == 'http_request'
+                    and event.get('method') == 'POST' and event.get('route') == '/api/auth/refresh'
+                    and event.get('status') == 401 and event.get('slow') is False):
+                return 'Inicia sesión en el navegador o crea tu cuenta.'
+        return message
+
+
 def configure(folder: Path, url: str):
     """Mantiene el servidor local separado de .env y de las instalaciones autónomas."""
     folder.mkdir(mode=0o700, parents=True, exist_ok=True)
@@ -48,7 +65,13 @@ def run(folder: Path, launch_browser=True, profile_path=ROOT / 'scripts/alex-tfm
         from scripts.perfil_local import LocalProfile
 
         app.state.local_profile = LocalProfile(profile_path, folder)
-        logging.getLogger('fitlife').setLevel(logging.WARNING)
+        logger = logging.getLogger('fitlife')
+        previous_level, previous_propagation = logger.level, logger.propagate
+        logger.setLevel(logging.WARNING)
+        console = logging.StreamHandler()
+        console.setFormatter(LocalConsole())
+        logger.addHandler(console)
+        logger.propagate = False
 
         config = uvicorn.Config(app, host='127.0.0.1', port=port, access_log=False, log_level='warning')
         server = uvicorn.Server(config)
@@ -59,15 +82,23 @@ def run(folder: Path, launch_browser=True, profile_path=ROOT / 'scripts/alex-tfm
                     return
                 time.sleep(.05)
             print(f'FitLife: {url}', flush=True)
+            print('Si no se abre el navegador, copia la dirección anterior en una pestaña.', flush=True)
             print('Deja esta ventana abierta. Pulsa Ctrl+C para cerrar FitLife.', flush=True)
             if launch_browser:
-                webbrowser.open_new_tab(url)
+                try:
+                    webbrowser.open_new_tab(url)
+                except (webbrowser.Error, OSError):
+                    print(f'Abre FitLife manualmente en {url}', flush=True)
 
         threading.Thread(target=announce, daemon=True).start()
         try:
             server.run(sockets=[listener])
         except KeyboardInterrupt:
             pass
+        finally:
+            logger.removeHandler(console)
+            logger.setLevel(previous_level)
+            logger.propagate = previous_propagation
 
 
 if __name__ == '__main__':

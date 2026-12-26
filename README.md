@@ -36,8 +36,10 @@ uv run --frozen --no-dev python iniciar.py
 ```
 
 El primer arranque requiere Internet para descargar Python 3.14 y las dependencias que falten.
-FitLife prepara la base local y abre el navegador. Si la pestaña no aparece, copia la dirección
-completa que muestra la terminal junto a **FitLife**, incluido el número de puerto.
+Cuando aparezca **FitLife** seguido de una dirección, la aplicación ya está en marcha.
+**Deja la terminal abierta y entra desde el navegador.** Si la pestaña no se abre sola, copia
+la dirección completa que empieza por `http://127.0.0.1:` en la barra del navegador.
+El número del final puede cambiar cada vez que arrancas.
 
 **4. Elige cómo entrar.**
 
@@ -144,12 +146,24 @@ puedes descargar la plantilla de series desde el cuadro de importación.
 Los libros se validan completos. FitLife rechaza macros VBA y fórmulas en las entradas.
 Conserva las series pendientes y calcula el volumen con los pesos y repeticiones realizados.
 
-### Asistente opcional
+### Por qué usamos Groq para el asistente opcional
 
-En **Hoy → Abrir asistente → Conectar o gestionar Groq**, introduce una clave de un proyecto
-Groq Free y tu contraseña actual de FitLife. Confirma el plan gratuito solo si corresponde.
-Cada cuenta dispone de tres respuestas en total por instalación. No incluyas información personal
-o sanitaria en las preguntas. [Integraciones y privacidad](docs/INTEGRACIONES_EXTERNAS.md).
+El asistente ayuda a resolver dudas generales como «¿Cómo puedo organizar mejor mi semana?».
+Elegimos **Groq** porque su API permite consultar el modelo `openai/gpt-oss-20b` desde Python
+sin descargar el modelo en cada ordenador o móvil. Así, la misma integración sirve para las
+tres plataformas y la clave se gestiona en el servidor de FitLife. El resto de la aplicación
+funciona sin configurar el asistente, incluso si el proveedor deja de estar disponible.
+
+Antes de enviar cada pregunta, FitLife pide tu consentimiento. Envía a Groq el texto que escribes
+y una instrucción general en español. Tu perfil, agenda, comidas y entrenamientos quedan fuera de
+la petición. El asistente tampoco puede modificar tus registros. Evita incluir datos personales
+o de salud en el mensaje.
+
+Para activarlo, crea una clave en [Groq Console](https://console.groq.com/keys) y abre
+**Hoy → Abrir asistente → Conectar o gestionar Groq**. Introduce la clave y tu contraseña actual
+de FitLife. Confirma el plan gratuito solo si corresponde y pulsa **Guardar clave**.
+FitLife limita el uso a **tres respuestas en total por cuenta e instalación**. Los límites de
+Groq son independientes. [Configuración y privacidad](docs/INTEGRACIONES_EXTERNAS.md).
 
 ## Seguridad y almacenamiento
 
