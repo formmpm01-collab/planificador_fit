@@ -22,7 +22,6 @@ asistente de IA son opcionales. FitLife está pensado para uso individual.
 | Evaluar FitLife desde una copia nueva | [Instalar las dependencias](#1-obtener-e-instalar-el-proyecto) y [abrir la aplicación con datos ficticios](#2-probar-con-datos-ficticios). El lanzador crea una cuenta temporal. |
 | Usar la ventana nativa y conservar los cambios | [Abrir la aplicación de escritorio](#4-aplicación-autónoma-de-escritorio) y crear una cuenta. |
 | Explorar dos meses de actividad | [Ejecutar el escenario completo](#escenario-de-pruebas-con-dos-meses-de-actividad) con Chromium. |
-| Preparar la defensa | [Guion de 20 minutos en macOS](docs/tfm/DEMO_Y_VIDEO.md), [presentación](docs/tfm/presentacion/FitLife_TFM_Defensa_2026.pptx) y [estado de la entrega](#documentación-del-proyecto-y-tfm). |
 
 ## Stack tecnológico
 
