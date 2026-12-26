@@ -25,6 +25,12 @@ Si 8000 está ocupado, utiliza `--port 8001` y ajusta `PUBLIC_URL` en tu `.env` 
 
 ## Aplicación autónoma de escritorio
 
+El flujo [FitLife desktop native builds](https://github.com/formmpm01-collab/planificador_fit/actions/workflows/desktop-native-build.yml)
+compila para Windows, macOS y Ubuntu cuando cambian las fuentes del paquete. En la rama y en la PR
+comprueba el ejecutable, compara los recursos con el código fuente y deja el SHA-256 en el resumen de cada trabajo.
+Al integrar esos cambios en `main` publica los tres paquetes durante siete días. También puedes obtenerlos
+con **Run workflow** en GitHub Actions. Así se evita guardar varias copias del mismo paquete por cada cambio.
+
 La ventana de escritorio usa un perfil persistente. Las cuentas de la web local y los datos de esta ventana se guardan por separado.
 Ejecuta estos dos comandos desde la raíz en el ordenador de destino.
 
