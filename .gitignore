@@ -12,6 +12,7 @@ __pycache__/
 *.sqlite3-*
 /backups/
 *.fitlife
+!/scripts/alex-tfm.fitlife
 !/outputs/pruebas-fitlife-20261125/*/04_ESCENARIO_COMPLETO.fitlife
 .pytest_cache/
 .ruff_cache/

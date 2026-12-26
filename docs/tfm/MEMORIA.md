@@ -1,10 +1,10 @@
 # FitLife
 
-> Revisión de [FitLife 1.8.5](../VALIDACION_1.8.5.md) del 24/12/2026. [Catálogo funcional](../FUNCIONALIDADES.md), [servicios opcionales](../INTEGRACIONES_EXTERNAS.md) y [resultados y límites](VALIDACION.md).
+> [Actualización 1.8.6](../VALIDACION_1.8.6.md). Los resultados numéricos de las revisiones anteriores conservan la fecha y versión que les corresponden.
 
 ## Desarrollo asistido por IA de una aplicación personal multiplataforma con almacenamiento local y validación automatizada
 
-Memoria técnica de FitLife 1.8.5. Los datos de matrícula y la convocatoria se completan en el formulario del campus.
+Memoria técnica de FitLife. Los datos de matrícula y convocatoria se completan en el campus.
 
 ## Resumen
 
@@ -74,7 +74,7 @@ La observabilidad conserva metadatos HTTP saneados con correlación y rotación 
 
 También se detectó una credencial incrustada en la URL local de Git. Se retiró sin mostrarla, y queda por confirmar su revocación en GitHub. Este hallazgo ilustra que revisar seguridad incluye herramientas y configuración del desarrollo, además de endpoints. Los detalles y límites constan en [SECURITY.md](../../SECURITY.md) y el informe QA.
 
-La cuenta pública de evaluación se crea únicamente mediante un lanzador con base temporal independiente. Sus datos son ficticios y desaparecen al cerrar normalmente la demo. No se incorpora esa cuenta a APK, IPA o bases personales.
+El arranque local permite al revisor entrar con Alex TFM mediante un acceso facilitado por separado o registrar otra cuenta. Los datos ficticios se cargan durante el primer acceso autorizado. Los demás perfiles nacen vacíos y conservan sus propios registros.
 
 ## 8. Estrategia de validación y resultados
 
@@ -101,11 +101,11 @@ El [informe de 1.8.5](../VALIDACION_1.8.5.md) y el [manifiesto de paquetes](evid
 
 ## 9. Entrega reproducible y demostración
 
-La instalación desde fuentes requiere Python 3.14 y las dependencias bloqueadas. El README documenta instalación local, esquema y ejecución. `scripts/run_tfm_demo.py` reserva loopback, crea configuración y base en una carpeta temporal, migra el esquema y carga una cuenta ficticia con planes e histórico. Se usa para repetir la defensa sin acceder a datos personales.
+Desde la raíz del proyecto, `uv run --frozen --no-dev python iniciar.py` prepara Python 3.14, las dependencias y las migraciones, y abre la interfaz en el navegador. El [README](../../README.md#abrir-fitlife) explica el acceso y la persistencia.
 
-El vídeo recorre la aplicación de escritorio en macOS con el perfil ficticio Alex TFM. Debe incluir la explicación del alumno y la captura de pantalla conforme al PDF de la convocatoria. [DEMO_Y_VIDEO.md](DEMO_Y_VIDEO.md) propone un recorrido que enlaza necesidad, uso, arquitectura, IA, pruebas y límites. No es obligatorio mostrar el rostro y la duración propuesta no es un requisito de la convocatoria.
+El vídeo de entrega requiere explicación propia y captura de pantalla según la convocatoria. El material de exposición se entrega por separado.
 
-La presentación se adjunta al código. El repositorio debe ser accesible al evaluador, público o privado justificado según las instrucciones. La URL del vídeo y los datos del formulario se completan al publicar la entrega. El uso local no se anuncia como un despliegue cloud existente.
+El repositorio debe ser accesible al evaluador. Si se mantiene privado hay que justificarlo y conceder al revisor el acceso correspondiente.
 
 ## 10. Limitaciones y evolución
 
@@ -141,16 +141,13 @@ La [prueba del 06/12 con el ejecutable macOS de 1.2.0](../PRUEBAS_ESCRITORIO_202
 
 El tiempo se ofrece ahora mediante XML público AEMET, con tarjeta permanente al inicio de Hoy y municipio opcional en el alta (búsqueda manual o ubicación aproximada vía IGN, con permiso). Solo se persiste el código municipal. La previsión se consulta automáticamente tras elegirlo; no se envían datos de salud. La arquitectura sigue siendo Python/SPA compartidos y adaptadores nativos. Se han añadido pruebas de análisis XML seguro, aislamiento/versionado de ubicación, permiso y alternativa manual, caché y cambio de día. [Resultados, hashes y límites por plataforma](../VALIDACION_1.3.0.md). Las evidencias académicas anteriores mantienen sus fechas y no acreditan esta ampliación.
 
-
 ### Corrección visual 1.3.1 (07/12/2026)
 
 La tarjeta AEMET se reduce a un resumen cerrado de hasta 190 px, con cinco días desplegables. Se corrige el versionado de CSS/entrada y se acotan los SVG aun sin estilos. 254 pruebas pasan y se reconstruyen los tres paquetes. [Alcance, límites y hashes](../VALIDACION_1.3.1.md).
 
-
 ### Simplificación de uso 1.4.0 (08/12/2026)
 
 Hoy prioriza acciones/pedientes y conserva el progreso semanal desplegable; Plan reúne entrenamiento/nutrición y Organización incorpora Agenda. Comidas de Hoy, históricos por fecha de actividad, repetición editable, Lista/Tablero y herramientas avanzadas plegadas conservan los contratos. 261 pruebas y 116 integraciones PostgreSQL; [resultados, límites y binarios](../VALIDACION_1.4.0.md).
-
 
 ### Aviso de compra 1.4.1 (08/12/2026)
 

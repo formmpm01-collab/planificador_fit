@@ -3,7 +3,7 @@
 ## Cambios realizados
 
 - Retirado `android/`: prototipo que solo cargaba una URL del ordenador, junto con `scripts/run_private_mobile.py`, sus salidas de compilación locales y las entradas de ignore específicas. El proyecto vigente sigue siendo `android-offline/`.
-- Retirada la presentación anterior `FitLife_TFM.pptx`. Se conserva `docs/tfm/presentacion/FitLife_TFM_Defensa_2026.pptx`, referenciada por la documentación de entrega.
+- El material personal de exposición se conserva fuera del árbol de entrega desde 1.8.6.
 - Retirados el ZIP duplicado de los cinco perfiles y su checksum de `outputs/`. Se conserva íntegra la carpeta original de muestras, incluyendo sus copias cifradas y manifiesto, usada por las pruebas.
 - Añadido `scripts/package_samples.py` para generar el ZIP y SHA-256 en `artifacts/`, ignorada por Git. Verifica los hashes antes de escribir, incluye únicamente lo declarado en el manifiesto y produce resultados reproducibles con la misma versión de Python/zlib. Un archivo alterado no reemplaza un ZIP anterior.
 - Retiradas de `pyproject.toml` las herramientas sin uso `jsbeautifier` y `cssbeautifier`. El lockfile elimina también su dependencia exclusiva `editorconfig`. No cambia ninguna versión de las dependencias restantes ni las de ejecución de los paquetes móviles.

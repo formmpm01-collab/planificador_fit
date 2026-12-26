@@ -82,6 +82,14 @@ def reserve_loopback_port() -> socket.socket:
     return listener
 
 
+def open_window(webview, port: int, directory: Path):
+    # The system save panel handles files explicitly downloaded from FitLife's local window.
+    webview.settings["ALLOW_DOWNLOADS"] = True
+    window = webview.create_window("FitLife", f"http://127.0.0.1:{port}/", width=1280, height=800, min_size=(800, 600))
+    webview.start(private_mode=False, storage_path=str(directory / "webview"))
+    return window
+
+
 def start(import_db: Path | None = None, data_dir: Path | None = None):
     from alembic import command
     from alembic.config import Config
@@ -136,9 +144,7 @@ def start(import_db: Path | None = None, data_dir: Path | None = None):
             import webview
         except ImportError:
             raise RuntimeError("Instala pywebview para abrir la ventana de escritorio") from None
-        window = webview.create_window("FitLife", f"http://127.0.0.1:{port}/", width=1280, height=800, min_size=(800, 600))
-        webview.start(private_mode=False, storage_path=str(data.directory / "webview"))
-        return window
+        return open_window(webview, port, data.directory)
     finally:
         server.should_exit = True
         worker.join(timeout=10)

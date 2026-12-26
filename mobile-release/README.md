@@ -1,7 +1,9 @@
 # Preparación de entrega Android e iOS
 
-**Fuentes vigentes: 1.8.5; Android código 34.** Consultar la
-[validación de esta versión](../docs/VALIDACION_1.8.5.md) y las guías
+El arranque desde el [README](../README.md#abrir-fitlife) usa un perfil web local independiente. Los paquetes móviles no contienen el perfil de Alex, su contraseña ni conexiones de Groq. En Rutinas se inicia o continúa la sesión. Historial muestra la actividad y los registros. En Nutrición, elegir un alimento completa la primera fila vacía.
+
+**Fuentes vigentes: 1.8.6; Android código 35.** Consultar la
+[validación de esta versión](../docs/VALIDACION_1.8.6.md) y las guías
 [Android](../android-offline/README.md) e [iOS](../ios-offline/README.md).
 
 Android dispone de una compilación autónoma privada firmada. iOS dispone de

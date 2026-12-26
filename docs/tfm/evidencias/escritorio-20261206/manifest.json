@@ -52,17 +52,6 @@
     "executable_sha256": "23aaa68dcd922c6b2ad2709a8db20531debb01a58d189486fc40230bdeca67e0",
     "data_isolated": true
   },
-  "presentation": {
-    "path": "docs/tfm/presentacion/FitLife_TFM_Defensa_2026.pptx",
-    "slides": 21,
-    "sha256": "880330ff9eb3dde62ec66345a41207f9b1829f299df6812e5cd18f18d32c9c49",
-    "transitions": 0,
-    "animations": 0,
-    "finalizer_passed": true,
-    "rendered_final_slides": 21,
-    "powerpoint_interactive_opened": false,
-    "libreoffice_pdf_export_verified": true
-  },
   "sample_zip": {
     "path": "outputs/FitLife-Pruebas-5-Usuarios-20261125.zip",
     "sha256": "7a300d88707122ed173ee6f577760a1969ff2a91e869523feffc534da366c576",

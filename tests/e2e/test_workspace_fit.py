@@ -31,7 +31,7 @@ def test_workspaces_fill_frame_and_keep_long_content_reachable(browser_page, liv
             grid = page.locator('.record-grid')
             assert grid.evaluate('(node)=>node.scrollHeight>node.clientHeight')
             expect(grid.locator('.record-card').first).to_be_in_viewport(ratio=1)
-            expect(page.get_by_role('link', name='Elegir mi rutina', exact=True)).to_be_in_viewport()
+            expect(page.get_by_role('link', name='Ver mi evolución', exact=True)).to_be_in_viewport()
             grid.locator('.record-card').last.scroll_into_view_if_needed()
             expect(grid.locator('.record-card').last).to_be_in_viewport()
         elif route == 'tasks':

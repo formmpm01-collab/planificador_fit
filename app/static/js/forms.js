@@ -55,6 +55,14 @@ export function toISO(value) {
 const num = (root, name) => Number(root.querySelector(`[name="${name}"]`).value);
 const val = (root, name) => root.querySelector(`[name="${name}"]`)?.value || '';
 
+function isBlankIngredient(row) {
+  const defaults = {name: '', grams: '100', calories: '0', protein: '0', carbs: '0', fat: '0'};
+  return [...row.querySelectorAll('input')].every(input => {
+    if (input.type === 'checkbox') return !input.checked && !input.defaultChecked;
+    return !input.validity.badInput && input.value === input.defaultValue && input.value === defaults[input.name];
+  });
+}
+
 function ingredientRow(item = {}) {
   const box = document.createElement('div');
   box.className = 'repeat-row ingredient-row';
@@ -248,7 +256,15 @@ export async function resourceForm(root, kind, record = {}) {
       });
       chooser.querySelector('select').onchange = e => {
         const f = foods.items.find(f => f.id === e.target.value);
-        if (f) root.querySelector('.ingredient-list').append(ingredientRow(f));
+        if (!f) return;
+        const list = root.querySelector('.ingredient-list');
+        const blank = [...list.children].find(isBlankIngredient);
+        const added = ingredientRow(f);
+        if (blank) blank.replaceWith(added);
+        else list.append(added);
+        const grams = added.querySelector('[name="grams"]');
+        grams.focus();
+        grams.select();
         e.target.value = '';
       };
       root.querySelector('#ingredients').prepend(chooser);

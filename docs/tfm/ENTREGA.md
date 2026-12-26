@@ -1,13 +1,13 @@
 # Cierre y ficha de entrega
 
-Ficha de entrega para [FitLife 1.8.5](../VALIDACION_1.8.5.md). El [README principal](../../README.md#documentación-del-proyecto-y-tfm) reúne el acceso local y los materiales de evaluación. Quedan pendientes el vídeo, el acceso del revisor y el envío del formulario.
+Ficha de entrega para [FitLife 1.8.6](../VALIDACION_1.8.6.md). [Abrir la aplicación](../../README.md#abrir-fitlife).
 
 ## Comprobaciones antes de enviar
 
-- [x] Cotejar los seis apartados del README con la convocatoria y comprobar el acceso de prueba.
-- [x] Actualizar las 21 diapositivas y la memoria para FitLife 1.8.5.
+- [ ] Facilitar al revisor la contraseña de Alex por un canal privado. El correo y el arranque figuran en el README.
+- [ ] Entregar las diapositivas por separado y comprobar que el revisor pueda abrirlas.
 - [x] Repetir las pruebas locales y comprobar los paquetes contra su manifiesto. [Resultados](VALIDACION.md).
-- [x] Enlazar [GitHub Actions](../../README.md#github-actions) desde el README, la memoria y el guion. Guardar el [registro de las ejecuciones](evidencias/actions-aefeb6d.json) de la revisión técnica.
+- [x] Enlazar [GitHub Actions](../../README.md#github-actions) desde el README.
 - [ ] Revisar la memoria y preparar la reflexión personal con ejemplos propios.
 - [ ] Confirmar en el temario del campus la fecha de esta convocatoria.
 - [ ] Cerrar la revisión de GitHub, anotar el commit de entrega y guardar los enlaces de sus ejecuciones de Actions.
@@ -24,11 +24,11 @@ Ficha de entrega para [FitLife 1.8.5](../VALIDACION_1.8.5.md). El [README princi
 | Nombre completo | Completar personalmente en el campus |
 | Email de matrícula | Completar solo en el formulario del campus |
 | Repositorio | [FitLife en GitHub](https://github.com/formmpm01-collab/planificador_fit). Privado, pendiente de acceso del evaluador |
-| Despliegue/publicación, si existe | Acceso local reproducible con `scripts/run_tfm_demo.py`. [Guía de despliegue](../DESPLIEGUE_RENDER_SUPABASE.md). Indicar la URL HTTPS cuando esté publicada y verificada. |
-| Slides | [PowerPoint adjunto](presentacion/FitLife_TFM_Defensa_2026.pptx). Copia el enlace al archivo de GitHub en el commit de entrega. Comprueba los permisos del revisor. |
+| Acceso al producto | [Arranque local de FitLife](../../README.md#abrir-fitlife). El despliegue público sigue siendo opcional. |
+| Diapositivas | Se facilitan por separado. |
 | Vídeo | Añadir la URL pública cuando el vídeo esté publicado |
-| Usuario de prueba | `demo.tfm@example.com`, únicamente en el modo demo TFM |
-| Contraseña de prueba | `FitLife-TFM-2026!`, únicamente para los datos ficticios temporales |
+| Perfil ficticio | `alex.tfm@example.com` en la versión web local. |
+| Contraseña | Comunicación privada al evaluador. |
 | Código revisado | [Alcance de FitLife 1.8.5](../VALIDACION_1.8.5.md) y [manifiesto de paquetes](evidencias/release-1.8.5/manifest.json) |
 | Commit de entrega | Añadir el commit que incluya esta revisión documental después de publicarlo |
 
@@ -52,8 +52,8 @@ Revisa que la justificación refleje tu situación. La convocatoria prioriza el 
 
 ## Qué compartir
 
-La [grabación de 20 minutos](DEMO_Y_VIDEO.md) usa un perfil ficticio persistente en la aplicación de macOS. El evaluador puede ejecutar FitLife con la cuenta temporal de la tabla desde [una instalación nueva](../../README.md#1-obtener-e-instalar-el-proyecto). La cuenta de grabación y los datos del Mac permanecen fuera del repositorio.
+El revisor puede usar la aplicación con el perfil ficticio o crear una cuenta. La carpeta de grabación, las credenciales y los archivos personales se conservan fuera del repositorio.
 
-Antes de entregar, revisa los archivos del commit y prueba el enlace del vídeo sin sesión. Comparte con el evaluador la URL del repositorio y el enlace permanente al PowerPoint de la misma revisión. Para la fecha de entrega consulta el temario de tu edición. El PDF admite el envío posterior al plazo con posibles variaciones en los tiempos de corrección.
+Antes de entregar, revisa el contenido de la versión y comprueba el acceso del revisor y del vídeo.
 
 Mantén fuera de Git las bases personales, las carpetas `.private/` y `.cache/`, los secretos y el PDF del curso. Los paquetes se generan en `dist/`. Si necesitas facilitar un binario, identifica su versión y su SHA-256 en el [manifiesto](evidencias/release-1.8.5/manifest.json) y distingue el simulador de una instalación física.

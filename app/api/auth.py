@@ -97,7 +97,10 @@ def cookies(response, refresh, csrf):
 
 
 @router.post("/auth/register", status_code=201)
-def register(body: Register, db: DB, response: Response):
+def register(body: Register, db: DB, response: Response, request: Request):
+    profile = getattr(request.app.state, 'local_profile', None)
+    if profile and body.email.lower() == profile.email:
+        raise DomainError("No se puede registrar ese correo", 409, "email_exists")
     user = User(
         email=body.email.lower(),
         name=body.name,
@@ -126,7 +129,10 @@ def sign_in(email, password, db, response):
 
 
 @router.post("/auth/login")
-def login(body: Login, db: DB, response: Response):
+def login(body: Login, db: DB, response: Response, request: Request):
+    profile = getattr(request.app.state, 'local_profile', None)
+    if profile and body.email.lower() == profile.email:
+        profile.activate(db, body.password)
     return sign_in(body.email, body.password, db, response)
 
 

@@ -26,7 +26,7 @@ Plan abre en **Entrenamiento → Evolución**. Desde la misma barra se puede cam
 | Plan semanal de alimentación | Crear/importar dieta y registrar una de sus comidas con cantidades editadas | El consumo conserva una instantánea independiente del plan |
 | Más opciones | Alimentos propios, objetivos diarios, preferencias/intolerancias, limitaciones, favoritos y copia semanal | Las restricciones son declaradas; no se prescribe una dieta o tratamiento |
 
-Los libros de rutina/dieta se descargan desde sus importadores, se rellenan y se previsualizan antes de confirmar. El histórico por series admite `.xlsx` y `.xlsm` sin VBA, conserva pendientes e ignora fórmulas de resumen sin ejecutarlas. Se rechazan fórmulas en las entradas, macros, archivos grandes y filas inválidas. Hasta 500 filas y 2 MB. La rutina y sesiones del libro por series se guardan atómicamente y con idempotencia. [Formatos e instrucciones](../README.md#excel-y-escenarios-de-prueba).
+Los libros de rutina/dieta se descargan desde **Plan → Rutinas** o **Plan → Nutrición → Plan semanal**, en **Importar o descargar Excel**, se rellenan y se previsualizan antes de confirmar. El histórico por series admite `.xlsx` y `.xlsm` sin VBA, conserva pendientes e ignora fórmulas de resumen sin ejecutarlas. Se rechazan fórmulas en las entradas, macros, archivos grandes y filas inválidas. Hasta 500 filas y 2 MB. La rutina y sesiones del libro por series se guardan atómicamente y con idempotencia. [Formatos e instrucciones](../README.md#plantillas-de-excel).
 
 ## Organización
 

@@ -1,0 +1,93 @@
+{
+  "version": "1.8.6",
+  "android_code": 35,
+  "checked": "2026-12-26",
+  "sha256": {
+    "dist/android-release/FitLife.apk": "e1308603dc1185bef70f3e61abae88b3dd8038987f55bd1285883836c7313439",
+    "dist/android-release/FitLife.aab": "f3187c8262e0f32fbdf885721cf79e1c064fec152e5f7d25962a3dedc71e192c",
+    "dist/ios-simulator/FitLife-iOS-1.8.6-simulador.zip": "9ad676831728549c45877a85ae1f9d40b68d2b53dc34dab5b2c927722ce427ae",
+    "dist/ios-source/FitLife-iOS-source.zip": "87e961c3661ff8464173c8bf601684dbf271a0c10f07540e4cf34766887c17e6",
+    "dist/FitLife.app/Contents/MacOS/FitLife": "238d97ac31facab16b95c5b54c15bd80b5f918bbc305dd95b23481bc3abdd897",
+    "ios-offline/build/fitlife_mobile/ios/xcode/build/Debug-iphonesimulator/FitLife.app/FitLife": "3c56c1b2c78a0506a4fc946b4b7f4b45ff477f545530c99695b9d370b4abb19a"
+  },
+  "macos": {
+    "resources_match": true,
+    "signed_ad_hoc": true,
+    "previous_keychain_access": false,
+    "original_profile_modified_by_update": false
+  },
+  "mobile": {
+    "android": {
+      "upgrade_before_final_styles": {
+        "from": "1.8.5",
+        "to": "1.8.6",
+        "platform": "android",
+        "native_backend": true,
+        "installation_preserved": true,
+        "source_modules_match": true,
+        "workbook_checks": [
+          "routine",
+          "diet",
+          "workouts"
+        ],
+        "training_draft": true,
+        "nutrition_totals": true,
+        "physical_phone": false,
+        "binary_sha256": "49dc1508e3756a4fc174ecbc509d743931ec8861048550bc373409cfa3e83dba"
+      },
+      "final_package": {
+        "from": "1.8.6",
+        "to": "1.8.6",
+        "platform": "android",
+        "native_backend": true,
+        "installation_preserved": true,
+        "source_modules_match": true,
+        "workbook_checks": [
+          "routine",
+          "diet",
+          "workouts"
+        ],
+        "training_draft": true,
+        "nutrition_totals": true,
+        "physical_phone": false,
+        "binary_sha256": "e1308603dc1185bef70f3e61abae88b3dd8038987f55bd1285883836c7313439"
+      }
+    },
+    "ios": {
+      "upgrade_before_final_styles": {
+        "from": "1.8.5",
+        "to": "1.8.6",
+        "platform": "ios",
+        "native_backend": true,
+        "installation_preserved": true,
+        "source_modules_match": true,
+        "workbook_checks": [
+          "routine",
+          "diet",
+          "workouts"
+        ],
+        "training_draft": true,
+        "nutrition_totals": true,
+        "physical_phone": false,
+        "binary_sha256": "297209cc8e312a9d39c8eabdcde2e3db84b5bd72c181d563330062929453dc27"
+      },
+      "final_package": {
+        "from": "1.8.6",
+        "to": "1.8.6",
+        "platform": "ios",
+        "native_backend": true,
+        "installation_preserved": true,
+        "source_modules_match": true,
+        "workbook_checks": [
+          "routine",
+          "diet",
+          "workouts"
+        ],
+        "training_draft": true,
+        "nutrition_totals": true,
+        "physical_phone": false,
+        "binary_sha256": "3c56c1b2c78a0506a4fc946b4b7f4b45ff477f545530c99695b9d370b4abb19a"
+      }
+    }
+  }
+}

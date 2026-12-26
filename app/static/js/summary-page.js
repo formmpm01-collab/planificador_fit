@@ -1,9 +1,8 @@
 import {api, session} from './api.js';
-import {dateToday} from './forms.js';
 import {$, heading, panel, eventRows, empty} from './ui.js';
 import {summaryStatus} from './summary-status.js';
 import {summaryNutrition} from './summary-nutrition.js';
-import {trainingPicker, bindTrainingPicker} from './summary-training.js';
+import {trainingPicker, bindTrainingPicker, orderedRoutines} from './summary-training.js';
 import {summaryTasks, bindSummaryTasks} from './summary-tasks.js';
 import {shoppingNotice, bindShoppingNotice} from './shopping-notice.js';
 import {dailyHabits} from './simple-ui.js';
@@ -28,11 +27,8 @@ export function createSummaryPage({
     if (pageGeneration !== state.generation) return '';
     state.records = [...new Map([...data.tasks, ...(data.upcoming?.days.flatMap(day => day.tasks) || [])]
       .map(task => [task.id, task])).values()];
-    const today = dateToday(),
-      rank = plan => plan.active && plan.week_start <= today ? 0 : plan.active ? 2 : 1;
     summaryTrainingState = {
-      routines: [...plans.items].sort((a, b) => rank(a) - rank(b) || b.week_start.localeCompare(a
-        .week_start)),
+      routines: orderedRoutines(plans.items),
       drafts: drafts.items,
       error: plans.error,
       progress

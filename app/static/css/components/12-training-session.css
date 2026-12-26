@@ -9,6 +9,52 @@
 .guided-intro details {
     margin-top: 1rem;
 }
+#routine-launch {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+}
+#routine-launch .routine-controls {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: end;
+    gap: 16px;
+}
+#routine-launch .summary-training-fields {
+    display: grid;
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+    gap: 12px;
+}
+#routine-launch .summary-training-fields > div {
+    min-width: 0;
+}
+#routine-launch .form-select,
+#routine-launch .btn {
+    min-height: 44px;
+    max-width: 100%;
+}
+#routine-launch .error-text:empty {
+    display: none;
+}
+#routine-launch .mini-row {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+}
+#routine-launch .mini-row > div {
+    display: grid;
+    gap: 3px;
+    overflow-wrap: anywhere;
+}
+@media (max-width: 860px) {
+    #routine-launch .routine-controls,
+    #routine-launch .summary-training-fields {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 10px;
+    }
+}
 .session-toolbar {
     display: grid;
     grid-template-columns: 1fr 2fr;

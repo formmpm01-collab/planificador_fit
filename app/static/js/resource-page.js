@@ -5,6 +5,7 @@ import {dateToday} from './forms.js';
 import {$, heading, panel, empty, metric, number} from './ui.js';
 import {titles, toolSummary} from './navigation.js';
 import {recordCard, createLabel} from './resource-cards.js';
+import {bindTrainingPicker, routinePicker, orderedRoutines} from './summary-training.js';
 import {guidedIntro} from './guided.js';
 import {excelImportCard} from './excel.js';
 export function createResourcePage({
@@ -15,6 +16,7 @@ export function createResourcePage({
   bindExtras
 }) {
   const charts = createProgressCharts();
+  let picker;
   const {
     activeKind,
     filterParams,
@@ -29,15 +31,23 @@ export function createResourcePage({
     const data = await api('/' + kind + '?' + filterParams());
     if (pageGeneration !== state.generation) return '';
     state.records = data.items;
-    let launch = await guidedIntro(kind);
+    let launch = '';
+    if (kind === 'routine') {
+      const drafts = await api('/training-sessions');
+      if (pageGeneration !== state.generation) return '';
+      picker = {routines: orderedRoutines(state.records), drafts: drafts.items};
+      launch = routinePicker(picker);
+    } else if (kind !== 'workouts') {
+      launch = await guidedIntro(kind);
+    }
     if (kind === 'workouts') {
       let stats = null;
       try {stats = await api('/progress/stats');} catch {}
-      launch = trainingOverview(launch, stats);
+      launch = trainingOverview(stats);
     }
     if (pageGeneration !== state.generation) return '';
     let html = heading(state.current === 'plan' ? titles[planArea()] : titles[state.current], {
-      plan: kind === 'workouts' ? 'Elige tu próxima sesión y consulta lo que ya has entrenado.' : 'Organiza tu semana y consulta tu progreso.',
+      plan: kind === 'workouts' ? 'Consulta tus sesiones, el volumen y las series registradas.' : 'Organiza tu semana y consulta tu progreso.',
       training: 'Sesiones, rutinas y evolución en un mismo espacio.',
       nutrition: 'Alimenta tus objetivos, disfruta del proceso.',
       planning: 'Tareas, compras y recordatorios para organizar tu día.'
@@ -94,7 +104,14 @@ export function createResourcePage({
     }
   }
   return {
-    bind: charts.bind,
+    bind() {
+      charts.bind();
+      const root = document.querySelector('#routine-launch');
+      if (root && picker) {
+        picker.routines = orderedRoutines(state.records);
+        bindTrainingPicker(picker, root);
+      }
+    },
     reset: charts.reset,
     render: resourcePage,
     loadMore
