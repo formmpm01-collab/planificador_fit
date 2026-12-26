@@ -22,10 +22,6 @@ export async function leaveGuided() {
 }
 
 export async function guidedIntro(kind) {
-  if (kind === 'workouts' || kind === 'routine') {
-    const drafts = (await api('/training-sessions')).items;
-    return `<section class="panel guided-intro"><span class="eyebrow">DE TU PLAN A LA ACCIÓN</span><h2>Iniciar entrenamiento</h2><p>Elige tu rutina y registra las series paso a paso.</p><a class="btn btn-primary" href="#routine">Elegir mi rutina</a>${drafts.map(d => `<div class="mini-row"><div><strong>${esc(d.data.title)}</strong><small>${days[d.day]} · En curso · ${esc(date(d.created_at))}</small></div><a class="btn btn-light" href="#session?id=${d.id}">Continuar entrenamiento</a></div>`).join('')}</section>`;
-  }
   if (kind === 'nutrition' || kind === 'diet') {
     const p = await api('/wellness/progress');
     return `<section class="panel guided-intro"><span class="eyebrow">TU DIARIO DE ALIMENTACIÓN</span><h2>Del plan a tu plato</h2><p>Elige una comida de tu plan y ajusta las cantidades que has tomado.</p><a class="btn btn-primary" href="#diet">Elegir comida del plan</a><details><summary>Mi alimentación esta semana</summary><div class="guided-history">${p.week.filter(d => !d.future).map(d => `<div class="mini-row"><strong>${esc(d.date)}</strong><span>${Math.round(d.calories)} kcal registradas / ${d.calorie_goal ?? '—'} objetivo</span></div>`).join('')}</div></details></section>`;
@@ -98,14 +94,6 @@ async function history(name) {
 }
 
 export function bindGuided({toast, render, records, confirmDelete}) {
-  document.querySelectorAll('[data-start-routine]').forEach(b => b.onclick = async () => {
-    b.disabled = true;
-    b.dataset.sessionId ||= crypto.randomUUID();
-    try {
-      const draft = await api('/training-sessions/' + b.dataset.sessionId, {method:'POST',body:{routine_id:b.dataset.startRoutine,day:Number(b.dataset.day)}});
-      location.hash = 'session?id=' + draft.id;
-    } catch(e) {toast(e.message); b.disabled = false;}
-  });
   document.querySelectorAll('[data-exercise-history]').forEach(b => b.onclick = () => history(b.dataset.exerciseHistory).catch(e => toast(e.message)));
   document.querySelectorAll('[data-log-diet]').forEach(b => b.onclick = async () => {
     const plan = records.find(r => r.id === b.dataset.logDiet);

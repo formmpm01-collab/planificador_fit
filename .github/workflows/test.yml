@@ -20,9 +20,9 @@ jobs:
         with:
           version: '0.13.4'
       - run: uv sync --frozen
-      - run: uv run ruff check app tests scripts
+      - run: uv run ruff check iniciar.py app tests scripts
       - run: uv run ruff check --select C901,B006,B012,B018,B904,C4 app
-      - run: uv run bandit -q -r app -x app/static
+      - run: uv run bandit -q -r app iniciar.py scripts/perfil_local.py -x app/static
       - run: uv run pip-audit
       - run: uv run pytest -q --cov=app --cov-fail-under=80 --cov-report=json:artifacts/quality/coverage.json --junitxml=artifacts/quality/sqlite.xml --test-inventory=artifacts/quality/inventory.json
       - run: uv run pytest -q -m integration --junitxml=artifacts/quality/postgres.xml

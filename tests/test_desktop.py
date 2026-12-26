@@ -66,3 +66,13 @@ def test_desktop_settings_require_loopback_sqlite_and_real_secrets(tmp_path):
 def test_default_data_directory_is_outside_installation():
     assert desktop_data_dir().is_absolute()
     assert desktop_data_dir().name == "FitLife"
+
+
+def test_native_window_allows_user_initiated_file_downloads(tmp_path):
+    from unittest.mock import Mock
+    from app.desktop import open_window
+    webview = Mock(settings={'ALLOW_DOWNLOADS': False})
+    open_window(webview, 45216, tmp_path)
+    assert webview.settings['ALLOW_DOWNLOADS'] is True
+    assert webview.create_window.call_args.args[1] == 'http://127.0.0.1:45216/'
+    webview.start.assert_called_once_with(private_mode=False, storage_path=str(tmp_path / 'webview'))

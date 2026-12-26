@@ -146,7 +146,7 @@ def main():
         page.goto(page.url.split('/#')[0].rstrip('/') + '/#workouts')
         expect(page.get_by_label('Sección del plan', exact=True)).to_be_visible()
         expect(page.locator('#download-shopping')).to_have_count(0)
-        expect(page.get_by_role('link', name='Elegir mi rutina', exact=True)).to_be_in_viewport()
+        expect(page.get_by_role('link', name='Ver mi evolución', exact=True)).to_be_in_viewport()
         page.get_by_label('Sección del plan', exact=True).select_option('nutrition')
         expect(page.locator('#main h1')).to_have_text('Nutrición')
         from android_native_features import exercise

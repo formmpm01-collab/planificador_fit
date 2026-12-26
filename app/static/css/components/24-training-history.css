@@ -1,22 +1,5 @@
 .training-overview {
-    display: grid;
-    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
-    gap: 16px;
     margin-bottom: 14px;
-}
-.training-overview > .guided-intro {
-    margin: 0;
-    align-content: start;
-    background: linear-gradient(125deg, color-mix(in srgb, var(--violet) 12%, var(--surface)), var(--surface));
-}
-.training-overview .guided-intro .mini-row > div {
-    display: grid;
-    gap: 4px;
-    min-width: 0;
-}
-.training-overview .guided-intro .mini-row {
-    gap: 12px;
-    flex-wrap: wrap;
 }
 .training-activity {
     padding: 18px;
@@ -199,10 +182,34 @@
     border-radius: 10px;
     margin: 14px 0;
 }
-@media (max-width: 1179px) {
-    .training-overview {
-        grid-template-columns: minmax(0, 1fr);
+@media (min-width: 1024px) {
+    .training-activity {
+        display: grid;
+        grid-template-columns: auto minmax(0, 1fr) auto;
+        gap: clamp(14px, 2vw, 36px);
+        align-items: center;
+        padding: 14px 18px;
     }
+    .training-activity-heading {
+        display: grid;
+        gap: 4px;
+        margin: 0;
+    }
+    .training-activity-values {
+        margin: 0;
+        gap: 12px;
+    }
+    .training-activity dd {
+        display: flex;
+        align-items: baseline;
+        flex-wrap: wrap;
+        gap: 3px 8px;
+    }
+    .training-activity dd strong {
+        font-size: clamp(19px, 1.6vw, 26px);
+    }
+}
+@media (max-width: 1179px) {
     .workout-record-head {
         grid-template-columns: 60px minmax(0, 1fr) auto;
         gap: 12px;
@@ -217,14 +224,18 @@
     }
 }
 @media (max-width: 700px) {
-    .training-overview {
-        gap: 12px;
-    }
     .training-activity {
         padding: 14px;
     }
+    .training-activity-values {
+        grid-template-columns: minmax(0, .88fr) minmax(0, 1fr) minmax(0, 1.22fr);
+        gap: 6px;
+    }
+    .training-activity dd strong {
+        font-size: clamp(16px, 4.65vw, 20px);
+    }
     .training-activity-values > div {
-        padding: 10px 8px;
+        padding: 10px 7px;
     }
     .training-activity dt .ui-icon,
     .training-activity .eyebrow {

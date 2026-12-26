@@ -138,7 +138,7 @@ def mobile_plan_review(page):
         expect(page.locator('#shopping-reminder')).to_have_count(0)
         expect(page.get_by_label('Sección del plan', exact=True)).to_be_visible()
         assert page.locator('.plan-navigation').bounding_box()['height'] <= 60
-        action = page.get_by_role('link', name='Elegir mi rutina', exact=True)
+        action = page.get_by_role('link', name='Ver mi evolución', exact=True)
         assert action.bounding_box()['y'] + action.bounding_box()['height'] < 600
         expect(page.locator('.advanced-tools')).not_to_have_attribute('open', '')
         expect(page.locator('#copy-week')).not_to_be_visible()

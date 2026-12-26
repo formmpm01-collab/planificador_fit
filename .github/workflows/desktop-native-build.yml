@@ -22,9 +22,38 @@ jobs:
       - run: uv sync --frozen --extra desktop --group desktop-build
       - run: uv run pytest -q tests/test_desktop.py tests/test_desktop_build_tools.py tests/components/test_local_vault.py tests/components/test_secret_store.py
       - run: uv run python scripts/build_desktop.py
+      - name: Comprobar el ejecutable y los recursos de FitLife
+        shell: bash
+        run: |
+          uv run --frozen python - <<'PY'
+          import hashlib
+          import os
+          from pathlib import Path
+          import sys
+
+          if sys.platform == 'darwin':
+              bundle = Path('dist/FitLife.app/Contents')
+              executable = bundle / 'MacOS/FitLife'
+              resources = bundle / 'Resources'
+          else:
+              bundle = Path('dist/FitLife')
+              executable = bundle / ('FitLife.exe' if sys.platform == 'win32' else 'FitLife')
+              resources = bundle / '_internal'
+          if not executable.is_file() or not executable.stat().st_size:
+              raise SystemExit(f'Falta el ejecutable {executable}')
+          for asset in ('app/templates/index.html', 'app/static/js/app.js', 'app/static/css/app.css'):
+              if (resources / asset).read_bytes() != Path(asset).read_bytes():
+                  raise SystemExit(f'El paquete contiene una versión distinta de {asset}')
+          with executable.open('rb') as binary:
+              digest = hashlib.file_digest(binary, 'sha256').hexdigest()
+          with open(os.environ['GITHUB_STEP_SUMMARY'], 'a', encoding='utf-8') as summary:
+              print(f'### FitLife · {sys.platform}\n\nEjecutable verificado `{executable}`\n\nSHA-256 `{digest}`', file=summary)
+          PY
       - uses: actions/upload-artifact@v4
+        if: github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && github.ref == 'refs/heads/main')
         with:
           name: FitLife-${{ matrix.os }}
           path: dist/FitLife*
+          if-no-files-found: error
           retention-days: 7
       # A compiled artifact does not replace native window, accessibility or physical acceptance.

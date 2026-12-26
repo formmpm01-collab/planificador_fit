@@ -1,9 +1,16 @@
 from pathlib import Path
+import re
+import tomllib
 
 
 def test_entrypoint_versions_styles_and_stylesheets_revalidate(client):
     page = client.get('/').text
-    assert 'app.css?v=20261221-release185' in page
+    metadata = tomllib.loads((Path(__file__).parents[1] / 'pyproject.toml').read_text(encoding='utf-8'))
+    version = metadata['project']['version'].replace('.', '')
+    stylesheet = re.search(rf'/static/css/app\.css\?v=(\d{{8}}-release{version})"', page)
+    assert stylesheet, 'La revisión del CSS debe coincidir con la versión de FitLife'
+    assert f'/static/js/app.js?v={stylesheet[1]}"' in page
+    assert f'/static/css/summary-week.css?v={stylesheet[1]}"' in page
     response = client.get('/static/css/app.css')
     assert response.headers['cache-control'] == 'no-cache'
 

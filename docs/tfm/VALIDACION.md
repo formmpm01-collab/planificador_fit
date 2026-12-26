@@ -1,6 +1,8 @@
 # Validación de la preparación del TFM
 
-## Revisión del README y de la entrega del 24/12/2026
+[Versión 1.8.6 y acceso actual](../VALIDACION_1.8.6.md). Los informes siguientes documentan revisiones anteriores.
+
+## Revisión histórica del README y de la entrega del 24/12/2026
 
 Se cotejaron las dos páginas de la convocatoria identificada en el [registro del PDF](evidencias/convocatoria.json) con el [README de FitLife 1.8.5](../../README.md).
 
@@ -9,10 +11,9 @@ Se cotejaron las dos páginas de la convocatoria identificada en el [registro de
 | 1.a–1.b Descripción y stack | El README explica el propósito, el alcance personal, las plataformas y las tecnologías por capa. |
 | 1.c Instalación y ejecución | Se ejecutaron `uv sync --frozen` desde una copia limpia, las migraciones SQLite y el arranque de la demo. También se completaron el escenario ficticio de dos meses y el recorrido general en Chromium. |
 | 1.d–1.e Estructura y funcionalidades | El árbol coincide con las carpetas del repositorio. La tabla describe Hoy, Plan, Organización y Ajustes, con enlaces a arquitectura y alcance funcional. |
-| 1.f Usuario y contraseña de prueba | La demo creó la cuenta ficticia, aceptó las credenciales del README y eliminó su directorio temporal al cerrar. |
+| 1.f Acceso | Se validó el servidor temporal de la revisión anterior. El lanzador actual usa el perfil persistente documentado en el README. |
 | 2 Código fuente en GitHub | Repositorio privado confirmado con la cuenta propietaria. El 24/12 no figuraban colaboradores adicionales ni invitaciones pendientes. Falta justificar la privacidad y dar acceso al evaluador. |
 | 3 Despliegue o publicación | El acceso local está verificado. El README enlaza la guía de despliegue. La URL pública queda pendiente de verificación. |
-| 4 Presentación | [PowerPoint de 1.8.5](presentacion/FitLife_TFM_Defensa_2026.pptx) adjunto al código. Incluye 21 diapositivas con notas, AEMET y Groq, cifras de pruebas y estado por plataforma. |
 | 5 Vídeo | Pendiente la explicación propia con captura de pantalla, su publicación y el enlace público en el README. |
 | Formulario del campus | Pendiente de envío. [Ficha de entrega](ENTREGA.md). |
 
@@ -20,9 +21,7 @@ En una copia limpia de los archivos versionados con los cambios de esta revisió
 
 Se verificaron los seis archivos del [manifiesto SHA-256 de 1.8.5](evidencias/release-1.8.5/manifest.json). El [informe de la versión](../VALIDACION_1.8.5.md) recoge por separado macOS, emulador Android y simulador iOS, con sus límites de aceptación. La documentación y los scripts de QA mantienen las fuentes y los recursos de esos paquetes. En el Mac de la defensa se verificó la reapertura del perfil ficticio de grabación. La cuenta temporal del evaluador se comprobó por separado.
 
-### Presentación y evidencias
-
-La presentación que acompaña al código tiene SHA-256 `d0f0524655a26836521f7b5f1ac5f082f82e379646e049d2482927dd90f4b444`. Se renderizaron las 21 páginas y se comprobaron las notas y las diez tablas editables con Artifact Tool. Microsoft PowerPoint para Mac abrió una copia con el mismo hash y reconoció las 21 diapositivas. En la vista previa de macOS se encontraron las diez tablas y los 358 fragmentos de texto de las diapositivas, normalizados para comparar letras y cifras.
+### Evidencias
 
 El [informe local](evidencias/validacion-1.8.5.json) identifica la base `a1be92a` y los cambios de trabajo. Los hashes de los ficheros de ejecución corresponden a resultados locales en `artifacts/quality/entrega-tfm-20261224/`, fuera de Git. Para repetir las pruebas, sigue los [comandos de calidad](CALIDAD.md#reproducción).
 
@@ -39,10 +38,6 @@ Al actualizar el clon a `aefeb6d` se volvieron a comparar los 930 archivos. La s
 La [validación en GitHub Actions](https://github.com/formmpm01-collab/planificador_fit/actions/runs/51765652393) y la [compatibilidad en Ubuntu, Windows y macOS](https://github.com/formmpm01-collab/planificador_fit/actions/runs/51765652383) corresponden a la subida de `aefeb6d`. El [informe de las cuatro ejecuciones](evidencias/actions-aefeb6d.json) reúne también los resultados de la solicitud de cambios. Cada entrada identifica su evento, sus trabajos y los enlaces a GitHub.
 
 En cada sistema, el trabajo de compatibilidad pasó 273 casos, incluida la [prueba del servidor temporal y de las credenciales de evaluación](../../tests/test_tfm_demo.py). Los 133 casos que se omiten en ese trabajo requieren `--run-e2e` y pertenecen a la fase de navegador y sistema del flujo completo en Ubuntu. Repetir el mismo caso en varios sistemas o bases de datos no aumenta el total de pruebas distintas.
-
-### Ensayo del guion fuera del día de preparación
-
-Se abrió el ejecutable de defensa de macOS identificado en el [manifiesto de 1.8.5](evidencias/release-1.8.5/manifest.json) con una carpeta temporal. Se crearon datos ficticios del día 24 y se siguió el guion el día 25 desde WebKit conectado al servidor del ejecutable. Se comprobó el control del descanso, el entrenamiento de 320 kg, el registro de 400 kcal, la agenda por fecha, la prioridad de la tarea, el cambio de dos artículos a uno, la previsualización de Excel y la persistencia tras recargar. Se abrió el asistente sin enviar una consulta a Groq. La automatización manejó WebKit y dejó intacto el perfil de grabación. Queda el ensayo personal del sonido y los controles de la ventana nativa.
 
 ### Historial de ejecuciones
 
@@ -74,7 +69,6 @@ FitLife 1.2.0. [Informe detallado de escritorio](../PRUEBAS_ESCRITORIO_20261206.
 | Android e iOS | Evidencias previas de 1.2.0; nueva aceptación pendiente por decisión del usuario |
 | Windows/Linux | Sin aceptación nativa. Se reproduce y corrige localmente la conversión CRLF de muestras del log Windows |
 | Proveedores | Open-Meteo real en la primera validación 1.2.0. Groq real pendiente de clave gratuita; contratos y errores simulados |
-| Presentación | 21 diapositivas estáticas, secuencias editables y diagrama de servicios externos; informe y SHA en evidencias |
 | GitHub Actions | Log Windows aportado: seis fallos de archivos de muestra por CRLF. Corrección local y regresión pasan; nueva ejecución remota no verificada |
 | Vídeo, acceso y campus | Pendientes de publicación y envío personal |
 

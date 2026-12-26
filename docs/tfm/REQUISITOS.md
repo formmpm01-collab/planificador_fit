@@ -31,7 +31,7 @@ Quedan fuera del alcance evaluado: generación de planes/acciones por IA, sincro
 | RN02 | Interfaz adaptable | Temas, teclado y ausencia de desbordamientos en tamaños probados | `scripts/browser_smoke.py`, `scripts/cross_browser_smoke.py` |
 | RN03 | Escrituras seguras | Rechazar versión obsoleta y reintentos inconsistentes | Pruebas CRUD, diario y tablero |
 | RN04 | Migraciones | Instalación vacía y actualización conservan datos | `tests/test_migrations.py`, QA PostgreSQL |
-| RN05 | Acceso del evaluador | Las credenciales de evaluación abren una base temporal independiente. El perfil de la grabación se conserva solo en el Mac de la defensa | `tests/test_tfm_demo.py` y [guion](DEMO_Y_VIDEO.md) |
+| RN05 | Acceso del evaluador | Alex se activa una sola vez en la web local con su contraseña privada. Las cuentas nuevas están aisladas | [Arranque y persistencia](../../tests/test_inicio.py) |
 
 La existencia de un test no acredita su ejecución en un commit distinto ni la aceptación de todos los adaptadores nativos. El informe fecha los resultados observados.
 
@@ -44,11 +44,11 @@ La existencia de un test no acredita su ejecución en un commit distinto ni la a
 | 1.c Instalación/ejecución | Comandos y demo aislada | Ensayo en equipo del evaluador |
 | 1.d Estructura | Árbol del README | Ninguno de redacción |
 | 1.e Funcionalidades | README, RF01-RF11 y vídeo | Grabar demostración |
-| 1.f Usuario y contraseña | Cuenta demo reproducible | Usar únicamente modo TFM |
+| 1.f Usuario y contraseña | `alex.tfm@example.com` | Facilitar la contraseña al evaluador por separado |
 | 2 Código GitHub | Repositorio privado | Justificar la privacidad, conceder acceso al revisor y confirmar el commit |
 | 3 Funcionamiento accesible, recomendado | Arranque local de FitLife desde el README | Añadir URL de despliegue si se publica |
-| 4 Slides | [PowerPoint de 1.8.5](presentacion/FitLife_TFM_Defensa_2026.pptx) adjunto al código | Comprobar el enlace con acceso de revisor |
-| 5 Vídeo propio y pantalla | Guion y recorrido preparados | Grabar, publicar y añadir URL |
+| 4 Diapositivas | Entrega por separado | Confirmar acceso del revisor |
+| 5 Vídeo propio y pantalla | Grabación personal | Publicar y añadir la URL |
 | Formulario del campus | Ficha de `ENTREGA.md` | Completar datos y enviar personalmente |
 
 ## Cierre de calidad

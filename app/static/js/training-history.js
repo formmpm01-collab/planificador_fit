@@ -14,13 +14,13 @@ function dateBadge(value) {
   return `<time class="workout-date" datetime="${esc(value)}" ><span class="visually-hidden">${esc(label)}</span><span aria-hidden="true">${esc(parts.weekday)}</span><strong aria-hidden="true">${esc(parts.day)}</strong><small aria-hidden="true">${esc(parts.month)} ${esc(parts.year)}</small></time>`;
 }
 
-export function trainingOverview(launch, stats) {
+export function trainingOverview(stats) {
   const activity = stats ? `<dl class="training-activity-values">${[
     ['Sesiones', number(stats.sessions), 'registradas', 'move'],
     ['Tiempo activo', number(stats.minutes), 'minutos', 'plan'],
     ['Volumen', number(stats.volume_kg), 'kg registrados', 'target']
   ].map(([label, value, unit, glyph]) => `<div><dt>${icon(glyph)} ${label}</dt><dd><strong>${value}</strong><span>${unit}</span></dd></div>`).join('')}</dl>` : '<p class="muted">El resumen de actividad no está disponible. Puedes seguir consultando y registrando entrenamientos.</p>';
-  return `<div class="training-overview">${launch}<section class="training-activity panel" aria-label="Actividad de los últimos 28 días"><div class="training-activity-heading"><div><span class="eyebrow">CONSTANCIA QUE SUMA</span><h2>Tu actividad</h2></div><span>Últimos 28 días</span></div>${activity}<a href="#progress">Ver mi evolución ${icon('arrow')}</a></section></div>`;
+  return `<div class="training-overview"><section class="training-activity panel" aria-label="Actividad de los últimos 28 días"><div class="training-activity-heading"><div><span class="eyebrow">CONSTANCIA QUE SUMA</span><h2>Tu actividad</h2></div><span>Últimos 28 días</span></div>${activity}<a href="#progress">Ver mi evolución ${icon('arrow')}</a></section></div>`;
 }
 
 export function trainingRecordCount(count) {
