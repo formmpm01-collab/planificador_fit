@@ -8,6 +8,8 @@ Se abrió una copia limpia con `uv run --frozen --no-dev python iniciar.py`. El 
 
 En Chromium y WebKit se comprobó la primera visita sin sesión y la recarga después de entrar. La petición de renovación devuelve 401 cuando falta la sesión y 200 al renovarla. El lanzador web muestra una indicación de acceso en la primera visita. Los demás avisos, las comprobaciones de autenticación y los registros del servidor se mantienen. El lanzador `iniciar.py` es exclusivo del arranque desde el repositorio y queda fuera de los paquetes autónomos.
 
+El 27 de diciembre se simuló en Chromium y WebKit la caducidad del acceso durante la consulta de recordatorios. Al recibir un 401 en `GET /api/reminders`, el navegador renovó la sesión y repitió la consulta con éxito. Al cerrar sesión en otra pestaña, la renovación falló y FitLife volvió a pedir el acceso. En ambos casos, la terminal omitió el aviso técnico de la consulta. Si la consulta rechazada es lenta, el lanzador conserva un aviso de demora. El filtro afecta solo a la salida de `iniciar.py` en la terminal.
+
 El archivo `scripts/alex-tfm.fitlife` contiene una copia cifrada de datos ficticios. El primer acceso correcto ajusta las fechas al día local de Madrid, valida los datos y crea la cuenta con el historial en la misma transacción. Incluye 33 entrenamientos, 276 comidas y 20 mediciones. La aplicación conserva los cambios posteriores. Cada copia del proyecto tiene una base local independiente. Las conexiones externas y las respuestas del asistente quedan fuera de la copia.
 
 ## Recorridos comprobados

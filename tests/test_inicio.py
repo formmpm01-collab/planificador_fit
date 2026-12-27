@@ -1,5 +1,8 @@
 """Start the documented local application without touching an existing installation."""
 from contextlib import contextmanager
+import io
+import json
+import logging
 import os
 import secrets
 from pathlib import Path
@@ -54,6 +57,49 @@ def test_first_visit_prompts_for_login_and_keeps_real_warnings(tmp_path):
     assert '/api/tasks' in output
 
 
+@pytest.mark.regression
+def test_reminders_401_is_silent_only_for_local_reads(tmp_path):
+    with opened(tmp_path, tmp_path / 'other.db') as client:
+        assert client.get('/api/reminders?limit=200').status_code == 401
+        assert client.post('/api/reminders', json={}).status_code == 401
+        assert client.get('/api/tasks').status_code == 401
+        assert client.post('/api/auth/refresh').status_code == 401
+        assert client.get('/health/ready').is_success
+    output = (tmp_path / 'salida.txt').read_text(encoding='utf-8')
+    events = [json.loads(line) for line in output.splitlines() if line.startswith('{')]
+    warnings = [(e['method'], e['route'], e['status']) for e in events if e['event'] == 'http_request']
+    assert ('GET', '/api/reminders', 401) not in warnings
+    assert ('POST', '/api/reminders', 401) in warnings
+    assert ('GET', '/api/tasks', 401) in warnings
+    assert 'Inicia sesión en el navegador o crea tu cuenta.' in output
+
+
+@pytest.mark.observability
+def test_local_console_keeps_other_diagnostics_and_original_record():
+    from iniciar import LocalConsole
+
+    output = io.StringIO()
+    console = logging.StreamHandler(output)
+    console.addFilter(LocalConsole())
+
+    def send(status, slow=False):
+        event = {'event': 'http_request', 'method': 'GET', 'route': '/api/reminders',
+                 'status': status, 'slow': slow}
+        message = json.dumps(event)
+        level = logging.ERROR if status >= 500 else logging.WARNING
+        record = logging.LogRecord('fitlife', level, __file__, 0, message, (), None)
+        console.handle(record)
+        assert record.getMessage() == message
+        return message
+
+    send(401)
+    assert not output.getvalue()
+    send(401, slow=True)
+    assert 'recordatorios' in output.getvalue() and '401' not in output.getvalue()
+    for status in (403, 429, 500):
+        assert send(status) in output.getvalue()
+
+
 def test_local_registration_isolated_and_persistent(tmp_path):
     sentinel = tmp_path / 'original.db'
     sentinel.write_bytes(b'NO CAMBIAR')
@@ -83,7 +129,6 @@ def test_local_registration_isolated_and_persistent(tmp_path):
 
 
 def test_local_alex_activation_requires_private_phrase_and_never_resets(tmp_path):
-    import json
     from uuid import uuid4
     from app.services import backup
     from app.schemas.personal import SettingsIn

@@ -18,21 +18,31 @@ from app.desktop import reserve_loopback_port
 ROOT = Path(__file__).resolve().parent
 
 
-class LocalConsole(logging.Formatter):
-    """Explica la primera visita sin cambiar la autenticación ni los registros del servidor."""
+class LocalConsole(logging.Filter):
+    """Adapta solo la salida de Terminal, sin modificar los registros de otros destinos."""
 
-    def format(self, record):
-        message = super().format(record)
-        if record.name == 'fitlife' and record.levelno == logging.WARNING:
-            try:
-                event = json.loads(message)
-            except json.JSONDecodeError:
-                return message
-            if (isinstance(event, dict) and event.get('event') == 'http_request'
-                    and event.get('method') == 'POST' and event.get('route') == '/api/auth/refresh'
-                    and event.get('status') == 401 and event.get('slow') is False):
-                return 'Inicia sesión en el navegador o crea tu cuenta.'
-        return message
+    def filter(self, record):
+        if record.name != 'fitlife' or record.levelno != logging.WARNING or record.exc_info:
+            return True
+        try:
+            event = json.loads(record.getMessage())
+        except json.JSONDecodeError:
+            return True
+        if not (isinstance(event, dict) and event.get('event') == 'http_request'
+                and event.get('status') == 401 and 'exception_type' not in event):
+            return True
+
+        match event:
+            case {'method': 'GET', 'route': '/api/reminders', 'slow': False}:
+                # El cliente intenta renovar la sesión y repetir la lectura.
+                return False
+            case {'method': 'GET', 'route': '/api/reminders', 'slow': True}:
+                message = 'La consulta de recordatorios ha tardado más de lo esperado.'
+            case {'method': 'POST', 'route': '/api/auth/refresh', 'slow': False}:
+                message = 'Inicia sesión en el navegador o crea tu cuenta.'
+            case _:
+                return True
+        return logging.makeLogRecord({**vars(record), 'msg': message, 'args': ()})
 
 
 def configure(folder: Path, url: str):
@@ -69,7 +79,7 @@ def run(folder: Path, launch_browser=True, profile_path=ROOT / 'scripts/alex-tfm
         previous_level, previous_propagation = logger.level, logger.propagate
         logger.setLevel(logging.WARNING)
         console = logging.StreamHandler()
-        console.setFormatter(LocalConsole())
+        console.addFilter(LocalConsole())
         logger.addHandler(console)
         logger.propagate = False
 
